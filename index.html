@@ -216,7 +216,6 @@
   .dash-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #a93226; }
   .dash-btn:disabled { background: #bbb; box-shadow: 0 5px 0 #999; }
   .runner.dashing::before { content: "💨"; position: absolute; left: -26px; bottom: 8px; font-size: 22px; }
-  .runner.tired::after { content: "💦"; position: absolute; right: -4px; top: -10px; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -724,7 +723,6 @@
   // ダッシュ
   var DASH_MULT = 1.3, DASH_TIME = 1, DASH_COST = 25;
   var STAMINA_MAX = 100, STAMINA_REGEN = 8;
-  var TIRED_MULT = 0.7, TIRED_TIME = 2;
   var dashHandler = null;
 
   function pickCourse() { course = COURSES[Math.floor(Math.random() * COURSES.length)]; }
@@ -821,7 +819,7 @@
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
-    var stamina = STAMINA_MAX, dashUntil = 0, tiredUntil = 0;
+    var stamina = STAMINA_MAX, dashUntil = 0;
 
     var body = $('raceBody');
     body.innerHTML =
@@ -834,7 +832,7 @@
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
-        '<div class="gauge-label">げんきゲージ <span id="tiredMsg"></span></div>' +
+        '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
       '</div>' +
@@ -843,33 +841,25 @@
     var track = $('track');
     var els = runners.map(function (r, i) { return $('runner' + i); });
     var meEl = els[runners.indexOf(meRunner)];
-    var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), tiredMsg = $('tiredMsg');
+    var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill');
     var t = 0, last = null, finishedCount = 0;
 
     dashHandler = function (e) {
       if (e) e.preventDefault();
       if (!racing || meRunner.finishTime !== null) return;
-      if (t < tiredUntil || stamina <= 0) return;
-      stamina = Math.max(0, stamina - DASH_COST);
-      if (stamina <= 0) {
-        dashUntil = 0;
-        tiredUntil = t + TIRED_TIME;
-      } else {
-        dashUntil = t + DASH_TIME;
-      }
+      if (stamina < DASH_COST) return;
+      stamina -= DASH_COST;
+      dashUntil = t + DASH_TIME;
     };
     dashBtn.addEventListener('pointerdown', dashHandler);
 
     function updateDashUI() {
-      var tired = t < tiredUntil;
       var dashing = t < dashUntil;
       gaugeFill.style.width = (stamina / STAMINA_MAX * 100) + '%';
       gaugeFill.classList.toggle('low', stamina < DASH_COST);
-      tiredMsg.textContent = tired ? 'へとへと…' : '';
       var done = meRunner.finishTime !== null;
-      dashBtn.disabled = done || tired;
+      dashBtn.disabled = done || stamina < DASH_COST;
       meEl.classList.toggle('dashing', dashing && !done);
-      meEl.classList.toggle('tired', tired && !done);
     }
 
     function frame(now) {
@@ -887,8 +877,7 @@
         }
         var m = 1;
         if (r.me) {
-          if (prevT < tiredUntil) m = TIRED_MULT;
-          else if (prevT < dashUntil) m = DASH_MULT;
+          if (prevT < dashUntil) m = DASH_MULT;
         }
         var v = r.speed * r.factor * r.cmult * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
@@ -907,7 +896,7 @@
       updateDashUI();
       if (finishedCount >= runners.length - 1) {
         dashBtn.disabled = true;
-        meEl.classList.remove('dashing', 'tired');
+        meEl.classList.remove('dashing');
         finishRace(runners);
       } else {
         requestAnimationFrame(frame);
@@ -938,6 +927,7 @@
       racing = false;
       setTabsLocked(false);
       renderCoins();
+      pickCourse();
       if (currentPage === 'race') renderRaceSetup();
       window.scrollTo(0, 0);
     }, 1200);
