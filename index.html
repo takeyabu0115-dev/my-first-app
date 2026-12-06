@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ダイノ・ダッシュ</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: #f3efe2; color: #2b2b2b;
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  button { font-family: inherit; touch-action: manipulation; }
+
+  /* ヘッダー */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: #3d7a3a; color: #fff;
+    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+  .coins {
+    background: #ffd54a; color: #5a3d00; font-weight: bold; font-size: 18px;
+    border-radius: 999px; padding: 6px 14px; min-width: 110px; text-align: right;
+  }
+  .coins::before { content: "🪙 "; }
+  #saveWarn {
+    display: none; background: #c0392b; color: #fff; font-size: 13px;
+    text-align: center; padding: 4px;
+  }
+
+  /* タブ */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: flex; background: #fff; border-top: 1px solid #ccc;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; height: 64px; border: none; background: none;
+    font-size: 17px; font-weight: bold; color: #777;
+  }
+  nav button.active { color: #3d7a3a; background: #e6f2e4; }
+  nav button:disabled { color: #bbb; }
+
+  main { padding: 14px; max-width: 520px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  h2 { font-size: 20px; margin: 4px 0 12px; }
+
+  .bigbtn {
+    display: block; width: 100%; min-height: 56px; border: none; border-radius: 14px;
+    font-size: 18px; font-weight: bold; color: #fff; background: #e67e22;
+    box-shadow: 0 4px 0 #a85a14; margin-bottom: 12px;
+  }
+  .bigbtn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #a85a14; }
+  .bigbtn:disabled { background: #bbb; box-shadow: 0 4px 0 #999; color: #eee; }
+  .bigbtn.green { background: #3d9a3a; box-shadow: 0 4px 0 #24661f; }
+  .bigbtn.green:disabled { background: #bbb; box-shadow: 0 4px 0 #999; }
+  .row { display: flex; gap: 10px; }
+  .row .bigbtn { flex: 1; }
+  .note { font-size: 13px; color: #666; text-align: center; margin: 4px 0 12px; }
+
+  /* ガチャ */
+  .egg-area {
+    height: 200px; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #fffbe6 0%, #f3efe2 70%);
+    border-radius: 16px; margin-bottom: 14px;
+  }
+  .egg { width: 120px; height: 150px; }
+  .egg.shake { animation: shake 0.35s ease-in-out infinite; transform-origin: 50% 90%; }
+  .egg.pop { animation: pop 0.3s ease-out forwards; }
+  @keyframes shake {
+    0%,100% { transform: rotate(0deg); }
+    25% { transform: rotate(-14deg); }
+    75% { transform: rotate(14deg); }
+  }
+  @keyframes pop {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  .results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .results.single { grid-template-columns: 1fr; max-width: 260px; margin: 0 auto; }
+  .card {
+    position: relative; background: #fff; border-radius: 12px; padding: 8px;
+    text-align: center; border: 4px solid #ccc;
+    animation: cardIn 0.35s ease-out both;
+  }
+  @keyframes cardIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card svg { width: 100%; height: auto; display: block; }
+  .card .name { font-weight: bold; font-size: 15px; margin-top: 2px; }
+  .card .sub { font-size: 12px; color: #555; }
+  .new {
+    position: absolute; top: -8px; right: -6px; background: #e74c3c; color: #fff;
+    font-weight: bold; font-size: 13px; padding: 2px 8px; border-radius: 999px;
+    transform: rotate(10deg);
+  }
+  .rar { display: inline-block; font-weight: bold; font-size: 12px; padding: 1px 8px; border-radius: 6px; color: #fff; }
+  .rar-SSR { background: linear-gradient(90deg, #e84393, #fdcb6e, #00b894); }
+  .rar-SR { background: #f39c12; }
+  .rar-R { background: #3498db; }
+  .rar-N { background: #95a5a6; }
+  .card.b-SSR { border-color: #e84393; background: #fff6fb; }
+  .card.b-SR { border-color: #f39c12; }
+  .card.b-R { border-color: #3498db; }
+  .card.b-N { border-color: #bdc3c7; }
+
+  /* ずかん */
+  .dex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dex-item {
+    background: #fff; border: 3px solid #ddd; border-radius: 10px; padding: 4px;
+    text-align: center; min-height: 96px;
+  }
+  .dex-item svg { width: 100%; height: auto; display: block; }
+  .dex-item .name { font-size: 11px; font-weight: bold; line-height: 1.2; min-height: 26px; }
+  .dex-item.unknown { background: #e8e4d8; }
+  .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
+  .reset-area { margin-top: 28px; }
+  .reset-btn {
+    width: 100%; min-height: 52px; border-radius: 12px; border: 2px solid #c0392b;
+    background: #fff; color: #c0392b; font-size: 16px; font-weight: bold;
+  }
+  .reset-btn.armed { background: #c0392b; color: #fff; }
+
+  /* モーダル */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,.5); align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 360px;
+  }
+  .modal svg { width: 100%; height: auto; display: block; background: #f3f8ee; border-radius: 10px; }
+  .modal h3 { margin: 10px 0 6px; font-size: 20px; }
+  .modal table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; }
+  .modal td { padding: 6px 4px; border-bottom: 1px solid #eee; }
+  .modal td:first-child { color: #666; width: 40%; }
+
+  /* レース */
+  .pick-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+  .pick {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    background: #fff; border: 3px solid #ddd; border-radius: 12px;
+    padding: 4px 10px; min-height: 56px; text-align: left; font-size: 15px; color: #2b2b2b;
+  }
+  .pick svg { width: 64px; height: auto; flex: none; }
+  .pick .pname { font-weight: bold; flex: 1; }
+  .pick .pspd { font-size: 13px; color: #555; }
+  .pick.sel { border-color: #f1c40f; background: #fff9db; }
+  .pick:disabled { opacity: .5; }
+  .track { background: #8bc34a; border-radius: 12px; padding: 6px 0; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .lane {
+    position: relative; height: 62px; margin: 4px 0;
+    background: #a5d46a; border-top: 2px dashed rgba(255,255,255,.6);
+  }
+  .lane.me { background: #ffe082; }
+  .lane .label {
+    position: absolute; left: 4px; top: 2px; font-size: 11px; font-weight: bold;
+    background: rgba(255,255,255,.8); border-radius: 4px; padding: 0 4px; z-index: 2;
+  }
+  .lane.me .label { background: #e67e22; color: #fff; }
+  .runner { position: absolute; left: 0; bottom: 0; width: 70px; will-change: transform; }
+  .runner svg { width: 70px; height: auto; display: block; }
+  .finish {
+    position: absolute; top: 0; bottom: 0; right: 8px; width: 8px; z-index: 1;
+    background: repeating-linear-gradient(0deg, #000 0 8px, #fff 8px 16px);
+  }
+  .race-result { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .race-result h3 { margin: 0 0 8px; text-align: center; font-size: 22px; }
+  .race-result ol { margin: 0; padding-left: 0; list-style: none; }
+  .race-result li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; font-size: 15px; }
+  .race-result li.me { background: #fff3c4; font-weight: bold; }
+  .empty { text-align: center; padding: 30px 10px; background: #fff; border-radius: 12px; color: #555; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ダイノ・ダッシュ</h1>
+  <div class="coins" id="coins">500</div>
+</header>
+<div id="saveWarn">セーブできませんでした（このままでも遊べます）</div>
+
+<main>
+  <!-- ガチャ -->
+  <section class="page active" id="page-gacha">
+    <h2>ガチャ</h2>
+    <div class="egg-area" id="eggArea">
+      <svg class="egg" id="egg" viewBox="0 0 120 150">
+        <ellipse cx="60" cy="82" rx="48" ry="62" fill="#fff6d8" stroke="#c9a85a" stroke-width="3"/>
+        <circle cx="38" cy="60" r="8" fill="#8bc34a"/>
+        <circle cx="78" cy="48" r="6" fill="#8bc34a"/>
+        <circle cx="70" cy="100" r="10" fill="#8bc34a"/>
+        <circle cx="40" cy="110" r="6" fill="#8bc34a"/>
+      </svg>
+    </div>
+    <div class="row">
+      <button class="bigbtn" id="pull1">1回<br>100コイン</button>
+      <button class="bigbtn" id="pull5">5回<br>500コイン</button>
+    </div>
+    <p class="note">SSR 3% ／ SR 12% ／ R 30% ／ N 55%<br>同じ恐竜がかぶると速さ+1（最大+5）</p>
+    <div class="results" id="results"></div>
+  </section>
+
+  <!-- ずかん -->
+  <section class="page" id="page-dex">
+    <h2>ずかん</h2>
+    <div class="dex-count" id="dexCount"></div>
+    <div class="dex" id="dex"></div>
+    <div class="reset-area">
+      <button class="reset-btn" id="resetBtn">最初からやり直す</button>
+    </div>
+  </section>
+
+  <!-- レース -->
+  <section class="page" id="page-race">
+    <h2>レース</h2>
+    <div id="raceBody"></div>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-page="gacha" class="active">ガチャ</button>
+  <button data-page="dex">ずかん</button>
+  <button data-page="race">レース</button>
+</nav>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 恐竜データ =====
+  // type: bigCarn=大型肉食, smallCarn=小型肉食, sauropod=首長竜脚類, ceratops=角竜, stego=剣竜, ankylo=鎧竜, ornitho=鳥脚類
+  var DINOS = [
+    { id: 'tyranno',   name: 'ティラノサウルス',     rarity: 'SSR', era: '白亜紀後期',   size: '約12m',  speed: 95, type: 'bigCarn',   color: '#8e3b2e' },
+    { id: 'tricera',   name: 'トリケラトプス',       rarity: 'SSR', era: '白亜紀後期',   size: '約9m',   speed: 90, type: 'ceratops',  color: '#6b7f3a' },
+    { id: 'brachio',   name: 'ブラキオサウルス',     rarity: 'SSR', era: 'ジュラ紀後期', size: '約22m',  speed: 88, type: 'sauropod',  color: '#5b8c8a' },
+    { id: 'stego',     name: 'ステゴサウルス',       rarity: 'SSR', era: 'ジュラ紀後期', size: '約9m',   speed: 89, type: 'stego',     color: '#7a9a3c' },
+    { id: 'velo',      name: 'ヴェロキラプトル',     rarity: 'SR',  era: '白亜紀後期',   size: '約2m',   speed: 84, type: 'smallCarn', color: '#b5762f' },
+    { id: 'spino',     name: 'スピノサウルス',       rarity: 'SR',  era: '白亜紀',       size: '約15m',  speed: 82, type: 'bigCarn',   color: '#4f6d8f' },
+    { id: 'allo',      name: 'アロサウルス',         rarity: 'SR',  era: 'ジュラ紀後期', size: '約9m',   speed: 80, type: 'bigCarn',   color: '#a0522d' },
+    { id: 'diplo',     name: 'ディプロドクス',       rarity: 'SR',  era: 'ジュラ紀後期', size: '約26m',  speed: 77, type: 'sauropod',  color: '#8a7b5a' },
+    { id: 'ankylo',    name: 'アンキロサウルス',     rarity: 'SR',  era: '白亜紀後期',   size: '約7m',   speed: 76, type: 'ankylo',    color: '#7d6a4f' },
+    { id: 'carno',     name: 'カルノタウルス',       rarity: 'R',   era: '白亜紀後期',   size: '約8m',   speed: 72, type: 'bigCarn',   color: '#b03a3a' },
+    { id: 'dilo',      name: 'ディロフォサウルス',   rarity: 'R',   era: 'ジュラ紀前期', size: '約7m',   speed: 71, type: 'bigCarn',   color: '#c9a227' },
+    { id: 'parasau',   name: 'パラサウロロフス',     rarity: 'R',   era: '白亜紀後期',   size: '約9m',   speed: 70, type: 'ornitho',   color: '#4f8f5f' },
+    { id: 'pachy',     name: 'パキケファロサウルス', rarity: 'R',   era: '白亜紀後期',   size: '約4.5m', speed: 68, type: 'ornitho',   color: '#9b6fb0' },
+    { id: 'iguano',    name: 'イグアノドン',         rarity: 'R',   era: '白亜紀前期',   size: '約10m',  speed: 66, type: 'ornitho',   color: '#5f7f9f' },
+    { id: 'proto',     name: 'プロトケラトプス',     rarity: 'R',   era: '白亜紀後期',   size: '約2m',   speed: 63, type: 'ceratops',  color: '#c08a5a' },
+    { id: 'galli',     name: 'ガリミムス',           rarity: 'N',   era: '白亜紀後期',   size: '約6m',   speed: 60, type: 'smallCarn', color: '#d18f4a' },
+    { id: 'compso',    name: 'コンプソグナトゥス',   rarity: 'N',   era: 'ジュラ紀後期', size: '約1m',   speed: 58, type: 'smallCarn', color: '#7fa34a' },
+    { id: 'fukui',     name: 'フクイサウルス',       rarity: 'N',   era: '白亜紀前期',   size: '約5m',   speed: 54, type: 'ornitho',   color: '#c0785a' },
+    { id: 'kentro',    name: 'ケントロサウルス',     rarity: 'N',   era: 'ジュラ紀後期', size: '約4.5m', speed: 53, type: 'stego',     color: '#a08a3a' },
+    { id: 'maia',      name: 'マイアサウラ',         rarity: 'N',   era: '白亜紀後期',   size: '約9m',   speed: 52, type: 'ornitho',   color: '#6f9a7a' },
+    { id: 'camara',    name: 'カマラサウルス',       rarity: 'N',   era: 'ジュラ紀後期', size: '約18m',  speed: 51, type: 'sauropod',  color: '#9a8f7a' },
+    { id: 'edmonto',   name: 'エドモントニア',       rarity: 'N',   era: '白亜紀後期',   size: '約6m',   speed: 50, type: 'ankylo',    color: '#6a6a5a' }
+  ];
+  var DINO_BY_ID = {};
+  DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
+
+  var RATES = [ { r: 'SSR', p: 3 }, { r: 'SR', p: 12 }, { r: 'R', p: 30 }, { r: 'N', p: 55 } ];
+  var MAX_BONUS = 5;
+  var PRIZES = [150, 80, 50, 30];
+  var START_COINS = 500;
+  var SAVE_KEY = 'dinoDash_save_v1';
+
+  // ===== セーブ =====
+  function defaultState() { return { coins: START_COINS, owned: {} }; }
+
+  function loadState() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { return defaultState(); }
+    if (!raw) return defaultState();
+    try {
+      var d = JSON.parse(raw);
+      var s = defaultState();
+      if (d && typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0) s.coins = Math.floor(d.coins);
+      if (d && d.owned && typeof d.owned === 'object') {
+        Object.keys(d.owned).forEach(function (id) {
+          var o = d.owned[id];
+          if (!DINO_BY_ID[id] || !o) return;
+          var c = Math.floor(Number(o.count));
+          var b = Math.floor(Number(o.bonus));
+          if (!(c >= 1)) return;
+          if (!(b >= 0)) b = 0;
+          if (b > MAX_BONUS) b = MAX_BONUS;
+          s.owned[id] = { count: c, bonus: b };
+        });
+      }
+      return s;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    var ok = true;
+    try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    document.getElementById('saveWarn').style.display = ok ? 'none' : 'block';
+  }
+
+  var state = loadState();
+
+  // ===== 恐竜イラスト（SVG） =====
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.max(0, Math.min(255, (n >> 16) + amt));
+    var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+    var b = Math.max(0, Math.min(255, (n & 255) + amt));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  // 右向き。viewBox 0 0 120 80、地面 y=76
+  function dinoSVG(dino, silhouette) {
+    var c = silhouette ? '#1a1a1a' : dino.color;
+    var dk = silhouette ? '#1a1a1a' : shade(dino.color, -45);
+    var lt = silhouette ? '#1a1a1a' : shade(dino.color, 45);
+    var parts = '';
+    var eyeAt = function (x, y) {
+      return silhouette ? '' : '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="#fff"/><circle cx="' + (x + 0.6) + '" cy="' + y + '" r="1.1" fill="#111"/>';
+    };
+    var st = ' stroke="' + dk + '" stroke-width="1.5" stroke-linejoin="round"';
+
+    switch (dino.type) {
+      case 'bigCarn':
+        parts =
+          // 尾
+          '<path d="M44 38 Q20 36 4 30 Q18 44 46 50 Z" fill="' + c + '"' + st + '/>' +
+          // 後ろ脚
+          '<path d="M50 50 L46 74 L56 74 L60 52 Z" fill="' + dk + '"/>' +
+          // 体
+          '<ellipse cx="60" cy="44" rx="20" ry="14" fill="' + c + '"' + st + '/>' +
+          '<ellipse cx="62" cy="50" rx="13" ry="6" fill="' + lt + '"/>' +
+          // 前脚（太もも）
+          '<path d="M62 50 L60 74 L72 74 L72 50 Z" fill="' + c + '"' + st + '/>' +
+          // 首と頭
+          '<path d="M72 36 Q80 26 86 24 L88 36 Q80 42 76 46 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M82 16 L108 20 Q112 26 108 30 L96 32 L108 34 Q104 40 92 40 L82 36 Z" fill="' + c + '"' + st + '/>' +
+          // 小さな腕
+          '<path d="M76 44 L84 50 L82 52 L74 48 Z" fill="' + dk + '"/>' +
+          eyeAt(92, 23);
+        if (dino.id === 'spino') {
+          parts = '<path d="M46 34 Q52 6 62 8 Q72 8 76 32 Z" fill="' + dk + '"' + st + '/>' + parts;
+        } else if (dino.id === 'dilo') {
+          parts += '<path d="M84 16 Q88 4 96 10 Q98 14 94 18 Z" fill="' + lt + '"' + st + '/>';
+        } else if (dino.id === 'carno') {
+          parts += '<path d="M88 17 L86 8 L92 15 Z" fill="' + dk + '"/>';
+        }
+        break;
+
+      case 'smallCarn':
+        parts =
+          '<path d="M46 40 Q22 34 2 26 Q20 42 48 46 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M52 46 L48 62 L54 74 L58 74 L54 62 L58 48 Z" fill="' + dk + '"/>' +
+          '<ellipse cx="58" cy="42" rx="14" ry="9" fill="' + c + '"' + st + '/>' +
+          '<path d="M60 46 L62 62 L58 74 L64 74 L68 62 L66 46 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M66 38 Q74 26 78 20 L84 24 Q78 34 72 44 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M76 16 L96 20 Q98 24 96 26 L78 28 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M70 42 L78 46 L80 50" stroke="' + dk + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+          eyeAt(84, 20);
+        if (dino.id === 'velo') {
+          parts += '<path d="M46 38 L40 32 M50 36 L46 28 M54 34 L52 26" stroke="' + lt + '" stroke-width="2" stroke-linecap="round"/>';
+        }
+        break;
+
+      case 'sauropod':
+        parts =
+          '<path d="M30 42 Q14 44 2 54 Q18 52 34 52 Z" fill="' + c + '"' + st + '/>' +
+          '<rect x="34" y="50" width="9" height="24" rx="3" fill="' + dk + '"/>' +
+          '<rect x="62" y="50" width="9" height="24" rx="3" fill="' + dk + '"/>' +
+          '<ellipse cx="52" cy="44" rx="24" ry="14" fill="' + c + '"' + st + '/>' +
+          '<ellipse cx="52" cy="50" rx="16" ry="5" fill="' + lt + '"/>' +
+          '<rect x="44" y="50" width="9" height="24" rx="3" fill="' + c + '"' + st + '/>' +
+          '<rect x="68" y="48" width="9" height="26" rx="3" fill="' + c + '"' + st + '/>' +
+          '<path d="M68 38 Q84 20 92 8 L100 12 Q90 28 78 48 Z" fill="' + c + '"' + st + '/>' +
+          '<ellipse cx="100" cy="9" rx="10" ry="5.5" fill="' + c + '"' + st + '/>' +
+          eyeAt(102, 7);
+        if (dino.id === 'brachio') {
+          parts += '<path d="M94 5 Q98 0 104 4" fill="none" stroke="' + dk + '" stroke-width="2"/>';
+        }
+        break;
+
+      case 'ceratops':
+        parts =
+          '<path d="M30 42 Q14 42 6 48 Q18 54 34 52 Z" fill="' + c + '"' + st + '/>' +
+          '<rect x="32" y="52" width="9" height="22" rx="3" fill="' + dk + '"/>' +
+          '<rect x="60" y="52" width="9" height="22" rx="3" fill="' + dk + '"/>' +
+          '<ellipse cx="50" cy="44" rx="24" ry="15" fill="' + c + '"' + st + '/>' +
+          '<rect x="40" y="52" width="10" height="22" rx="3" fill="' + c + '"' + st + '/>' +
+          '<rect x="66" y="52" width="10" height="22" rx="3" fill="' + c + '"' + st + '/>' +
+          // フリル
+          '<path d="M66 22 Q80 12 86 28 Q84 48 70 52 Z" fill="' + lt + '"' + st + '/>' +
+          // 頭
+          '<path d="M74 30 L100 36 L104 44 L96 50 L76 50 Z" fill="' + c + '"' + st + '/>' +
+          eyeAt(84, 36);
+        if (dino.id === 'tricera') {
+          parts += '<path d="M82 32 L100 18 L88 34 Z" fill="#f5f0dc"' + st + '/>' +
+                   '<path d="M98 38 L106 30 L102 40 Z" fill="#f5f0dc"' + st + '/>';
+        } else {
+          parts += '<path d="M96 36 L100 32 L100 38 Z" fill="' + dk + '"/>';
+        }
+        break;
+
+      case 'stego':
+        var plates = dino.id === 'kentro'
+          ? '<path d="M34 34 L36 20 L42 32 Z M46 30 L50 16 L54 30 Z M58 30 L62 18 L64 30 Z" fill="' + dk + '"' + st + '/>' +
+            '<path d="M24 40 L16 32 M20 44 L10 40 M30 38 L26 28" stroke="' + dk + '" stroke-width="3" stroke-linecap="round"/>'
+          : '<path d="M30 36 L32 22 L40 33 Z M40 32 L44 12 L52 30 Z M52 30 L58 12 L64 30 Z M64 32 L70 18 L74 34 Z" fill="' + lt + '"' + st + '/>' +
+            '<path d="M8 44 L2 36 M10 46 L4 46" stroke="' + dk + '" stroke-width="3" stroke-linecap="round"/>';
+        parts =
+          plates +
+          '<path d="M30 42 Q16 40 6 46 Q18 54 34 52 Z" fill="' + c + '"' + st + '/>' +
+          '<rect x="32" y="50" width="9" height="24" rx="3" fill="' + dk + '"/>' +
+          '<rect x="62" y="52" width="8" height="22" rx="3" fill="' + dk + '"/>' +
+          '<ellipse cx="52" cy="44" rx="24" ry="14" fill="' + c + '"' + st + '/>' +
+          '<rect x="40" y="50" width="10" height="24" rx="3" fill="' + c + '"' + st + '/>' +
+          '<rect x="68" y="52" width="8" height="22" rx="3" fill="' + c + '"' + st + '/>' +
+          '<path d="M72 42 Q84 46 90 50 L94 56 L86 58 L74 52 Z" fill="' + c + '"' + st + '/>' +
+          eyeAt(88, 52);
+        break;
+
+      case 'ankylo':
+        parts =
+          '<path d="M28 50 Q16 50 10 50 L10 54 Q18 56 30 56 Z" fill="' + c + '"' + st + '/>' +
+          (dino.id === 'ankylo' ? '<ellipse cx="8" cy="52" rx="7" ry="6" fill="' + dk + '"' + st + '/>' : '') +
+          '<rect x="32" y="56" width="9" height="18" rx="3" fill="' + dk + '"/>' +
+          '<rect x="66" y="56" width="9" height="18" rx="3" fill="' + dk + '"/>' +
+          '<path d="M26 56 Q28 32 52 30 Q78 32 82 56 Z" fill="' + c + '"' + st + '/>' +
+          '<circle cx="40" cy="42" r="3" fill="' + lt + '"/><circle cx="52" cy="38" r="3" fill="' + lt + '"/>' +
+          '<circle cx="64" cy="42" r="3" fill="' + lt + '"/><circle cx="46" cy="50" r="3" fill="' + lt + '"/>' +
+          '<circle cx="58" cy="50" r="3" fill="' + lt + '"/><circle cx="70" cy="50" r="3" fill="' + lt + '"/>' +
+          '<rect x="40" y="56" width="10" height="18" rx="3" fill="' + c + '"' + st + '/>' +
+          '<rect x="72" y="56" width="10" height="18" rx="3" fill="' + c + '"' + st + '/>' +
+          '<path d="M80 44 L96 46 L100 54 L94 58 L80 56 Z" fill="' + c + '"' + st + '/>' +
+          eyeAt(92, 49);
+        if (dino.id === 'edmonto') {
+          parts += '<path d="M76 42 L80 34 L82 44 Z M30 48 L22 44 L28 52 Z" fill="' + dk + '"/>';
+        }
+        break;
+
+      case 'ornitho':
+      default:
+        parts =
+          '<path d="M44 40 Q22 38 6 34 Q20 48 46 50 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M48 50 L44 74 L54 74 L56 52 Z" fill="' + dk + '"/>' +
+          '<ellipse cx="58" cy="44" rx="18" ry="13" fill="' + c + '"' + st + '/>' +
+          '<ellipse cx="60" cy="50" rx="11" ry="5" fill="' + lt + '"/>' +
+          '<path d="M60 50 L58 74 L70 74 L70 50 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M70 44 L78 56 L76 58 L68 48 Z" fill="' + dk + '"/>' +
+          '<path d="M70 36 Q78 26 82 22 L88 28 Q82 36 76 44 Z" fill="' + c + '"' + st + '/>' +
+          '<path d="M80 18 L98 22 L102 28 L96 30 L82 30 Z" fill="' + c + '"' + st + '/>' +
+          eyeAt(88, 22);
+        if (dino.id === 'parasau') {
+          parts += '<path d="M82 20 Q72 10 62 10 Q70 16 80 24 Z" fill="' + lt + '"' + st + '/>';
+        } else if (dino.id === 'pachy') {
+          parts += '<ellipse cx="86" cy="18" rx="8" ry="6" fill="' + lt + '"' + st + '/>' + eyeAt(90, 22);
+        } else if (dino.id === 'iguano') {
+          parts += '<path d="M76 52 L80 46 L78 54 Z" fill="#f5f0dc"/>';
+        }
+        break;
+    }
+    return '<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<ellipse cx="56" cy="76" rx="38" ry="3" fill="rgba(0,0,0,.15)"/>' + parts + '</svg>';
+  }
+
+  // ===== 共通 =====
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+  function totalSpeed(id) { var o = state.owned[id]; return DINO_BY_ID[id].speed + (o ? o.bonus : 0); }
+
+  var busy = false;     // ガチャ演出中
+  var racing = false;   // レース中
+
+  function renderCoins() {
+    $('coins').textContent = state.coins;
+    $('pull1').disabled = busy || racing || state.coins < 100;
+    $('pull5').disabled = busy || racing || state.coins < 500;
+  }
+
+  // ===== タブ =====
+  var currentPage = 'gacha';
+  function showPage(name) {
+    if (racing) return;
+    currentPage = name;
+    Array.prototype.forEach.call(document.querySelectorAll('.page'), function (p) {
+      p.classList.toggle('active', p.id === 'page-' + name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-page') === name);
+    });
+    if (name === 'dex') renderDex();
+    if (name === 'race') renderRaceSetup();
+    disarmReset();
+    window.scrollTo(0, 0);
+  }
+  function setTabsLocked(locked) {
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.disabled = locked; });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+    b.addEventListener('click', function () { showPage(b.getAttribute('data-page')); });
+  });
+
+  // ===== ガチャ =====
+  function rollRarity() {
+    var x = Math.random() * 100, acc = 0;
+    for (var i = 0; i < RATES.length; i++) {
+      acc += RATES[i].p;
+      if (x < acc) return RATES[i].r;
+    }
+    return 'N';
+  }
+  function rollDino(exclude) {
+    exclude = exclude || {};
+    for (var tries = 0; tries < 200; tries++) {
+      var r = rollRarity();
+      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id]; });
+      if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    }
+    var rest = DINOS.filter(function (d) { return !exclude[d.id]; });
+    return rest[Math.floor(Math.random() * rest.length)];
+  }
+
+  function doPull(n) {
+    var cost = n * 100;
+    if (busy || racing || state.coins < cost) return;
+    busy = true;
+    state.coins -= cost;
+    var results = [];
+    for (var i = 0; i < n; i++) {
+      var d = rollDino();
+      var o = state.owned[d.id];
+      var res = { dino: d, isNew: false, bonusUp: false, maxed: false };
+      if (!o) {
+        state.owned[d.id] = { count: 1, bonus: 0 };
+        res.isNew = true;
+      } else {
+        o.count += 1;
+        if (o.bonus < MAX_BONUS) { o.bonus += 1; res.bonusUp = true; } else { res.maxed = true; }
+      }
+      results.push(res);
+    }
+    saveState();
+    renderCoins();
+
+    $('results').innerHTML = '';
+    var egg = $('egg');
+    egg.classList.remove('pop');
+    void egg.getBoundingClientRect();
+    egg.classList.add('shake');
+    setTimeout(function () {
+      egg.classList.remove('shake');
+      egg.classList.add('pop');
+      setTimeout(function () {
+        showResults(results);
+        egg.classList.remove('pop');
+        busy = false;
+        renderCoins();
+      }, 300);
+    }, 1400);
+  }
+
+  function showResults(results) {
+    var box = $('results');
+    box.className = 'results' + (results.length === 1 ? ' single' : '');
+    box.innerHTML = results.map(function (r, i) {
+      var d = r.dino;
+      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！速さ+1' : 'かぶり（速さは最大）');
+      return '<div class="card b-' + d.rarity + '" style="animation-delay:' + (i * 0.12) + 's">' +
+        (r.isNew ? '<span class="new">NEW</span>' : '') +
+        dinoSVG(d, false) +
+        '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' +
+        '<div class="name">' + esc(d.name) + '</div>' +
+        '<div class="sub">速さ ' + totalSpeed(d.id) + '</div>' +
+        (extra ? '<div class="sub">' + extra + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  $('pull1').addEventListener('click', function () { doPull(1); });
+  $('pull5').addEventListener('click', function () { doPull(5); });
+
+  // ===== ずかん =====
+  function renderDex() {
+    var have = 0;
+    $('dex').innerHTML = DINOS.map(function (d) {
+      var o = state.owned[d.id];
+      if (o) have++;
+      return '<button class="dex-item' + (o ? '' : ' unknown') + '" data-id="' + d.id + '">' +
+        dinoSVG(d, !o) +
+        '<div class="name">' + (o ? esc(d.name) : '？？？') + '</div></button>';
+    }).join('');
+    $('dexCount').textContent = '集めた数 ' + have + ' / ' + DINOS.length;
+  }
+  $('dex').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.dex-item') : null;
+    if (!t) return;
+    var id = t.getAttribute('data-id');
+    if (!state.owned[id]) return;
+    openDetail(id);
+  });
+
+  function openDetail(id) {
+    var d = DINO_BY_ID[id], o = state.owned[id];
+    $('modal').innerHTML =
+      dinoSVG(d, false) +
+      '<h3>' + esc(d.name) + '</h3>' +
+      '<table>' +
+      '<tr><td>レア度</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
+      '<tr><td>時代</td><td>' + esc(d.era) + '</td></tr>' +
+      '<tr><td>大きさ</td><td>' + esc(d.size) + '</td></tr>' +
+      '<tr><td>速さ</td><td>' + (d.speed + o.bonus) + '（基本 ' + d.speed + ' ＋' + o.bonus + '）</td></tr>' +
+      '<tr><td>持っている数</td><td>' + o.count + '</td></tr>' +
+      '</table>' +
+      '<button class="bigbtn green" id="closeModal">とじる</button>';
+    $('modalBg').classList.add('show');
+    $('closeModal').addEventListener('click', closeModal);
+  }
+  function closeModal() { $('modalBg').classList.remove('show'); }
+  $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg')) closeModal(); });
+
+  // ===== やり直し（2回押し） =====
+  var resetTimer = null;
+  function disarmReset() {
+    var b = $('resetBtn');
+    b.classList.remove('armed');
+    b.textContent = '最初からやり直す';
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+  }
+  $('resetBtn').addEventListener('click', function () {
+    var b = $('resetBtn');
+    if (racing || busy) return;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = 'もう一度押すとリセットします';
+      resetTimer = setTimeout(disarmReset, 3000);
+      return;
+    }
+    disarmReset();
+    state = defaultState();
+    try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    saveState();
+    selectedId = null;
+    raceResult = null;
+    $('results').innerHTML = '';
+    renderCoins();
+    renderDex();
+    b.textContent = 'リセットしました';
+    resetTimer = setTimeout(disarmReset, 1500);
+  });
+
+  // ===== レース =====
+  var selectedId = null;
+  var raceResult = null;   // 直前のレース結果（表示用）
+  var TRACK_TIME_K = 1 / 855; // 速さ95・揺れ平均1.0でおよそ9秒
+
+  function renderRaceSetup() {
+    var body = $('raceBody');
+    var ids = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) { return d.id; });
+    if (!ids.length) {
+      body.innerHTML = '<div class="empty">ガチャで恐竜を手に入れよう！</div>' +
+        '<button class="bigbtn green" disabled>スタート</button>';
+      return;
+    }
+    if (selectedId && !state.owned[selectedId]) selectedId = null;
+    var html = '';
+    if (raceResult) html += resultHTML(raceResult);
+    html += '<p class="note">走らせる恐竜を1匹えらんでね（参加無料）</p>';
+    html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
+      var d = DINO_BY_ID[id];
+      return '<button class="pick' + (id === selectedId ? ' sel' : '') + '" data-id="' + id + '">' +
+        dinoSVG(d, false) +
+        '<span class="pname">' + esc(d.name) + '</span>' +
+        '<span class="pspd">速さ ' + totalSpeed(id) + '</span></button>';
+    }).join('') + '</div>';
+    html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
+    body.innerHTML = html;
+
+    $('pickList').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.pick') : null;
+      if (!t || racing) return;
+      selectedId = t.getAttribute('data-id');
+      Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (p) {
+        p.classList.toggle('sel', p.getAttribute('data-id') === selectedId);
+      });
+      $('startRace').disabled = !selectedId;
+    });
+    $('startRace').addEventListener('click', startRace);
+  }
+
+  function resultHTML(res) {
+    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + PRIZES[res.myRank - 1] + 'コイン</h3><ol>' +
+      res.order.map(function (r, i) {
+        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + PRIZES[i] + '</span></li>';
+      }).join('') + '</ol></div>';
+  }
+
+  function startRace() {
+    if (racing || !selectedId || !state.owned[selectedId]) return;
+    racing = true;
+    setTabsLocked(true);
+    renderCoins();
+    raceResult = null;
+
+    var exclude = {};
+    var cpus = [];
+    for (var i = 0; i < 3; i++) {
+      var d = rollDino(exclude);
+      exclude[d.id] = true;
+      cpus.push(d);
+    }
+    var me = DINO_BY_ID[selectedId];
+    var runners = [{ dino: me, speed: totalSpeed(me.id), me: true }].concat(
+      cpus.map(function (d) { return { dino: d, speed: d.speed, me: false }; })
+    );
+    // レーン順をシャッフル
+    for (var k = runners.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1));
+      var tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp;
+    }
+    runners.forEach(function (r) {
+      r.pos = 0; r.finishTime = null;
+      r.factor = 0.8 + Math.random() * 0.4;
+      r.nextChange = 0.4;
+    });
+
+    var body = $('raceBody');
+    body.innerHTML =
+      '<div class="track" id="track"><div class="finish"></div>' +
+      runners.map(function (r, i) {
+        return '<div class="lane' + (r.me ? ' me' : '') + '">' +
+          '<span class="label">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）</span>' +
+          '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false) + '</div></div>';
+      }).join('') + '</div>' +
+      '<p class="note" id="raceMsg">レース中…</p>';
+
+    var track = $('track');
+    var els = runners.map(function (r, i) { return $('runner' + i); });
+    var t = 0, last = null, finishedCount = 0;
+
+    function frame(now) {
+      if (last === null) last = now;
+      var dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      var prevT = t;
+      t += dt;
+      runners.forEach(function (r) {
+        if (r.finishTime !== null) return;
+        while (t >= r.nextChange) {
+          r.factor = 0.8 + Math.random() * 0.4;
+          r.nextChange += 0.4;
+        }
+        var v = r.speed * r.factor * TRACK_TIME_K;
+        var np = r.pos + v * dt;
+        if (np >= 1) {
+          r.finishTime = prevT + (1 - r.pos) / v;
+          r.pos = 1;
+          finishedCount++;
+        } else {
+          r.pos = np;
+        }
+      });
+      var width = track.clientWidth - 70 - 16;
+      runners.forEach(function (r, i) {
+        els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
+      });
+      if (finishedCount >= runners.length - 1) {
+        finishRace(runners);
+      } else {
+        requestAnimationFrame(frame);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function finishRace(runners) {
+    var order = runners.slice().sort(function (a, b) {
+      var fa = a.finishTime === null ? Infinity : a.finishTime;
+      var fb = b.finishTime === null ? Infinity : b.finishTime;
+      if (fa !== fb) return fa - fb;
+      return b.pos - a.pos;
+    });
+    var myRank = 1;
+    order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
+    state.coins += PRIZES[myRank - 1];
+    saveState();
+    raceResult = {
+      myRank: myRank,
+      order: order.map(function (r) { return { name: r.dino.name, me: r.me }; })
+    };
+    var msg = $('raceMsg');
+    if (msg) msg.textContent = 'ゴール！';
+    setTimeout(function () {
+      racing = false;
+      setTabsLocked(false);
+      renderCoins();
+      if (currentPage === 'race') renderRaceSetup();
+      window.scrollTo(0, 0);
+    }, 1200);
+  }
+
+  // ===== 起動 =====
+  renderCoins();
+  saveState();
+})();
+</script>
+</body>
+</html>
