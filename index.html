@@ -178,6 +178,45 @@
   .race-result li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; font-size: 15px; }
   .race-result li.me { background: #fff3c4; font-weight: bold; }
   .empty { text-align: center; padding: 30px 10px; background: #fff; border-radius: 12px; color: #555; }
+
+  /* コース */
+  .fg { position: relative; display: inline-block; }
+  .fg .r { position: absolute; left: 50%; top: -0.85em; transform: translateX(-50%); font-size: 0.5em; line-height: 1; white-space: nowrap; font-weight: normal; }
+  .course {
+    font-size: 20px; font-weight: bold; text-align: center; color: #fff;
+    border-radius: 12px; padding: 8px; margin-bottom: 6px; line-height: 1.6;
+  }
+  .c-grass { background: #5aa83a; }
+  .c-mountain { background: #8d6e52; }
+  .c-water { background: #3a8fc4; }
+  .t-grass { background: #8bc34a; }
+  .t-grass .lane { background: #a5d46a; }
+  .t-mountain { background: #a1887f; }
+  .t-mountain .lane { background: #c2a894; }
+  .t-water { background: #4fa3d1; }
+  .t-water .lane { background: #8fcbe8; }
+  .track .lane.me { background: #ffe082; }
+  .note { line-height: 1.7; }
+  .mark { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: bold; padding: 1px 6px; border-radius: 6px; }
+  .mark.good { background: #e8f6e0; color: #2e7d32; }
+  .mark.bad { background: #fde8e6; color: #c0392b; }
+
+  /* ダッシュ */
+  .dash-area { margin-bottom: 4px; }
+  .gauge-label { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+  .gauge-label span { color: #c0392b; }
+  .gauge { height: 16px; background: #ddd; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .gauge-fill { height: 100%; width: 100%; background: #4caf50; }
+  .gauge-fill.low { background: #e67e22; }
+  .dash-btn {
+    display: block; width: 100%; min-height: 76px; border: none; border-radius: 16px;
+    font-size: 26px; font-weight: bold; color: #fff; background: #e74c3c;
+    box-shadow: 0 5px 0 #a93226; touch-action: none;
+  }
+  .dash-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #a93226; }
+  .dash-btn:disabled { background: #bbb; box-shadow: 0 5px 0 #999; }
+  .runner.dashing::before { content: "💨"; position: absolute; left: -26px; bottom: 8px; font-size: 22px; }
+  .runner.tired::after { content: "💦"; position: absolute; right: -4px; top: -10px; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -500,7 +539,7 @@
       b.classList.toggle('active', b.getAttribute('data-page') === name);
     });
     if (name === 'dex') renderDex();
-    if (name === 'race') renderRaceSetup();
+    if (name === 'race') { pickCourse(); renderRaceSetup(); }
     disarmReset();
     window.scrollTo(0, 0);
   }
@@ -664,7 +703,51 @@
   var raceResult = null;   // 直前のレース結果（表示用）
   var TRACK_TIME_K = 1 / 855; // 速さ95・揺れ平均1.0でおよそ9秒
 
+  // コースと得意・苦手（ゲーム用の割り当て）
+  var COURSES = [
+    { id: 'grass',    ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water',    ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' }
+  ];
+  var AFFINITY = {
+    bigCarn:   { good: 'grass',    bad: 'mountain' },
+    smallCarn: { good: 'mountain', bad: 'water' },
+    sauropod:  { good: 'water',    bad: 'mountain' },
+    ceratops:  { good: 'grass',    bad: 'water' },
+    stego:     { good: 'mountain', bad: 'grass' },
+    ankylo:    { good: 'mountain', bad: 'water' },
+    ornitho:   { good: 'water',    bad: 'grass' }
+  };
+  var GOOD_MULT = 1.15, BAD_MULT = 0.9;
+  var course = null;
+
+  // ダッシュ
+  var DASH_MULT = 1.3, DASH_TIME = 1, DASH_COST = 25;
+  var STAMINA_MAX = 100, STAMINA_REGEN = 8;
+  var TIRED_MULT = 0.7, TIRED_TIME = 2;
+  var dashHandler = null;
+
+  function pickCourse() { course = COURSES[Math.floor(Math.random() * COURSES.length)]; }
+  function courseMult(dino) {
+    var a = AFFINITY[dino.type];
+    if (!a || !course) return 1;
+    if (a.good === course.id) return GOOD_MULT;
+    if (a.bad === course.id) return BAD_MULT;
+    return 1;
+  }
+  function markHTML(dino) {
+    var m = courseMult(dino);
+    if (m > 1) return '<span class="mark good">◎とくい</span>';
+    if (m < 1) return '<span class="mark bad">△にがて</span>';
+    return '';
+  }
+  function courseHTML() {
+    return '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+      '<p class="note">◎とくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>は はやく、△にがてな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>は おそくなるよ</p>';
+  }
+
   function renderRaceSetup() {
+    if (!course) pickCourse();
     var body = $('raceBody');
     var ids = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) { return d.id; });
     if (!ids.length) {
@@ -675,12 +758,13 @@
     if (selectedId && !state.owned[selectedId]) selectedId = null;
     var html = '';
     if (raceResult) html += resultHTML(raceResult);
+    html += courseHTML();
     html += '<p class="note">走らせる恐竜を1匹えらんでね（参加無料）</p>';
     html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
       var d = DINO_BY_ID[id];
       return '<button class="pick' + (id === selectedId ? ' sel' : '') + '" data-id="' + id + '">' +
         dinoSVG(d, false) +
-        '<span class="pname">' + esc(d.name) + '</span>' +
+        '<span class="pname">' + esc(d.name) + markHTML(d) + '</span>' +
         '<span class="pspd">速さ ' + totalSpeed(id) + '</span></button>';
     }).join('') + '</div>';
     html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
@@ -728,25 +812,65 @@
       var j = Math.floor(Math.random() * (k + 1));
       var tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp;
     }
+    var meRunner = null;
     runners.forEach(function (r) {
       r.pos = 0; r.finishTime = null;
       r.factor = 0.8 + Math.random() * 0.4;
       r.nextChange = 0.4;
+      r.cmult = courseMult(r.dino);
+      if (r.me) meRunner = r;
     });
+    // 自分の恐竜のダッシュ状態
+    var stamina = STAMINA_MAX, dashUntil = 0, tiredUntil = 0;
 
     var body = $('raceBody');
     body.innerHTML =
-      '<div class="track" id="track"><div class="finish"></div>' +
+      '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+      '<div class="track t-' + course.id + '" id="track"><div class="finish"></div>' +
       runners.map(function (r, i) {
+        var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
-          '<span class="label">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）</span>' +
+          '<span class="label">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）' + mk + '</span>' +
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false) + '</div></div>';
       }).join('') + '</div>' +
+      '<div class="dash-area">' +
+        '<div class="gauge-label">げんきゲージ <span id="tiredMsg"></span></div>' +
+        '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
+        '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
+      '</div>' +
       '<p class="note" id="raceMsg">レース中…</p>';
 
     var track = $('track');
     var els = runners.map(function (r, i) { return $('runner' + i); });
+    var meEl = els[runners.indexOf(meRunner)];
+    var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), tiredMsg = $('tiredMsg');
     var t = 0, last = null, finishedCount = 0;
+
+    dashHandler = function (e) {
+      if (e) e.preventDefault();
+      if (!racing || meRunner.finishTime !== null) return;
+      if (t < tiredUntil || stamina <= 0) return;
+      stamina = Math.max(0, stamina - DASH_COST);
+      if (stamina <= 0) {
+        dashUntil = 0;
+        tiredUntil = t + TIRED_TIME;
+      } else {
+        dashUntil = t + DASH_TIME;
+      }
+    };
+    dashBtn.addEventListener('pointerdown', dashHandler);
+
+    function updateDashUI() {
+      var tired = t < tiredUntil;
+      var dashing = t < dashUntil;
+      gaugeFill.style.width = (stamina / STAMINA_MAX * 100) + '%';
+      gaugeFill.classList.toggle('low', stamina < DASH_COST);
+      tiredMsg.textContent = tired ? 'へとへと…' : '';
+      var done = meRunner.finishTime !== null;
+      dashBtn.disabled = done || tired;
+      meEl.classList.toggle('dashing', dashing && !done);
+      meEl.classList.toggle('tired', tired && !done);
+    }
 
     function frame(now) {
       if (last === null) last = now;
@@ -754,13 +878,19 @@
       last = now;
       var prevT = t;
       t += dt;
+      stamina = Math.min(STAMINA_MAX, stamina + STAMINA_REGEN * dt);
       runners.forEach(function (r) {
         if (r.finishTime !== null) return;
         while (t >= r.nextChange) {
           r.factor = 0.8 + Math.random() * 0.4;
           r.nextChange += 0.4;
         }
-        var v = r.speed * r.factor * TRACK_TIME_K;
+        var m = 1;
+        if (r.me) {
+          if (prevT < tiredUntil) m = TIRED_MULT;
+          else if (prevT < dashUntil) m = DASH_MULT;
+        }
+        var v = r.speed * r.factor * r.cmult * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
@@ -774,12 +904,16 @@
       runners.forEach(function (r, i) {
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
       });
+      updateDashUI();
       if (finishedCount >= runners.length - 1) {
+        dashBtn.disabled = true;
+        meEl.classList.remove('dashing', 'tired');
         finishRace(runners);
       } else {
         requestAnimationFrame(frame);
       }
     }
+    updateDashUI();
     requestAnimationFrame(frame);
   }
 
