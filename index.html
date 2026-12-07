@@ -153,6 +153,12 @@
   .dex-item svg { width: 100%; height: auto; display: block; }
   .dex-item .name { font-size: 11px; font-weight: bold; line-height: 1.2; min-height: 26px; }
   .dex-item.unknown { background: #e8e4d8; }
+  .dex-item { position: relative; }
+  .fav-star { position: absolute; top: 0; right: 0; width: 40px; height: 40px; line-height: 40px; text-align: center; font-size: 28px; color: #b9b29a; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .fav-star.on { color: #f5a623; text-shadow: 0 0 3px #fff; }
+  .fav-btn { display: block; width: 100%; min-height: 56px; margin: 0 0 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #5a4a1d; font-size: 20px; font-weight: bold; }
+  .fav-btn.on { background: #fff4d6; border-color: #f5a623; color: #c97a10; }
+  .pick .pfav { flex: none; color: #f5a623; font-size: 26px; line-height: 1; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 12px 10px; margin-bottom: 12px; }
@@ -438,6 +444,10 @@
       <div class="dex-row" data-key="own">
         <div class="dex-row-label"><span class="fg">持<span class="r">も</span></span>っているか</div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="have"><span class="fg">持<span class="r">も</span></span>っている</button><button class="dex-fbtn" data-val="not">まだ</button>
+      </div>
+      <div class="dex-row" data-key="fav">
+        <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
+        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="fav">★ お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>りだけ</button>
       </div>
       <div class="dex-row" data-key="sort">
         <div class="dex-row-label"><span class="fg">並<span class="r">なら</span></span>び<span class="fg">替<span class="r">か</span></span>え</div>
@@ -2774,7 +2784,7 @@
 
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0 }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [] }; }
 
   function loadState() {
     var raw = null;
@@ -2828,6 +2838,13 @@
         if (d && typeof d.selectedId === 'string' && s.owned[d.selectedId]) first = d.selectedId;
         else DINOS.some(function (x) { if (s.owned[x.id]) { first = x.id; return true; } return false; });
         if (first) s.party.push(first);
+      }
+      // お気に入り：実在して入手済みのIDだけ、重複なし
+      s.favorites = [];
+      if (d && Array.isArray(d.favorites)) {
+        d.favorites.forEach(function (id) {
+          if (typeof id === 'string' && DINO_BY_ID[id] && s.owned[id] && s.favorites.indexOf(id) < 0) s.favorites.push(id);
+        });
       }
       if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
       // 受け取り済みの節目（記録がなければ空：すでに超えている節目は次のガチャ結果で受け取れる）
@@ -5439,11 +5456,11 @@
 
   // ===== ずかん =====
   // 図鑑の絞り込み条件（画面遷移でリセット、セーブしない）
-  var dexF = { q: '', rarity: 'all', own: 'all', sort: 'dex' };
+  var dexF = { q: '', rarity: 'all', own: 'all', fav: 'all', sort: 'dex' };
   function toKata(str) {
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
   }
-  function dexList(dinos, owned, f) {
+  function dexList(dinos, owned, f, favs) {
     var q = toKata(f.q.trim());
     var list = dinos.filter(function (d) {
       var o = !!owned[d.id];
@@ -5451,6 +5468,7 @@
       if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
       if (f.own === 'have' && !o) return false;
       if (f.own === 'not' && o) return false;
+      if (f.fav === 'fav' && !(o && favs && favs.indexOf(d.id) >= 0)) return false;
       if (q && !(o && toKata(d.name).indexOf(q) >= 0)) return false;   // 未入手は名前を出さないので検索対象外
       return true;
     });
@@ -5464,12 +5482,25 @@
     return list;
   }
   function resetDexFilter() {
-    dexF = { q: '', rarity: 'all', own: 'all', sort: 'dex' };
+    dexF = { q: '', rarity: 'all', own: 'all', fav: 'all', sort: 'dex' };
     $('dexSearch').value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#dexFilter .dex-row'), function (row) {
       var key = row.getAttribute('data-key');
       Array.prototype.forEach.call(row.querySelectorAll('.dex-fbtn'), function (b) { b.classList.toggle('on', b.getAttribute('data-val') === dexF[key]); });
     });
+  }
+  function isFav(id) { return state.favorites.indexOf(id) >= 0; }
+  function favStarHTML(id) {
+    var on = isFav(id);
+    return '<span class="fav-star' + (on ? ' on' : '') + '" role="button" aria-pressed="' + on + '" aria-label="お気に入り" data-fav="' + id + '">' + (on ? '★' : '☆') + '</span>';
+  }
+  // 入手済みの恐竜だけ登録・解除できる。変更があれば true
+  function toggleFav(id) {
+    if (!DINO_BY_ID[id] || !state.owned[id]) return false;
+    var at = state.favorites.indexOf(id);
+    if (at >= 0) state.favorites.splice(at, 1); else state.favorites.push(id);
+    saveState();
+    return true;
   }
   function renderDex() {
     var have = 0, total = 0;
@@ -5479,10 +5510,11 @@
       total++;
       if (o) have++;
     });
-    var list = dexList(DINOS, state.owned, dexF);
+    var list = dexList(DINOS, state.owned, dexF, state.favorites);
     var html = list.map(function (d) {
       var o = state.owned[d.id];
       return '<button class="dex-item' + (o ? '' : ' unknown') + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' +
+        (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !o) +
         '<div class="name">' + (o ? esc(d.name) : '？？？') + '</div></button>';
     }).join('');
@@ -5491,7 +5523,9 @@
     if (secretHidden && dexF.rarity === 'all' && dexF.own !== 'have' && !dexF.q.trim()) {
       html += '<div class="dex-item unknown secret-slot"><div class="secret-q">？</div><div class="name">？？？</div></div>';
     }
-    if (!list.length) {
+    if (!list.length && dexF.fav === 'fav' && !state.favorites.length) {
+      html = '<div class="dex-empty">お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'りは まだ いないよ。' + fg('恐竜', 'きょうりゅう') + 'の ☆ をおして ' + fg('登録', 'とうろく') + 'してね</div>' + html;
+    } else if (!list.length) {
       html = '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>' + html;
     }
     $('dex').innerHTML = html;
@@ -5508,6 +5542,8 @@
     renderDex();
   });
   $('dex').addEventListener('click', function (e) {
+    var star = e.target.closest ? e.target.closest('.fav-star') : null;
+    if (star) { if (toggleFav(star.getAttribute('data-fav'))) renderDex(); return; }
     var t = e.target.closest ? e.target.closest('.dex-item') : null;
     if (!t) return;
     var id = t.getAttribute('data-id');
@@ -5521,6 +5557,7 @@
     $('modal').innerHTML =
       dinoSVG(d, false) +
       '<h3>' + esc(d.name) + '</h3>' +
+      favBtnHTML(id) +
       '<table>' +
       '<tr><td>レア' + fg('度', 'ど') + '</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
       '<tr><td>' + fg('時代', 'じだい') + '</td><td>' + eraRuby(d.era) + '</td></tr>' +
@@ -5539,7 +5576,15 @@
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
+    $('favBtn').addEventListener('click', function () {
+      if (toggleFav(id)) { setFavBtn(this, id); renderDex(); }
+    });
   }
+  function favBtnHTML(id) {
+    var on = isFav(id);
+    return '<button class="fav-btn' + (on ? ' on' : '') + '" id="favBtn" aria-pressed="' + on + '">' + (on ? '★ お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'り' : '☆ お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'りにする') + '</button>';
+  }
+  function setFavBtn(btn, id) { btn.outerHTML = favBtnHTML(id); $('favBtn').addEventListener('click', function () { if (toggleFav(id)) { setFavBtn(this, id); renderDex(); } }); }
   function signed(n) { return (n >= 0 ? '＋' : '−') + Math.abs(n); }
   var FAM_RUBY = { grass: fg('草', 'くさ'), stone: fg('石', 'いし'), water: fg('水', 'みず'), ice: fg('氷', 'こおり'), fire: fg('火', 'ひ') };
   function famListHTML(list) { return list.map(function (f) { return FAM_RUBY[f]; }).join('・'); }
@@ -5959,6 +6004,7 @@
         '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' +
         dinoSVG(d, false) +
         '<span class="pname">' + esc(d.name) + markHTML(d) + '</span>' +
+        (isFav(id) ? '<span class="pfav" aria-label="お気に入り">★</span>' : '') +
         '<span class="pspd">レベル' + state.owned[id].lv + '<br>速さ ' + totalSpeed(id) + '</span></button>';
     }).join('') + '</div>';
     body.innerHTML = html;
