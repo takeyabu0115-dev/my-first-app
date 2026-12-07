@@ -570,7 +570,9 @@
     { id: 'brachytrachelopan', name: 'ブラキトラケロパン', rarity: 'N', era: 'ジュラ紀後期', size: '約10m', speed: 53, type: 'sauropod', color: '#8a9f9a' },
     { id: 'vulcanodon', name: 'ヴルカノドン', rarity: 'N', era: 'ジュラ紀前期', size: '約11m', speed: 52, type: 'sauropod', color: '#9f8a6f' },
     { id: 'spinophoro', name: 'スピノフォロサウルス', rarity: 'N', era: 'ジュラ紀中期', size: '約13m', speed: 51, type: 'sauropod', color: '#7a8a9f' },
-    { id: 'bellusaurus', name: 'ベルルサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約5m', speed: 58, type: 'sauropod', color: '#a0907a' }
+    { id: 'bellusaurus', name: 'ベルルサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約5m', speed: 58, type: 'sauropod', color: '#a0907a' },
+    // 超隠しキャラ（SEC）：ガチャ確率0.5%。ずかんでは入手するまで名前も姿も出さない
+    { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 95, type: 'dragon', color: '#d9a21b' }
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
@@ -737,7 +739,8 @@
     brachytrachelopan: [62, 56, 55],
     vulcanodon: [58, 62, 62],
     spinophoro: [44, 47, 53],
-    bellusaurus: [52, 48, 43]
+    bellusaurus: [52, 48, 43],
+    dragon: [90, 92, 90]   // SEC：URの帯の上限92を超える別格（意図的）
   };
   DINOS.forEach(function (d) {
     var s = STATS[d.id];
@@ -959,6 +962,38 @@
 
   // 恐竜ごとの絵（特徴を大げさに描く）
   var DRAW = {
+    // ===== 超隠し（SEC）=====
+    dragon: function (p) { // ドラゴン：大きな翼・2本の角・背のトゲ・しっぽの炎
+      var fl = p.sil ? '#1a1a1a' : '#ff5a1f', fl2 = p.sil ? '#1a1a1a' : '#ffd23f';
+      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
+      var s = '';
+      // 奥の翼
+      s += p.path('M56 38 L46 4 Q50 12 54 10 Q57 18 61 16 Q63 24 67 24 Q64 34 62 42 Z', p.dk, true);
+      s += p.leg2(60, 50, 5, p.dk, 'lgB', 6);
+      // しっぽ＋炎
+      s += p.path('M42 40 Q24 42 14 52 Q10 56 8 55 Q18 63 30 55 Q40 51 46 54 Z', p.c, true);
+      s += p.path('M9 55 Q1 48 4 38 Q8 45 10 43 Q10 36 16 31 Q16 42 14 50 Z', fl, true);
+      s += p.path('M10 52 Q6 46 9 41 Q11 46 13 47 Z', fl2);
+      // 体・背のトゲ・おなか
+      s += p.ell(52, 45, 20, 11, p.c, -6, true) + p.shadeBody(52, 45, 20, 11, -6);
+      s += p.spike('40,36 38,29', 1.8) + p.spike('47,34 46,26', 1.8) + p.spike('54,33 54,25', 1.8) + p.spike('61,34 63,27', 1.8);
+      if (!p.sil) s += p.path('M44 52 Q54 58 66 52 Q58 55 50 54 Z', '#f6dd8a', false, ' opacity="0.9"');
+      // 首と頭
+      s += p.path('M62 40 Q74 38 78 26 L90 30 Q86 44 68 54 Z', p.c, true);
+      s += p.ell(88, 26, 9, 6.5, p.c, -12, true);
+      s += p.path('M93 22 Q106 22 110 27 Q107 33 93 31 Z', p.c, true);
+      s += p.teeth('97,31 99,28.5 101.5,31 104,28.5');
+      s += p.path('M86 21 L78 8 L90 18 Z', p.ivory, true) + p.path('M91 20 L90 7 L96 19 Z', p.ivory, true);
+      s += p.path('M80 30 L74 36 L82 34 Z M84 33 L79 40 L87 36 Z', p.dk, false);
+      if (!p.sil) s += p.path('M109 25 Q116 22 118 18 Q116 25 112 28 Z', fl, false, ' opacity="0.95"');
+      s += p.eye(91, 24, 2.1);
+      // 手前の翼（広げて羽ばたく）
+      s += p.path('M52 40 L30 6 Q36 14 41 10 Q44 19 49 16 Q52 25 57 23 Q56 33 60 40 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M52 40 L30 6 M52 40 L41 10 M52 40 L49 16 M52 40 L57 23"' + bone + '/>';
+      // 手前の脚
+      s += p.leg2(48, 50, 7, p.c, 'lgA', 8);
+      return s;
+    },
     // ===== 大型肉食 =====
     tyranno: function (p) { // 特大の四角い頭・太い首・ごく小さい腕
       return p.leg2(56, 48, 6, p.dk, 'lgB', 7) +
@@ -2449,7 +2484,8 @@
     ceratops:  { good: 'stone', bad: 'water' },
     stego:     { good: 'stone', bad: 'fire' },
     ankylo:    { good: 'fire',  bad: 'ice' },
-    ornitho:   { good: 'water', bad: 'stone' }
+    ornitho:   { good: 'water', bad: 'stone' },
+    dragon:    { good: 'fire',  bad: 'ice' }
   };
   // レア度で広がる得意（SSR・URは good2 まで）
   var AFFINITY_EXTRA = {
@@ -2459,7 +2495,8 @@
     ceratops:  { good2: 'grass' },
     ankylo:    { good2: 'stone' },
     ornitho:   { good2: 'ice' },
-    stego:     { good2: 'ice' }
+    stego:     { good2: 'ice' },
+    dragon:    { good2: 'stone' }
   };
   var SR_BAD_MULT = 0.95, SR_HEAVY_BAD_MULT = 0.9; // SR以上：苦手をやわらげる
   // その恐竜のレア度を反映した得意・苦手の系統。SRは苦手が弱まり、SSRは さらに得意2つ、URは得意2つ＋苦手1つ（SRと同じ緩和）
@@ -2467,8 +2504,8 @@
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
     var goods = [a.good], bads = [a.bad];
-    if (r === 'SSR' || r === 'UR') goods.push(x.good2);
-    return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' };
+    if (r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(x.good2);
+    return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC' };
   }
   var GOOD_MULT = 1.15, BAD_MULT = 0.9;          // 軽い地形
   var HEAVY_GOOD_MULT = 1.25, HEAVY_BAD_MULT = 0.8; // 重い地形
@@ -2565,13 +2602,15 @@
     return i < 0 ? 0 : (i > SEG_N - 1 ? SEG_N - 1 : i);
   }
   // 地形の倍率（レア度の適応込み・パワーなし）
-  function terrainMult(dino, tid) {
+  // asLight=true のときは、重い地形でも軽い地形の倍率を使う（ドラゴンの飛行）
+  function terrainMult(dino, tid, asLight) {
     var t = TERRAINS[tid], a = affinityOf(dino);
     if (!t) return 1;
-    if (a.goods.indexOf(t.fam) >= 0) return t.heavy ? HEAVY_GOOD_MULT : GOOD_MULT;
+    var heavy = t.heavy && !asLight;
+    if (a.goods.indexOf(t.fam) >= 0) return heavy ? HEAVY_GOOD_MULT : GOOD_MULT;
     if (a.bads.indexOf(t.fam) >= 0) {
-      if (a.softBad) return t.heavy ? SR_HEAVY_BAD_MULT : SR_BAD_MULT;
-      return t.heavy ? HEAVY_BAD_MULT : BAD_MULT;
+      if (a.softBad) return heavy ? SR_HEAVY_BAD_MULT : SR_BAD_MULT;
+      return heavy ? HEAVY_BAD_MULT : BAD_MULT;
     }
     return 1;
   }
@@ -2585,6 +2624,8 @@
   }
   function terrainMultP(dino, tid, power) {
     var t = TERRAINS[tid];
+    // 固有能力：ドラゴンは飛べるので、重い地形でも軽い地形の倍率（パワー補正も重い地形専用なので付けない）。スタミナ消費は staDrain 側で据え置き
+    if (dino.type === 'dragon') return terrainMult(dino, tid, true);
     return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
   }
   // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ100で中立コースのゴール時に約38%残る
