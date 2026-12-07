@@ -434,7 +434,7 @@
   .gim-legend { font-size: 13px; line-height: 1.9; margin: -2px 0 6px; font-weight: bold; color: #444; }
   .gim-legend span.gl { display: inline-block; margin-right: 12px; }
   /* レース背景：ハードル＝柵、坂道＝ななめの地面 */
-  .track.g-hurdle::after, .track.g-slope::after { content: ""; position: absolute; left: 0; right: 0; top: 40px; bottom: 0; z-index: 1; pointer-events: none; }
+  .track.g-hurdle::after, .track.g-slope::after { content: ""; position: absolute; left: 0; right: 0; top: 74px; bottom: 0; z-index: 1; pointer-events: none; }
   .track.g-hurdle::after { background: repeating-linear-gradient(90deg, transparent 0 56px, #fff 56px 59px, transparent 59px 78px), repeating-linear-gradient(90deg, transparent 0 40px, rgba(139,90,43,.95) 40px 44px, transparent 44px 78px); background-size: 100% 100%; opacity: .75; }
   .track.g-slope::after { background: linear-gradient(to top right, rgba(110,70,30,.55) 0%, rgba(110,70,30,.35) 50%, transparent 50.5%); }
   .track.g-slope .scenery { transform: skewY(-4deg); transform-origin: left bottom; }
@@ -460,7 +460,14 @@
   .tour-quit { margin-top: 6px; min-height: 44px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 16px; padding: 4px 12px; }
   .track { padding-top: 0; }
   .scenery { display: block; width: 100%; height: 40px; }
-  .track .finish { top: 40px; }
+  .track .finish { top: 74px; }
+  /* コース遠景：空のグラデーション＋2枚のシルエットがゆっくり流れる（見た目だけ。レース計算には関与しない） */
+  .farview { position: relative; height: 34px; overflow: hidden; z-index: 0; }
+  .farview .fv-layer { position: absolute; left: 0; bottom: 0; height: 100%; width: 200%; display: flex; will-change: transform; }
+  .farview .fv-layer svg { display: block; width: 50%; height: 100%; flex: none; }
+  .farview .fv-far { animation: fvScroll 90s linear infinite; opacity: .85; }
+  .farview .fv-near { animation: fvScroll 36s linear infinite; }
+  @keyframes fvScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   .course-tag {
     position: absolute; left: 8px; top: 8px; z-index: 3; color: #fff; font-weight: bold;
     font-size: 15px; border-radius: 8px; padding: 6px 10px 2px; line-height: 1.5;
@@ -542,7 +549,7 @@
   .gflash.f-SEC { background: radial-gradient(circle, #fff 0%, rgba(255,64,200,.75) 45%, rgba(100,60,255,.6) 100%); animation-duration: 1.5s; }
   @keyframes flashAnim { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .runner.run1 svg, .runner.run2 svg, .confetti i, .podium .tw, .egg-area::before, .gflash { animation: none !important; }
+    .runner.run1 svg, .runner.run2 svg, .confetti i, .podium .tw, .egg-area::before, .gflash, .farview .fv-layer { animation: none !important; }
   }
 </style>
 </head>
@@ -3070,6 +3077,44 @@
     return out;
   }
 
+  // ===== 性格ワード（個体の個性。見た目と実況だけ。数値・レース結果には一切影響しない） =====
+  // start＝スタート時の一言、skill＝とくぎ使用時の一言（どちらも「○○は」に続く文）
+  var PERS = [
+    { n: 'げんき',       start: ['げんきいっぱい スタート！', 'とびはねながら スタート！'], skill: ['げんきに とくぎを だした！', 'にこにこ ぜんりょく！'] },
+    { n: 'のんびり',     start: ['のんびり スタート！', 'ゆっくり ふみだした'], skill: ['のんびり とくぎを だした', 'マイペースで ぜんりょく！'] },
+    { n: 'まけずぎらい', start: ['ぜったい かつぞと メラメラ！', 'ライバルを にらんで スタート！'], skill: ['まけるもんかと ぜんりょく！', 'くやしさを ばねに ぜんりょく！'] },
+    { n: 'くいしんぼう', start: ['おなかを ならして スタート！', 'ごはんを おもいながら スタート！'], skill: ['ごはんの ために ぜんりょく！', 'おなかが すいても がんばる！'] },
+    { n: 'おっちょこちょい', start: ['あわてて スタート！', 'つまずきそうに スタート！'], skill: ['あわてて とくぎを だした！', 'まちがえそうで ドキドキ ぜんりょく！'] },
+    { n: 'がんばりや',   start: ['きあいを いれて スタート！', 'こつこつ がんばるぞと スタート！'], skill: ['ひたむきに ぜんりょく！', 'がんばりやの ちからを みせた！'] },
+    { n: 'きまぐれ',     start: ['きまぐれに スタート！', 'そらを みながら スタート！'], skill: ['きまぐれに とくぎを だした！', 'ふいに ぜんりょく！'] },
+    { n: 'やさしい',     start: ['にこっと わらって スタート！', 'みんなに てを ふって スタート！'], skill: ['やさしく とくぎを だした', 'おもいやりの ぜんりょく！'] },
+    { n: 'わんぱく',     start: ['いたずらっぽく スタート！', 'どろんこで スタート！'], skill: ['わんぱくに とくぎを だした！', 'ニヤッと ぜんりょく！'] },
+    { n: 'しっかりもの', start: ['おちついて スタート！', 'しっかり じゅんびして スタート！'], skill: ['れいせいに とくぎを だした', 'かんぺきに ぜんりょく！'] },
+    { n: 'ねぼすけ',     start: ['ねむそうに スタート！', 'あくびを しながら スタート！'], skill: ['ねぼけながら とくぎを だした', 'めを こすりながら ぜんりょく！'] },
+    { n: 'ゆうかん',     start: ['ゆうかんに スタート！', 'むねを はって スタート！'], skill: ['ゆうきを だして ぜんりょく！', 'こわくない！と とくぎを だした！'] }
+  ];
+  var PERS_NAMES = PERS.map(function (x) { return x.n; });
+  function persDef(name) { var i = PERS_NAMES.indexOf(name); return i >= 0 ? PERS[i] : null; }
+  function pickPers() { return PERS_NAMES[Math.floor(Math.random() * PERS_NAMES.length)]; }
+  // 性格が無い個体（旧セーブ）：種IDと個体差から決定的に割り当てる（同じ個体はいつも同じ性格）
+  function persFromSeed(id, roll) {
+    var h = 2166136261, str = String(id) + '|' + (Array.isArray(roll) ? roll.join(',') : '');
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return PERS_NAMES[h % PERS_NAMES.length];
+  }
+  function persOf(id, o) { return o && persDef(o.pers) ? o.pers : persFromSeed(id, o && o.roll); }
+  // レース実況用の一言：乱数（Math.random）を使わない決定的な数列で、たまに（約半分）だけ出す。レース計算に影響しない
+  var persSayCnt = 0;
+  function persLine(id, o, kind) {
+    var def = persDef(persOf(id, o));
+    persSayCnt++;
+    var f = (persSayCnt * 0.6180339887) % 1;
+    if (!def || f >= 0.5) return '';
+    var list = def[kind];
+    return list[Math.min(list.length - 1, Math.floor(f * 4))];
+  }
+  // ===== /性格ワード =====
+
   // ===== デイリーボーナス用の日付（端末のローカル日付 YYYY-MM-DD） =====
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dateStr(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
@@ -3088,7 +3133,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3170,6 +3215,81 @@
     return MISSION_BONUS;
   }
   // ===== /デイリーミッション =====
+
+  // ===== ウィークリーミッション（月曜リセット。デイリーとは別のセーブ項目 weekly。キーは w で始まる） =====
+  var WEEKLY_POOL = [
+    { key: 'wrace10', goal: 10, html: function () { return 'レースに 10' + fg('回', 'かい') + fg('出', 'で') + 'る'; } },
+    { key: 'wwin3',   goal: 3,  html: function () { return 'レースで 1' + fg('位', 'い') + 'を 3' + fg('回', 'かい') + 'とる'; } },
+    { key: 'wgacha5', goal: 5,  html: function () { return 'ガチャを 5' + fg('回', 'かい') + fg('引', 'ひ') + 'く'; } },
+    { key: 'wlvup3',  goal: 3,  html: function () { return 'レベルアップを 3' + fg('回', 'かい') + 'する'; } },
+    { key: 'wcap1',   goal: 1,  html: function () { return fg('捕獲', 'ほかく') + 'レースで 1' + fg('回', 'かい') + 'つかまえる'; } },
+    { key: 'wtour1',  goal: 1,  html: function () { return 'たいかいで ' + fg('優勝', 'ゆうしょう') + 'する'; } },
+    { key: 'wdash20', goal: 20, html: function () { return 'ダッシュを 20' + fg('回', 'かい') + fg('使', 'つか') + 'う'; } },
+    { key: 'wrace5',  goal: 5,  html: function () { return 'レースに 5' + fg('回', 'かい') + fg('出', 'で') + 'る'; } }
+  ];
+  var WEEKLY_COIN = 500, WEEKLY_BONUS_COIN = 1000, WEEKLY_BONUS_SNACKS = 2;
+  function weeklyDef(key) {
+    for (var i = 0; i < WEEKLY_POOL.length; i++) if (WEEKLY_POOL[i].key === key) return WEEKLY_POOL[i];
+    return null;
+  }
+  // t（YYYY-MM-DD）を含む週の月曜の日付
+  function weekStartStr(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    return dateStr(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - ((dt.getDay() + 6) % 7)));
+  }
+  // その週の3つ：週番号で3つ組（C(8,3)=56通り）を選ぶ。11は56と互いに素なので、翌週は必ず別の組み合わせになる
+  function weeklyKeysFor(wk) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(wk);
+    var week = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 / 7);
+    var N = WEEKLY_POOL.length, total = N * (N - 1) * (N - 2) / 6;
+    var idx = (((week * 11) % total) + total) % total, n = 0, out = [];
+    for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) for (var c = b + 1; c < N; c++) {
+      if (n++ === idx) out = [WEEKLY_POOL[a].key, WEEKLY_POOL[b].key, WEEKLY_POOL[c].key];
+    }
+    return out;
+  }
+  function newWeekly(wk) {
+    return { week: wk, bonusClaimed: false, items: weeklyKeysFor(wk).map(function (k) { return { key: k, prog: 0, claimed: false }; }) };
+  }
+  function sanitizeWeekly(raw, wk) {
+    if (!raw || typeof raw !== 'object' || raw.week !== wk || !Array.isArray(raw.items) || raw.items.length !== 3) return newWeekly(wk);
+    var keys = weeklyKeysFor(wk), out = { week: wk, bonusClaimed: false, items: [] };
+    for (var i = 0; i < 3; i++) {
+      var it = raw.items[i], def = weeklyDef(keys[i]);
+      if (!it || typeof it !== 'object' || it.key !== keys[i]) return newWeekly(wk);
+      var p = Number(it.prog);
+      if (!Number.isInteger(p) || p < 0) return newWeekly(wk);
+      p = Math.min(p, def.goal);
+      out.items.push({ key: keys[i], prog: p, claimed: it.claimed === true && p >= def.goal });
+    }
+    out.bonusClaimed = raw.bonusClaimed === true && out.items.every(function (x) { return x.claimed; });
+    return out;
+  }
+  function ensureWeekly(st, t) {
+    var wk = weekStartStr(t);
+    if (!st.weekly || st.weekly.week !== wk) st.weekly = sanitizeWeekly(st.weekly, wk);
+    return st.weekly;
+  }
+  function weeklyAdd(st, key, n, t) {
+    ensureWeekly(st, t).items.forEach(function (it) {
+      if (it.key === key) it.prog = Math.min(weeklyDef(key).goal, it.prog + n);
+    });
+  }
+  function weeklyDone(it) { return it.prog >= weeklyDef(it.key).goal; }
+  function claimWeekly(st, i, t) {
+    var w = ensureWeekly(st, t), it = w.items[i];
+    if (!it || it.claimed || !weeklyDone(it)) return 0;
+    it.claimed = true; st.coins += WEEKLY_COIN;
+    return WEEKLY_COIN;
+  }
+  function claimWeeklyBonus(st, t) {
+    var w = ensureWeekly(st, t);
+    if (w.bonusClaimed || !w.items.every(weeklyDone)) return 0;
+    w.bonusClaimed = true; st.coins += WEEKLY_BONUS_COIN; addSnacks(st, WEEKLY_BONUS_SNACKS);
+    return WEEKLY_BONUS_COIN;
+  }
+  // ===== /ウィークリーミッション =====
 
   // 戦績：変な値は0に。1位は参加数を超えない
   var STAT_MAX = 999999;
@@ -3285,6 +3405,7 @@
           if (!(ex >= 0)) ex = 0;
           if (lv >= capL) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
           s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(rl) || newRoll(DINO_BY_ID[id].rarity) };
+          s.owned[id].pers = persDef(o.pers) ? o.pers : persFromSeed(id, s.owned[id].roll);   // 性格：無い・変な値は、種IDと個体差から決定的に割り当て
           if (o.shiny === true) s.owned[id].shiny = true;   // 色違い：true のときだけ。それ以外の値は通常扱い
         });
       }
@@ -3314,6 +3435,7 @@
       }
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.registered);
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
+      s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()));
       // おやつ：0以上の整数だけ。それ以外（無い・小数・負・文字）は0
       s.snacks = (d && typeof d.snacks === 'number' && Number.isInteger(d.snacks) && d.snacks >= 0 && d.snacks <= STAT_MAX) ? d.snacks : 0;
       // 階級・トロフィー・大会の途中経過：変な値は初期値
@@ -3549,6 +3671,9 @@
     var dm = ensureMissions(state, todayStr()), n = 0;
     dm.items.forEach(function (it) { if (missionDone(it) && !it.claimed) n++; });
     if (!dm.bonusClaimed && dm.items.every(missionDone)) n++;
+    var w = ensureWeekly(state, todayStr());
+    w.items.forEach(function (it) { if (weeklyDone(it) && !it.claimed) n++; });
+    if (!w.bonusClaimed && w.items.every(weeklyDone)) n++;
     return n;
   }
   function renderMissionBadge() {
@@ -3570,6 +3695,17 @@
     var all = dm.items.every(missionDone);
     h += '<div class="msn bonus' + (dm.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (all ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
       (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '</button>') + '</div>';
+    var w = ensureWeekly(state, todayStr());
+    h += '<h3 style="margin-top:16px">📅 ' + fg('今週', 'こんしゅう') + 'のミッション</h3><div class="note" style="margin:0">' + fg('月曜日', 'げつようび') + 'に あたらしく なるよ</div>';
+    w.items.forEach(function (it, i) {
+      var def = weeklyDef(it.key), done = weeklyDone(it);
+      h += '<div class="msn' + (it.claimed ? ' got' : '') + '"><span class="mt">' + (done ? '✅ ' : '⬜ ') + def.html() + '</span>' +
+        '<span class="mp">' + it.prog + ' / ' + def.goal + '</span>' +
+        (it.claimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-w="' + i + '"' + (done ? '' : ' disabled') + '>うけとる +' + WEEKLY_COIN + '</button>') + '</div>';
+    });
+    var wall = w.items.every(weeklyDone);
+    h += '<div class="msn bonus' + (w.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (wall ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
+      (w.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-w="bonus"' + (wall ? '' : ' disabled') + '>うけとる +' + WEEKLY_BONUS_COIN + '<br>🍪おやつ +' + WEEKLY_BONUS_SNACKS + '</button>') + '</div>';
     return h + '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
   }
 
@@ -6068,7 +6204,7 @@
     state.registered[d.id] = true;   // 入手した瞬間に図鑑へ登録（以後ずっと残る）
     var res = { dino: d, isNew: false, bonusUp: false, maxed: false, capUp: 0, pity: false, shiny: false, rescue: 0 };
     if (!o) {
-      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
+      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
       if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
     } else {
@@ -6092,6 +6228,7 @@
     state.coins -= cost;
     missionAdd(state, 'gacha1', n, todayStr());
     missionAdd(state, 'gacha5', n, todayStr());
+    weeklyAdd(state, 'wgacha5', n, todayStr());
     var results = [];
     for (var i = 0; i < n; i++) {
       var sure = state.gachaPity >= PITY_MAX;
@@ -6345,6 +6482,7 @@
       '<tr><td>パワー</td><td>' + st.power + '</td></tr>' +
       '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
       '<tr><td>とくぎ</td><td>' + skillDescHTML(d) + '</td></tr>' +
+      (gone ? '' : '<tr><td>せいかく</td><td>' + esc(persOf(id, o)) + '</td></tr>') +
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>';
@@ -6453,7 +6591,7 @@
     delete state.owned[id];
     state.registered[to] = true;
     if (!t) {
-      var n = { count: 1, bonus: 0, lv: Math.min(o.lv, MAX_LV), exp: o.lv > MAX_LV ? 0 : o.exp, roll: o.roll.slice() };   // 進化先は count 1＝上限Lv10。超えていたら上限へ丸める
+      var n = { count: 1, bonus: 0, lv: Math.min(o.lv, MAX_LV), exp: o.lv > MAX_LV ? 0 : o.exp, roll: o.roll.slice(), pers: persOf(id, o) };   // 進化先は count 1＝上限Lv10。超えていたら上限へ丸める
       if (o.shiny === true) n.shiny = true;
       state.owned[to] = n;
       if (pAt >= 0) state.party[pAt] = to;
@@ -6519,7 +6657,7 @@
     state.registered[d.id] = true;
     var res = { dino: d, from: [a, b], isNew: false, shiny: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0 };
     if (!o) {
-      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
+      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
       if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
     } else {
@@ -6682,6 +6820,7 @@
           '<span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id)) +
           '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ★</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + '</div>' +
+          '<div class="pl">せいかく：' + esc(persOf(id, o)) + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
           '<div class="pskill">とくぎ：' + skillDescHTML(d) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
@@ -6746,7 +6885,7 @@
     if (racing || busy || !o || o.lv >= lvCap(o) || state.snacks < 1) return null;
     state.snacks--;
     var ups = gainExp(o, SNACK_EXP);
-    if (ups > 0) missionAdd(state, 'lvup1', 1, todayStr());
+    if (ups > 0) { missionAdd(state, 'lvup1', 1, todayStr()); weeklyAdd(state, 'wlvup3', 1, todayStr()); }
     saveState();
     return { o: o, ups: ups };
   }
@@ -6755,7 +6894,7 @@
     if (racing || busy || !o || o.lv >= lvCap(o) || state.coins < TRAIN_COST) return null;
     state.coins -= TRAIN_COST;
     var ups = gainExp(o, TRAIN_EXP);
-    if (ups > 0) missionAdd(state, 'lvup1', 1, todayStr());
+    if (ups > 0) { missionAdd(state, 'lvup1', 1, todayStr()); weeklyAdd(state, 'wlvup3', 1, todayStr()); }
     saveState();
     renderCoins();
     return { o: o, ups: ups };
@@ -7232,6 +7371,46 @@
     return svg + '</svg>';
   }
 
+  // ===== コース遠景（CSS animation のSVGシルエット。画像ファイルなし。コースIDごとの見た目だけで、シミュレーションには触れない） =====
+  // 1枚のタイルは 360x34。左右にならべて 50% ずつ流すので、図形はタイルの内側におさめる（つなぎ目が切れない）
+  var FV_THEMES = {
+    grass:    { sky: ['#9fd8ff', '#e6f6ff'], far: { k: 'hill', c: '#a9d67f', at: [[50, 18], [150, 22], [250, 16], [320, 20]] },     near: { k: 'tree', c: '#4f8a3a', at: [[30, 12], [95, 10], [170, 13], [215, 9], [300, 12]] } },
+    mountain: { sky: ['#c9dff0', '#eef5fa'], far: { k: 'peak', c: '#a3afbb', at: [[60, 26], [170, 30], [290, 24]] },                 near: { k: 'peak', c: '#6e6a68', at: [[30, 16], [120, 20], [215, 15], [315, 19]] } },
+    water:    { sky: ['#a8e0ff', '#e3f6ff'], far: { k: 'hill', c: '#8cc59a', at: [[70, 16], [190, 20], [300, 14]] },                near: { k: 'reed', c: '#3f7a3a', at: [[30, 14], [90, 12], [160, 15], [230, 12], [310, 14]] } },
+    badland:  { sky: ['#f7d9a0', '#fff1d6'], far: { k: 'mesa', c: '#d9a46a', at: [[60, 22], [190, 26], [300, 20]] },                near: { k: 'mesa', c: '#a8602f', at: [[30, 14], [130, 16], [225, 13], [320, 15]] } },
+    volcano:  { sky: ['#40181a', '#a24a26'], far: { k: 'cone', c: '#2c1b1b', at: [[70, 28], [210, 32], [315, 24]] },                  near: { k: 'cone', c: '#170e0e', at: [[30, 14], [125, 18], [250, 16]], lava: true } },
+    river:    { sky: ['#a9e0f7', '#e6f6ff'], far: { k: 'hill', c: '#9acb86', at: [[60, 18], [180, 22], [300, 16]] },                near: { k: 'town', c: '#6a7b8c', at: [[40, 14], [110, 18], [190, 12], [270, 16], [330, 12]] } },
+    jungle:   { sky: ['#bfe8b0', '#eaf8dc'], far: { k: 'tree', c: '#4d9a4a', at: [[25, 16], [85, 18], [150, 15], [215, 18], [280, 16], [335, 15]] }, near: { k: 'tree', c: '#1f5f26', at: [[50, 22], [135, 24], [230, 21], [310, 23]] } },
+    snow:     { sky: ['#cfe3f2', '#f3f9fd'], far: { k: 'peak', c: '#f4fbff', at: [[70, 26], [180, 30], [290, 24]] },                 near: { k: 'pine', c: '#2f6b55', at: [[30, 14], [90, 18], [160, 14], [230, 18], [300, 15]] } },
+    sea:      { sky: ['#bfe9ff', '#eaf8ff'], far: { k: 'hill', c: '#6f9bb8', at: [[80, 14], [260, 12]] },                            near: { k: 'sail', c: '#ffffff', at: [[50, 18], [150, 14], [250, 18], [320, 12]] } }
+  };
+  function fvShape(k, x, h, c, lava) {
+    var B = 34, w = h * 0.9, o = '';
+    if (k === 'peak') o = '<path d="M' + (x - w) + ' ' + B + 'L' + x + ' ' + (B - h) + 'L' + (x + w) + ' ' + B + 'Z" fill="' + c + '"/>';
+    else if (k === 'hill') o = '<path d="M' + (x - h * 2) + ' ' + B + 'Q' + x + ' ' + (B - h * 2) + ' ' + (x + h * 2) + ' ' + B + 'Z" fill="' + c + '"/>';
+    else if (k === 'tree') o = '<rect x="' + (x - 1.5) + '" y="' + (B - h * 0.6) + '" width="3" height="' + (h * 0.6) + '" fill="' + c + '"/><circle cx="' + x + '" cy="' + (B - h * 0.75) + '" r="' + (h * 0.55) + '" fill="' + c + '"/>';
+    else if (k === 'pine') o = '<path d="M' + x + ' ' + (B - h) + 'L' + (x + h * 0.45) + ' ' + (B - h * 0.3) + 'L' + (x - h * 0.45) + ' ' + (B - h * 0.3) + 'Z M' + x + ' ' + (B - h * 0.6) + 'L' + (x + h * 0.6) + ' ' + B + 'L' + (x - h * 0.6) + ' ' + B + 'Z" fill="' + c + '"/>';
+    else if (k === 'mesa') o = '<path d="M' + (x - w) + ' ' + B + 'L' + (x - w * 0.7) + ' ' + (B - h) + 'L' + (x + w * 0.7) + ' ' + (B - h) + 'L' + (x + w) + ' ' + B + 'Z" fill="' + c + '"/>';
+    else if (k === 'cone') o = '<path d="M' + (x - w * 1.2) + ' ' + B + 'L' + (x - w * 0.25) + ' ' + (B - h) + 'L' + (x + w * 0.25) + ' ' + (B - h) + 'L' + (x + w * 1.2) + ' ' + B + 'Z" fill="' + c + '"/>' +
+      (lava ? '<path d="M' + (x - w * 0.25) + ' ' + (B - h) + 'L' + (x + w * 0.25) + ' ' + (B - h) + 'L' + x + ' ' + (B - h * 0.55) + 'Z" fill="#ff7a1a"/>' : '');
+    else if (k === 'reed') o = '<path d="M' + (x - 4) + ' ' + B + 'L' + (x - 3) + ' ' + (B - h) + 'M' + x + ' ' + B + 'L' + (x + 1) + ' ' + (B - h * 1.2) + 'M' + (x + 4) + ' ' + B + 'L' + (x + 4) + ' ' + (B - h * 0.9) + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round" fill="none"/>';
+    else if (k === 'town') o = '<rect x="' + (x - 8) + '" y="' + (B - h) + '" width="9" height="' + h + '" fill="' + c + '"/><rect x="' + (x + 1) + '" y="' + (B - h * 0.65) + '" width="8" height="' + (h * 0.65) + '" fill="' + c + '" opacity=".85"/><path d="M' + (x - 9) + ' ' + (B - h) + 'L' + (x - 3.5) + ' ' + (B - h - 5) + 'L' + (x + 2) + ' ' + (B - h) + 'Z" fill="' + c + '"/>';
+    else if (k === 'sail') o = '<path d="M' + x + ' ' + (B - h - 8) + 'L' + (x + 9) + ' ' + (B - 6) + 'L' + x + ' ' + (B - 6) + 'Z" fill="' + c + '"/><path d="M' + (x - 9) + ' ' + (B - 6) + 'L' + (x + 11) + ' ' + (B - 6) + 'L' + (x + 7) + ' ' + (B - 2) + 'L' + (x - 6) + ' ' + (B - 2) + 'Z" fill="#8d5a3a"/>';
+    return o;
+  }
+  function fvLayerSVG(L) {
+    var g = L.at.map(function (a) { return fvShape(L.k, a[0], a[1], L.c, L.lava); }).join('');
+    var base = (L.k === 'sail') ? '<rect y="30" width="360" height="4" fill="#3f8ed0"/>' : (L.k === 'hill' || L.k === 'tree' || L.k === 'town' || L.k === 'reed' || L.k === 'pine' ? '<rect y="32" width="360" height="2" fill="' + L.c + '"/>' : '');
+    var one = '<svg viewBox="0 0 360 34" preserveAspectRatio="none" aria-hidden="true">' + g + base + '</svg>';
+    return one + one;
+  }
+  function farViewHTML(courseId) {
+    var th = FV_THEMES[courseId] || FV_THEMES.grass;
+    return '<div class="farview" aria-hidden="true" style="background:linear-gradient(to bottom,' + th.sky[0] + ',' + th.sky[1] + ')">' +
+      '<div class="fv-layer fv-far">' + fvLayerSVG(th.far) + '</div><div class="fv-layer fv-near">' + fvLayerSVG(th.near) + '</div></div>';
+  }
+  // ===== /コース遠景 =====
+
   var tourMode = !!(state && state.tour);   // たいかいモードか（大会の途中なら最初からたいかい）
   var captureMode = false;   // ほかくモードか（セーブしない。起動時はいつも ふつう／たいかい）
   function curDiff() { return captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
@@ -7519,6 +7698,7 @@
     var res = null, newT = [], gotTb = [];
     if (ok) {
       res = grantDino(d);
+      weeklyAdd(state, 'wcap1', 1, todayStr());
       c.outcome = { ok: true, name: d.name };
       gotTb = claimTypeBadges();
       claimDexComplete();
@@ -7579,7 +7759,7 @@
         'よーい、スタート！ ' + c.courseRuby + 'コースの ' + c.diffRuby + 'レースだ！',
         c.courseRuby + 'で ' + fg('勝負', 'しょうぶ') + '！ ' + c.diffRuby + 'の レース、スタート！',
         'いっせいに とびだした！ ' + c.courseRuby + 'を ' + fg('駆', 'か') + 'けぬけろ！'
-      ], pick);
+      ], pick) + (c.pers ? ' ' + n + 'は ' + esc(c.pers) : '');
     }
     if (kind === 'segment') {
       var head = cmPick([
@@ -7603,7 +7783,7 @@
       ], pick);
     }
     if (kind === 'skill') {
-      return n + 'の とくぎ！ ' + esc(c.skill) + '！';
+      return n + 'の とくぎ！ ' + esc(c.skill) + '！' + (c.pers ? ' ' + n + 'は ' + esc(c.pers) : '');
     }
     if (kind === 'swap') {
       return cmPick([
@@ -7739,7 +7919,7 @@
     body.innerHTML =
       '<div class="commentary" id="commentary" aria-live="off"></div>' +
       segMapHTML(course, false, 'segMap') +
-      '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
+      '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track">' + farViewHTML(course.id) + '<div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -7799,6 +7979,7 @@
       dashMulCur = plus ? DASH_MULT * SK_DASH_PLUS_K : DASH_MULT;
       dashUntil = t + (plus ? DASH_TIME * SK_DASH_PLUS_K : DASH_TIME);
       missionAdd(state, 'dash5', 1, todayStr());
+      weeklyAdd(state, 'wdash20', 1, todayStr());
       snd.dash();
       say('dash', { name: meRunner.dino.name }, true);
       dashBtn.classList.remove('pop');
@@ -7823,7 +8004,7 @@
     var swapLocked = null;
     // とくぎボタン：走っているメンバーだけ押せる。使ったら二度と押せない
     var skillArea = $('skillArea'), skillKey = null;
-    function say2(name, label) { say('skill', { name: name, skill: label }, true); }
+    function say2(name, label, pers) { say('skill', { name: name, skill: label, pers: pers }, true); }
     function useMySkill(i) {
       var m = team[i];
       var sk = skillOf(m.dino);
@@ -7831,7 +8012,7 @@
       m.skillUsed = true;
       skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); } });
       snd.dash();
-      say2(m.dino.name, SKILL_KINDS[sk.kind].label);
+      say2(m.dino.name, SKILL_KINDS[sk.kind].label, persLine(m.dino.id, state.owned[m.dino.id], 'skill'));
       return true;
     }
     function updateSkillUI() {
@@ -8041,7 +8222,7 @@
     renderSwapBtns();
     updateDashUI();
     updateSeg();
-    say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby }, true);
+    say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start') }, true);
     requestAnimationFrame(frame);
   }
 
@@ -8075,7 +8256,11 @@
     missionAdd(state, 'race3', 1, mt);
     if (myRank === 1) missionAdd(state, 'win1', 1, mt);
     if (grows.some(function (g) { return g.ups > 0; })) missionAdd(state, 'lvup1', 1, mt);   // レベルアップが起きたレースは1回
+    weeklyAdd(state, 'wrace10', 1, mt); weeklyAdd(state, 'wrace5', 1, mt);
+    if (myRank === 1) weeklyAdd(state, 'wwin3', 1, mt);
+    if (grows.some(function (g) { return g.ups > 0; })) weeklyAdd(state, 'wlvup3', 1, mt);
     var tr = tourMode ? tourAdvance(state, myRank) : null;
+    if (tr && tr.won) weeklyAdd(state, 'wtour1', 1, mt);
     var newTitles = claimTitles(state);
     saveState();
     var capCands = captureMode ? captureCandidates(order, myFinished) : [];
@@ -8147,8 +8332,9 @@
   $('modal').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.msn-btn') : null;
     if (!b || b.disabled) return;
-    var k = b.getAttribute('data-m'), t = todayStr();
-    var got = k === 'bonus' ? claimMissionBonus(state, t) : claimMission(state, Number(k), t);
+    var k = b.getAttribute('data-m'), wkk = b.getAttribute('data-w'), t = todayStr();
+    var got = wkk !== null ? (wkk === 'bonus' ? claimWeeklyBonus(state, t) : claimWeekly(state, Number(wkk), t))
+      : (k === 'bonus' ? claimMissionBonus(state, t) : claimMission(state, Number(k), t));
     if (!got) return;
     saveState();
     renderCoins();
