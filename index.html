@@ -266,6 +266,18 @@
   .race-result ol { margin: 0; padding-left: 0; list-style: none; }
   .race-result li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; font-size: 15px; }
   .race-result li.me { background: #fff3c4; font-weight: bold; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin: 0 0 12px; }
+  .podium .pcol { flex: 1; max-width: 120px; text-align: center; min-width: 0; }
+  .podium .pcol svg { width: 100%; height: auto; display: block; }
+  .podium .pname { font-size: 12px; line-height: 1.2; min-height: 2.4em; overflow-wrap: anywhere; }
+  .podium .pstep { border-radius: 8px 8px 0 0; color: #fff; font-weight: bold; font-size: 15px; padding: 4px 0; background: #b8bec9; border: 3px solid transparent; }
+  .podium .p1 .pstep { height: 64px; background: #e0a800; }
+  .podium .p2 .pstep { height: 46px; background: #9aa3b2; }
+  .podium .p3 .pstep { height: 32px; background: #c27c4a; }
+  .podium .pcol.me .pstep { border-color: #e53935; box-shadow: 0 0 8px 2px #ffd54f; }
+  .podium .pcol.me .pname { font-weight: bold; color: #c62828; }
+  .podium .pcol.me svg { filter: drop-shadow(0 0 6px #ffd54f); }
+  .podium .pcrown { font-size: 22px; line-height: 1; }
   .grow { margin-top: 10px; text-align: center; font-size: 16px; font-weight: bold; line-height: 2.2; }
   .grow .lvup { color: #e65100; font-size: 18px; animation: cardIn .4s ease-out both; }
   .grow .next { font-size: 14px; font-weight: normal; color: #555; }
@@ -6228,8 +6240,29 @@
     if (n) n.innerHTML = full ? '<b>' + fg('3匹', 'さんびき') + 'までだよ。はずしてから えらんでね</b>' : state.party.length + ' / ' + PARTY_MAX + ' ' + fg('匹', 'ひき') + 'えらんでる';
   }
 
+  // PODIUM-START
+  // 表彰台：上位3体を [2位, 1位, 3位] の並びで描く。order は走者（dino, shiny, me）を順位順に並べた配列
+  function podiumPick(order) {
+    return [1, 0, 2].filter(function (i) { return order[i]; }).map(function (i) {
+      var r = order[i];
+      return { rank: i + 1, dino: r.dino, shiny: r.shiny === true, me: !!r.me };
+    });
+  }
+  function podiumHTML(order) {
+    var labels = ['1い', '2い', '3い'];
+    return '<div class="podium" aria-label="ひょうしょうだい">' + podiumPick(order).map(function (p) {
+      return '<div class="pcol p' + p.rank + (p.me ? ' me' : '') + '">' +
+        '<div class="pcrown">' + (p.rank === 1 ? '👑🥇' : (p.rank === 2 ? '🥈' : '🥉')) + '</div>' +
+        dinoSVG(p.dino, false, false, p.shiny) +
+        '<div class="pname">' + esc(p.dino.name) + (p.shiny ? shinyMark() : '') + (p.me ? '<br>（あなた）' : '') + '</div>' +
+        '<div class="pstep">' + labels[p.rank - 1] + '</div></div>';
+    }).join('') + '</div>';
+  }
+  // PODIUM-END
+
   function resultHTML(res) {
-    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + res.prizes[res.myRank - 1] + 'コイン</h3><ol>' +
+    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + res.prizes[res.myRank - 1] + 'コイン</h3>' +
+      (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
       }).join('') + '</ol>' +
@@ -6668,7 +6701,8 @@
     saveState();
     raceResult = {
       myRank: myRank, prizes: prizes, grows: grows,
-      order: order.map(function (r) { return { name: r.dino.name, me: r.me }; })
+      order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
+      podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
     };
     var msg = $('raceMsg');
     if (msg) msg.textContent = 'ゴール！';
