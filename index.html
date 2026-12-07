@@ -5810,6 +5810,7 @@
       dinoSVG(d, false, false, isShiny(id)) +
       '<h3>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + '</h3>' + shinyLabel(id) +
       favBtnHTML(id) +
+      '<div id="partyBox">' + partyBtnHTML(id) + '</div>' +
       '<table>' +
       '<tr><td>レア' + fg('度', 'ど') + '</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
       '<tr><td>' + fg('時代', 'じだい') + '</td><td>' + eraRuby(d.era) + '</td></tr>' +
@@ -5831,6 +5832,35 @@
     $('closeModal').addEventListener('click', closeModal);
     $('favBtn').addEventListener('click', function () {
       if (toggleFav(id)) { setFavBtn(this, id); renderDex(); }
+    });
+    bindPartyBtn(id);
+  }
+  // パーティー編成（図鑑の詳細から）。保存は state.party → saveState() の既存経路
+  function partyBtnHTML(id) {
+    var inP = state.party.indexOf(id) >= 0, n = state.party.length, msg = '', dis = false, label;
+    if (inP) {
+      label = 'パーティーから はずす';
+      if (n <= 1) { dis = true; msg = 'さいごの 1ぴきは はずせないよ'; }
+    } else {
+      label = 'パーティーに いれる';
+      if (n >= PARTY_MAX) { dis = true; msg = 'パーティーが いっぱいだよ'; }
+    }
+    return '<button class="fav-btn' + (inP ? ' on' : '') + '" id="partyBtn"' + (dis ? ' disabled' : '') + '>' + label + '</button>' +
+      '<p class="note" id="partyMsg" role="status">' + msg + '</p>';
+  }
+  function togglePartyMember(id) {
+    if (!state.owned[id]) return false;
+    var at = state.party.indexOf(id);
+    if (at >= 0) { if (state.party.length <= 1) return false; state.party.splice(at, 1); }
+    else { if (state.party.length >= PARTY_MAX) return false; state.party.push(id); }
+    saveState();
+    return true;
+  }
+  function bindPartyBtn(id) {
+    $('partyBtn').addEventListener('click', function () {
+      togglePartyMember(id);
+      $('partyBox').innerHTML = partyBtnHTML(id);
+      bindPartyBtn(id);
     });
   }
   function favBtnHTML(id) {
