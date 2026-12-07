@@ -2886,6 +2886,7 @@
 
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
   var MAX_BONUS = 100;
+  var MAXED_DUP_COINS = { N: 30, R: 50, SR: 100, SSR: 200, UR: 500, SEC: 1000 };   // 上限が最大の種へのかぶり救済（count 12 から）
   var DUP_BONUS = 20;
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // 所持数の節目（ボーナス＝節目×10コイン）
   var MILESTONE_COIN = 10;
@@ -5953,7 +5954,7 @@
   function dupLineHTML(r) {
     if (r.bonusUp) return 'かぶり！全ステータス+' + r.bonusUp;
     if (r.capUp) return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'が レベル' + r.capUp + 'に あがった！';
-    return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'は もう さいだいだ！';
+    return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'は もう さいだいだ！' + (r.rescue ? ' かわりに ' + r.rescue + 'コイン もらったよ' : '');
   }
 
   var busy = false;     // ガチャ演出中
@@ -6026,7 +6027,7 @@
   function grantDino(d) {
     var o = state.owned[d.id];
     state.registered[d.id] = true;   // 入手した瞬間に図鑑へ登録（以後ずっと残る）
-    var res = { dino: d, isNew: false, bonusUp: false, maxed: false, capUp: 0, pity: false, shiny: false };
+    var res = { dino: d, isNew: false, bonusUp: false, maxed: false, capUp: 0, pity: false, shiny: false, rescue: 0 };
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
       res.isNew = true;
@@ -6038,6 +6039,7 @@
       else {   // 6回目以降のかぶり：救済コインは出ず、レベル上限が +1（最大 +5）
         res.maxed = true;
         if (lvCap(o) > lvCapOfCount(o.count - 1)) res.capUp = lvCap(o);
+        else { res.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += res.rescue; }   // 上限が最大のあとのかぶりは救済コイン
       }
     }
     return res;
@@ -6358,13 +6360,14 @@
   function canEvolve(id) { var o = state.owned[id]; return !!(o && o.lv >= EVOLVE_LV && evolveTarget(id)); }
   // かぶり入手の共通処理（5回目まではボーナス加算、6回目以降はレベル上限アップ）
   function applyDup(o, d) {
-    var r = { bonusUp: 0, maxed: false, capUp: 0 };
+    var r = { bonusUp: 0, maxed: false, capUp: 0, rescue: 0 };
     o.count += 1;
     var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
     if (add > 0) { o.bonus += add; r.bonusUp = add; }
     else {   // 6回目以降のかぶり：救済コインは出ず、レベル上限が +1（最大 +5）
       r.maxed = true;
       if (lvCap(o) > lvCapOfCount(o.count - 1)) r.capUp = lvCap(o);
+      else { r.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += r.rescue; }
     }
     return r;
   }
@@ -6385,7 +6388,7 @@
     if (racing || busy) return null;
     var to = evolveTarget(id), o = state.owned[id];
     if (!to || !o || o.lv < EVOLVE_LV) return null;
-    var res = { from: id, to: to, merged: false, bonusUp: 0, maxed: false, capUp: 0 };
+    var res = { from: id, to: to, merged: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0 };
     var pAt = state.party.indexOf(id), fAt = state.favorites.indexOf(id), t = state.owned[to];
     delete state.owned[id];
     state.registered[to] = true;
@@ -6398,7 +6401,7 @@
     } else {
       res.merged = true;
       var dup = applyDup(t, DINO_BY_ID[to]);
-      res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp;
+      res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp; res.rescue = dup.rescue;
       if (pAt >= 0) state.party.splice(pAt, 1);
       if (fAt >= 0) state.favorites.splice(fAt, 1);
       if (!state.party.length) state.party.push(to);
@@ -6454,14 +6457,14 @@
     state.favorites = state.favorites.filter(function (id) { return id !== a && id !== b; });
     var d = pickFuseResult(a, b, type), o = state.owned[d.id];
     state.registered[d.id] = true;
-    var res = { dino: d, from: [a, b], isNew: false, shiny: false, bonusUp: 0, maxed: false, capUp: 0 };
+    var res = { dino: d, from: [a, b], isNew: false, shiny: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0 };
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
       res.isNew = true;
       if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
     } else {
       var dup = applyDup(o, d);
-      res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp;
+      res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp; res.rescue = dup.rescue;
     }
     if (!state.party.length) state.party.push(d.id);
     var g = afterAcquire();
@@ -6683,6 +6686,7 @@
     if (racing || busy || !o || o.lv >= lvCap(o) || state.snacks < 1) return null;
     state.snacks--;
     var ups = gainExp(o, SNACK_EXP);
+    if (ups > 0) missionAdd(state, 'lvup1', 1, todayStr());
     saveState();
     return { o: o, ups: ups };
   }
@@ -6691,6 +6695,7 @@
     if (racing || busy || !o || o.lv >= lvCap(o) || state.coins < TRAIN_COST) return null;
     state.coins -= TRAIN_COST;
     var ups = gainExp(o, TRAIN_EXP);
+    if (ups > 0) missionAdd(state, 'lvup1', 1, todayStr());
     saveState();
     renderCoins();
     return { o: o, ups: ups };
