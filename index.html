@@ -6718,7 +6718,7 @@
     var list = dinos.filter(function (d) {
       var o = !!owned[d.id], r = !!(reg[d.id] || owned[d.id]);
       if (d.rarity === 'SEC' && !r) return false;            // 未登録シークレットは対象外（？？？枠で扱う）
-      if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
+      if (f.rarity !== 'all' && d.rarity !== f.rarity && !(f.rarity === 'UR' && d.rarity === 'SEC')) return false;   // UR＝UR以上（登録済みSECも含む）
       if (f.own === 'have' && !o) return false;
       var stg = dexStage(d, owned, reg, seen);
       if (f.own === 'reg' && stg !== 'reg') return false;
