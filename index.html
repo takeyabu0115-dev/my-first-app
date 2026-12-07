@@ -294,6 +294,15 @@
   .seg.cur { border-color: #ffd54f; box-shadow: 0 0 0 2px #e67e22; }
   .seg.cur .here { display: block; }
   .seg .r { top: -0.95em; }
+  .seg .gm { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+  .segmap.mini .seg .gm { font-size: 11px; }
+  .gim-legend { font-size: 13px; line-height: 1.9; margin: -2px 0 6px; font-weight: bold; color: #444; }
+  .gim-legend span.gl { display: inline-block; margin-right: 12px; }
+  /* レース背景：ハードル＝柵、坂道＝ななめの地面 */
+  .track.g-hurdle::after, .track.g-slope::after { content: ""; position: absolute; left: 0; right: 0; top: 40px; bottom: 0; z-index: 1; pointer-events: none; }
+  .track.g-hurdle::after { background: repeating-linear-gradient(90deg, transparent 0 56px, #fff 56px 59px, transparent 59px 78px), repeating-linear-gradient(90deg, transparent 0 40px, rgba(139,90,43,.95) 40px 44px, transparent 44px 78px); background-size: 100% 100%; opacity: .75; }
+  .track.g-slope::after { background: linear-gradient(to top right, rgba(110,70,30,.55) 0%, rgba(110,70,30,.35) 50%, transparent 50.5%); }
+  .track.g-slope .scenery { transform: skewY(-4deg); transform-origin: left bottom; }
   .diff-row { display: flex; gap: 8px; margin-bottom: 8px; }
   .diff-btn { flex: 1; min-height: 52px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
@@ -3711,17 +3720,36 @@
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
-    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
-    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi', 'shibafu', 'iwaba'], family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
-    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa', 'ike', 'shibafu'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
-    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike', 'kusamura', 'sunachi'], family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
-    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato', 'yougan', 'yakeato'], family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
-    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
-    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
-    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], gim: { 1: 'hurdle', 3: 'hurdle' }, family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi', 'shibafu', 'iwaba'], gim: { 2: 'slope', 5: 'slope' }, family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa', 'ike', 'shibafu'], gim: { 2: 'hurdle' }, family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
+    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike', 'kusamura', 'sunachi'], gim: { 1: 'hurdle', 5: 'slope' }, family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
+    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato', 'yougan', 'yakeato'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
+    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], gim: { 2: 'hurdle', 5: 'hurdle' }, family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
+    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], gim: { 1: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
+    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
+    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
+  // 特殊地形（仕掛け）：コースの gim = { 区間番号: 種類 }
+  var HURDLE_GOOD = ['smallCarn', 'ornitho', 'pterosaur', 'dragon'];
+  var HURDLE_BAD = ['sauropod', 'ankylo', 'stego', 'marine'];
+  var HURDLE_MULT_MID = 0.93, HURDLE_MULT_BAD = 0.86;
+  function hurdleMult(dino) {
+    if (HURDLE_GOOD.indexOf(dino.type) >= 0) return 1;
+    if (HURDLE_BAD.indexOf(dino.type) >= 0) return HURDLE_MULT_BAD;
+    return HURDLE_MULT_MID;
+  }
+  function slopeMult(power) {
+    var p = power < 0 ? 0 : (power > 999 ? 999 : power);
+    return Math.round((0.87 + 0.13 * (p / 999)) * 1000) / 1000;
+  }
+  function gimOf(c, si) { return (c.gim && c.gim[si]) || null; }
+  function gimMult(kind, dino, power) {
+    if (kind === 'hurdle') return hurdleMult(dino);
+    if (kind === 'slope') return slopeMult(power);
+    return 1;
+  }
   var TERRAINS = {
     shibafu:  { fam: 'grass', heavy: false, scene: 'grass',    ruby: '<span class="fg">芝生<span class="r">しばふ</span></span>' },
     kusamura: { fam: 'grass', heavy: true,  scene: 'jungle',   ruby: '<span class="fg">草<span class="r">くさ</span></span>むら' },
@@ -3907,13 +3935,21 @@
     var g = guts < 0 ? 0 : (guts > 1000 ? 1000 : guts);
     return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1000) * x;
   }
-  function trackClass(tid) {
-    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '');
+  function trackClass(tid, gk) {
+    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '') + (gk ? ' g-' + gk : '');
   }
   function segMapHTML(c, mini, id) {
     return '<div class="segmap' + (mini ? ' mini' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + c.segs.map(function (f, i) {
-      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">★</span>' : '') + '</div>';
-    }).join('') + '</div>';
+      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">★</span>' : '') + gimMarkHTML(gimOf(c, i)) + '</div>';
+    }).join('') + '</div>' + gimLegendHTML(c);
+  }
+  function gimMarkHTML(k) { return k === 'hurdle' ? '<span class="gm" title="ハードル">🚧</span>' : (k === 'slope' ? '<span class="gm" title="さかみち">⛰️</span>' : ''); }
+  function gimLegendHTML(c) {
+    var has = { hurdle: false, slope: false };
+    Object.keys(c.gim || {}).forEach(function (i) { has[c.gim[i]] = true; });
+    return (has.hurdle || has.slope) ? '<div class="gim-legend">' +
+      (has.hurdle ? '<span class="gl">🚧 ハードル</span>' : '') +
+      (has.slope ? '<span class="gl">⛰️ ' + fg('坂道', 'さかみち') + '</span>' : '') + '</div>' : '';
   }
   // 選択画面用：4区間のうち得意・苦手の区間数
   function markHTML(dino) {
@@ -3941,7 +3977,7 @@
   function courseHTML() {
     return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true) +
-      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ</p>';
+      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
   }
 
   function renderRaceSetup() {
@@ -4070,7 +4106,7 @@
     var body = $('raceBody');
     body.innerHTML =
       segMapHTML(course, false, 'segMap') +
-      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
+      '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -4206,7 +4242,8 @@
         }
         r.seg = segIndex(r.pos);
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power);
-        var v = r.speed * r.factor * r.cmult * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
+        var gm = gimMult(gimOf(course, r.seg), r.dino, r.st.power);   // 仕掛け：いま走っている恐竜のタイプ・パワーで決まる
+        var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
         r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, m > 1));
@@ -4226,7 +4263,7 @@
         curSeg = si;
         var fam = course.segs[si];
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
-        trackEl.className = trackClass(fam);
+        trackEl.className = trackClass(fam, gimOf(course, si));
         sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
@@ -4235,11 +4272,28 @@
         if (mk) mk.textContent = m > 1 ? ' ◎' : (m < 1 ? ' △' : '');
       });
     }
+    // ハードル区間に入った瞬間に1回ジャンプ（svgのWeb Animationsで、既存の走行アニメやrunnerのtranslateXと独立）
+    var JUMP_H = { good: 22, mid: 14, bad: 8 };
+    function jumpOnce(r, el) {
+      var sv = el.querySelector('svg');
+      if (!sv || !sv.animate) return;
+      var kind = hurdleMult(r.dino) >= 1 ? 'good' : (hurdleMult(r.dino) >= 0.93 ? 'mid' : 'bad');
+      var h = JUMP_H[kind];
+      try {
+        sv.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + h + 'px)', offset: 0.5 }, { transform: 'translateY(0)' }],
+          { duration: 550, easing: 'ease-out' });
+      } catch (e) {}
+    }
     function render() {
       updateSeg();
       var width = track.clientWidth - 70 - 16;
       runners.forEach(function (r, i) {
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
+        var rs = segIndex(r.pos);
+        if (rs !== r.jumpSeg) {
+          r.jumpSeg = rs;
+          if (r.finishTime === null && gimOf(course, rs) === 'hurdle') jumpOnce(r, els[i]);
+        }
         if (r.finishTime !== null && !r.stopped) {
           r.stopped = true;
           var sv = els[i].querySelector('svg');
