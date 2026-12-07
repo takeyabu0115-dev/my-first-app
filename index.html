@@ -351,7 +351,19 @@
   .skill-btn { flex: 1; display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 6px 4px; min-height: 56px; background: #fff3c4; border: 3px solid #f5a623; border-radius: 12px; font-size: 12px; color: #2b2b2b; }
   .skill-btn .sn { font-weight: bold; font-size: 13px; }
   .skill-btn .si { font-weight: bold; color: #bf360c; }
-  .skill-btn:disabled { opacity: .55; border-color: #bbb; background: #f1f1f1; }
+  .skill-btn:disabled { opacity: 1; border-color: #bbb; background: #eee; color: #888; }
+  .skill-btn:disabled .si { color: #777; }
+  .skill-btn.ready { background: #fff176; border-color: #ff6f00; box-shadow: 0 0 0 2px #fff, 0 0 10px 2px rgba(255,160,0,.8); animation: skReady 0.9s ease-in-out infinite; }
+  .skill-btn.ready .si { color: #d84315; font-size: 14px; }
+  @keyframes skReady { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .skill-info { font-size: 12px; line-height: 1.5; margin: 0 0 4px; padding: 2px 6px; border-radius: 8px; background: #fff8e1; color: #5d4037; text-align: center; }
+  .skill-info b { color: #bf360c; }
+  .swap-terr { font-size: 12px; line-height: 1.6; margin: 0 0 3px; text-align: center; font-weight: bold; color: #444; }
+  .swap-btn .sterr { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
+  .tb { display: inline-block; font-size: 10px; line-height: 1.4; font-weight: bold; padding: 0 4px; border-radius: 6px; white-space: nowrap; }
+  .tb.good { background: #c8e6c9; color: #1b5e20; }
+  .tb.even { background: #eceff1; color: #546e7a; }
+  .tb.bad { background: #ffcdd2; color: #b71c1c; }
   .swap-btn:disabled { opacity: .5; border-color: #bbb; }
   .swap-btn .sn { font-weight: bold; text-align: center; }
   .swap-btn .sbar { display: block; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
@@ -465,11 +477,11 @@
   .track.g-hurdle::after { background: repeating-linear-gradient(90deg, transparent 0 56px, #fff 56px 59px, transparent 59px 78px), repeating-linear-gradient(90deg, transparent 0 40px, rgba(139,90,43,.95) 40px 44px, transparent 44px 78px); background-size: 100% 100%; opacity: .75; }
   .track.g-slope::after { background: linear-gradient(to top right, rgba(110,70,30,.55) 0%, rgba(110,70,30,.35) 50%, transparent 50.5%); }
   .track.g-slope .scenery { transform: skewY(-4deg); transform-origin: left bottom; }
-  .diff-row { display: flex; gap: 8px; margin-bottom: 8px; }
-  .diff-btn { flex: 1; min-height: 52px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
+  .diff-row { display: flex; gap: 6px; margin-bottom: 4px; }
+  .diff-btn { flex: 1; min-height: 36px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px; font-weight: bold; color: #444; padding: 6px 2px 2px; line-height: 1.4; }
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
   .diff-btn:disabled { opacity: .6; }
-  .mode-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .mode-row { display: flex; gap: 6px; margin-bottom: 4px; }
   .cap-box { background: #eaf7e4; border: 3px solid #6fbf4a; border-radius: 12px; padding: 8px; margin-bottom: 10px; text-align: center; }
   .cap-h { font-weight: bold; font-size: 18px; }
   .cap-res { font-weight: bold; font-size: 17px; padding: 6px; }
@@ -479,11 +491,12 @@
   .cap-btn .pname { display: block; font-weight: bold; }
   .cap-rate { display: block; font-size: 13px; color: #2e7d32; font-weight: bold; }
   .cap-new { position: absolute; top: 2px; right: 2px; background: #e53935; color: #fff; border-radius: 6px; font-size: 11px; padding: 0 4px; font-weight: bold; }
-  .mode-btn { flex: 1; min-height: 48px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 15px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
+  .mode-btn { flex: 1; min-height: 36px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 13px; font-weight: bold; color: #444; padding: 2px 2px; line-height: 1.4; white-space: nowrap; }
+  #raceBody > .diff-note { font-size: 11px; line-height: 1.6; margin: 0 0 2px; }
   .mode-btn.sel { border-color: #8e44ad; background: #f3e5f5; color: #6c3483; }
-  .rank-card { background: #fff; border: 3px solid #8e44ad; border-radius: 14px; padding: 10px; margin-bottom: 10px; text-align: center; }
-  .rank-big { font-size: 30px; font-weight: bold; line-height: 1.6; }
-  .rank-sub { font-size: 16px; line-height: 1.8; }
+  .rank-card { background: #fff; border: 3px solid #8e44ad; border-radius: 14px; padding: 6px 10px; margin-bottom: 6px; text-align: center; }
+  .rank-big { font-size: 24px; font-weight: bold; line-height: 1.4; }
+  .rank-sub { font-size: 14px; line-height: 1.7; }
   .tour-quit { margin-top: 6px; min-height: 44px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 16px; padding: 4px 12px; }
   .track { padding-top: 0; }
   .scenery { display: block; width: 100%; height: 40px; }
@@ -533,6 +546,8 @@
   .runner.dashing::after { content: "💨"; position: absolute; left: -30px; bottom: 30px; font-size: 18px; }
   @keyframes zoom { from { opacity: .9; transform: translateX(6px) scaleX(.7); } to { opacity: .3; transform: translateX(-6px) scaleX(1.1); } }
   .ff-btn { background: #3949ab; box-shadow: 0 5px 0 #1a237e; }
+  .skip-btn { background: #00897b; box-shadow: 0 5px 0 #004d40; margin-top: 8px; }
+  body.race-live .skip-btn { box-shadow: 0 3px 0 #004d40; margin-top: 4px; }
   .ff-btn:active:not(:disabled) { box-shadow: 0 1px 0 #1a237e; }
   .spd-row { display: flex; justify-content: flex-end; margin: 6px 0 0; }
   .spd-btn { font: inherit; font-size: 14px; font-weight: bold; color: #fff; background: #3949ab; border: 0; border-radius: 16px; padding: 6px 14px; min-height: 36px; cursor: pointer; box-shadow: 0 3px 0 #1a237e; }
@@ -548,10 +563,10 @@
   body.race-live #page-race > h2 { display: none; }
   body.race-live #raceBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   body.race-live #raceBody > * { flex: none; }
-  body.race-live .rank-live { position: static; font-size: 22px; line-height: 1.2; padding: 1px 0; margin: 0 0 3px; border-width: 2px; border-radius: 10px; }
-  body.race-live .commentary { height: 46px; min-height: 0; margin: 0 0 3px; padding: 0 8px; font-size: 14px; line-height: 1.5; }
-  body.race-live .segmap { margin-bottom: 3px; }
-  body.race-live .segmap .seg { font-size: 12px; line-height: 1.3; padding: 8px 1px 1px; border-width: 2px; border-radius: 6px; }
+  body.race-live .rank-live { position: static; font-size: 18px; line-height: 1.15; padding: 0; margin: 0 0 2px; border-width: 2px; border-radius: 8px; }
+  body.race-live .commentary { height: 36px; min-height: 0; margin: 0 0 2px; padding: 0 8px; font-size: 13px; line-height: 1.35; }
+  body.race-live .segmap { margin-bottom: 2px; gap: 2px; }
+  body.race-live .segmap .seg { font-size: 11px; line-height: 1.2; padding: 7px 1px 0; border-width: 2px; border-radius: 5px; }
   body.race-live .segmap .seg .gm { font-size: 10px; }
   body.race-live #raceBody > .track { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-bottom: 3px; padding-bottom: 2px; }
   body.race-live .track .farview { height: 18px; flex: none; }
@@ -572,14 +587,17 @@
   body.race-live .dash-area > .gauge:nth-child(4) { grid-column: 2; grid-row: 2; }
   body.race-live .gauge-label { font-size: 12px; margin: 0 0 1px !important; line-height: 1.6; }
   body.race-live .gauge { height: 10px; margin-bottom: 4px; }
-  body.race-live .dash-btn { min-height: 52px; font-size: 22px; box-shadow: 0 3px 0 #a93226; margin-bottom: 4px; }
+  body.race-live .dash-btn { min-height: 44px; font-size: 20px; box-shadow: 0 3px 0 #a93226; margin-bottom: 4px; }
   body.race-live .ff-btn { box-shadow: 0 3px 0 #1a237e; }
   body.race-live .dash-area > .gauge-label.lbl-skill, body.race-live .dash-area > .gauge-label.lbl-swap { display: none; }
   body.race-live .skill-area, body.race-live .swap-area { margin-bottom: 4px; gap: 6px; }
-  body.race-live .skill-btn { min-height: 44px; padding: 2px 4px; gap: 0; }
+  body.race-live .skill-btn { min-height: 36px; padding: 2px 4px; gap: 0; }
+  body.race-live .skill-btn .sk { display: none; }
   body.race-live .skill-btn .sn { font-size: 12px; }
   body.race-live .skill-btn { font-size: 11px; }
-  body.race-live .swap-btn { padding: 2px 6px; min-height: 44px; }
+  body.race-live .skill-info { font-size: 11px; line-height: 1.35; margin: 0 0 3px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.race-live .swap-terr { font-size: 11px; line-height: 1.4; margin: 0 0 2px; }
+  body.race-live .swap-btn { padding: 2px 6px; min-height: 40px; gap: 1px; }
   body.race-live .swap-btn .spct { font-size: 10px; line-height: 1.1; }
   body.race-live #raceMsg { display: none; }
   .dash-btn.pop { animation: btnpop .25s ease-out; }
@@ -7688,7 +7706,7 @@
            (b ? '<span class="mark bad">△にがて×' + b + '</span>' : '');
   }
   function diffHTML() {
-    return '<div class="note">むずかしさ</div><div class="diff-row" id="diffRow">' + DIFF_ORDER.map(function (k) {
+    return '<div class="note diff-note">むずかしさ</div><div class="diff-row" id="diffRow">' + DIFF_ORDER.map(function (k) {
       return '<button class="diff-btn' + (state.difficulty === k ? ' sel' : '') + '" data-diff="' + k + '">' + DIFFS[k].ruby + '</button>';
     }).join('') + '</div>';
   }
@@ -8220,9 +8238,10 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
-        '<div class="gauge-label lbl-skill">とくぎ（1レースに 1かい）</div><div class="skill-area" id="skillArea"></div>' +
-        (team.length > 1 ? '<div class="gauge-label lbl-swap">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-area" id="swapArea"></div>' : '') +
+        '<div class="gauge-label lbl-skill">とくぎ（1レースに 1かい）</div><div class="skill-info" id="skillInfo"></div><div class="skill-area" id="skillArea"></div>' +
+        (team.length > 1 ? '<div class="gauge-label lbl-swap">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-terr" id="swapTerr"></div><div class="swap-area" id="swapArea"></div>' : '') +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
+        '<button class="dash-btn skip-btn" id="skipBtn" style="display:none">⏭ けっかへ とぶ</button>' +
       '</div>' +
       '<p class="note" id="raceMsg">レース中…</p>';
 
@@ -8239,8 +8258,9 @@
       cmLastT = t;
       setCommentary(commentaryText(kind, c, cmDisplayPick), kind === 'lead' && c.me);
     }
+    function memberAff(m, tid) { var x = terrainMultP(m.dino, tid, m.st.power); return x > 1 ? 'good' : (x < 1 ? 'bad' : 'even'); }
     function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
-    var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
+    var ffBtn = $('ffBtn'), skipBtn = $('skipBtn'), fastForward = false, skipped = false, FF_MULT = 16;
     var counting = true;   // スタート前のカウントダウン中（実時間）。この間はシミュレーションも操作も止める
     // 手動のはやさ（×1→×2→×4）。時間の進みだけに効かせる：刻み幅 SIM_DT は固定のまま、進める回数を増やす。保存しない
     var spdBtn = $('spdBtn'), spdRow = $('spdRow'), spdMult = 1, SIM_DT = 1 / 60, simAcc = 0;
@@ -8254,6 +8274,18 @@
       fastForward = true;
       ffBtn.disabled = true;
       ffBtn.textContent = '▶▶ はやおくり中…';
+      skipBtn.style.display = 'block';
+    });
+    // 「けっかへ とぶ」：残りを同じ固定刻みで一気に計算して結果へ（表示を待たないだけで、計算は同じ）
+    skipBtn.addEventListener('click', function () {
+      if (!racing || counting || !fastForward || skipped) return;
+      skipped = true;
+      skipBtn.disabled = true;
+      var guard = 0;
+      try {
+        while (finishedCount < runners.length - 1 && guard++ < 60 * 600) step(SIM_DT);
+        render();
+      } catch (err) { raceAbort(err); }
     });
 
     dashHandler = function (e) {
@@ -8277,12 +8309,17 @@
 
     // 控えメンバーのボタン（いま走っている以外）。スタミナの残りは交代したときの値のまま
     var swapArea = $('swapArea');
+    var TB_TXT = { good: '◎とくい', even: '○ふつう', bad: '△にがて' };
+    function tbHTML(lbl, aff) { return '<span class="tb ' + aff + '">' + lbl + TB_TXT[aff] + '</span>'; }
     function renderSwapBtns() {
       if (!swapArea) return;
+      var si = segIndex(meRunner.pos), nowT = course.segs[si], nxtT = si + 1 < SEG_N ? course.segs[si + 1] : null;
+      $('swapTerr').innerHTML = 'いま：' + TERRAINS[nowT].ruby + '　→　つぎ：' + (nxtT ? TERRAINS[nxtT].ruby : 'ゴール');
       swapArea.innerHTML = team.map(function (m, i) {
         if (i === cur) return '';
         var pct = Math.round(Math.max(0, m.sta / m.st.stamina) * 100);
         return '<button class="swap-btn" data-i="' + i + '"><span class="sn">' + esc(m.dino.name) + '</span>' +
+          '<span class="sterr">' + tbHTML('いま', memberAff(m, nowT)) + (nxtT ? tbHTML('つぎ', memberAff(m, nxtT)) : '') + '</span>' +
           '<span class="sbar"><span class="sfill' + (pct <= 25 ? ' empty' : (pct <= 50 ? ' mid' : '')) + '" style="width:' + pct + '%"></span></span>' +
           '<span class="spct">' + pct + '%</span></button>';
       }).join('');
@@ -8302,18 +8339,26 @@
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, persLine(m.dino.id, state.owned[m.dino.id], 'skill'));
       return true;
     }
+    // とくぎボタンの状態：y=つかえる／u=つかった／h=ひかえ／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし
+    function skillState(m, i, done) {
+      var sk = skillOf(m.dino);
+      if (m.skillUsed) return 'u';
+      if (i !== cur) return 'h';
+      if (done) return 'd';
+      if (!sk) return 'n';
+      return skillCanUse(sk.kind, meRunner.pos, false) ? 'y' : 'w';
+    }
+    var SK_INFO = { y: 'つかえる！', u: 'もう つかった', h: '走っている子だけ', w: 'もうすこし まってね', d: 'ゴールした', n: 'とくぎ なし' };
     function updateSkillUI() {
       var done = meRunner.finishTime !== null;
-      var key = team.map(function (m, i) {
-        var sk = skillOf(m.dino);
-        return (m.skillUsed ? 'u' : (i === cur && !done && sk && skillCanUse(sk.kind, meRunner.pos, false) ? 'y' : 'n')) + (i === cur ? 'c' : '');
-      }).join(',');
+      var key = team.map(function (m, i) { return skillState(m, i, done); }).join(',') + '|' + cur;
       if (key === skillKey) return;
       skillKey = key;
+      var cm = team[cur], csk = skillOf(cm.dino);
+      $('skillInfo').innerHTML = csk ? '<b>' + esc(csk.name) + '</b>：' + esc(SKILL_KINDS[csk.kind].desc) : 'この子は とくぎが ないよ';
       skillArea.innerHTML = team.map(function (m, i) {
-        var sk = skillOf(m.dino), st = key.split(',')[i];
-        var info = m.skillUsed ? 'つかった' : (i !== cur ? 'ひかえ' : (st.charAt(0) === 'y' ? 'おして！' : (done ? '' : 'まだ だよ')));
-        return '<button class="skill-btn" data-i="' + i + '"' + (st.charAt(0) === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sk ? sk.name : '') + '</span><span class="si">' + info + '</span></button>';
+        var sk = skillOf(m.dino), st = key.split('|')[0].split(',')[i];
+        return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + i + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sk ? sk.name : '') + '</span><span class="si">' + SK_INFO[st] + '</span></button>';
       }).join('');
     }
     skillArea.addEventListener('click', function (e) {
@@ -8384,6 +8429,7 @@
       try { frameInner(now); } catch (err) { raceAbort(err); }
     }
     function frameInner(now) {
+      if (skipped) return;
       if (last === null) last = now;
       var dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -8463,6 +8509,7 @@
           say('segment', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby, gim: gimOf(course, si), aff: affOf(meRunner, fam) }, true);
         }
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
+        if (swapArea) renderSwapBtns();   // 交代ボタンの得意・苦手を いまの地形に合わせて更新（表示だけ）
         trackEl.className = trackClass(fam, gimOf(course, si));
         sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
@@ -8532,6 +8579,7 @@
       if (finishedCount >= runners.length - 1) {
         dashBtn.disabled = true;
         ffBtn.disabled = true;
+        skipBtn.style.display = 'none';
         meEl.classList.remove('dashing');
         els.forEach(function (e) { e.classList.remove('run1', 'run2'); });   // 走りアニメはレース終了で全員止める
         finishRace(runners, team);
