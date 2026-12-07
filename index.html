@@ -230,6 +230,14 @@
   .xfer-btns .bigbtn { flex: 1; margin: 0; }
 
   /* ガチャ上部（進捗1行・ミッション/確率ボタン） */
+  .fav-pins { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+  .fav-pins button { flex: 0 1 31%; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 4px; padding: 2px 4px; border: 2px solid #f5a623; border-radius: 10px; background: #fff8e1; color: #5a4a1d; font-size: 11px; font-weight: bold; text-align: left; -webkit-tap-highlight-color: transparent; }
+  .fav-pins svg { width: 36px; height: auto; flex: none; }
+  .fav-pins .fp-t { min-width: 0; line-height: 1.25; overflow: hidden; }
+  .fav-pins .fp-n { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .daily-pick { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; padding: 2px 8px; border: 2px dashed #e65100; border-radius: 10px; background: #fff3e0; font-size: 13px; font-weight: bold; color: #5a4a1d; }
+  .daily-pick svg { width: 40px; height: auto; flex: none; }
+  .daily-pick .dp-tag { color: #e65100; display: block; font-size: 12px; }
   .prog.prog-compact { padding: 6px 12px 8px; margin-bottom: 8px; }
   .pc-line { text-align: center; font-weight: bold; font-size: 15px; }
   .pc-line .big { font-size: 22px; color: #d4741a; margin: 0 4px; }
@@ -580,7 +588,9 @@
   <section class="page active" id="page-gacha">
     <h2>ガチャ</h2>
     <div class="title-line" id="titleLine"></div>
+    <div class="fav-pins" id="favPins" hidden></div>
     <div class="prog prog-compact" id="progTop"></div>
+    <div class="daily-pick" id="dailyPick" hidden></div>
     <div class="tool-row">
       <button class="tool-btn" id="missionOpen">ミッション<span class="badge" id="missionBadge" hidden></span></button>
       <button class="tool-btn" id="ratesOpen">でる きょうりゅう</button>
@@ -2978,12 +2988,13 @@
   // ===== 捕獲レース（ほかく）=====
   // 相手は野生の恐竜。レア度は N・R 中心、SR 少なめ、SSR まれ。UR・SEC は出さない。コイン賞金なし、経験値は初級テーブル
   var CAP_WEIGHTS = [ { r: 'N', p: 48 }, { r: 'R', p: 34 }, { r: 'SR', p: 14 }, { r: 'SSR', p: 4 } ];
-  var CAP_UNREG_W = 4;   // 同じレア度の中で、未登録の種は登録ずみの種の4倍えらばれやすい
+  var CAP_UNREG_W = 4;
+  var CAP_DAILY_W = 2;   // きょうのイチオシの種は、同じレア度の中で出やすさ×2（未登録なら 4×2＝8）。出現の重みだけ。乱数の回数は変えない   // 同じレア度の中で、未登録の種は登録ずみの種の4倍えらばれやすい
   var CAP_BONUS = 30;    // 初級ボーナスに足す分（初級10＋30＝40。中級70より弱い）
   var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
   var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
   // rnd は 0以上1未満の乱数を返す関数。exclude は同じレースで出た種。registered は登録ずみの種ID
-  function rollWild(dinos, registered, exclude, rnd) {
+  function rollWild(dinos, registered, exclude, rnd, boostId) {
     exclude = exclude || {};
     registered = registered && typeof registered === 'object' ? registered : {};
     var ok = function (d) { return d && CAP_RATE.hasOwnProperty(d.rarity) && !exclude[d.id]; };
@@ -2995,7 +3006,7 @@
     if (!rar && avail.length) rar = avail[avail.length - 1].r;
     if (!rar) return null;
     var pool = dinos.filter(function (d) { return d.rarity === rar && ok(d); });
-    var wsum = 0, ws = pool.map(function (d) { var w = registered[d.id] === true ? 1 : CAP_UNREG_W; wsum += w; return w; });
+    var wsum = 0, ws = pool.map(function (d) { var w = (registered[d.id] === true ? 1 : CAP_UNREG_W) * (boostId && d.id === boostId ? CAP_DAILY_W : 1); wsum += w; return w; });
     var y = rnd() * wsum;
     for (var j = 0; j < pool.length; j++) { y -= ws[j]; if (y < 0) return pool[j]; }
     return pool[pool.length - 1];
@@ -3012,6 +3023,19 @@
     order.forEach(function (r, i) { if (r.me) mi = i; });
     if (mi < 0 || !myFinished) return [];
     return order.slice(mi + 1).filter(function (r) { return !r.me && r.dino && CAP_RATE.hasOwnProperty(r.dino.rarity); }).map(function (r) { return r.dino; });
+  }
+  // ===== きょうのイチオシ（日付で決まる。端末の日付から決定的に1種。乱数は使わない） =====
+  // 捕獲で出る種（N〜SSR）の中から選ぶ。dateStr が変な値なら null
+  function dayNumOf(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t));
+    return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : NaN;
+  }
+  function dailyPickId(t) {
+    var n = dayNumOf(t);
+    if (!isFinite(n)) return null;
+    var pool = DINOS.filter(function (d) { return CAP_RATE.hasOwnProperty(d.rarity); });
+    if (!pool.length) return null;
+    return pool[(((n * 7919 + 13) % pool.length) + pool.length) % pool.length].id;   // 7919は素数：続く2日で同じ種にならない
   }
   // CAPTURE-END
   // RANKS-START
@@ -3674,9 +3698,37 @@
   function statLineHTML(e) {
     return 'レース <b>' + e.total + '</b>' + fg('回', 'かい') + '、<b>1' + fg('位', 'い') + '</b> <b>' + e.wins + '</b>' + fg('回', 'かい');
   }
+  // ガチャ画面：お気に入りのピン留め（最大3体・タップで図鑑詳細）。0体なら欄ごと隠す
+  var FAV_PIN_MAX = 3;
+  var uiReady = false;   // 起動が終わるまで絵を描かない（起動中の保存から呼ばれても落ちないように）
+  function renderFavPins() {
+    var el = $('favPins');
+    if (!el || !uiReady) return;
+    var favs = Array.isArray(state.favorites) ? state.favorites.filter(function (id, i, a) { return typeof id === 'string' && DINO_BY_ID[id] && state.owned[id] && a.indexOf(id) === i; }).slice(0, FAV_PIN_MAX) : [];
+    el.hidden = !favs.length;
+    el.innerHTML = favs.map(function (id) {
+      var d = DINO_BY_ID[id], lv = Math.floor(Number(state.owned[id].lv)) || 1;
+      return '<button type="button" data-id="' + id + '" aria-label="' + esc(d.name) + ' レベル' + lv + '">' + dinoSVG(d, false, false, isShiny(id)) +
+        '<span class="fp-t"><span class="fp-n">★' + esc(d.name) + '</span>Lv' + lv + '</span></button>';
+    }).join('');
+  }
+  function renderDailyPick() {
+    var el = $('dailyPick');
+    if (!el || !uiReady) return;
+    var id = dailyPickId(todayStr()), d = id ? DINO_BY_ID[id] : null;
+    el.hidden = !d;
+    el.innerHTML = d ? dinoSVG(d, false, false, false) + '<span><span class="dp-tag">' + '⭐ きょうの イチオシ</span>' + esc(d.name) + '</span>' : '';
+  }
+  if ($('favPins')) $('favPins').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-id]') : null;
+    if (!b || racing || busy) return;
+    openDetail(b.getAttribute('data-id'));
+  });
   function renderProgress() {
     var pi = progressInfo(state.registered, state.milestones);
     $('progTop').innerHTML = progressCompactHTML(pi);
+    renderFavPins();
+    renderDailyPick();
     $('progDex').innerHTML = progressHTML(pi, true) + typeBadgesHTML();
     renderTitleLine();
     renderMissionBadge();
@@ -6168,6 +6220,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-page') === name);
     });
+    if (name === 'gacha') { renderFavPins(); renderDailyPick(); }
     if (name === 'dex') { resetDexFilter(); renderDex(); }
     if (name === 'race') { pickCourse(); renderRaceSetup(); }
     if (name === 'party') { resetPartyUI(); renderParty(); }
@@ -7767,7 +7820,16 @@
 
   // ===== 実況（文の生成は副作用なしの関数。pick は 0以上1未満の乱数を返す関数）=====
   // COMMENTARY-START
-  function cmPick(list, pick) { return list[Math.min(list.length - 1, Math.floor(pick() * list.length))]; }
+  // 同じ場面（key）で、直前と同じ文が続かないようにする（表示だけの記憶。シミュレーションには触れない）
+  var cmLastIdx = {};
+  function cmPick(list, pick, key) {
+    var i = Math.min(list.length - 1, Math.floor(pick() * list.length));
+    if (key && list.length > 1) { if (cmLastIdx[key] === i) i = (i + 1) % list.length; cmLastIdx[key] = i; }
+    return list[i];
+  }
+  // 表示専用の決定的な数列（Math.random を使わない＝レースの乱数列を乱さない）
+  var cmSeq = 0;
+  function cmDisplayPick() { cmSeq++; return (cmSeq * 0.6180339887 + 0.37) % 1; }
   function nm(n) { return esc(n); }
   function commentaryText(kind, c, pick) {
     var n = c.name != null ? nm(c.name) : '';
@@ -7796,8 +7858,41 @@
       return cmPick([
         n + 'が ダッシュ！',
         n + '、ぐんぐん スピードアップ！',
-        'ダッシュだ！ ' + n + 'が とびだした！'
-      ], pick);
+        'ダッシュだ！ ' + n + 'が とびだした！',
+        n + 'が かぜの ように はしる！',
+        'ビューン！ ' + n + 'の ぜんそくりょく！'
+      ], pick, 'dash');
+    }
+    if (kind === 'pass') {   // 自分が順位を上げた
+      return cmPick([
+        n + 'が ぬいた！ じゅんいが あがったぞ！',
+        'いいぞ！ ' + n + 'が ひとり ぬきさった！',
+        n + '、ぐいっと まえに ' + fg('出', 'で') + 'た！',
+        'おいついた！ ' + n + 'が ぬいていく！'
+      ], pick, 'pass');
+    }
+    if (kind === 'passed') {   // 自分が順位を下げた
+      return cmPick([
+        n + 'が ぬかれた！ まけるな！',
+        'あっ、ぬかれた！ ' + n + '、ふんばれ！',
+        n + '、じゅんいが さがった！ ' + fg('追', 'お') + 'いかけろ！'
+      ], pick, 'passed');
+    }
+    if (kind === 'final') {   // 最終区間
+      return cmPick([
+        'さいごの くかん！ ゴールは もうすぐだ！',
+        'ラストスパート！ ' + n + '、がんばれ！',
+        'ゴールまで あと ' + fg('少', 'すこ') + 'し！ ' + c.terrainRuby + 'を ' + fg('駆', 'か') + 'けぬけろ！',
+        'もう すぐ ゴールだ！ ' + n + '、ふんばれ！'
+      ], pick, 'final');
+    }
+    if (kind === 'tired') {   // スタミナ切れそう
+      return cmPick([
+        n + '、つかれて きたぞ…！ スタミナが ' + fg('少', 'すく') + 'ない！',
+        'スタミナが ピンチ！ ' + n + '、もうひとふんばり！',
+        n + 'の ' + fg('息', 'いき') + 'が あがってる…！',
+        'もう ヘトヘトかも…！ ' + n + '、がんばれ！'
+      ], pick, 'tired');
     }
     if (kind === 'skill') {
       return n + 'の とくぎ！ ' + esc(c.skill) + '！' + (c.pers ? ' ' + n + 'は ' + esc(c.pers) : '');
@@ -7892,7 +7987,7 @@
     var exclude = {};
     var cpus = [];
     for (var i = 0; i < 3; i++) {
-      var d = captureMode ? (rollWild(DINOS, state.registered, exclude, Math.random) || rollDino(exclude)) : rollDino(exclude);
+      var d = captureMode ? (rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude)) : rollDino(exclude);
       exclude[d.id] = true;
       cpus.push(d);
     }
@@ -7963,13 +8058,13 @@
     var meEl = els[runners.indexOf(meRunner)];
     var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), staFill = $('staFill'), staPct = $('staPct');
     var t = 0, last = null, finishedCount = 0;
-    var cmLastT = -99, cmLeader = null, cmLeadCheckT = 0, cmGoalSaid = false;
+    var cmMyRank = null, cmRankRunner = null, cmLastT = -99, cmLeader = null, cmLeadCheckT = 0, cmGoalSaid = false;
     // 実況を出す。force でなければ、直前の実況から1.2秒たっていないときは見送る（大事な実況を流さないため）
     function say(kind, c, force) {
       if (cmGoalSaid) return;
       if (!force && t - cmLastT < 1.2) return;
       cmLastT = t;
-      setCommentary(commentaryText(kind, c, Math.random), kind === 'lead' && c.me);
+      setCommentary(commentaryText(kind, c, cmDisplayPick), kind === 'lead' && c.me);
     }
     function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
     var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
@@ -8070,6 +8165,7 @@
       els[mi].innerHTML = dinoSVG(m.dino, false, true, m.shiny);
       $('lbl' + mi).innerHTML = labelHTML(meRunner, '');
       renderSwapBtns();
+      meRunner.cmTired = false;
       say('swap', { name: m.dino.name }, true);
       return true;
     }
@@ -8169,6 +8265,13 @@
         var ld = findLeader(runners, cmLeader);
         if (ld.finishTime === null && cmLeader && ld !== cmLeader) say('lead', { name: ld.dino.name, me: ld.me }, false);
         cmLeader = ld;
+        // 自分の順位の入れ替わり（実況だけ。計算には使わない）
+        var rk = 1;
+        runners.forEach(function (r) { if (r !== meRunner && r.pos > meRunner.pos) rk++; });
+        if (cmRankRunner === meRunner && cmMyRank !== null && rk !== cmMyRank) say(rk < cmMyRank ? 'pass' : 'passed', { name: meRunner.dino.name }, false);
+        cmRankRunner = meRunner; cmMyRank = rk;
+        // スタミナ切れそう（走者ごとに1回）
+        if (!meRunner.cmTired && meRunner.sta / meRunner.staMax <= 0.3 && meRunner.pos < 0.9) { meRunner.cmTired = true; say('tired', { name: meRunner.dino.name }, true); }
       }
     }
     var curSeg = -1, trackEl = track, sceneEl = $('scene'), segEls = document.querySelectorAll('#segMap .seg');
@@ -8178,7 +8281,9 @@
         var firstSeg = curSeg === -1;
         curSeg = si;
         var fam = course.segs[si];
-        if (!firstSeg && meRunner.finishTime === null) {
+        if (!firstSeg && meRunner.finishTime === null && si === SEG_N - 1) {
+          say('final', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby }, true);
+        } else if (!firstSeg && meRunner.finishTime === null) {
           say('segment', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby, gim: gimOf(course, si), aff: affOf(meRunner, fam) }, true);
         }
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
@@ -8449,6 +8554,7 @@
   // ===== 起動 =====
   renderCoins();
   renderPity();
+  uiReady = true;
   renderProgress();
   saveState();
   if (state.guideDone) showDailyBonus(); else showGuide();
