@@ -2784,7 +2784,38 @@
 
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [] }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], raceStats: { total: 0, wins: 0, byDino: {} } }; }
+
+  // 戦績：変な値は0に。1位は参加数を超えない
+  var STAT_MAX = 999999;
+  function statInt(v) { v = Math.floor(Number(v)); return (v >= 0 && v <= STAT_MAX) ? v : 0; }
+  function sanitizeRaceStats(rs, owned) {
+    var out = { total: 0, wins: 0, byDino: {} };
+    if (!rs || typeof rs !== 'object' || Array.isArray(rs)) return out;
+    out.total = statInt(rs.total);
+    out.wins = Math.min(statInt(rs.wins), out.total);
+    if (rs.byDino && typeof rs.byDino === 'object' && !Array.isArray(rs.byDino)) {
+      Object.keys(rs.byDino).forEach(function (id) {
+        var e = rs.byDino[id];
+        if (!DINO_BY_ID[id] || !owned[id] || !e || typeof e !== 'object') return;
+        var r = statInt(e.races);
+        out.byDino[id] = { races: r, wins: Math.min(statInt(e.wins), r) };
+      });
+    }
+    return out;
+  }
+  // レース結果の確定：通算と、実際に走ったメンバーごとに1回だけ数える
+  function recordRaceStats(st, myRank, ranIds) {
+    var rs = st.raceStats;
+    var win = myRank === 1;
+    rs.total = Math.min(STAT_MAX, rs.total + 1);
+    if (win) rs.wins = Math.min(STAT_MAX, rs.wins + 1);
+    ranIds.forEach(function (id) {
+      var e = rs.byDino[id] || (rs.byDino[id] = { races: 0, wins: 0 });
+      e.races = Math.min(STAT_MAX, e.races + 1);
+      if (win) e.wins = Math.min(STAT_MAX, e.wins + 1);
+    });
+  }
 
   function loadState() {
     var raw = null;
@@ -2839,6 +2870,7 @@
         else DINOS.some(function (x) { if (s.owned[x.id]) { first = x.id; return true; } return false; });
         if (first) s.party.push(first);
       }
+      s.raceStats = sanitizeRaceStats(d && d.raceStats, s.owned);
       // お気に入り：実在して入手済みのIDだけ、重複なし
       s.favorites = [];
       if (d && Array.isArray(d.favorites)) {
@@ -2917,8 +2949,12 @@
       else if (pi.allClaimed) msg = 'ぜんぶの ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'ったよ！';
       else msg = 'ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'れるよ！';
       h += '<div class="prog-next">' + msg + '</div>';
+      h += '<div class="prog-next">' + statLineHTML(state.raceStats) + '</div>';
     }
     return h;
+  }
+  function statLineHTML(e) {
+    return 'レース <b>' + e.total + '</b>' + fg('回', 'かい') + '、<b>1' + fg('位', 'い') + '</b> <b>' + e.wins + '</b>' + fg('回', 'かい');
   }
   function renderProgress() {
     var pi = progressInfo(state.owned, state.milestones);
@@ -5571,6 +5607,7 @@
       '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
+      '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>' +
       '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>' +
       '</table>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
@@ -6445,6 +6482,8 @@
   }
 
   function finishRace(runners, team) {
+    if (runners.counted) return;   // 同じレースの結果確定は1回だけ
+    runners.counted = true;
     var order = runners.slice().sort(function (a, b) {
       var fa = a.finishTime === null ? Infinity : a.finishTime;
       var fb = b.finishTime === null ? Infinity : b.finishTime;
@@ -6469,6 +6508,7 @@
       }
       grows.push({ name: m.dino.name, gain: gain, ups: ups, lv: mo.lv, toNext: toNextHTML(mo), maxed: mo.lv >= MAX_LV && ups === 0 });
     });
+    recordRaceStats(state, myRank, team.filter(function (m) { return m.ran && state.owned[m.dino.id]; }).map(function (m) { return m.dino.id; }));
     saveState();
     raceResult = {
       myRank: myRank, prizes: prizes, grows: grows,
