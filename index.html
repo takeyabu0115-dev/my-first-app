@@ -560,7 +560,7 @@
   body.race-live .coins { padding: 3px 12px; font-size: 16px; }
   body.race-live main { display: flex; flex-direction: column; height: calc(100vh - 46px - env(safe-area-inset-top)); height: calc(100dvh - 46px - env(safe-area-inset-top)); padding: 4px 10px calc(4px + env(safe-area-inset-bottom)); overflow: hidden; }
   body.race-live #page-race { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  body.race-live #page-race > h2 { display: none; }
+  body.race-live #page-race > .h2row { display: none; }
   body.race-live #raceBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   body.race-live #raceBody > * { flex: none; }
   body.race-live .rank-live { position: static; font-size: 18px; line-height: 1.15; padding: 0; margin: 0 0 2px; border-width: 2px; border-radius: 8px; }
@@ -642,6 +642,61 @@
   .gflash.f-UR { background: radial-gradient(circle, #fffde7 0%, rgba(255,214,64,.8) 55%, rgba(255,160,0,.5) 100%); animation-duration: 1.2s; }
   .gflash.f-SEC { background: radial-gradient(circle, #fff 0%, rgba(255,64,200,.75) 45%, rgba(100,60,255,.6) 100%); animation-duration: 1.5s; }
   @keyframes flashAnim { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* R9: 主要ボタンを iPhone(375x667/390x844)の1画面目に収める。ガチャ・レース準備の上部を一段小さく（見た目だけ） */
+  header { padding: calc(5px + env(safe-area-inset-top)) 12px 5px; }
+  header h1 { font-size: 18px; }
+  .sound-btn { width: 36px; height: 36px; font-size: 18px; }
+  .coins { font-size: 16px; padding: 4px 12px; }
+  main { padding: 8px 12px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .h2row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+  .h2row h2 { margin: 0; }
+  .help-btn { min-height: 36px; padding: 2px 12px; border-radius: 999px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 14px; font-weight: bold; }
+  #page-gacha .title-line { margin: 0 0 4px; font-size: 12px; gap: 6px; }
+  #page-gacha .title-line .tname { padding: 0 10px; }
+  #page-gacha .title-line button { min-height: 30px; padding: 0 10px; font-size: 12px; }
+  #page-gacha .fav-pins { margin: 0 0 4px; }
+  #page-gacha .fav-pins button { min-height: 38px; font-size: 10px; padding: 1px 3px; }
+  #page-gacha .fav-pins svg { width: 28px; }
+  #page-gacha .daily-pick { margin: 0 0 4px; padding: 0 8px; font-size: 12px; gap: 6px; }
+  #page-gacha .daily-pick svg { width: 28px; }
+  #page-gacha .daily-pick .dp-tag { font-size: 10px; }
+  #page-gacha .prog.prog-compact { padding: 3px 10px 4px; margin-bottom: 4px; border-width: 2px; }
+  #page-gacha .pc-line { font-size: 12px; }
+  #page-gacha .pc-line .big { font-size: 16px; margin: 0 3px; }
+  #page-gacha .prog-compact .prog-bar { height: 6px; margin: 2px 0 1px; }
+  #page-gacha .pc-next { font-size: 11px; margin-top: 1px; }
+  #page-gacha .tool-row { margin: 0 0 2px; gap: 6px; }
+  #page-gacha .tool-btn { min-height: 36px; padding: 2px 6px; font-size: 13px; }
+  #page-gacha #pityLine { font-size: 12px; margin: 0 0 2px; line-height: 1.9; }
+  #page-gacha .egg-area { height: 92px; margin-bottom: 6px; }
+  #page-gacha .egg { width: 62px; height: 78px; }
+  #page-gacha .bigbtn { min-height: 52px; margin-bottom: 8px; }
+  #page-gacha .save-open { margin-top: 10px; }
+  /* レース準備：開始ボタンはタブの上に常に見える（下にスクロールしなくても押せる） */
+  #raceBody > .mode-row { margin-bottom: 3px; }
+  #raceBody .mode-btn { min-height: 32px; }
+  #raceBody > .diff-note { line-height: 1.4; }
+  #raceBody .diff-row { margin-bottom: 3px; }
+  #raceBody .diff-btn { min-height: 32px; padding: 3px 2px 1px; font-size: 14px; }
+  #raceBody > .course { font-size: 16px; padding: 3px 6px; margin-bottom: 3px; line-height: 1.7; }
+  #raceBody > .segmap { margin-bottom: 3px; }
+  #raceBody > .segmap .seg { font-size: 12px; padding: 8px 1px 2px; }
+  #raceBody > .rank-card { padding: 3px 8px; margin-bottom: 3px; }
+  #raceBody > .rank-card .rank-big { font-size: 18px; line-height: 1.2; }
+  #raceBody > .rank-card .rank-sub { font-size: 12px; line-height: 1.5; }
+  #raceBody .rparty { margin: 4px 0; }
+  #raceBody .rparty .note { font-size: 11px; line-height: 1.9; margin: 0 0 2px; }
+  #raceBody .rparty .pslot { padding: 2px 2px 3px; border-width: 2px; }
+  #raceBody .rparty .pslot svg { width: 64%; margin: 0 auto; }
+  #raceBody .rparty .pslot.empty { min-height: 64px; font-size: 12px; }
+  #raceBody .rparty .pslot .pn { font-size: 11px; line-height: 1.2; }
+  #raceBody .rparty .pslot .pl { font-size: 11px; }
+  #raceBody .rchips { margin: 2px 0; gap: 4px; }
+  #raceBody .rchips .tchip { min-height: 36px; font-size: 12px; padding: 1px 6px; }
+  #raceBody #partyEdit { min-height: 36px; margin-top: 2px; font-size: 14px; }
+  #startRace { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 10; min-height: 52px; margin: 6px 0 4px; }
   @media (prefers-reduced-motion: reduce) {
     .runner.run1 svg, .runner.run2 svg, .confetti i, .podium .tw, .egg-area::before, .gflash, .farview .fv-layer { animation: none !important; }
   }
@@ -658,7 +713,7 @@
 <main>
   <!-- ガチャ -->
   <section class="page active" id="page-gacha">
-    <h2>ガチャ</h2>
+    <div class="h2row"><h2>ガチャ</h2></div>
     <div class="title-line" id="titleLine"></div>
     <div class="fav-pins" id="favPins" hidden></div>
     <div class="prog prog-compact" id="progTop"></div>
@@ -738,7 +793,7 @@
 
   <!-- パーティー -->
   <section class="page" id="page-party">
-    <h2>パーティー</h2>
+    <div class="h2row"><h2>パーティー</h2><button class="help-btn" id="helpParty" type="button" aria-label="せつめい">？ せつめい</button></div>
     <div class="pslots" id="partySlots"></div>
     <p class="note" id="partyMsg" role="status"></p>
     <div class="party-sec" id="presetBox"></div>
@@ -766,7 +821,7 @@
 
   <!-- レース -->
   <section class="page" id="page-race">
-    <h2>レース</h2>
+    <div class="h2row"><h2>レース</h2><button class="help-btn" id="helpRace" type="button" aria-label="せつめい">？ せつめい</button></div>
     <div id="raceBody"></div>
   </section>
 </main>
@@ -6877,7 +6932,6 @@
     };
     var short = ready && state.coins < FUSE_COST;
     $('fuseBox').innerHTML = '<h3>がったいコーナー</h3>' +
-      '<p class="note" style="margin:0 0 8px">ふたつの ' + fg('恐竜', 'きょうりゅう') + 'が いなくなって、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が うまれるよ</p>' +
       '<div class="fuse-row">' + slot(0) + '<span class="fuse-plus">＋</span>' + slot(1) + '</div>' +
       '<button class="bigbtn" id="fuseBtn"' + (!ready || short || racing || busy ? ' disabled' : '') + '>がったい！<br><span style="font-size:13px">' + FUSE_COST + 'コイン</span></button>' +
       '<div class="train-msg" id="fuseMsg" role="status">' + (have < 2 ? '2しゅるい いないと できないよ' : (short ? 'コインが たりないよ' : fuseMsgHTML)) + '</div>';
@@ -7019,7 +7073,7 @@
   }
   var presetMsgHTML = '';
   function renderPresetBox() {
-    var h = '<h3>パーティーの ほぞん</h3><p class="note">いまの ' + fg('編成', 'へんせい') + 'を チームに ほぞん／よびだしできるよ</p>';
+    var h = '<h3>パーティーの ほぞん</h3>';
     for (var i = 0; i < PRESET_N; i++) {
       var ids = presetUsable(i);
       h += '<div class="preset-row"><b class="preset-name">チーム' + (i + 1) + '</b>' +
@@ -7723,8 +7777,6 @@
     if (t) {
       h += '<div class="rank-sub"><b>' + (t.n + 1) + '</b>' + fg('レース目', 'れーすめ') + '（ぜんぶで ' + TOUR_RACES + 'レース）　' + fg('合計', 'ごうけい') + ' <b>' + t.pts + '</b> ' + fg('点', 'てん') + '</div>' +
         '<button class="tour-quit" id="tourQuit">たいかいを やめる</button>';
-    } else {
-      h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     }
     return h + '</div>';
   }
@@ -7756,6 +7808,25 @@
     $('tourNext').addEventListener('click', function () { closeModal(); renderRaceSetup(); window.scrollTo(0, 0); });
     if ($('tourQuit2')) $('tourQuit2').addEventListener('click', openTourQuit);
   }
+  // R9: 長い説明文のヘルプダイアログ（常時表示せず「？」で開く。文面は元のまま・置き場所だけ移動）
+  function openHelp(title, bodyHTML) {
+    if (racing || busy) return;
+    $('modal').innerHTML = '<h3>' + title + '</h3>' + bodyHTML + '<button class="bigbtn green" id="helpClose">とじる</button>';
+    $('modalBg').classList.add('show');
+    $('helpClose').addEventListener('click', closeModal);
+  }
+  function raceHelpHTML() {
+    var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
+    if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
+    if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
+    return h;
+  }
+  $('helpRace').addEventListener('click', function () { openHelp('？ レースの せつめい', raceHelpHTML()); });
+  $('helpParty').addEventListener('click', function () {
+    openHelp('？ パーティーの せつめい',
+      '<p class="note">いまの ' + fg('編成', 'へんせい') + 'を チームに ほぞん／よびだしできるよ</p>' +
+      '<p class="note">ふたつの ' + fg('恐竜', 'きょうりゅう') + 'が いなくなって、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が うまれるよ</p>');
+  });
   function setDifficulty(k) {
     if (!DIFFS.hasOwnProperty(k) || racing) return;
     state.difficulty = k;
@@ -7765,8 +7836,7 @@
   }
   function courseHTML() {
     return (tourMode || captureMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
-      segMapHTML(course, true) +
-      '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
+      segMapHTML(course, true);
   }
 
   function renderRaceSetup() {
@@ -7782,7 +7852,6 @@
     state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
     var html = modeHTML();
     if (tourMode) html += tourHeaderHTML();
-    if (captureMode) html += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<div class="rparty" id="raceParty"></div>';
