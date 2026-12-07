@@ -505,6 +505,45 @@
   .spd-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a237e; }
   .dash-btn.pop { animation: btnpop .25s ease-out; }
   @keyframes btnpop { 0% { transform: scale(1); } 40% { transform: scale(1.06); background: #ff9800; } 100% { transform: scale(1); } }
+
+  /* R1: 走りアニメ（見た目だけ。計算には触れない） */
+  .runner.run1 svg, .runner.run2 svg { transform-origin: 50% 100%; animation: runBob1 0.42s ease-in-out infinite; }
+  .runner.run2 svg { animation-name: runBob2; animation-duration: 0.3s; }
+  @keyframes runBob1 { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3px) rotate(-3deg); } }
+  @keyframes runBob2 { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(-7deg); } }
+  /* R1: 紙吹雪（DOM/CSSだけ・1秒で消える） */
+  .confetti { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 90; pointer-events: none; overflow: visible; }
+  .confetti i { position: absolute; left: 50%; top: 0; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: confFall 1s ease-out forwards; }
+  @keyframes confFall {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+  }
+  /* R1: 表彰台のキラキラ */
+  .podium .pcol { position: relative; }
+  .podium .tw { position: absolute; font-size: 14px; color: #ffca28; text-shadow: 0 0 4px #fff; pointer-events: none; animation: twinkle 1.4s ease-in-out infinite; }
+  .podium .tw1 { top: 24px; left: 6%; }
+  .podium .tw2 { top: 40px; right: 4%; animation-delay: 0.5s; }
+  .podium .p1 .tw { font-size: 18px; }
+  @keyframes twinkle { 0%,100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.2); } }
+  /* R1: 図鑑「もっと みる」 */
+  .dex-more { grid-column: 1 / -1; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #5a4a1d; font-size: 18px; font-weight: bold; }
+  .again-btn { margin: 10px 0 0; }
+  /* R1: ガチャ高レア（SSR以上のみ） */
+  .egg-area { position: relative; overflow: hidden; }
+  .egg-area::before { content: ""; position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius: 50%; opacity: 0; pointer-events: none;
+    background: conic-gradient(#ff5252, #ffd740, #69f0ae, #40c4ff, #b388ff, #ff5252); }
+  .egg-area.hi-SSR::before, .egg-area.hi-UR::before, .egg-area.hi-SEC::before { animation: rainbowSpin 1.6s ease-out forwards; }
+  .egg-area.hi-UR::before { background: conic-gradient(#fff59d, #ffb300, #fffde7, #ff8f00, #fff59d); animation-duration: 2s; }
+  .egg-area.hi-SEC::before { background: conic-gradient(#ff0040, #ff9a00, #fff200, #00e676, #00b0ff, #7c4dff, #ff00c8, #ff0040); animation-duration: 2.4s; }
+  @keyframes rainbowSpin { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 25% { opacity: 0.85; } 100% { opacity: 0; transform: scale(1.3) rotate(200deg); } }
+  .gflash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 95; pointer-events: none; opacity: 0; animation: flashAnim 0.9s ease-out forwards; }
+  .gflash.f-SSR { background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 50%, rgba(180,220,255,.3) 100%); }
+  .gflash.f-UR { background: radial-gradient(circle, #fffde7 0%, rgba(255,214,64,.8) 55%, rgba(255,160,0,.5) 100%); animation-duration: 1.2s; }
+  .gflash.f-SEC { background: radial-gradient(circle, #fff 0%, rgba(255,64,200,.75) 45%, rgba(100,60,255,.6) 100%); animation-duration: 1.5s; }
+  @keyframes flashAnim { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .runner.run1 svg, .runner.run2 svg, .confetti i, .podium .tw, .egg-area::before, .gflash { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -6086,6 +6125,7 @@
       setTimeout(function () {
         egg.classList.add('open');
         snd.eggOpen(bestTier);
+        gachaHiFx(bestTier);
         setTimeout(function () {
           var gotMs = claimMilestones();
           var gotTb = claimTypeBadges();
@@ -6096,7 +6136,7 @@
           renderPity();
           if (gotMs.length || gotTb.length) snd.coin();
           if (anyShiny) { snd.eggOpen('SEC'); snd.coin(); }   // 色違い：特別な音（既存の音の組み合わせ）
-          resetEgg();
+          resetEgg(true);   // 虹の光はアニメが終わるまで残す（次のガチャ開始で外れる）
           busy = false;
           setTabsLocked(false);
           renderCoins();
@@ -6105,7 +6145,20 @@
       }, 450);
     }, 1400);
   }
-  function resetEgg() {
+  // SSR以上だけ：画面フラッシュ＋虹色の光（UR・SECはさらに派手な色）
+  function gachaHiFx(tier) {
+    if (['SSR', 'UR', 'SEC'].indexOf(tier) < 0) return false;
+    var area = $('eggArea');
+    if (area) area.classList.add('hi-' + tier);
+    var fl = document.createElement('div');
+    fl.className = 'gflash f-' + tier;
+    document.body.appendChild(fl);
+    setTimeout(function () { if (fl.parentNode) fl.parentNode.removeChild(fl); }, 1600);
+    return true;
+  }
+  function resetEgg(keepFx) {
+    var ea = $('eggArea');
+    if (ea && !keepFx) ea.classList.remove('hi-SSR', 'hi-UR', 'hi-SEC');
     var egg = $('egg');
     egg.classList.remove('shake', 'cracked', 'open', 'hasdino');
     $('eggDino').innerHTML = '';
@@ -6142,6 +6195,7 @@
   // ===== ずかん =====
   // 図鑑の絞り込み条件（画面遷移でリセット、セーブしない）
   var dexF = { q: '', rarity: 'all', own: 'all', fav: 'all', sort: 'dex' };
+  var DEX_PAGE = 120, dexLimit = DEX_PAGE;   // 図鑑は120件ずつ描画（絞り込み・並び替えで先頭から数え直す）
   function toKata(str) {
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
   }
@@ -6173,6 +6227,7 @@
   }
   function resetDexFilter() {
     dexF = { q: '', rarity: 'all', own: 'all', fav: 'all', sort: 'dex' };
+    dexLimit = DEX_PAGE;
     $('dexSearch').value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#dexFilter .dex-row'), function (row) {
       var key = row.getAttribute('data-key');
@@ -6215,7 +6270,8 @@
       if (r) have++;
     });
     var list = dexList(DINOS, state.owned, dexF, state.favorites, state.registered, state.seen);
-    var html = list.map(function (d) {
+    var shown = list.slice(0, dexLimit);
+    var html = shown.map(function (d) {
       var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
       if (sn) return '<button class="dex-item seen" data-id="' + d.id + '"><span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
       return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' +
@@ -6225,7 +6281,9 @@
     }).join('');
     // 超隠し：入手するまで名前も姿もレア度も出さない（レア度「すべて」のとき最後に「？？？」を1枠だけ）
     var secretHidden = DINOS.some(function (d) { return d.rarity === 'SEC' && !state.registered[d.id]; });
-    if (secretHidden && dexF.rarity === 'all' && (dexF.own === 'all' || dexF.own === 'not') && !dexF.q.trim()) {
+    var more = list.length - shown.length;
+    if (more > 0) html += '<button class="dex-more" id="dexMore" type="button">もっと みる（あと ' + more + fg('匹', 'ひき') + '）</button>';
+    if (!more && secretHidden && dexF.rarity === 'all' && (dexF.own === 'all' || dexF.own === 'not') && !dexF.q.trim()) {
       html += '<div class="dex-item unknown secret-slot"><div class="secret-q">？</div><div class="name">？？？</div></div>';
     }
     if (!list.length && dexF.fav === 'fav' && !state.favorites.length) {
@@ -6237,16 +6295,18 @@
     $('dexCount').textContent = '集めた数 ' + have + ' / ' + total;
     $('dexFound').innerHTML = list.length + fg('匹', 'ひき');
   }
-  $('dexSearch').addEventListener('input', function () { dexF.q = this.value; renderDex(); });
+  $('dexSearch').addEventListener('input', function () { dexF.q = this.value; dexLimit = DEX_PAGE; renderDex(); });
   $('dexFilter').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.dex-fbtn') : null;
     if (!b) return;
     var row = b.parentNode, key = row.getAttribute('data-key');
     dexF[key] = b.getAttribute('data-val');
     Array.prototype.forEach.call(row.querySelectorAll('.dex-fbtn'), function (x) { x.classList.toggle('on', x === b); });
+    dexLimit = DEX_PAGE;
     renderDex();
   });
   $('dex').addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.dex-more')) { dexLimit += DEX_PAGE; renderDex(); return; }
     var star = e.target.closest ? e.target.closest('.fav-star') : null;
     if (star) { if (toggleFav(star.getAttribute('data-fav'))) renderDex(); return; }
     var t = e.target.closest ? e.target.closest('.dex-item') : null;
@@ -7384,6 +7444,14 @@
       b.addEventListener('click', function () { tryCapture(b.getAttribute('data-cap')); });
     });
     $('startRace').addEventListener('click', startRace);
+    if ($('againRace')) $('againRace').addEventListener('click', raceAgain);
+  }
+  // 「もういっかい」：同じモード・同じ難易度で再戦（たいかいでは出さない）
+  function raceAgain() {
+    var res = raceResult;
+    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode) return;
+    if (!captureMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
+    startRace();
   }
 
   // えらんだ順番の数字・スタートボタンの状態を反映
@@ -7412,6 +7480,7 @@
     var labels = ['1い', '2い', '3い'];
     return '<div class="podium" aria-label="ひょうしょうだい">' + podiumPick(order).map(function (p) {
       return '<div class="pcol p' + p.rank + (p.me ? ' me' : '') + '">' +
+        '<span class="tw tw1" aria-hidden="true">✦</span><span class="tw tw2" aria-hidden="true">✧</span>' +
         '<div class="pcrown">' + (p.rank === 1 ? '👑🥇' : (p.rank === 2 ? '🥈' : '🥉')) + '</div>' +
         dinoSVG(p.dino, false, false, p.shiny) +
         '<div class="pname">' + esc(p.dino.name) + (p.shiny ? shinyMark() : '') + (p.me ? '<br>（あなた）' : '') + '</div>' +
@@ -7484,6 +7553,7 @@
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.capMode ? '' : '<span>+' + res.prizes[i] + '</span>') + '</li>';
       }).join('') + '</ol>' +
+      (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">もういっかい レース</button>') +
       res.grows.map(function (g) {
         return '<div class="grow"><b>' + esc(g.name) + '</b>　' +
           (g.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + g.gain) +
@@ -7595,6 +7665,24 @@
     cmLastHTML = html;
     el.innerHTML = html;
     el.classList.toggle('me-lead', !!meLead);
+  }
+
+  // 紙吹雪：軽いDOM/CSS。1秒ちょっとで自分で消える（乱数はMath.randomだが、レース計算とは別の見た目だけの用途）
+  var CONF_COLORS = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#b388ff', '#ff80ab'];
+  function confettiBurst(n) {
+    if (typeof document === 'undefined' || !document.body) return;
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    box.setAttribute('aria-hidden', 'true');
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * 6.2832, d = 90 + (i * 37 % 120);
+      h += '<i style="background:' + CONF_COLORS[i % CONF_COLORS.length] + ';--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d * 0.8 + 140 + (i % 5) * 20) + 'px;--rot:' + (i * 83 % 720) + 'deg;animation-delay:' + ((i % 4) * 0.03) + 's"></i>';
+    }
+    box.style.top = '38%';
+    box.innerHTML = h;
+    document.body.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1300);
   }
 
   function startRace() {
@@ -7862,6 +7950,7 @@
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
         r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing));
+        r.vNow = v;   // 見た目用（走りアニメの強さ）。計算には使わない
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
           r.pos = 1;
@@ -7914,6 +8003,7 @@
           { duration: 550, easing: 'ease-out' });
       } catch (e) {}
     }
+    var confettiDone = false;
     function render() {
       updateSeg();
       var width = track.clientWidth - 70 - 16;
@@ -7924,17 +8014,25 @@
           r.jumpSeg = rs;
           if (r.finishTime === null && gimOf(course, rs) === 'hurdle') jumpOnce(r, els[i]);
         }
+        // 走りアニメ：速さで3段階（止まる／ふつう／はやい）。見た目だけ
+        var lvl = (r.finishTime !== null || !r.vNow) ? 0 : (r.vNow * 48 > 1.15 ? 2 : 1);
+        if (lvl !== r.animLvl) { r.animLvl = lvl; els[i].classList.toggle('run1', lvl === 1); els[i].classList.toggle('run2', lvl === 2); }
         if (r.finishTime !== null && !r.stopped) {
           r.stopped = true;
           var sv = els[i].querySelector('svg');
           if (sv && sv.pauseAnimations) { try { sv.pauseAnimations(); } catch (e) {} }
         }
       });
+      if (meRunner.finishTime !== null && !confettiDone) {
+        confettiDone = true;
+        confettiBurst(goalRank(runners, meRunner) === 1 ? 56 : 22);
+      }
       updateDashUI();
       if (finishedCount >= runners.length - 1) {
         dashBtn.disabled = true;
         ffBtn.disabled = true;
         meEl.classList.remove('dashing');
+        els.forEach(function (e) { e.classList.remove('run1', 'run2'); });   // 走りアニメはレース終了で全員止める
         finishRace(runners, team);
       } else {
         requestAnimationFrame(frame);
@@ -7983,6 +8081,7 @@
     var capCands = captureMode ? captureCandidates(order, myFinished) : [];
     raceResult = {
       capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null } : null,
+      tour: tourMode, diffId: curDiff().id,
       myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
