@@ -5185,7 +5185,7 @@
     // 首
     var nsx = cx + rx * 0.5, nsy = cy - ry * 0.95;
     s += p.path(dd('M', nsx, nsy, 'Q', (nsx + hxp) / 2 + bend, (nsy + hyp) / 2 - bend, hxp, hyp, 'L', hxp + nt * 0.8, hyp + nt * 1.1, 'Q', (nsx + hxp) / 2 + nt + bend * 0.5, (nsy + hyp) / 2 + nt * 1.2 - bend, cx + rx * 0.95, cy + ry * 0.1, 'Z'), p.c, true);
-    if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
+    if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5 + (nt * 0.8 + 1) * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
     if (o.neckSpines) for (var k = 0; k < o.neckSpines; k++) { var t = (k + 0.7) / (o.neckSpines + 0.4); var nx2 = nsx + (hxp - nsx) * t, ny2 = nsy + (hyp - nsy) * t - bend * 0.2 - 2; s += p.line(pl(nx2, ny2, nx2 - 2, ny2 - 8 - (o.neckSpineH || 0)), p.dk, 1.8); }
     s += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
     if (o.boxHead) s += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
@@ -5292,7 +5292,7 @@
     if (o.tailBlade) s += p.path(dd('M', tl + 3, 53, 'L', tl - 4, 46, 'L', tl - 2, 54, 'L', tl - 5, 62, 'Z'), p.dk, true);
     s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
     if (o.ridge) s += zig(p, 34, 70, top + 2, o.ridge, 7);
-    if (o.sideSpikes) s += p.neckSpikes(32, top + (base - top) * 0.62, 5, 6, 1);
+    if (o.sideSpikes) s += p.neckSpikes(32, base - 4, 5, 6, -1);   // 腹の下へ向けて体の側面に出す
     var hx = 77 + bw, hlen = o.hl || 18;
     s += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
     if (o.headHorn) s += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
@@ -5373,18 +5373,21 @@
       s += p.line(pl(sx, sy, wx, wy, tx, ty), p.dk, 1.6, 0.8);
       for (var k = 1; k <= 3; k++) s += p.line(pl(wx - 1, wy + 2, tx + (bx - tx) * (k / 4), ty + (by - ty) * (k / 4) + 3), p.dk, 0.8, 0.5);
       if (o.wpat === 'p') [[0.3, 0.5], [0.5, 0.35], [0.6, 0.62], [0.4, 0.72]].forEach(function (q) { s += '<circle cx="' + nr(sx + (tx - sx) * q[0] * 0.8) + '" cy="' + nr(sy + (wy - sy) * 0.6 * (1 - q[1] * 0.2) + 6 * q[1]) + '" r="1.8" fill="' + p.dk + '" opacity="0.45"/>'; });
-      if (o.wingPat === 'edge') s += p.path(dd('M', tx, ty, 'Q', tx + (bx - tx) * 0.3, ty + (by - ty) * 0.45 + 7, tx + (bx - tx) * 0.55, ty + (by - ty) * 0.6 + 2, 'Q', tx + (bx - tx) * 0.8, ty + (by - ty) * 0.85 + 6, bx, by), 'none', false, ' stroke="' + p.dk + '" stroke-width="2.6" stroke-linecap="round" opacity="0.55" transform="translate(0 -2.5)"');
-      if (o.wingPat === 'spots') [[0.25, 0.4, 1.9], [0.45, 0.55, 1.6], [0.65, 0.5, 2], [0.8, 0.6, 1.5], [0.4, 0.3, 1.5]].forEach(function (q) {
-        s += '<circle cx="' + nr(tx + (bx - tx) * q[0] + (sx - tx) * q[1] * 0.35) + '" cy="' + nr(ty + (by - ty) * q[0] + (sy - ty) * q[1] * 0.45 + 4) + '" r="' + q[2] + '" fill="' + p.dk + '" opacity="0.45"/>'; });
+      if (o.wingPat === 'edge') s += p.path(dd('M', tx, ty, 'Q', tx + (bx - tx) * 0.3, ty + (by - ty) * 0.45 + 7, tx + (bx - tx) * 0.55, ty + (by - ty) * 0.6 + 2, 'Q', tx + (bx - tx) * 0.8, ty + (by - ty) * 0.85 + 6, bx, by), 'none', false, ' stroke="' + p.dk + '" stroke-width="3" opacity="0.5" transform="translate(3.5 -1.5)"');
+      if (o.wingPat === 'spots') {
+        var wcx = (sx + wx + tx + bx) / 4, wcy = (sy + wy + ty + by) / 4;
+        [[0.2, 0.45, 2.4], [0.45, 0.4, 2], [0.7, 0.45, 2.4], [0.35, 0.8, 1.8], [0.6, 0.75, 1.8]].forEach(function (q) {
+          s += '<circle cx="' + nr(tx + (bx - tx) * q[0] + (wcx - tx - (bx - tx) * q[0]) * q[1]) + '" cy="' + nr(ty + (by - ty) * q[0] + (wcy - ty - (by - ty) * q[0]) * q[1] + 3) + '" r="' + q[2] + '" fill="' + p.dk + '" opacity="0.55"/>'; });
+      }
       if (o.wpat === 's') for (var m = 0; m < 3; m++) s += p.line(pl(wx - 6 - m * 7 * ws, wy + 5 + m, wx - 8 - m * 7 * ws, wy + 17 + m * 2), p.dk, 1.8, 0.4);
     }
     // 頭：とさか → あたま → くちばし
     var x0 = hx - 3, y0 = hy - hh * 0.5, dr = o.droop == null ? 2 : o.droop, up = o.up || 0;
     var tipx = x0 + hl, tipy = y0 + hh * 0.55 + dr - up, cr = o.crest, cl = o.cl || 14;
     var cs = o.crestShape;
-    if (cs === 'back') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
-    if (cs === 'tall') s += p.path(dd('M', x0 + hl * 0.3, y0 + 1, 'L', x0 + hl * 0.12, y0 - cl, 'L', x0 + 3, y0 - cl * 0.9, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.lt, true);
-    if (cs === 'fork') s += p.path(dd('M', x0 + 5, y0 + 1, 'L', x0 - cl, y0 - 8, 'L', x0 - cl * 0.55, y0 - 1, 'L', x0 - cl * 0.9, y0 + 5, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
+    if (cs === 'back') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
+    if (cs === 'tall') s += p.path(dd('M', x0 + hl * 0.3, y0 + 1, 'L', x0 + hl * 0.12, y0 - cl, 'L', x0 + 3, y0 - cl * 0.9, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.c, true);
+    if (cs === 'fork') s += p.path(dd('M', x0 + 5, y0 + 1, 'L', x0 - cl, y0 - 8, 'L', x0 - cl * 0.55, y0 - 1, 'L', x0 - cl * 0.9, y0 + 5, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
     if (cr === 'blade') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
     if (cr === 'sail') s += p.path(dd('M', x0 + hl * 0.5, y0 + 1, 'Q', x0 + hl * 0.45, y0 - cl, x0 + 2, y0 - cl * 0.7, 'L', x0 - 3, y0 + 2, 'L', x0 + 3, y0 + hh * 0.7, 'Z'), p.lt, true) +
       (p.sil ? '' : p.line(pl(x0 + hl * 0.4, y0, x0 + 4, y0 - cl * 0.5), p.dk, 0.9, 0.6));
