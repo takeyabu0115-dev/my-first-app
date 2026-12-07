@@ -6264,7 +6264,7 @@
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
     }
     var rest = DINOS.filter(function (d) { return !exclude[d.id]; });
-    return rest[Math.floor(Math.random() * rest.length)];
+    return rest.length ? rest[Math.floor(Math.random() * rest.length)] : undefined;
   }
 
   // 恐竜を1体入手する共通処理（ガチャ・捕獲）。登録・新規なら個体差と色違いの抽選・かぶりならボーナス
@@ -7977,17 +7977,38 @@
     setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1300);
   }
 
+  // レース中に例外が起きたときの後始末：ロック解除・racing解除・画面を準備状態へ戻す
+  var raceCleanupEl = null;
+  function raceAbort(err) {
+    if (window.console && console.error) console.error('レース処理でエラー', err);
+    racing = false;
+    if (raceCleanupEl && raceCleanupEl.parentNode) raceCleanupEl.parentNode.removeChild(raceCleanupEl);
+    raceCleanupEl = null;
+    try { setTabsLocked(false); } catch (e) { console.error(e); }
+    try { renderCoins(); if (currentPage === 'race') renderRaceSetup(); } catch (e) { console.error(e); }
+  }
   function startRace() {
     if (racing || !state.party.length || !state.owned[state.party[0]]) return;
     racing = true;
+    try { startRaceInner(); } catch (err) { raceAbort(err); }
+  }
+  function startRaceInner() {
     setTabsLocked(true);
     renderCoins();
     raceResult = null;
 
     var exclude = {};
     var cpus = [];
+    // 通常レース・大会：CPUにパーティーと同じ種を出さない（捕獲レースの相手は野生なので対象外）
+    var partyEx = {};
+    if (!captureMode) state.party.forEach(function (id) { if (state.owned[id]) partyEx[id] = true; });
     for (var i = 0; i < 3; i++) {
-      var d = captureMode ? (rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude)) : rollDino(exclude);
+      var d;
+      if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude);
+      else {
+        var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
+        d = rollDino(ex2) || rollDino(exclude);   // 万一候補が空ならパーティー除外を諦める
+      }
       exclude[d.id] = true;
       cpus.push(d);
     }
@@ -8208,6 +8229,9 @@
     }
 
     function frame(now) {
+      try { frameInner(now); } catch (err) { raceAbort(err); }
+    }
+    function frameInner(now) {
       if (last === null) last = now;
       var dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -8372,7 +8396,11 @@
     cdOver.className = 'cd-over';
     cdOver.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cdOver);
+    raceCleanupEl = cdOver;
     function cdNext() {
+      try { cdNextInner(); } catch (err) { raceAbort(err); }
+    }
+    function cdNextInner() {
       if (cdIdx >= cdSteps.length) {
         if (cdOver.parentNode) cdOver.parentNode.removeChild(cdOver);
         counting = false;
@@ -8391,6 +8419,9 @@
   }
 
   function finishRace(runners, team) {
+    try { finishRaceInner(runners, team); } catch (err) { raceAbort(err); }
+  }
+  function finishRaceInner(runners, team) {
     if (runners.counted) return;   // 同じレースの結果確定は1回だけ
     runners.counted = true;
     var order = runners.slice().sort(function (a, b) {
@@ -8439,18 +8470,22 @@
     if (msg) msg.textContent = 'ゴール！';
     snd.fanfare(myRank);
     setTimeout(function () {
-      snd.result(myRank);
-      if (prizes[myRank - 1] > 0) setTimeout(function () { snd.coin(); }, 450);
+      try {
+        snd.result(myRank);
+        if (prizes[myRank - 1] > 0) setTimeout(function () { snd.coin(); }, 450);
+      } catch (err) { console.error(err); }
       racing = false;
       setTabsLocked(false);
-      renderCoins();
-      pickCourse();
-      if (currentPage === 'race') renderRaceSetup();
-      window.scrollTo(0, 0);
-      if (tr && currentPage === 'race') {
-        openTourModal(tr);
-        if (tr.promoted || tr.trophy) snd.fanfare(1);
-      }
+      try {
+        renderCoins();
+        pickCourse();
+        if (currentPage === 'race') renderRaceSetup();
+        window.scrollTo(0, 0);
+        if (tr && currentPage === 'race') {
+          openTourModal(tr);
+          if (tr.promoted || tr.trophy) snd.fanfare(1);
+        }
+      } catch (err) { console.error(err); }
     }, 1200);
   }
 
