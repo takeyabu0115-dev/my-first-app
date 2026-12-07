@@ -282,6 +282,13 @@
   .rparty .pslot { padding: 4px 2px 4px; }
   .rparty .pslot .pn { min-height: 0; }
   .rchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  /* プリセットのチップ：3つを必ず横1行・均等幅（折り返さない） */
+  .rchips.pre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pchip { min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+  .pchip .pc-name { font-size: 14px; }
+  .pchip .pc-sub { font-size: 10px; font-weight: normal; color: #2e7d32; }
+  .pchip .pc-sub.empty { color: #888; }
+  .pchip.on .pc-sub { color: #fff; }
   .tchip { min-height: 44px; padding: 2px 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 13px; font-weight: bold; }
   .tchip.on { background: #f5a623; border-color: #c97a10; color: #fff; }
   .train-target { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -415,7 +422,7 @@
   .fg .r { position: absolute; left: 50%; top: -0.85em; transform: translateX(-50%); font-size: 0.5em; line-height: 1; white-space: nowrap; font-weight: normal; }
   .course {
     font-size: 20px; font-weight: bold; text-align: center; color: #fff;
-    border-radius: 12px; padding: 8px; margin-bottom: 6px; line-height: 1.6;
+    border-radius: 12px; padding: 1.1em 8px 6px; margin-bottom: 6px; line-height: 1.4; /* 上の1.1emはふりがな(.fg .r)の置き場 */
   }
   .c-grass { background: #5aa83a; }
   .c-mountain { background: #8d6e52; }
@@ -467,8 +474,8 @@
   .seg .here { display: none; position: absolute; top: 1px; left: 3px; font-size: 11px; line-height: 1; color: #e65100; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
   .seg.cur { border-color: #ffd54f; box-shadow: 0 0 0 2px #e67e22; }
   .seg.cur .here { display: block; }
-  .seg .r { top: -0.95em; }
-  .seg .gm { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+  .seg .r { top: -0.8em; }
+  .seg .gm { display: block; margin-top: 1px; font-size: 13px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; } /* 文字の下に置く（重ならない） */
   .segmap.mini .seg .gm { font-size: 11px; }
   .gim-legend { font-size: 13px; line-height: 1.9; margin: -2px 0 6px; font-weight: bold; color: #444; }
   .gim-legend span.gl { display: inline-block; margin-right: 12px; }
@@ -478,7 +485,7 @@
   .track.g-slope::after { background: linear-gradient(to top right, rgba(110,70,30,.55) 0%, rgba(110,70,30,.35) 50%, transparent 50.5%); }
   .track.g-slope .scenery { transform: skewY(-4deg); transform-origin: left bottom; }
   .diff-row { display: flex; gap: 6px; margin-bottom: 4px; }
-  .diff-btn { flex: 1; min-height: 36px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px; font-weight: bold; color: #444; padding: 6px 2px 2px; line-height: 1.4; }
+  .diff-btn { flex: 1; min-height: 36px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px; font-weight: bold; color: #444; padding: 12px 2px 2px; line-height: 1.4; } /* 上の余白はふりがな用 */
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
   .diff-btn:disabled { opacity: .6; }
   .mode-row { display: flex; gap: 6px; margin-bottom: 4px; }
@@ -510,7 +517,7 @@
   @keyframes fvScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   .course-tag {
     position: absolute; left: 8px; top: 8px; z-index: 3; color: #fff; font-weight: bold;
-    font-size: 15px; border-radius: 8px; padding: 6px 10px 2px; line-height: 1.5;
+    font-size: 15px; border-radius: 8px; padding: 1.1em 10px 2px; line-height: 1.3;
   }
   .track .lane.me { background: #ffe082; }
   .note { line-height: 2.15; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
@@ -566,13 +573,13 @@
   body.race-live .rank-live { position: static; font-size: 18px; line-height: 1.15; padding: 0; margin: 0 0 2px; border-width: 2px; border-radius: 8px; }
   body.race-live .commentary { height: 36px; min-height: 0; margin: 0 0 2px; padding: 0 8px; font-size: 13px; line-height: 1.35; }
   body.race-live .segmap { margin-bottom: 2px; gap: 2px; }
-  body.race-live .segmap .seg { font-size: 11px; line-height: 1.2; padding: 7px 1px 0; border-width: 2px; border-radius: 5px; }
+  body.race-live .segmap .seg { font-size: 11px; line-height: 1.2; padding: 9px 1px 0; border-width: 2px; border-radius: 5px; }
   body.race-live .segmap .seg .gm { font-size: 10px; }
   body.race-live #raceBody > .track { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-bottom: 3px; padding-bottom: 2px; }
   body.race-live .track .farview { height: 18px; flex: none; }
   body.race-live .track #scene { flex: none; }
   body.race-live .track .scenery { height: 14px; }
-  body.race-live .track .course-tag { top: 2px; font-size: 12px; padding: 2px 8px 0; }
+  body.race-live .track .course-tag { top: 2px; font-size: 12px; padding: 1.1em 8px 0; }
   body.race-live .track .finish { top: 32px; bottom: 0; }
   body.race-live .track .lane { flex: 1 1 0; min-height: 0; height: auto; margin: 2px 0; }
   body.race-live .lane .label { font-size: 10px; line-height: 1.3; }
@@ -679,10 +686,10 @@
   #raceBody .mode-btn { min-height: 32px; }
   #raceBody > .diff-note { line-height: 1.4; }
   #raceBody .diff-row { margin-bottom: 3px; }
-  #raceBody .diff-btn { min-height: 32px; padding: 3px 2px 1px; font-size: 14px; }
-  #raceBody > .course { font-size: 16px; padding: 3px 6px; margin-bottom: 3px; line-height: 1.7; }
+  #raceBody .diff-btn { min-height: 32px; padding: 11px 2px 1px; font-size: 14px; }
+  #raceBody > .course { font-size: 16px; padding: 14px 6px 3px; margin-bottom: 3px; line-height: 1.25; }
   #raceBody > .segmap { margin-bottom: 3px; }
-  #raceBody > .segmap .seg { font-size: 12px; padding: 8px 1px 2px; }
+  #raceBody > .segmap .seg { font-size: 12px; padding: 10px 1px 2px; }
   #raceBody > .rank-card { padding: 3px 8px; margin-bottom: 3px; }
   #raceBody > .rank-card .rank-big { font-size: 18px; line-height: 1.2; }
   #raceBody > .rank-card .rank-sub { font-size: 12px; line-height: 1.5; }
@@ -694,7 +701,7 @@
   #raceBody .rparty .pslot .pn { font-size: 11px; line-height: 1.2; }
   #raceBody .rparty .pslot .pl { font-size: 11px; }
   #raceBody .rchips { margin: 2px 0; gap: 4px; }
-  #raceBody .rchips .tchip { min-height: 36px; font-size: 12px; padding: 1px 6px; }
+  #raceBody .rchips .tchip { min-height: 36px; font-size: 12px; padding: 1px 4px; }
   #raceBody #partyEdit { min-height: 36px; margin-top: 2px; font-size: 14px; }
   #startRace { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 10; min-height: 52px; margin: 6px 0 4px; }
   @media (prefers-reduced-motion: reduce) {
@@ -7016,7 +7023,7 @@
   function presetChipsHTML(act) {
     return [0, 1, 2].map(function (i) {
       var n = presetUsable(i).length, saved = (state.partyPresets[i] || []).length;
-      return '<button class="tchip pchip" data-pre="' + i + '" data-act="' + act + '"' + (n ? '' : ' disabled') + '>チーム' + (i + 1) + (n ? '（' + n + fg('匹', 'ひき') + '）' : '（からっぽ）') + '</button>';
+      return '<button class="tchip pchip" data-pre="' + i + '" data-act="' + act + '"' + (n ? '' : ' disabled') + '><span class="pc-name">チーム' + (i + 1) + '</span><span class="pc-sub' + (n ? '' : ' empty') + '">' + (n ? n + 'ひき' : 'からっぽ') + '</span></button>';
     }).join('');
   }
   function resetPartyUI() {
@@ -7920,7 +7927,7 @@
         (raceSlot < state.party.length ? '<button class="tour-quit" data-roff="1"' + (state.party.length <= 1 ? ' disabled' : '') + '>この ' + fg('恐竜', 'きょうりゅう') + 'を はずす</button> ' : '') +
         '<button class="tour-quit" data-rclose="1">とじる</button></div>';
     }
-    h += '<div class="note">パーティーの きりかえ</div><div class="rchips">' + presetChipsHTML('race') + '</div>' +
+    h += '<div class="note">パーティーの きりかえ</div><div class="rchips pre">' + presetChipsHTML('race') + '</div>' +
       '<button class="tour-quit" id="partyEdit">パーティーを へんしゅう</button>';
     box.innerHTML = h;
     var sb = $('startRace');
