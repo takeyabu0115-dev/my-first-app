@@ -4272,11 +4272,28 @@
         if (mk) mk.textContent = m > 1 ? ' ◎' : (m < 1 ? ' △' : '');
       });
     }
+    // ハードル区間に入った瞬間に1回ジャンプ（svgのWeb Animationsで、既存の走行アニメやrunnerのtranslateXと独立）
+    var JUMP_H = { good: 22, mid: 14, bad: 8 };
+    function jumpOnce(r, el) {
+      var sv = el.querySelector('svg');
+      if (!sv || !sv.animate) return;
+      var kind = hurdleMult(r.dino) >= 1 ? 'good' : (hurdleMult(r.dino) >= 0.93 ? 'mid' : 'bad');
+      var h = JUMP_H[kind];
+      try {
+        sv.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + h + 'px)', offset: 0.5 }, { transform: 'translateY(0)' }],
+          { duration: 550, easing: 'ease-out' });
+      } catch (e) {}
+    }
     function render() {
       updateSeg();
       var width = track.clientWidth - 70 - 16;
       runners.forEach(function (r, i) {
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
+        var rs = segIndex(r.pos);
+        if (rs !== r.jumpSeg) {
+          r.jumpSeg = rs;
+          if (r.finishTime === null && gimOf(course, rs) === 'hurdle') jumpOnce(r, els[i]);
+        }
         if (r.finishTime !== null && !r.stopped) {
           r.stopped = true;
           var sv = els[i].querySelector('svg');
