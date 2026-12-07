@@ -3061,7 +3061,7 @@
   var RANK_MAX = RANKS.length - 1;
   var TOUR_RACES = 3, TOUR_WIN_PTS = 12;
   var TOUR_POINTS = [5, 3, 2, 1];   // 1位〜4位
-  var PROMO_COINS = 1000, PROMO_SNACKS = 2, CHAMP_COINS = 500, CHAMP_SNACKS = 1;
+  var PROMO_COINS = 2000, PROMO_SNACKS = 2, CHAMP_COINS = 1000, CHAMP_SNACKS = 1;
   function rankInfo(r) { return RANKS[(Number.isInteger(r) && r >= 0 && r <= RANK_MAX) ? r : 0]; }
   function tourPoints(rank) { return TOUR_POINTS[(rank | 0) - 1] || 0; }
   // 保存値の検査：変な値は null（＝大会していない）
