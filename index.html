@@ -5198,7 +5198,7 @@
   // --- 角竜 ---
   TPL.ceratops = function (o) { return function (p) {
     var cx = o.cx || 50, cy = o.cy || 45, rx = o.rx || 21, ry = o.ry || 13, lw = o.lw || 8, s = '';
-    var fw = o.fw || 26, fh = o.fh || 34, fx = cx + 8, fy = cy - ry - fh * 0.55 + (o.fdy || 0);
+    var fsh = o.frillShape, fw = (o.fw || 26) * (fsh === 'wide' ? 1.25 : fsh === 'tall' ? 0.85 : 1), fh = (o.fh || 34) * (fsh === 'tall' ? 1.25 : fsh === 'wide' ? 0.85 : 1), fx = cx + 8, fy = cy - ry - fh * 0.55 + (o.fdy || 0);
     var topY = cy + 8;
     if (o.bip) {
       s += p.leg2(cx + 4, cy + 4, 4, p.dk, 'lgB', 5);
@@ -5221,6 +5221,7 @@
     var kind = o.frill || 'round';
     var fp;
     fp = dd('M', fx, fy + fh * 0.65, 'Q', fx - 2, fy + fh * 0.05, fx + fw * 0.45, fy, 'Q', fx + fw * 1.05, fy + fh * 0.12, fx + fw, fy + fh * 0.55, 'Q', fx + fw * 0.95, fy + fh * 0.98, fx + fw * 0.4, fy + fh, 'Z');
+    if (fsh === 'heart') fp = dd('M', fx, fy + fh * 0.65, 'Q', fx - 2, fy, fx + fw * 0.28, fy, 'Q', fx + fw * 0.45, fy + fh * 0.02, fx + fw * 0.5, fy + fh * 0.2, 'Q', fx + fw * 0.55, fy + fh * 0.02, fx + fw * 0.72, fy, 'Q', fx + fw * 1.05, fy + fh * 0.05, fx + fw, fy + fh * 0.55, 'Q', fx + fw * 0.95, fy + fh * 0.98, fx + fw * 0.4, fy + fh, 'Z');
     var holes = '';
     if (kind === 'holes') holes = ' M' + nr(fx + fw * 0.3) + ' ' + nr(fy + fh * 0.22) + ' a5 7 0 1 0 0.01 0 Z M' + nr(fx + fw * 0.68) + ' ' + nr(fy + fh * 0.3) + ' a4 8 0 1 0 0.01 0 Z';
     s += p.ell(cx, cy, rx, ry, p.c, 0, true) + p.shadeBody(cx, cy, rx, ry) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, 0);
@@ -5228,6 +5229,12 @@
       s += p.path(dd('M', fx + fw * 0.15, fy + fh * 0.2, 'L', fx - 12, fy - 14, 'L', fx + fw * 0.5, fy + fh * 0.08, 'Z'), p.ivory, true) + p.path(dd('M', fx + fw * 0.55, fy + fh * 0.1, 'L', fx + fw * 0.8, fy - 16, 'L', fx + fw * 0.95, fy + fh * 0.35, 'Z'), p.ivory, true);
     }
     s += p.path(fp + holes, p.lt, true, kind === 'holes' ? ' fill-rule="evenodd"' : '');
+    if (o.frillPat && !p.sil) {
+      var fcx = fx + fw * 0.5, fcy = fy + fh * 0.5;
+      if (o.frillPat === 'dots') [[0.38, 0.3], [0.62, 0.34], [0.5, 0.52], [0.34, 0.55], [0.66, 0.6], [0.5, 0.75]].forEach(function (q) { s += '<circle cx="' + nr(fx + fw * q[0]) + '" cy="' + nr(fy + fh * q[1]) + '" r="1.8" fill="' + p.dk + '" opacity="0.5"/>'; });
+      if (o.frillPat === 'ring') s += p.ell(nr(fcx), nr(fcy), nr(fw * 0.36), nr(fh * 0.38), 'none', 0, false, ' stroke="' + p.dk + '" stroke-width="1.2" opacity="0.65"');
+      if (o.frillPat === 'stripe') for (var vi = 0; vi < 3; vi++) s += p.line(pl(fx + fw * (0.3 + vi * 0.2), fy + fh * 0.18, fx + fw * (0.3 + vi * 0.2) + 1, fy + fh * 0.82), p.dk, 1.8, 0.5);
+    }
     if (o.fspikes) for (var i = 0; i < o.fspikes; i++) {
       var t = (i + 0.5) / o.fspikes, ang = Math.PI * (0.95 - t * 0.95);
       var ex = fx + fw * 0.5 + Math.cos(ang) * fw * 0.5, ey = fy + fh * 0.5 - Math.sin(ang) * fh * 0.5;
@@ -5253,6 +5260,7 @@
     if (bh === 'curve') s += p.path(dd('M', hx0 + 3, hy0 + 3, 'Q', hx0 - 2, hy0 - 12, hx0 + 8, hy0 - 22, 'Q', hx0 + 10, hy0 - 10, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 + 14, hy0 - 8, hx0 + 28, hy0 - 8, 'Q', hx0 + 16, hy0 - 2, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
     if (bh === 'bumps') s += p.ell(hx0 + 5, hy0 + 2, 3.4, 3.4, p.lt, 0, true);
     if (o.cheek) s += p.spike(pl(hx0 + 4, hy0 + 15, hx0 + 1, hy0 + 22), 2) + p.spike(pl(hx0 + 8, hy0 + 15, hx0 + 6, hy0 + 22), 2);
+    if (o.cheekSpike) s += p.path(dd('M', hx0 + 6, hy0 + 11, 'L', hx0 - 5, hy0 + 14, 'L', hx0 + 7, hy0 + 16, 'Z'), p.ivory, true);
     s += p.eye(hx0 + 8, hy0 + 8, 2);
     s += p.leg4(cx - 14, topY, lw, p.c, 'lgA') + p.leg4(cx + 14, topY, lw * 0.95, p.c, 'lgB');
     return s;
