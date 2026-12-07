@@ -2744,9 +2744,24 @@
     return out;
   }
 
+  // ===== デイリーボーナス用の日付（端末のローカル日付 YYYY-MM-DD） =====
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dateStr(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function dateStrOk(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+    if (!m) return false;
+    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    return dt.getFullYear() === +m[1] && dt.getMonth() === +m[2] - 1 && dt.getDate() === +m[3];
+  }
+  function yesterdayStr(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+    return dateStr(new Date(+m[1], +m[2] - 1, +m[3] - 1));
+  }
+
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [] }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0 }; }
 
   function loadState() {
     var raw = null;
@@ -2809,6 +2824,12 @@
           if (MILESTONES.indexOf(m) >= 0 && s.milestones.indexOf(m) < 0) s.milestones.push(m);
         });
       }
+      // デイリーボーナス：最終受け取り日（実在する YYYY-MM-DD だけ）と連続日数。変な値は初期化
+      if (d && typeof d.lastDaily === 'string' && dateStrOk(d.lastDaily)) {
+        s.lastDaily = d.lastDaily;
+        var ds = Math.floor(Number(d.dailyStreak));
+        s.dailyStreak = (ds >= 1 && ds <= 99999) ? ds : 1;
+      }
       s.mig999 = true;
       if (need999) s.migrated = true;   // 保存し直して mig999 を書き込む
       if (d && d.mig2000 === true) s.mig2000 = true;
@@ -2835,6 +2856,16 @@
       if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; got.push(m); }
     });
     return got;
+  }
+
+  // デイリーボーナス：きょう受け取れるなら {streak, coins}、受け取り済みなら null
+  var DAILY_BASE = 200, DAILY_STEP = 50, DAILY_MAX = 500;
+  function dailyAmount(streak) { return Math.min(DAILY_MAX, DAILY_BASE + DAILY_STEP * (streak - 1)); }
+  function dailyOffer() {
+    var t = todayStr();
+    if (state.lastDaily === t) return null;
+    var streak = (state.lastDaily && state.lastDaily === yesterdayStr(t)) ? state.dailyStreak + 1 : 1;
+    return { today: t, streak: streak, coins: dailyAmount(streak) };
   }
 
   var state = loadState();
@@ -6362,9 +6393,35 @@
   }
 
 
+  // ===== デイリーボーナスの案内 =====
+  function showDailyBonus() {
+    var o = dailyOffer();
+    if (!o) return;
+    var m = $('modal');
+    m.innerHTML =
+      '<h3>🎁 きょうのボーナス！</h3>' +
+      '<p class="note"><b>' + o.streak + '</b>' + fg('日', 'にち') + 'つづけて ログイン！</p>' +
+      '<p class="note">きょうは <b>' + o.coins + '</b> コインもらえるよ。' + (o.coins >= DAILY_MAX ? '（これが いちばん おおきいよ！）' : fg('明日', 'あした') + 'も' + fg('来', 'く') + 'ると もっと ふえるよ。') + '</p>' +
+      '<button class="bigbtn" id="dailyGet">コインをうけとる</button>';
+    $('modalBg').classList.add('show');
+    $('dailyGet').addEventListener('click', function () {
+      var cur = dailyOffer();
+      if (cur) {
+        state.coins += cur.coins;
+        state.lastDaily = cur.today;
+        state.dailyStreak = cur.streak;
+        saveState();
+        renderCoins();
+        snd.coin();
+      }
+      closeModal();
+    });
+  }
+
   // ===== 起動 =====
   renderCoins();
   saveState();
+  showDailyBonus();
 })();
 </script>
 </body>
