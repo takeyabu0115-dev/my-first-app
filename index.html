@@ -1041,9 +1041,9 @@
   var MAX_LV = 10;
   function expNeed(lv) { return lv * 20; }
   var DIFFS = {
-    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 0,  prizes: [300, 200, 120, 80],  exps: [30, 20, 15, 10] },
-    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 5,  prizes: [450, 300, 180, 120], exps: [45, 30, 25, 15] },
-    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 10, prizes: [600, 400, 240, 160], exps: [60, 40, 30, 20] }
+    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 0,   prizes: [300, 200, 120, 80],  exps: [30, 20, 15, 10] },
+    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 50,  prizes: [450, 300, 180, 120], exps: [45, 30, 25, 15] },
+    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 100, prizes: [600, 400, 240, 160], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
   var START_COINS = 2000;
@@ -3021,7 +3021,7 @@
 
   // ===== レース =====
   var raceResult = null;   // 直前のレース結果（表示用）
-  var TRACK_TIME_K = 1 / 3840; // 速さ80・揺れ平均1.0で1区間およそ8秒、全体およそ48秒
+  var TRACK_TIME_K = 1 / 38400; // 速さ800・揺れ平均1.0で1区間およそ8秒、全体およそ48秒
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
@@ -3087,8 +3087,8 @@
   var course = null;
 
   // ダッシュ
-  var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 20;
-  var STAMINA_REGEN = 6;   // げんきの上限は その恐竜のスタミナ（実効値）
+  var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 200;
+  var STAMINA_REGEN = 60;  // げんきの上限は その恐竜のスタミナ（実効値）
   var dashHandler = null;
 
   function sceneryHTML(id) {
@@ -3189,10 +3189,10 @@
     }
     return 1;
   }
-  // パワー：重い地形でだけ効く。ペナルティをやわらげ、ボーナスを少し伸ばす（実効パワー100でペナルティ半分）
+  // パワー：重い地形でだけ効く。ペナルティをやわらげ、ボーナスを少し伸ばす（実効パワー1000でペナルティ半分）
   function powerAdjust(mult, power, heavy) {
     if (!heavy) return mult;
-    var k = power / 200;
+    var k = power / 2000;
     if (mult < 1) return 1 - (1 - mult) * (1 - k);
     if (mult > 1) return mult + (mult - 1) * k;
     return mult;
@@ -3203,8 +3203,8 @@
     if (dino.type === 'dragon') return terrainMult(dino, tid, true);
     return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
   }
-  // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ100で中立コースのゴール時に約38%残る
-  var STA_DRAIN = 62;          // 距離1.0あたりの基本消費（スタミナ値の単位）
+  // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ1000で中立コースのゴール時に約38%残る
+  var STA_DRAIN = 620;         // 距離1.0あたりの基本消費（スタミナ値の単位）
   var STA_BAD_K = 1.3, STA_HEAVY_K = 1.2, STA_DASH_K = 2;
   function staDrain(dino, tid, dist, dashing) {
     var t = TERRAINS[tid], k = 1;
@@ -3213,13 +3213,13 @@
     if (dashing) k *= STA_DASH_K;
     return STA_DRAIN * dist * k;
   }
-  // 残りスタミナ(割合0〜1)による速度倍率：50%以上は影響なし、50%→0%で最大−25%（ガッツ100で−12%）
+  // 残りスタミナ(割合0〜1)による速度倍率：50%以上は影響なし、50%→0%で最大−25%（ガッツ1000で−12%）
   var STA_DROP_MAX = 0.25, STA_DROP_GUTS = 0.13;
   function staMult(ratio, guts) {
     if (ratio >= 0.5) return 1;
     var x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
-    var g = guts < 0 ? 0 : (guts > 100 ? 100 : guts);
-    return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 100) * x;
+    var g = guts < 0 ? 0 : (guts > 1000 ? 1000 : guts);
+    return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1000) * x;
   }
   function trackClass(tid) {
     return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '');
