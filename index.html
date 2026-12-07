@@ -425,6 +425,7 @@
       <button class="bigbtn" id="pull1">1回<br>100コイン</button>
       <button class="bigbtn" id="pull10">10回<br>1000コイン</button>
     </div>
+    <p class="note" id="pityLine"></p>
     <p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）</p>
     <div class="results" id="results"></div>
     <button class="save-open" id="saveOpen">セーブデータ</button>
@@ -2784,7 +2785,8 @@
 
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], raceStats: { total: 0, wins: 0, byDino: {} } }; }
+  var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, raceStats: { total: 0, wins: 0, byDino: {} } }; }
 
   // 戦績：変な値は0に。1位は参加数を超えない
   var STAT_MAX = 999999;
@@ -2871,6 +2873,8 @@
         if (first) s.party.push(first);
       }
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.owned);
+      // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
+      if (d && typeof d.gachaPity === 'number' && Number.isInteger(d.gachaPity) && d.gachaPity >= 0 && d.gachaPity <= PITY_MAX) s.gachaPity = d.gachaPity;
       // お気に入り：実在して入手済みのIDだけ、重複なし
       s.favorites = [];
       if (d && Array.isArray(d.favorites)) {
@@ -5391,6 +5395,14 @@
     }
     return 'N';
   }
+  // 天井：UR以上が出ていない連続数が89なら次はURで確定（SECにはしない）
+  function rollUR() {
+    var pool = DINOS.filter(function (d) { return d.rarity === 'UR'; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function renderPity() {
+    $('pityLine').innerHTML = 'つぎの URかくてい まで あと ' + (PITY_MAX + 1 - state.gachaPity) + fg('回', 'かい');
+  }
   function rollDino(exclude) {
     exclude = exclude || {};
     for (var tries = 0; tries < 200; tries++) {
@@ -5410,9 +5422,11 @@
     state.coins -= cost;
     var results = [];
     for (var i = 0; i < n; i++) {
-      var d = rollDino();
+      var sure = state.gachaPity >= PITY_MAX;
+      var d = sure ? rollUR() : rollDino();
+      if (d.rarity === 'UR' || d.rarity === 'SEC') state.gachaPity = 0; else state.gachaPity++;
       var o = state.owned[d.id];
-      var res = { dino: d, isNew: false, bonusUp: false, maxed: false, rescue: 0 };
+      var res = { dino: d, isNew: false, bonusUp: false, maxed: false, rescue: 0, pity: sure };
       if (!o) {
         state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
         res.isNew = true;
@@ -5451,6 +5465,7 @@
           var gotMs = claimMilestones();
           if (gotMs.length) { saveState(); renderCoins(); }
           showResults(results, gotMs);
+          renderPity();
           if (gotMs.length) snd.coin();
           resetEgg();
           busy = false;
@@ -5477,6 +5492,7 @@
       var d = r.dino;
       var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！全ステータス+' + r.bonusUp : ('ボーナスは ' + fg('最大', 'さいだい') + '！ かわりに ' + r.rescue + 'コイン'));
       return '<div class="card b-' + d.rarity + '" style="animation-delay:' + (i * 0.12) + 's">' +
+        (r.pity ? '<div class="sub" style="font-weight:bold;color:#7a4b00">てんじょう！ URかくてい</div>' : '') +
         (r.isNew ? '<span class="new">NEW</span>' : '') +
         dinoSVG(d, false) +
         '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' +
@@ -5649,6 +5665,7 @@
     raceResult = null;
     $('results').innerHTML = '';
     renderCoins();
+    renderPity();
     resetDexFilter();
     renderDex();
     return { ok: true };
@@ -5746,6 +5763,7 @@
     raceResult = null;
     $('results').innerHTML = '';
     renderCoins();
+    renderPity();
     resetDexFilter();
     renderDex();
     b.textContent = 'リセットしました';
@@ -6557,6 +6575,7 @@
 
   // ===== 起動 =====
   renderCoins();
+  renderPity();
   renderProgress();
   saveState();
   showDailyBonus();
