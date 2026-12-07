@@ -5275,7 +5275,8 @@
       var n = (o.cols || 4) + (r % 2 ? 0 : 1);
       for (var c = 0; c < n; c++) {
         var x = 32 + c * (36 / Math.max(1, n - 1)) + (r % 2 ? 0 : 0), y = top + 8 + r * 7 + Math.sin(c / (n - 1) * Math.PI) * -3;
-        arm += '<circle cx="' + nr(x) + '" cy="' + nr(y) + '" r="' + nr(o.knob || 2.4) + '" fill="' + p.lt + '"' + p.st + '/>';
+        if (o.plateShape === 'spike') { var kr = o.knob || 2.4; arm += p.path(dd('M', x - kr * 1.1, y + kr, 'L', x, y - kr * 2.4, 'L', x + kr * 1.1, y + kr, 'Z'), p.lt, true); }
+        else arm += '<circle cx="' + nr(x) + '" cy="' + nr(y) + '" r="' + nr(o.knob || 2.4) + '" fill="' + p.lt + '"' + p.st + '/>';
       }
     }
     if (o.bands && !p.sil) for (var b = 0; b < o.bands; b++) { var bx = 30 + b * (42 / Math.max(1, o.bands - 1)); arm += p.line(pl(bx, top + 6 + Math.abs(b - o.bands / 2) * 2, bx, base), p.lt, 3); }
@@ -5291,6 +5292,7 @@
     if (o.tailBlade) s += p.path(dd('M', tl + 3, 53, 'L', tl - 4, 46, 'L', tl - 2, 54, 'L', tl - 5, 62, 'Z'), p.dk, true);
     s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
     if (o.ridge) s += zig(p, 34, 70, top + 2, o.ridge, 7);
+    if (o.sideSpikes) s += p.neckSpikes(32, top + (base - top) * 0.62, 5, 6, 1);
     var hx = 77 + bw, hlen = o.hl || 18;
     s += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
     if (o.headHorn) s += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
