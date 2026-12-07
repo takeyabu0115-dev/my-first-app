@@ -183,7 +183,18 @@
   .pick .pname { font-weight: bold; flex: 1; }
   .pick .pspd { font-size: 13px; color: #555; text-align: right; line-height: 1.5; }
   .pick.sel { border-color: #f1c40f; background: #fff9db; }
+  .pick .ord { flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; font-weight: bold; font-size: 14px; border: 2px dashed #ccc; color: #fff; }
+  .pick.sel .ord { background: #e67e22; border: 2px solid #e67e22; }
   .pick:disabled { opacity: .5; }
+  .swap-area { display: flex; gap: 8px; margin-bottom: 10px; }
+  .swap-btn { flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: stretch; padding: 6px 8px; min-height: 52px; background: #fff; border: 3px solid #3498db; border-radius: 12px; font-size: 13px; color: #2b2b2b; }
+  .swap-btn:disabled { opacity: .5; border-color: #bbb; }
+  .swap-btn .sn { font-weight: bold; text-align: center; }
+  .swap-btn .sbar { display: block; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+  .swap-btn .sfill { display: block; height: 100%; background: #2ecc71; }
+  .swap-btn .sfill.mid { background: #f1c40f; }
+  .swap-btn .sfill.empty { background: #e74c3c; }
+  .swap-btn .spct { font-size: 11px; text-align: center; color: #555; }
   .track { background: #8bc34a; border-radius: 12px; padding: 6px 0; margin-bottom: 12px; position: relative; overflow: hidden; }
   .lane {
     position: relative; height: 62px; margin: 4px 0;
@@ -774,7 +785,8 @@
   }
 
   // ===== セーブ =====
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy' }; }
+  var PARTY_MAX = 3;
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy', party: [] }; }
 
   function loadState() {
     var raw = null;
@@ -804,6 +816,18 @@
           if (lv >= MAX_LV) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
           s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(o.roll) || newRoll(DINO_BY_ID[id].rarity) };
         });
+      }
+      // パーティー：持っていない・重複・4体目以降は取り除く。無ければ selectedId（あれば）か、持っている最初の恐竜で初期化
+      s.party = [];
+      if (d && Array.isArray(d.party)) {
+        d.party.forEach(function (id) {
+          if (typeof id === 'string' && s.owned[id] && s.party.indexOf(id) < 0 && s.party.length < PARTY_MAX) s.party.push(id);
+        });
+      } else {
+        var first = null;
+        if (d && typeof d.selectedId === 'string' && s.owned[d.selectedId]) first = d.selectedId;
+        else DINOS.some(function (x) { if (s.owned[x.id]) { first = x.id; return true; } return false; });
+        if (first) s.party.push(first);
       }
       if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
       if (d && d.mig2000 === true) s.mig2000 = true;
@@ -2381,7 +2405,6 @@
     state = defaultState();
     try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
     saveState();
-    selectedId = null;
     raceResult = null;
     $('results').innerHTML = '';
     renderCoins();
@@ -2391,7 +2414,6 @@
   });
 
   // ===== レース =====
-  var selectedId = null;
   var raceResult = null;   // 直前のレース結果（表示用）
   var TRACK_TIME_K = 1 / 3840; // 速さ80・揺れ平均1.0で1区間およそ8秒、全体およそ48秒
 
@@ -2629,15 +2651,18 @@
         '<button class="bigbtn green" disabled>スタート</button>';
       return;
     }
-    if (selectedId && !state.owned[selectedId]) selectedId = null;
+    state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
     var html = '';
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
-    html += '<p class="note">走らせる恐竜を1匹えらんでね（参加無料）</p>';
-    html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
+    html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
+    html += '<p class="note" id="partyNote"></p>';
+    html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>スタート</button>';
     html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
       var d = DINO_BY_ID[id];
-      return '<button class="pick' + (id === selectedId ? ' sel' : '') + '" data-id="' + id + '">' +
+      var pi = state.party.indexOf(id);
+      return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + id + '">' +
+        '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' +
         dinoSVG(d, false) +
         '<span class="pname">' + esc(d.name) + markHTML(d) + '</span>' +
         '<span class="pspd">レベル' + state.owned[id].lv + '<br>速さ ' + totalSpeed(id) + '</span></button>';
@@ -2651,13 +2676,29 @@
     $('pickList').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.pick') : null;
       if (!t || racing) return;
-      selectedId = t.getAttribute('data-id');
-      Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (p) {
-        p.classList.toggle('sel', p.getAttribute('data-id') === selectedId);
-      });
-      $('startRace').disabled = !selectedId;
+      var id = t.getAttribute('data-id'), at = state.party.indexOf(id);
+      if (at >= 0) state.party.splice(at, 1);
+      else if (state.party.length < PARTY_MAX) state.party.push(id);
+      else { updatePartyUI(true); return; }
+      saveState();
+      updatePartyUI(false);
     });
+    updatePartyUI(false);
     $('startRace').addEventListener('click', startRace);
+  }
+
+  // えらんだ順番の数字・スタートボタンの状態を反映
+  function updatePartyUI(full) {
+    Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (p) {
+      var pi = state.party.indexOf(p.getAttribute('data-id'));
+      p.classList.toggle('sel', pi >= 0);
+      var o = p.querySelector('.ord');
+      if (o) o.textContent = pi >= 0 ? String(pi + 1) : '';
+    });
+    var sb = $('startRace');
+    if (sb) sb.disabled = !state.party.length;
+    var n = $('partyNote');
+    if (n) n.innerHTML = full ? '<b>' + fg('3匹', 'さんびき') + 'までだよ。はずしてから えらんでね</b>' : state.party.length + ' / ' + PARTY_MAX + ' ' + fg('匹', 'ひき') + 'えらんでる';
   }
 
   function resultHTML(res) {
@@ -2665,15 +2706,22 @@
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
       }).join('') + '</ol>' +
-      '<div class="grow">' +
-        (res.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + res.gain) +
-        (res.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + res.lv + 'になった！ ぜんぶのステータス ＋' + res.ups + '</div>' : '') +
-        '<div class="next">レベル' + res.lv + '　つぎのレベルまで ' + res.toNext + '</div>' +
-      '</div></div>';
+      res.grows.map(function (g) {
+        return '<div class="grow"><b>' + esc(g.name) + '</b>　' +
+          (g.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + g.gain) +
+          (g.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + g.lv + 'になった！ ぜんぶのステータス ＋' + g.ups + '</div>' : '') +
+          '<div class="next">レベル' + g.lv + '　つぎのレベルまで ' + g.toNext + '</div></div>';
+      }).join('') +
+      '</div>';
+  }
+
+  var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
+  function labelHTML(r, mk) {
+    return (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + (mk || '') + '</span>';
   }
 
   function startRace() {
-    if (racing || !selectedId || !state.owned[selectedId]) return;
+    if (racing || !state.party.length || !state.owned[state.party[0]]) return;
     racing = true;
     setTabsLocked(true);
     renderCoins();
@@ -2686,8 +2734,15 @@
       exclude[d.id] = true;
       cpus.push(d);
     }
-    var me = DINO_BY_ID[selectedId];
-    var runners = [{ dino: me, st: effStats(me, state.owned[me.id]), me: true }].concat(
+    // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
+    var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
+      var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
+      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false };
+    });
+    team[0].ran = true;
+    var cur = 0;   // いま走っているメンバー
+    var me = team[0].dino;
+    var runners = [{ dino: me, st: team[0].st, me: true }].concat(
       cpus.map(function (d) { var st = effStats(d, null); st.speed += curDiff().bonus; return { dino: d, st: st, me: false }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
@@ -2708,6 +2763,7 @@
     });
     // 自分の恐竜のダッシュ状態
     var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
+    var swapReadyAt = 0;   // この時刻（レース内の秒）になるまで交代できない
 
     var body = $('raceBody');
     body.innerHTML =
@@ -2717,7 +2773,7 @@
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
-          '<span class="label" id="lbl' + i + '">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + mk + '</span></span>' +
+          '<span class="label" id="lbl' + i + '">' + labelHTML(r, mk) + '</span>' +
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
@@ -2726,6 +2782,7 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
+        (team.length > 1 ? '<div class="gauge-label">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-area" id="swapArea"></div>' : '') +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
       '</div>' +
       '<p class="note" id="raceMsg">レース中…</p>';
@@ -2755,6 +2812,55 @@
     };
     dashBtn.addEventListener('pointerdown', dashHandler);
 
+    // 控えメンバーのボタン（いま走っている以外）。スタミナの残りは交代したときの値のまま
+    var swapArea = $('swapArea');
+    function renderSwapBtns() {
+      if (!swapArea) return;
+      swapArea.innerHTML = team.map(function (m, i) {
+        if (i === cur) return '';
+        var pct = Math.round(Math.max(0, m.sta / m.st.stamina) * 100);
+        return '<button class="swap-btn" data-i="' + i + '"><span class="sn">' + esc(m.dino.name) + '</span>' +
+          '<span class="sbar"><span class="sfill' + (pct <= 25 ? ' empty' : (pct <= 50 ? ' mid' : '')) + '" style="width:' + pct + '%"></span></span>' +
+          '<span class="spct">' + pct + '%</span></button>';
+      }).join('');
+      swapLocked = null;
+    }
+    var swapLocked = null;
+    function swapTo(idx) {
+      if (!racing || idx === cur || !team[idx] || meRunner.finishTime !== null || t < swapReadyAt) return false;
+      team[cur].sta = meRunner.sta; team[cur].gen = stamina;   // 出るメンバーは いまの残りのまま保持
+      cur = idx;
+      var m = team[idx];
+      m.ran = true;
+      meRunner.dino = m.dino; meRunner.st = m.st; meRunner.speed = m.st.speed;   // 位置(pos)はそのまま引き継ぐ
+      meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
+      staMax = m.st.stamina; stamina = m.gen;
+      dashUntil = 0;   // ダッシュ効果はここで終わる
+      swapReadyAt = t + SWAP_CD;
+      meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power);
+      var mi = runners.indexOf(meRunner);
+      els[mi].innerHTML = dinoSVG(m.dino, false, true);
+      $('lbl' + mi).innerHTML = labelHTML(meRunner, '');
+      renderSwapBtns();
+      return true;
+    }
+    if (swapArea) swapArea.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.swap-btn') : null;
+      if (b && !b.disabled) swapTo(Number(b.getAttribute('data-i')));
+    });
+    function updateSwapUI() {
+      if (!swapArea) return;
+      var lock = meRunner.finishTime !== null || t < swapReadyAt;
+      var txt = lock && meRunner.finishTime === null ? Math.ceil(swapReadyAt - t) : 0;
+      var key = lock + ':' + txt;
+      if (key === swapLocked) return;
+      swapLocked = key;
+      Array.prototype.forEach.call(swapArea.querySelectorAll('.swap-btn'), function (b) {
+        b.disabled = lock;
+        b.classList.toggle('cd', lock);
+      });
+    }
+
     function updateDashUI() {
       var dashing = t < dashUntil;
       gaugeFill.style.width = (stamina / staMax * 100) + '%';
@@ -2771,6 +2877,7 @@
         ffBtn.style.display = 'block';
       }
       meEl.classList.toggle('dashing', dashing && !done);
+      updateSwapUI();
     }
 
     function frame(now) {
@@ -2842,17 +2949,18 @@
         dashBtn.disabled = true;
         ffBtn.disabled = true;
         meEl.classList.remove('dashing');
-        finishRace(runners);
+        finishRace(runners, team);
       } else {
         requestAnimationFrame(frame);
       }
     }
+    renderSwapBtns();
     updateDashUI();
     updateSeg();
     requestAnimationFrame(frame);
   }
 
-  function finishRace(runners) {
+  function finishRace(runners, team) {
     var order = runners.slice().sort(function (a, b) {
       var fa = a.finishTime === null ? Infinity : a.finishTime;
       var fb = b.finishTime === null ? Infinity : b.finishTime;
@@ -2863,24 +2971,23 @@
     order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
     var prizes = curDiff().prizes;
     state.coins += prizes[myRank - 1];
-    // 経験値とレベル
-    var myId = null;
-    runners.forEach(function (r) { if (r.me) myId = r.dino.id; });
-    var mo = state.owned[myId];
-    var gain = curDiff().exps[myRank - 1], ups = 0;
-    if (mo) {
+    // 経験値とレベル：実際に走ったメンバー全員に、順位に応じた同じ量を配る
+    var gain = curDiff().exps[myRank - 1];
+    var grows = [];
+    team.forEach(function (m) {
+      if (!m.ran) return;
+      var mo = state.owned[m.dino.id], ups = 0;
+      if (!mo) return;
       if (mo.lv < MAX_LV) {
         mo.exp += gain;
         while (mo.lv < MAX_LV && mo.exp >= expNeed(mo.lv)) { mo.exp -= expNeed(mo.lv); mo.lv++; ups++; }
         if (mo.lv >= MAX_LV) mo.exp = 0;
       }
-    }
+      grows.push({ name: m.dino.name, gain: gain, ups: ups, lv: mo.lv, toNext: toNextHTML(mo), maxed: mo.lv >= MAX_LV && ups === 0 });
+    });
     saveState();
     raceResult = {
-      myRank: myRank, prizes: prizes,
-      gain: gain, ups: ups,
-      lv: mo ? mo.lv : 1, toNext: mo ? toNextHTML(mo) : '',
-      maxed: mo ? (mo.lv >= MAX_LV && ups === 0) : false,
+      myRank: myRank, prizes: prizes, grows: grows,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; })
     };
     var msg = $('raceMsg');
