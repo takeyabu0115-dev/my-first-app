@@ -137,11 +137,14 @@
   .modal {
     background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 360px;
   }
-  .modal svg { width: 100%; height: auto; display: block; background: #f3f8ee; border-radius: 10px; }
+  .modal svg { width: 100%; height: auto; max-height: 150px; display: block; background: #f3f8ee; border-radius: 10px; }
+  .modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal h3 { margin: 10px 0 6px; font-size: 20px; }
   .modal table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; }
   .modal td { padding: 6px 4px; border-bottom: 1px solid #eee; }
   .modal td:first-child { color: #666; width: 40%; }
+  .modal td { padding-top: 12px; }
+  .speed-break { font-size: 12px; color: #666; margin-top: 4px; line-height: 2; }
 
   /* レース */
   .pick-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
@@ -152,7 +155,7 @@
   }
   .pick svg { width: 64px; height: auto; flex: none; }
   .pick .pname { font-weight: bold; flex: 1; }
-  .pick .pspd { font-size: 13px; color: #555; }
+  .pick .pspd { font-size: 13px; color: #555; text-align: right; line-height: 1.5; }
   .pick.sel { border-color: #f1c40f; background: #fff9db; }
   .pick:disabled { opacity: .5; }
   .track { background: #8bc34a; border-radius: 12px; padding: 6px 0; margin-bottom: 12px; position: relative; overflow: hidden; }
@@ -177,6 +180,9 @@
   .race-result ol { margin: 0; padding-left: 0; list-style: none; }
   .race-result li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; font-size: 15px; }
   .race-result li.me { background: #fff3c4; font-weight: bold; }
+  .grow { margin-top: 10px; text-align: center; font-size: 16px; font-weight: bold; line-height: 2.2; }
+  .grow .lvup { color: #e65100; font-size: 18px; animation: cardIn .4s ease-out both; }
+  .grow .next { font-size: 14px; font-weight: normal; color: #555; }
   .empty { text-align: center; padding: 30px 10px; background: #fff; border-radius: 12px; color: #555; }
 
   /* コース */
@@ -328,6 +334,9 @@
 
   var RATES = [ { r: 'SSR', p: 3 }, { r: 'SR', p: 12 }, { r: 'R', p: 30 }, { r: 'N', p: 55 } ];
   var MAX_BONUS = 5;
+  var MAX_LV = 10;
+  var EXP_BY_RANK = [30, 20, 15, 10];
+  function expNeed(lv) { return lv * 20; }
   var PRIZES = [150, 80, 50, 30];
   var START_COINS = 1000;
   var SAVE_KEY = 'dinoDash_save_v1';
@@ -352,7 +361,13 @@
           if (!(c >= 1)) return;
           if (!(b >= 0)) b = 0;
           if (b > MAX_BONUS) b = MAX_BONUS;
-          s.owned[id] = { count: c, bonus: b };
+          var lv = Math.floor(Number(o.lv));
+          if (!(lv >= 1)) lv = 1;
+          if (lv > MAX_LV) lv = MAX_LV;
+          var ex = Math.floor(Number(o.exp));
+          if (!(ex >= 0)) ex = 0;
+          if (lv >= MAX_LV) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
+          s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex };
         });
       }
       return s;
@@ -768,7 +783,24 @@
   // ===== 共通 =====
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-  function totalSpeed(id) { var o = state.owned[id]; return DINO_BY_ID[id].speed + (o ? o.bonus : 0); }
+  function totalSpeed(id) { var o = state.owned[id]; return DINO_BY_ID[id].speed + (o ? o.bonus + (o.lv - 1) : 0); }
+  // ふりがな
+  function fg(kanji, kana) { return '<span class="fg">' + kanji + '<span class="r">' + kana + '</span></span>'; }
+  var ERA_KANA = [['白亜紀', 'はくあき'], ['紀', 'き'], ['前期', 'ぜんき'], ['中期', 'ちゅうき'], ['後期', 'こうき']];
+  function eraRuby(era) {
+    var out = '', rest = String(era);
+    while (rest.length) {
+      var hit = null;
+      for (var i = 0; i < ERA_KANA.length; i++) { if (rest.indexOf(ERA_KANA[i][0]) === 0) { hit = ERA_KANA[i]; break; } }
+      if (hit) { out += fg(hit[0], hit[1]); rest = rest.slice(hit[0].length); }
+      else { out += esc(rest.charAt(0)); rest = rest.slice(1); }
+    }
+    return out;
+  }
+  function sizeRuby(size) { return String(size).indexOf('約') === 0 ? fg('約', 'やく') + esc(String(size).slice(1)) : esc(size); }
+  function toNextHTML(o) {
+    return o.lv >= MAX_LV ? 'さいだい！' : 'あと ' + (expNeed(o.lv) - o.exp);
+  }
 
   var busy = false;     // ガチャ演出中
   var racing = false;   // レース中
@@ -833,7 +865,7 @@
       var o = state.owned[d.id];
       var res = { dino: d, isNew: false, bonusUp: false, maxed: false };
       if (!o) {
-        state.owned[d.id] = { count: 1, bonus: 0 };
+        state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0 };
         res.isNew = true;
       } else {
         o.count += 1;
@@ -907,11 +939,14 @@
       dinoSVG(d, false) +
       '<h3>' + esc(d.name) + '</h3>' +
       '<table>' +
-      '<tr><td>レア度</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
-      '<tr><td>時代</td><td>' + esc(d.era) + '</td></tr>' +
-      '<tr><td>大きさ</td><td>' + esc(d.size) + '</td></tr>' +
-      '<tr><td>速さ</td><td>' + (d.speed + o.bonus) + '（基本 ' + d.speed + ' ＋' + o.bonus + '）</td></tr>' +
-      '<tr><td>持っている数</td><td>' + o.count + '</td></tr>' +
+      '<tr><td>レア' + fg('度', 'ど') + '</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
+      '<tr><td>' + fg('時代', 'じだい') + '</td><td>' + eraRuby(d.era) + '</td></tr>' +
+      '<tr><td>' + fg('大', 'おお') + 'きさ</td><td>' + sizeRuby(d.size) + '</td></tr>' +
+      '<tr><td>レベル</td><td><b>' + o.lv + '</b>' + (o.lv >= MAX_LV ? '（さいだい）' : '') + '</td></tr>' +
+      '<tr><td>つぎのレベルまで</td><td>' + toNextHTML(o) + '</td></tr>' +
+      '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + totalSpeed(id) + '<div class="speed-break">（もとの' + fg('速', 'はや') + 'さ ' + d.speed +
+        '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) + '）</div></td></tr>' +
+      '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>' +
       '</table>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
@@ -1042,7 +1077,7 @@
       return '<button class="pick' + (id === selectedId ? ' sel' : '') + '" data-id="' + id + '">' +
         dinoSVG(d, false) +
         '<span class="pname">' + esc(d.name) + markHTML(d) + '</span>' +
-        '<span class="pspd">速さ ' + totalSpeed(id) + '</span></button>';
+        '<span class="pspd">レベル' + state.owned[id].lv + '<br>速さ ' + totalSpeed(id) + '</span></button>';
     }).join('') + '</div>';
     html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
     body.innerHTML = html;
@@ -1063,7 +1098,12 @@
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + PRIZES[res.myRank - 1] + 'コイン</h3><ol>' +
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + PRIZES[i] + '</span></li>';
-      }).join('') + '</ol></div>';
+      }).join('') + '</ol>' +
+      '<div class="grow">' +
+        (res.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + res.gain) +
+        (res.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + res.lv + 'になった！ ' + fg('速', 'はや') + 'さ ＋' + res.ups + '</div>' : '') +
+        '<div class="next">レベル' + res.lv + '　つぎのレベルまで ' + res.toNext + '</div>' +
+      '</div></div>';
   }
 
   function startRace() {
@@ -1223,9 +1263,24 @@
     var myRank = 1;
     order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
     state.coins += PRIZES[myRank - 1];
+    // 経験値とレベル
+    var myId = null;
+    runners.forEach(function (r) { if (r.me) myId = r.dino.id; });
+    var mo = state.owned[myId];
+    var gain = EXP_BY_RANK[myRank - 1], ups = 0;
+    if (mo) {
+      if (mo.lv < MAX_LV) {
+        mo.exp += gain;
+        while (mo.lv < MAX_LV && mo.exp >= expNeed(mo.lv)) { mo.exp -= expNeed(mo.lv); mo.lv++; ups++; }
+        if (mo.lv >= MAX_LV) mo.exp = 0;
+      }
+    }
     saveState();
     raceResult = {
       myRank: myRank,
+      gain: gain, ups: ups,
+      lv: mo ? mo.lv : 1, toNext: mo ? toNextHTML(mo) : '',
+      maxed: mo ? (mo.lv >= MAX_LV && ups === 0) : false,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; })
     };
     var msg = $('raceMsg');
