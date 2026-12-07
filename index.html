@@ -236,6 +236,7 @@
   .pslot .pst div { display: flex; justify-content: space-between; padding: 0 2px; }
   .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
   .pslot .pxp .prog-bar { height: 6px; }
+  .pskill { font-size: 11px; margin-top: 4px; text-align: left; line-height: 1.4; }
   .pslot-off { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #bdb59a; border-radius: 8px; background: #fff; color: #5a4a1d; font-size: 12px; font-weight: bold; }
   .pslot-off:disabled { opacity: .45; }
   .party-picker { margin-top: 10px; background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px; }
@@ -309,6 +310,11 @@
   .pick:disabled { opacity: .5; }
   .swap-area { display: flex; gap: 8px; margin-bottom: 10px; }
   .swap-btn { flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: stretch; padding: 6px 8px; min-height: 52px; background: #fff; border: 3px solid #3498db; border-radius: 12px; font-size: 13px; color: #2b2b2b; }
+  .skill-area { display: flex; gap: 6px; margin-bottom: 8px; }
+  .skill-btn { flex: 1; display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 6px 4px; min-height: 56px; background: #fff3c4; border: 3px solid #f5a623; border-radius: 12px; font-size: 12px; color: #2b2b2b; }
+  .skill-btn .sn { font-weight: bold; font-size: 13px; }
+  .skill-btn .si { font-weight: bold; color: #bf360c; }
+  .skill-btn:disabled { opacity: .55; border-color: #bbb; background: #f1f1f1; }
   .swap-btn:disabled { opacity: .5; border-color: #bbb; }
   .swap-btn .sn { font-weight: bold; text-align: center; }
   .swap-btn .sbar { display: block; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
@@ -5970,6 +5976,7 @@
     rows += '<tr><td>スタミナ</td><td>' + st.stamina + '</td></tr>' +
       '<tr><td>パワー</td><td>' + st.power + '</td></tr>' +
       '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
+      '<tr><td>とくぎ</td><td>' + skillDescHTML(d) + '</td></tr>' +
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>';
@@ -6307,6 +6314,7 @@
           '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ★</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
+          '<div class="pskill">とくぎ：' + skillDescHTML(d) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
           (canEvolve(id) ? '<button class="pslot-evo" data-evo="' + id + '">✨ しんか</button>' : '') +
           '<button class="pslot-off" data-off="' + i + '"' + (state.party.length <= 1 ? ' disabled' : '') + '>はずす</button></div>';
@@ -6722,6 +6730,61 @@
   // ダッシュ
   var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 200;
   var STAMINA_REGEN = 60;  // げんきの上限は その恐竜のスタミナ（実効値）
+  // とくぎ（1レースに1回）。レースごとの状態だけで、セーブには入れない
+  var SK_SPEED_MULT = 1.2, SK_SPEED_TIME = 3, SK_STA_RATE = 0.2, SK_GENKI_RATE = 0.5, SK_DASH_PLUS_K = 1.2, SK_GUARD_TIME = 5, SK_SPURT_MULT = 1.3, SK_SPURT_REMAIN = 0.25;
+  var SKILL_KINDS = {
+    speedUp:   { label: 'スピードアップ', desc: '3びょうかん はやさが 2わり アップ' },
+    staRecover:{ label: 'スタミナかいふく', desc: 'スタミナが 2わり かいふく' },
+    genki:     { label: 'げんきかいふく', desc: 'げんきゲージが はんぶん かいふく' },
+    dashPlus:  { label: 'ダッシュきょうか', desc: 'つぎの ダッシュが つよく ながく なる' },
+    terrain:   { label: 'ちけいつよし', desc: '5びょうかん にがての ちけいでも おそくならない' },
+    lastSpurt: { label: 'ラストスパート', desc: 'のこり 4ぶんの1いかで はやさが 3わり アップ' }
+  };
+  var SKILL_BY_TYPE = {
+    bigCarn:   { name: 'がぶっと ラストスパート', kind: 'lastSpurt' },
+    smallCarn: { name: 'ちょこまか ダッシュ', kind: 'dashPlus' },
+    sauropod:  { name: 'もりもり ごはん', kind: 'staRecover' },
+    ceratops:  { name: 'つのの ふんばり', kind: 'terrain' },
+    stego:     { name: 'いたの ひかり', kind: 'genki' },
+    ankylo:    { name: 'てつの がまん', kind: 'staRecover' },
+    ornitho:   { name: 'ぴょんぴょん ダッシュ', kind: 'speedUp' },
+    pterosaur: { name: 'かぜの ダッシュ', kind: 'speedUp' },
+    marine:    { name: 'なみのり', kind: 'terrain' },
+    dragon:    { name: 'ほのおの ラストスパート', kind: 'lastSpurt' }
+  };
+  function skillOf(dino) { return SKILL_BY_TYPE[dino && dino.type] || null; }
+  function skillDescHTML(dino) {
+    var sk = skillOf(dino);
+    return sk ? '<b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<div class="speed-break">' + esc(SKILL_KINDS[sk.kind].desc) + '</div>' : 'なし';
+  }
+  function newFx() { return { speedUntil: 0, guardUntil: 0, spurt: false, dashPlus: false, cpuDashUntil: 0, cpuDashMult: 1 }; }
+  // 使えるか（使用済みでなく、ラストスパートは残り25%以下のときだけ）
+  function skillCanUse(kind, pos, used) {
+    if (used) return false;
+    if (kind === 'lastSpurt') return 1 - pos <= SK_SPURT_REMAIN + 1e-9;
+    return true;
+  }
+  // 発動。r: 走者（fx, sta, staMax, pos, me）。hooks.genki(量) は自分のげんきを回復する関数
+  function skillFire(kind, r, t, hooks) {
+    var fx = r.fx;
+    if (kind === 'speedUp') fx.speedUntil = t + SK_SPEED_TIME;
+    else if (kind === 'staRecover') r.sta = Math.min(r.staMax, r.sta + r.staMax * SK_STA_RATE);
+    else if (kind === 'genki') { if (r.me) hooks.genki(SK_GENKI_RATE); else { fx.cpuDashUntil = t + DASH_TIME; fx.cpuDashMult = DASH_MULT; } }
+    else if (kind === 'dashPlus') { if (r.me) fx.dashPlus = true; else { fx.cpuDashUntil = t + DASH_TIME * SK_DASH_PLUS_K; fx.cpuDashMult = DASH_MULT * SK_DASH_PLUS_K; } }
+    else if (kind === 'terrain') fx.guardUntil = t + SK_GUARD_TIME;
+    else if (kind === 'lastSpurt') fx.spurt = true;
+  }
+  // 速度倍率（とくぎぶん）。now は そのステップの開始時刻
+  function skillSpeedMult(fx, now) {
+    return (now < fx.speedUntil ? SK_SPEED_MULT : 1) * (fx.spurt ? SK_SPURT_MULT : 1);
+  }
+  // CPUが使うタイミング（効果に合った条件）
+  function cpuSkillDue(kind, r, at) {
+    if (kind === 'staRecover') return r.sta / r.staMax <= 0.5;
+    if (kind === 'terrain') return r.cmult < 1;
+    if (kind === 'lastSpurt') return skillCanUse(kind, r.pos, false);
+    return r.pos >= at;   // スピードアップ・ダッシュ系：中盤
+  }
   var dashHandler = null;
 
   function sceneryHTML(id) {
@@ -7033,6 +7096,9 @@
         'ダッシュだ！ ' + n + 'が とびだした！'
       ], pick);
     }
+    if (kind === 'skill') {
+      return n + 'の とくぎ！ ' + esc(c.skill) + '！';
+    }
     if (kind === 'swap') {
       return cmPick([
         fg('交代', 'こうたい') + '！ ' + n + 'の ' + fg('出番', 'でばん') + 'だ！',
@@ -7112,7 +7178,7 @@
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
       var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
-      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id) };
+      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false };
     });
     team[0].ran = true;
     var cur = 0;   // いま走っているメンバー
@@ -7134,11 +7200,13 @@
       r.cmult = terrainMultP(r.dino, course.segs[0], r.st.power);
       r.seg = 0;
       r.staMax = r.st.stamina; r.sta = r.staMax; // レース中のスタミナ（毎レース全快）
+      r.fx = newFx();
+      if (!r.me) { r.skillUsed = false; r.skillWill = Math.random() < 0.8; r.skillAt = 0.35 + Math.random() * 0.25; }
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
     var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
-    var swapReadyAt = 0;   // この時刻（レース内の秒）になるまで交代できない
+    var swapReadyAt = 0, dashMulCur = DASH_MULT;   // この時刻（レース内の秒）になるまで交代できない
 
     var body = $('raceBody');
     cmLastHTML = null;
@@ -7160,6 +7228,7 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
+        '<div class="gauge-label">とくぎ（1レースに 1かい）</div><div class="skill-area" id="skillArea"></div>' +
         (team.length > 1 ? '<div class="gauge-label">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-area" id="swapArea"></div>' : '') +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
       '</div>' +
@@ -7199,7 +7268,10 @@
       if (!racing || meRunner.finishTime !== null) return;
       if (t < dashUntil || stamina < DASH_COST) return;
       stamina -= DASH_COST;
-      dashUntil = t + DASH_TIME;
+      var plus = meRunner.fx.dashPlus;   // ダッシュきょうか：次の1回だけ強く長く
+      meRunner.fx.dashPlus = false;
+      dashMulCur = plus ? DASH_MULT * SK_DASH_PLUS_K : DASH_MULT;
+      dashUntil = t + (plus ? DASH_TIME * SK_DASH_PLUS_K : DASH_TIME);
       missionAdd(state, 'dash5', 1, todayStr());
       snd.dash();
       say('dash', { name: meRunner.dino.name }, true);
@@ -7223,6 +7295,37 @@
       swapLocked = null;
     }
     var swapLocked = null;
+    // とくぎボタン：走っているメンバーだけ押せる。使ったら二度と押せない
+    var skillArea = $('skillArea'), skillKey = null;
+    function say2(name, label) { say('skill', { name: name, skill: label }, true); }
+    function useMySkill(i) {
+      var m = team[i];
+      var sk = skillOf(m.dino);
+      if (!racing || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
+      m.skillUsed = true;
+      skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); } });
+      snd.dash();
+      say2(m.dino.name, SKILL_KINDS[sk.kind].label);
+      return true;
+    }
+    function updateSkillUI() {
+      var done = meRunner.finishTime !== null;
+      var key = team.map(function (m, i) {
+        var sk = skillOf(m.dino);
+        return (m.skillUsed ? 'u' : (i === cur && !done && sk && skillCanUse(sk.kind, meRunner.pos, false) ? 'y' : 'n')) + (i === cur ? 'c' : '');
+      }).join(',');
+      if (key === skillKey) return;
+      skillKey = key;
+      skillArea.innerHTML = team.map(function (m, i) {
+        var sk = skillOf(m.dino), st = key.split(',')[i];
+        var info = m.skillUsed ? 'つかった' : (i !== cur ? 'ひかえ' : (st.charAt(0) === 'y' ? 'おして！' : (done ? '' : 'まだ だよ')));
+        return '<button class="skill-btn" data-i="' + i + '"' + (st.charAt(0) === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sk ? sk.name : '') + '</span><span class="si">' + info + '</span></button>';
+      }).join('');
+    }
+    skillArea.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.skill-btn') : null;
+      if (b && !b.disabled) { useMySkill(Number(b.getAttribute('data-i'))); skillKey = null; updateSkillUI(); }
+    });
     function swapTo(idx) {
       if (!racing || idx === cur || !team[idx] || meRunner.finishTime !== null || t < swapReadyAt) return false;
       team[cur].sta = meRunner.sta; team[cur].gen = stamina;   // 出るメンバーは いまの残りのまま保持
@@ -7233,6 +7336,7 @@
       meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
       staMax = m.st.stamina; stamina = m.gen;
       dashUntil = 0;   // ダッシュ効果はここで終わる
+      meRunner.fx = newFx();   // とくぎの効果もここで終わる（使用済みは team 側に残る）
       swapReadyAt = t + SWAP_CD;
       missionAdd(state, 'swap2', 1, todayStr());
       meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power);
@@ -7278,6 +7382,7 @@
       if (done && spdRow.style.display !== 'none') spdRow.style.display = 'none';   // 手動のはやさはゴール前だけ
       meEl.classList.toggle('dashing', dashing && !done);
       updateSwapUI();
+      updateSkillUI();
     }
 
     function frame(now) {
@@ -7298,17 +7403,27 @@
           r.factor = 0.8 + Math.random() * 0.4;
           r.nextChange += 0.4;
         }
-        var m = 1;
+        var m = 1, dashing = false;
         if (r.me) {
-          if (prevT < dashUntil) m = DASH_MULT;
-        }
+          if (prevT < dashUntil) { m = dashMulCur; dashing = true; }
+        } else if (prevT < r.fx.cpuDashUntil) { m = r.fx.cpuDashMult; dashing = true; }
+        m *= skillSpeedMult(r.fx, prevT);
         r.seg = segIndex(r.pos);
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power);
+        if (!r.me && r.skillWill && !r.skillUsed) {
+          var csk = skillOf(r.dino);
+          if (csk && cpuSkillDue(csk.kind, r, r.skillAt)) {
+            r.skillUsed = true;
+            skillFire(csk.kind, r, prevT, null);
+            say2(r.dino.name, SKILL_KINDS[csk.kind].label);
+          }
+        }
+        if (prevT < r.fx.guardUntil && r.cmult < 1) r.cmult = 1;   // ちけいつよし
         var gm = gimMult(gimOf(course, r.seg), r.dino, r.st.power);   // 仕掛け：いま走っている恐竜のタイプ・パワーで決まる
         var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
-        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, m > 1));
+        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing));
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
           r.pos = 1;
