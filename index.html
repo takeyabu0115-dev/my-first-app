@@ -125,10 +125,13 @@
     transform: rotate(10deg);
   }
   .rar { display: inline-block; font-weight: bold; font-size: 12px; padding: 1px 8px; border-radius: 6px; color: #fff; }
+  .rar-UR { background: linear-gradient(90deg, #f1c40f, #ff7675, #a29bfe, #55efc4, #f1c40f); background-size: 200% 100%; color: #4a3200; text-shadow: 0 0 3px #fff; box-shadow: 0 0 6px #f1c40f; animation: urShine 3s linear infinite; }
+  @keyframes urShine { to { background-position: 200% 0; } }
   .rar-SSR { background: linear-gradient(90deg, #e84393, #fdcb6e, #00b894); }
   .rar-SR { background: #f39c12; }
   .rar-R { background: #3498db; }
   .rar-N { background: #95a5a6; }
+  .card.b-UR { border-color: #f1c40f; background: linear-gradient(135deg, #fff9d6, #ffe8f3 50%, #e6f0ff); box-shadow: 0 0 0 2px #fff, 0 0 12px 2px rgba(241,196,15,.75); }
   .card.b-SSR { border-color: #e84393; background: #fff6fb; }
   .card.b-SR { border-color: #f39c12; }
   .card.b-R { border-color: #3498db; }
@@ -333,7 +336,7 @@
       <button class="bigbtn" id="pull1">1回<br>100コイン</button>
       <button class="bigbtn" id="pull10">10回<br>1000コイン</button>
     </div>
-    <p class="note">SSR 3% ／ SR 12% ／ R 30% ／ N 55%<br>同じ恐竜がかぶると速さ+2（最大+10）</p>
+    <p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると速さ+2（最大+10）</p>
     <div class="results" id="results"></div>
   </section>
 
@@ -371,13 +374,15 @@
   // ===== 恐竜データ =====
   // type: bigCarn=大型肉食, smallCarn=小型肉食, sauropod=首長竜脚類, ceratops=角竜, stego=剣竜, ankylo=鎧竜, ornitho=鳥脚類
   var DINOS = [
-    { id: 'tyranno',   name: 'ティラノサウルス',     rarity: 'SSR', era: '白亜紀後期',   size: '約12m',  speed: 95, type: 'bigCarn',   color: '#8e3b2e' },
-    { id: 'tricera',   name: 'トリケラトプス',       rarity: 'SSR', era: '白亜紀後期',   size: '約9m',   speed: 90, type: 'ceratops',  color: '#6b7f3a' },
+    { id: 'tyranno',   name: 'ティラノサウルス',     rarity: 'UR',  era: '白亜紀後期',   size: '約12m',  speed: 98, type: 'bigCarn',   color: '#8e3b2e' },
+    { id: 'tricera',   name: 'トリケラトプス',       rarity: 'UR',  era: '白亜紀後期',   size: '約9m',   speed: 94, type: 'ceratops',  color: '#6b7f3a' },
+    { id: 'bronto', name: 'ブロントサウルス', rarity: 'UR', era: '白亜紀後期', size: '約21m', speed: 92, type: 'sauropod', color: '#6f8fb0' },
     { id: 'brachio',   name: 'ブラキオサウルス',     rarity: 'SSR', era: 'ジュラ紀後期', size: '約22m',  speed: 88, type: 'sauropod',  color: '#5b8c8a' },
     { id: 'stego',     name: 'ステゴサウルス',       rarity: 'SSR', era: 'ジュラ紀後期', size: '約9m',   speed: 89, type: 'stego',     color: '#7a9a3c' },
     { id: 'giga', name: 'ギガノトサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約13m', speed: 94, type: 'bigCarn', color: '#6b5a4e' },
     { id: 'therizino', name: 'テリジノサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約10m', speed: 87, type: 'bigCarn', color: '#b07d3a' },
     { id: 'argentino', name: 'アルゼンチノサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約35m', speed: 86, type: 'sauropod', color: '#7d8f6a' },
+    { id: 'acro', name: 'アクロカントサウルス', rarity: 'SSR', era: '白亜紀前期', size: '約11m', speed: 93, type: 'bigCarn', color: '#8a4a3a' },
     { id: 'velo',      name: 'ヴェロキラプトル',     rarity: 'SR',  era: '白亜紀後期',   size: '約2m',   speed: 84, type: 'smallCarn', color: '#b5762f' },
     { id: 'spino',     name: 'スピノサウルス',       rarity: 'SR',  era: '白亜紀',       size: '約15m',  speed: 82, type: 'bigCarn',   color: '#4f6d8f' },
     { id: 'allo',      name: 'アロサウルス',         rarity: 'SR',  era: 'ジュラ紀後期', size: '約9m',   speed: 80, type: 'bigCarn',   color: '#a0522d' },
@@ -388,6 +393,8 @@
     { id: 'edmontosaurus', name: 'エドモントサウルス', rarity: 'SR', era: '白亜紀後期', size: '約12m', speed: 75, type: 'ornitho', color: '#5c7f6e' },
     { id: 'styraco', name: 'スティラコサウルス', rarity: 'SR', era: '白亜紀後期', size: '約5.5m', speed: 79, type: 'ceratops', color: '#a0704a' },
     { id: 'mamenchi', name: 'マメンチサウルス', rarity: 'SR', era: 'ジュラ紀後期', size: '約22m', speed: 74, type: 'sauropod', color: '#6e8fa6' },
+    { id: 'chasmo', name: 'カスモサウルス', rarity: 'SR', era: '白亜紀後期', size: '約5m', speed: 81, type: 'ceratops', color: '#b0603a' },
+    { id: 'saichania', name: 'サイカニア', rarity: 'SR', era: '白亜紀後期', size: '約7m', speed: 78, type: 'ankylo', color: '#8f5f3f' },
     { id: 'carno',     name: 'カルノタウルス',       rarity: 'R',   era: '白亜紀後期',   size: '約8m',   speed: 72, type: 'bigCarn',   color: '#b03a3a' },
     { id: 'dilo',      name: 'ディロフォサウルス',   rarity: 'R',   era: 'ジュラ紀前期', size: '約7m',   speed: 71, type: 'bigCarn',   color: '#c9a227' },
     { id: 'parasau',   name: 'パラサウロロフス',     rarity: 'R',   era: '白亜紀後期',   size: '約9m',   speed: 70, type: 'ornitho',   color: '#4f8f5f' },
@@ -402,6 +409,9 @@
     { id: 'pachyrhino', name: 'パキリノサウルス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 64, type: 'ceratops', color: '#8f7b52' },
     { id: 'amarga', name: 'アマルガサウルス', rarity: 'R', era: '白亜紀前期', size: '約10m', speed: 65, type: 'sauropod', color: '#b5885a' },
     { id: 'nodo', name: 'ノドサウルス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 62, type: 'ankylo', color: '#80705c' },
+    { id: 'megalo', name: 'メガロサウルス', rarity: 'R', era: 'ジュラ紀中期', size: '約9m', speed: 70, type: 'bigCarn', color: '#7a5a3a' },
+    { id: 'saurolo', name: 'サウロロフス', rarity: 'R', era: '白亜紀後期', size: '約10m', speed: 68, type: 'ornitho', color: '#4a8a8f' },
+    { id: 'gastonia', name: 'ガストニア', rarity: 'R', era: '白亜紀前期', size: '約5m', speed: 63, type: 'ankylo', color: '#6a8a4a' },
     { id: 'galli',     name: 'ガリミムス',           rarity: 'N',   era: '白亜紀後期',   size: '約6m',   speed: 60, type: 'smallCarn', color: '#d18f4a' },
     { id: 'compso',    name: 'コンプソグナトゥス',   rarity: 'N',   era: 'ジュラ紀後期', size: '約1m',   speed: 58, type: 'smallCarn', color: '#7fa34a' },
     { id: 'fukui',     name: 'フクイサウルス',       rarity: 'N',   era: '白亜紀前期',   size: '約5m',   speed: 54, type: 'ornitho',   color: '#c0785a' },
@@ -420,12 +430,15 @@
     { id: 'huayang', name: 'ファヤンゴサウルス', rarity: 'N', era: 'ジュラ紀中期', size: '約4.5m', speed: 52, type: 'stego', color: '#b0603e' },
     { id: 'hypsilo', name: 'ヒプシロフォドン', rarity: 'N', era: '白亜紀前期', size: '約2m', speed: 58, type: 'ornitho', color: '#6aa06a' },
     { id: 'kamui', name: 'カムイサウルス', rarity: 'N', era: '白亜紀後期', size: '約8m', speed: 53, type: 'ornitho', color: '#a87a5a' },
-    { id: 'tamba', name: 'タンバティタニス', rarity: 'N', era: '白亜紀前期', size: '約14m', speed: 51, type: 'sauropod', color: '#8a9aa8' }
+    { id: 'tamba', name: 'タンバティタニス', rarity: 'N', era: '白亜紀前期', size: '約14m', speed: 51, type: 'sauropod', color: '#8a9aa8' },
+    { id: 'sinocera', name: 'シノケラトプス', rarity: 'N', era: '白亜紀後期', size: '約6m', speed: 56, type: 'ceratops', color: '#a88a4a' },
+    { id: 'nippono', name: 'ニッポノサウルス', rarity: 'N', era: '白亜紀後期', size: '約4m', speed: 52, type: 'ornitho', color: '#7a9fb0' },
+    { id: 'mutta', name: 'ムッタブラサウルス', rarity: 'N', era: '白亜紀前期', size: '約7m', speed: 50, type: 'ornitho', color: '#9a7a5a' }
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
 
-  var RATES = [ { r: 'SSR', p: 3 }, { r: 'SR', p: 12 }, { r: 'R', p: 30 }, { r: 'N', p: 55 } ];
+  var RATES = [ { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 50 } ];
   var MAX_BONUS = 10;
   var DUP_BONUS = 2;
   var MAX_LV = 10;
@@ -1237,6 +1250,129 @@
         p.line('64,43 68,47 71,46', p.dk, 1.8) +
         p.leg2(53, 44, 3.8, p.c, 'lgA', 4.5) +
         p.eye(80, 28.5, 1.7);
+    },
+    // ===== 追加の10種 =====
+    bronto: function (p) { // 長い首と、とても太い体
+      return p.leg4(38, 50, 8, p.dk, 'lgB') + p.leg4(66, 50, 8, p.dk, 'lgA') +
+        p.path('M28 44 Q14 50 3 61 Q16 58 30 54 Z', p.c, true) +
+        p.ell(48, 44, 25, 15, p.c, 0, true) + p.shadeBody(48, 44, 25, 15) + p.spots(48, 44, 20, 12, 0) +
+        p.path('M62 38 Q78 30 82 14 L91 16 Q90 34 74 54 Z', p.c, true) +
+        p.path('M82 10 Q86 5 94 7 L103 11 Q104 14 101 15 L90 17 Q82 16 82 12 Z', p.c, true) +
+        p.leg4(31, 50, 10, p.c, 'lgA') + p.leg4(60, 50, 9.5, p.c, 'lgB') +
+        p.eye(94, 10, 1.6);
+    },
+    acro: function (p) { // 背中に続く高い隆起
+      var ridge = p.path('M26 36 L30 20 L35 32 L40 15 L46 30 L52 12 L58 28 L64 18 L68 34 Z', p.lt, true);
+      return p.leg2(58, 48, 5.5, p.dk, 'lgB', 6.5) + ridge +
+        p.path('M38 36 Q18 34 2 36 Q18 46 40 50 Z', p.c, true) +
+        p.ell(54, 42, 22, 12, p.c, -6, true) + p.shadeBody(54, 42, 22, 12, -6) + p.stripes(52, 40, 16, 10, 5, -6) +
+        p.path('M68 36 L78 26 L86 36 L74 46 Z', p.c, true) +
+        p.path('M76 22 Q80 18 90 19 L113 24 Q117 27 114 30 L102 31 L113 33 Q110 37 98 37 L86 38 Q76 37 76 30 Z', p.c, true) +
+        p.teeth('103,31 105,33.5 108,31 110.5,33.5') +
+        p.line('72,44 76,47', p.dk, 2) +
+        p.leg2(51, 48, 7.5, p.c, 'lgA', 9) +
+        p.eye(86, 24, 2);
+    },
+    chasmo: function (p) { // 穴の開いた大きなフリル
+      var holes = 'M70 18 a6 8 0 1 0 0.01 0 Z M84 22 a5 9 0 1 0 0.01 0 Z M76 38 a5 6 0 1 0 0.01 0 Z';
+      return p.leg4(42, 52, 8, p.dk, 'lgB') + p.leg4(70, 52, 7, p.dk, 'lgA') +
+        p.path('M28 42 Q16 44 6 50 Q18 55 30 52 Z', p.c, true) +
+        p.ell(50, 44, 22, 14, p.c, 0, true) + p.shadeBody(50, 44, 22, 14) +
+        p.path('M58 28 Q62 -2 90 2 Q106 26 90 52 Q72 56 64 46 Z ' + holes, p.lt, true, ' fill-rule="evenodd"') +
+        p.spike('62,6 58,0', 2) + p.spike('76,0 76,-5', 2) + p.spike('92,4 98,1', 2) + p.spike('102,20 108,20', 2) +
+        p.path('M78 34 L100 40 Q104 44 102 48 L92 52 L80 52 Z', p.c, true) +
+        p.path('M99 39 L104 36 L103 43 Z', p.ivory, true) +
+        p.leg4(34, 52, 9, p.c, 'lgA') + p.leg4(64, 52, 8, p.c, 'lgB') +
+        p.eye(90, 42, 2);
+    },
+    saichania: function (p) { // トゲだらけの鎧と尾のこぶ
+      var arm = '';
+      [[34, 44, 2.4], [44, 40, 2.6], [54, 39, 2.6], [64, 42, 2.4], [39, 50, 2.2], [49, 48, 2.4], [59, 48, 2.4]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
+      });
+      var sp = p.spike('32,40 28,28', 2.2) + p.spike('42,36 40,22', 2.4) + p.spike('52,34 52,19', 2.4) + p.spike('62,36 64,22', 2.4) +
+        p.spike('72,42 78,32', 2.2) + p.spike('28,52 22,56', 2) + p.spike('76,50 84,46', 2);
+      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
+        p.path('M24 52 Q14 52 10 52 L10 56 Q16 58 26 58 Z', p.c, true) +
+        p.ell(6, 54, 5, 5, p.lt, 0, true) + p.spike('4,49 3,43', 2) + p.spike('8,49 9,43', 2) + p.spike('2,55 -3,56', 2) +
+        p.path('M22 57 Q24 34 48 32 Q74 32 80 57 Z', p.c, true) + arm + sp +
+        p.path('M76 46 L92 46 L97 52 L93 58 L78 58 Z', p.c, true) +
+        p.spike('90,46 92,40', 2) +
+        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
+        p.eye(89, 50, 1.7);
+    },
+    megalo: function (p) { // 長い口先と3本指の腕
+      return p.leg2(58, 46, 5.5, p.dk, 'lgB', 6.5) +
+        p.path('M38 36 Q18 33 2 33 Q18 43 40 48 Z', p.c, true) +
+        p.ell(54, 41, 21, 11, p.c, -5, true) + p.shadeBody(54, 41, 21, 11, -5) + p.stripes(52, 39, 15, 10, 4, -5) +
+        p.path('M68 34 L78 26 L84 34 L74 44 Z', p.c, true) +
+        p.path('M74 20 Q78 16 88 17 L117 25 Q120 28 117 31 L88 35 Q75 34 74 27 Z', p.c, true) +
+        p.teeth('100,30 102,33 105,30.5 108,33 111,30.5 114,32') +
+        p.line('72,42 80,48 86,47', p.dk, 2.4) + p.line('86,47 91,45 M86,47 91,48 M86,47 90,51', p.ivory, 1.6) +
+        p.leg2(51, 46, 7.5, p.c, 'lgA', 9) +
+        p.eye(84, 22, 1.9);
+    },
+    saurolo: function (p) { // 後ろへ突き出た角のようなとさか
+      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
+        p.path('M40 38 Q22 36 4 38 Q20 47 42 50 Z', p.c, true) +
+        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.stripes(54, 41, 13, 11, 4, -6) +
+        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
+        p.path('M86 22 L56 -2 L58 6 L82 28 Z', p.ivory, true) +
+        p.path('M78 20 Q82 17 88 18 L106 24 Q110 28 106 30 L88 31 Q79 30 78 25 Z', p.c, true) +
+        p.path('M100 22 L108 25 Q110 28 106 30 L99 30 Z', p.dk, false) +
+        p.line('72,44 75,53 78,55', p.dk, 2.6) +
+        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
+        p.eye(88, 23, 1.9);
+    },
+    gastonia: function (p) { // 肩の大きなトゲ
+      var arm = '';
+      [[38, 42, 2.6], [48, 39, 2.8], [58, 40, 2.6], [68, 44, 2.4], [43, 49, 2.4], [53, 48, 2.4], [63, 49, 2.3]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
+      });
+      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
+        p.path('M28 50 Q16 50 4 52 Q16 58 30 57 Z', p.c, true) +
+        p.spike('22,52 18,44', 2) + p.spike('14,53 11,46', 2) +
+        p.path('M26 57 Q28 36 50 34 Q74 34 80 57 Z', p.c, true) + arm +
+        p.path('M66 40 L78 12 L82 42 Z', p.ivory, true) +
+        p.path('M54 38 L58 22 L62 40 Z', p.ivory, true) +
+        p.path('M78 46 L94 46 L98 52 L94 58 L80 58 Z', p.c, true) +
+        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
+        p.eye(90, 50, 1.7);
+    },
+    sinocera: function (p) { // 前に曲がった角のあるフリル
+      return p.leg4(42, 52, 8, p.dk, 'lgB') + p.leg4(70, 52, 7, p.dk, 'lgA') +
+        p.path('M28 42 Q16 44 6 50 Q18 55 30 52 Z', p.c, true) +
+        p.ell(50, 44, 22, 14, p.c, 0, true) + p.shadeBody(50, 44, 22, 14) +
+        p.path('M60 28 Q64 12 76 10 Q92 20 88 50 Q72 54 66 46 Z', p.lt, true) +
+        p.path('M62 18 Q56 -2 80 -4 Q68 4 70 16 Z', p.ivory, true) +
+        p.path('M76 14 Q74 -2 96 -2 Q84 4 84 18 Z', p.ivory, true) +
+        p.path('M78 34 L100 40 Q104 44 102 48 L92 52 L80 52 Z', p.c, true) +
+        p.path('M98 38 Q108 30 114 20 Q106 28 96 36 Z', p.ivory, true) +
+        p.leg4(34, 52, 9, p.c, 'lgA') + p.leg4(64, 52, 8, p.c, 'lgB') +
+        p.eye(88, 41, 2);
+    },
+    nippono: function (p) { // 小さめのカモノハシ恐竜
+      return p.leg2(58, 50, 4, p.dk, 'lgB', 5) +
+        p.path('M42 44 Q26 44 10 46 Q26 54 44 54 Z', p.c, true) +
+        p.ell(56, 47, 14, 9, p.c, -6, true) + p.shadeBody(56, 47, 14, 9, -6) + p.spots(55, 46, 11, 7, -6) +
+        p.path('M66 42 Q72 36 76 32 L82 36 Q78 41 72 48 Z', p.c, true) +
+        p.path('M74 28 Q80 25 86 27 L100 32 Q104 36 100 38 L84 39 Q76 38 74 33 Z', p.c, true) +
+        p.path('M94 30 L102 34 Q104 36 100 38 L93 38 Z', p.dk, false) +
+        p.line('68,47 71,53 74,54', p.dk, 2.2) +
+        p.leg2(51, 50, 5.5, p.c, 'lgA', 6.5) +
+        p.eye(83, 30, 1.9);
+    },
+    mutta: function (p) { // がっしりした体・鼻のこぶと親指の爪
+      return p.leg4(68, 50, 5.5, p.dk, 'lgB') + p.leg2(56, 46, 7, p.dk, 'lgB', 8) +
+        p.path('M38 38 Q20 38 2 44 Q18 52 40 51 Z', p.c, true) +
+        p.ell(55, 42, 23, 14, p.c, 2, true) + p.shadeBody(55, 42, 23, 14, 2) +
+        p.path('M72 38 Q80 34 84 30 L91 34 Q85 41 78 50 Z', p.c, true) +
+        p.path('M82 24 Q88 21 96 23 L110 30 Q112 34 108 35 L90 37 Q83 36 82 30 Z', p.c, true) +
+        p.path('M90 22 Q96 14 104 22 Z', p.lt, true) +
+        p.leg4(76, 50, 6, p.c, 'lgA') +
+        p.spike('78,62 90,50', 3.6) +
+        p.leg2(49, 46, 9, p.c, 'lgA', 10) +
+        p.eye(92, 27, 2);
     }
   };
 
