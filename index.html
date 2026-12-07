@@ -250,9 +250,21 @@
   .segmap.mini { margin: 2px 0 6px; }
   .seg { flex: 1; position: relative; text-align: center; color: #fff; font-weight: bold; font-size: 15px; line-height: 1.5; padding: 12px 2px 4px; border-radius: 8px; border: 3px solid transparent; }
   .segmap.mini .seg { font-size: 13px; padding: 10px 1px 2px; border-radius: 6px; border-width: 2px; }
-  .seg.f-grass { background: #5aa83a; }
-  .seg.f-mountain { background: #8d6e52; }
-  .seg.f-water { background: #3a8fc4; }
+  .seg.f-grass { background: #7cc24f; }
+  .seg.f-grass.heavy { background: #2e7d32; }
+  .seg.f-stone { background: #b09a86; }
+  .seg.f-stone.heavy { background: #5d4a3c; }
+  .seg.f-water { background: #4fa3d1; }
+  .seg.f-water.heavy { background: #1a5f96; }
+  .seg.f-ice { background: #9fd8ec; color: #1a4a6b; text-shadow: 0 0 2px #fff; }
+  .seg.f-ice.heavy { background: #e8f6fc; color: #0d3a5c; box-shadow: inset 0 0 0 2px #5aa9d0; }
+  .seg.f-fire { background: #f08a3c; }
+  .seg.f-fire.heavy { background: #b3221a; }
+  .seg .hv { position: absolute; top: 1px; right: 3px; font-size: 11px; line-height: 1; color: #ffd54f; text-shadow: 0 0 2px #000; }
+  .track.v-koori .scenery { filter: hue-rotate(12deg) saturate(1.8) brightness(.92); }
+  .track.v-koori .lane { background-color: #b9e4f5; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 4px, transparent 4px 18px), radial-gradient(circle at 30% 50%, rgba(90,160,210,.35) 6px, transparent 8px); }
+  .track.v-yougan .scenery { filter: hue-rotate(-12deg) saturate(1.5) brightness(1.2); }
+  .track.v-yougan .lane { background-color: #8a2a1c; background-image: radial-gradient(ellipse at 20% 60%, rgba(255,140,30,.7) 6px, transparent 9px), radial-gradient(ellipse at 70% 40%, rgba(255,200,60,.6) 5px, transparent 8px); background-size: 80px 40px; }
   .seg .here { display: none; position: absolute; top: 1px; left: 3px; font-size: 11px; line-height: 1; color: #e65100; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
   .seg.cur { border-color: #ffd54f; box-shadow: 0 0 0 2px #e67e22; }
   .seg.cur .here { display: block; }
@@ -2168,26 +2180,40 @@
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
-    { id: 'grass', segs: ['grass', 'grass', 'mountain', 'water'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
-    { id: 'mountain', segs: ['mountain', 'grass', 'mountain', 'mountain'], family: 'mountain', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
-    { id: 'water', segs: ['water', 'water', 'grass', 'mountain'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
-    { id: 'badland', segs: ['grass', 'mountain', 'grass', 'water'], family: 'grass', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
-    { id: 'volcano', segs: ['mountain', 'grass', 'mountain', 'water'], family: 'mountain', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
-    { id: 'river', segs: ['water', 'grass', 'water', 'mountain'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
-    { id: 'jungle', segs: ['grass', 'water', 'mountain', 'grass'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
-    { id: 'snow', segs: ['mountain', 'water', 'mountain', 'grass'], family: 'mountain', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', segs: ['water', 'mountain', 'water', 'grass'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'ike'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi'], family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
+    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike'], family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
+    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato'], family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
+    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
+    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
+    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki'], family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
+    { id: 'sea', segs: ['ike', 'numa', 'shibafu', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
-  var AFFINITY = {
-    bigCarn:   { good: 'grass',    bad: 'mountain' },
-    smallCarn: { good: 'mountain', bad: 'water' },
-    sauropod:  { good: 'water',    bad: 'mountain' },
-    ceratops:  { good: 'grass',    bad: 'water' },
-    stego:     { good: 'mountain', bad: 'grass' },
-    ankylo:    { good: 'mountain', bad: 'water' },
-    ornitho:   { good: 'water',    bad: 'grass' }
+  // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
+  var TERRAINS = {
+    shibafu:  { fam: 'grass', heavy: false, scene: 'grass',    ruby: '<span class="fg">芝生<span class="r">しばふ</span></span>' },
+    kusamura: { fam: 'grass', heavy: true,  scene: 'jungle',   ruby: '<span class="fg">草<span class="r">くさ</span></span>むら' },
+    sunachi:  { fam: 'stone', heavy: false, scene: 'badland',  ruby: '<span class="fg">砂地<span class="r">すなち</span></span>' },
+    iwaba:    { fam: 'stone', heavy: true,  scene: 'mountain', ruby: '<span class="fg">岩場<span class="r">いわば</span></span>' },
+    ike:      { fam: 'water', heavy: false, scene: 'water',    ruby: '<span class="fg">池<span class="r">いけ</span></span>' },
+    numa:     { fam: 'water', heavy: true,  scene: 'river',    ruby: '<span class="fg">沼<span class="r">ぬま</span></span>' },
+    yuki:     { fam: 'ice',   heavy: false, scene: 'snow',     ruby: '<span class="fg">雪<span class="r">ゆき</span></span>' },
+    koori:    { fam: 'ice',   heavy: true,  scene: 'snow',     ruby: '<span class="fg">氷<span class="r">こおり</span></span>' },
+    yakeato:  { fam: 'fire',  heavy: false, scene: 'volcano',  ruby: '<span class="fg">焼<span class="r">や</span></span>け<span class="fg">跡<span class="r">あと</span></span>' },
+    yougan:   { fam: 'fire',  heavy: true,  scene: 'volcano',  ruby: '<span class="fg">溶岩<span class="r">ようがん</span></span>' }
   };
-  var GOOD_MULT = 1.15, BAD_MULT = 0.9;
+  var AFFINITY = {
+    bigCarn:   { good: 'grass', bad: 'water' },
+    smallCarn: { good: 'ice',   bad: 'fire' },
+    sauropod:  { good: 'grass', bad: 'ice' },
+    ceratops:  { good: 'stone', bad: 'water' },
+    stego:     { good: 'stone', bad: 'fire' },
+    ankylo:    { good: 'fire',  bad: 'ice' },
+    ornitho:   { good: 'water', bad: 'stone' }
+  };
+  var GOOD_MULT = 1.15, BAD_MULT = 0.9;          // 軽い地形
+  var HEAVY_GOOD_MULT = 1.25, HEAVY_BAD_MULT = 0.8; // 重い地形
   var course = null;
 
   // ダッシュ
@@ -2275,26 +2301,24 @@
     course = list[Math.floor(Math.random() * list.length)];
   }
   var SEG_N = 4;
-  var FAM_LABEL = {
-    grass: '<span class="fg">草原<span class="r">そうげん</span></span>',
-    mountain: '<span class="fg">山<span class="r">やま</span></span>',
-    water: '<span class="fg">水辺<span class="r">みずべ</span></span>'
-  };
   // 進んだ距離(0〜1)から区間番号(0〜3)。ゴール(1)は最終区間
   function segIndex(pos) {
     var i = Math.floor(pos * SEG_N);
     return i < 0 ? 0 : (i > SEG_N - 1 ? SEG_N - 1 : i);
   }
-  function terrainMult(dino, fam) {
-    var a = AFFINITY[dino.type];
-    if (!a) return 1;
-    if (a.good === fam) return GOOD_MULT;
-    if (a.bad === fam) return BAD_MULT;
+  function terrainMult(dino, tid) {
+    var t = TERRAINS[tid], a = AFFINITY[dino.type];
+    if (!t || !a) return 1;
+    if (a.good === t.fam) return t.heavy ? HEAVY_GOOD_MULT : GOOD_MULT;
+    if (a.bad === t.fam) return t.heavy ? HEAVY_BAD_MULT : BAD_MULT;
     return 1;
+  }
+  function trackClass(tid) {
+    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '');
   }
   function segMapHTML(c, mini, id) {
     return '<div class="segmap' + (mini ? ' mini' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + c.segs.map(function (f, i) {
-      return '<div class="seg f-' + f + '" data-seg="' + i + '"><span class="here">▼</span>' + FAM_LABEL[f] + '</div>';
+      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">★</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
   // 選択画面用：4区間のうち得意・苦手の区間数
@@ -2323,7 +2347,7 @@
   function courseHTML() {
     return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true) +
-      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ</p>';
+      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ</p>';
   }
 
   function renderRaceSetup() {
@@ -2416,7 +2440,7 @@
     var body = $('raceBody');
     body.innerHTML =
       segMapHTML(course, false, 'segMap') +
-      '<div class="track t-' + course.segs[0] + '" id="track"><div id="scene">' + sceneryHTML(course.segs[0]) + '</div>' +
+      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -2512,8 +2536,8 @@
         curSeg = si;
         var fam = course.segs[si];
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
-        trackEl.className = 'track t-' + fam;
-        sceneEl.innerHTML = sceneryHTML(fam);
+        trackEl.className = trackClass(fam);
+        sceneEl.innerHTML = sceneryHTML(TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
         var m = terrainMult(r.dino, course.segs[segIndex(r.pos)]);
@@ -2589,6 +2613,8 @@
       window.scrollTo(0, 0);
     }, 1200);
   }
+
+  window.__t = { COURSES: COURSES, TERRAINS: TERRAINS, AFFINITY: AFFINITY, terrainMult: terrainMult, segMapHTML: segMapHTML, trackClass: trackClass, markHTML: markHTML };
 
   // ===== 起動 =====
   renderCoins();
