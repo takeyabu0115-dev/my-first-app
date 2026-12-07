@@ -436,7 +436,16 @@
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
   .diff-btn:disabled { opacity: .6; }
   .mode-row { display: flex; gap: 8px; margin-bottom: 8px; }
-  .mode-btn { flex: 1; min-height: 48px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
+  .cap-box { background: #eaf7e4; border: 3px solid #6fbf4a; border-radius: 12px; padding: 8px; margin-bottom: 10px; text-align: center; }
+  .cap-h { font-weight: bold; font-size: 18px; }
+  .cap-res { font-weight: bold; font-size: 17px; padding: 6px; }
+  .cap-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; }
+  .cap-btn { position: relative; width: 104px; min-height: 120px; border: 3px solid #6fbf4a; border-radius: 12px; background: #fff; padding: 4px 2px; font-size: 14px; }
+  .cap-btn svg { width: 80px; height: 54px; }
+  .cap-btn .pname { display: block; font-weight: bold; }
+  .cap-rate { display: block; font-size: 13px; color: #2e7d32; font-weight: bold; }
+  .cap-new { position: absolute; top: 2px; right: 2px; background: #e53935; color: #fff; border-radius: 6px; font-size: 11px; padding: 0 4px; font-weight: bold; }
+  .mode-btn { flex: 1; min-height: 48px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 15px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
   .mode-btn.sel { border-color: #8e44ad; background: #f3e5f5; color: #6c3483; }
   .rank-card { background: #fff; border: 3px solid #8e44ad; border-radius: 14px; padding: 10px; margin-bottom: 10px; text-align: center; }
   .rank-big { font-size: 30px; font-weight: bold; line-height: 1.6; }
@@ -2883,6 +2892,46 @@
     hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 180, prizes: [600, 400, 240, 160], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
+  // CAPTURE-START
+  // ===== 捕獲レース（ほかく）=====
+  // 相手は野生の恐竜。レア度は N・R 中心、SR 少なめ、SSR まれ。UR・SEC は出さない。コイン賞金なし、経験値は初級テーブル
+  var CAP_WEIGHTS = [ { r: 'N', p: 48 }, { r: 'R', p: 34 }, { r: 'SR', p: 14 }, { r: 'SSR', p: 4 } ];
+  var CAP_UNREG_W = 4;   // 同じレア度の中で、未登録の種は登録ずみの種の4倍えらばれやすい
+  var CAP_BONUS = 30;    // 初級ボーナスに足す分（初級10＋30＝40。中級70より弱い）
+  var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
+  var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
+  // rnd は 0以上1未満の乱数を返す関数。exclude は同じレースで出た種。registered は登録ずみの種ID
+  function rollWild(dinos, registered, exclude, rnd) {
+    exclude = exclude || {};
+    registered = registered && typeof registered === 'object' ? registered : {};
+    var ok = function (d) { return d && CAP_RATE.hasOwnProperty(d.rarity) && !exclude[d.id]; };
+    var total = 0;
+    var avail = CAP_WEIGHTS.filter(function (w) { return dinos.some(function (d) { return d.rarity === w.r && ok(d); }); });
+    avail.forEach(function (w) { total += w.p; });
+    var x = rnd() * total, rar = null;
+    for (var i = 0; i < avail.length; i++) { x -= avail[i].p; if (x < 0) { rar = avail[i].r; break; } }
+    if (!rar && avail.length) rar = avail[avail.length - 1].r;
+    if (!rar) return null;
+    var pool = dinos.filter(function (d) { return d.rarity === rar && ok(d); });
+    var wsum = 0, ws = pool.map(function (d) { var w = registered[d.id] === true ? 1 : CAP_UNREG_W; wsum += w; return w; });
+    var y = rnd() * wsum;
+    for (var j = 0; j < pool.length; j++) { y -= ws[j]; if (y < 0) return pool[j]; }
+    return pool[pool.length - 1];
+  }
+  function captureRate(rarity, myRank) {
+    if (!CAP_RATE.hasOwnProperty(rarity)) return 0;
+    var r = CAP_RATE[rarity];
+    if (myRank === 1) r = Math.min(CAP_MAX, r + CAP_WIN_UP);
+    return r;
+  }
+  // 候補：自分がゴールしていて、自分より後ろの順位の野生だけ。order は順位順（me, dino を持つ）
+  function captureCandidates(order, myFinished) {
+    var mi = -1;
+    order.forEach(function (r, i) { if (r.me) mi = i; });
+    if (mi < 0 || !myFinished) return [];
+    return order.slice(mi + 1).filter(function (r) { return !r.me && r.dino && CAP_RATE.hasOwnProperty(r.dino.rarity); }).map(function (r) { return r.dino; });
+  }
+  // CAPTURE-END
   // RANKS-START
   // ===== 階級と大会 =====
   var RANKS = [
@@ -5820,6 +5869,24 @@
     return rest[Math.floor(Math.random() * rest.length)];
   }
 
+  // 恐竜を1体入手する共通処理（ガチャ・捕獲）。登録・新規なら個体差と色違いの抽選・かぶりならボーナス
+  function grantDino(d) {
+    var o = state.owned[d.id];
+    state.registered[d.id] = true;   // 入手した瞬間に図鑑へ登録（以後ずっと残る）
+    var res = { dino: d, isNew: false, bonusUp: false, maxed: false, rescue: 0, pity: false, shiny: false };
+    if (!o) {
+      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
+      res.isNew = true;
+      if (Math.random() < SHINY_RATE) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
+    } else {
+      o.count += 1;
+      var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
+      if (add > 0) { o.bonus += add; res.bonusUp = add; }
+      else { res.maxed = true; res.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += res.rescue; }
+    }
+    return res;
+  }
+
   function doPull(n) {
     var cost = n * 100;
     if (busy || racing || state.coins < cost) return;
@@ -5834,19 +5901,8 @@
       var d = sure ? rollUR() : rollDino();
       if (sure) state.pityHit = true;   // 天井で引いた記録（称号用）
       if (d.rarity === 'UR' || d.rarity === 'SEC') state.gachaPity = 0; else state.gachaPity++;
-      var o = state.owned[d.id];
-      state.registered[d.id] = true;   // 入手した瞬間に図鑑へ登録（以後ずっと残る）
-      var res = { dino: d, isNew: false, bonusUp: false, maxed: false, rescue: 0, pity: sure, shiny: false };
-      if (!o) {
-        state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
-        res.isNew = true;
-        if (Math.random() < SHINY_RATE) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
-      } else {
-        o.count += 1;
-        var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
-        if (add > 0) { o.bonus += add; res.bonusUp = add; }
-        else { res.maxed = true; res.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += res.rescue; }
-      }
+      var res = grantDino(d);
+      res.pity = sure;
       results.push(res);
     }
     saveState();
@@ -6950,8 +7006,9 @@
   }
 
   var tourMode = !!(state && state.tour);   // たいかいモードか（大会の途中なら最初からたいかい）
-  function curDiff() { return tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy); }
-  function curBonus() { return tourMode ? rankInfo(state.rank).bonus : curDiff().bonus; }
+  var captureMode = false;   // ほかくモードか（セーブしない。起動時はいつも ふつう／たいかい）
+  function curDiff() { return captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
+  function curBonus() { return captureMode ? DIFFS.easy.bonus + CAP_BONUS : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
   function pickCourse() {
     var list = coursesFor(curDiff().id);
@@ -7042,8 +7099,9 @@
   }
   function modeHTML() {
     return '<div class="mode-row" id="modeRow">' +
-      '<button class="mode-btn' + (tourMode ? '' : ' sel') + '" data-mode="free">ふつうの レース</button>' +
-      '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button></div>';
+      '<button class="mode-btn' + (tourMode || captureMode ? '' : ' sel') + '" data-mode="free">ふつうの レース</button>' +
+      '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button>' +
+      '<button class="mode-btn' + (captureMode ? ' sel' : '') + '" data-mode="capture">🦖 ほかく</button></div>';
   }
   function tourHeaderHTML() {
     var t = state.tour, ri = rankInfo(state.rank);
@@ -7093,7 +7151,7 @@
     renderRaceSetup();
   }
   function courseHTML() {
-    return (tourMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+    return (tourMode || captureMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true) +
       '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
   }
@@ -7110,6 +7168,7 @@
     state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
     var html = modeHTML();
     if (tourMode) html += tourHeaderHTML();
+    if (captureMode) html += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
@@ -7134,9 +7193,11 @@
     $('modeRow').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.mode-btn') : null;
       if (!t || racing) return;
-      var want = t.getAttribute('data-mode') === 'tour';
-      if (want === tourMode) return;
-      tourMode = want;
+      var m = t.getAttribute('data-mode');
+      var wantTour = m === 'tour', wantCap = m === 'capture';
+      if (wantTour === tourMode && wantCap === captureMode) return;
+      tourMode = wantTour;
+      captureMode = wantCap;
       pickCourse();
       renderRaceSetup();
     });
@@ -7152,6 +7213,9 @@
       updatePartyUI(false);
     });
     updatePartyUI(false);
+    Array.prototype.forEach.call(document.querySelectorAll('.cap-btn'), function (b) {
+      b.addEventListener('click', function () { tryCapture(b.getAttribute('data-cap')); });
+    });
     $('startRace').addEventListener('click', startRace);
   }
 
@@ -7189,11 +7253,67 @@
   }
   // PODIUM-END
 
+  function captureHTML(res) {
+    var c = res.capture;
+    if (!c) return '';
+    var h = '<div class="cap-box"><div class="cap-h">🦖 ' + fg('捕獲', 'ほかく') + 'ターイム！</div>';
+    if (c.done) {
+      h += '<div class="cap-res">' + (c.outcome && c.outcome.ok ? 'つかまえた！ ' + esc(c.outcome.name) + ' が なかまに なったよ' : 'にげられてしまった…') + '</div>';
+    } else if (!c.cands.length) {
+      h += '<div class="cap-res">' + fg('自分', 'じぶん') + 'より ' + fg('後', 'うし') + 'ろの やせいが いないよ。つぎは ' + fg('前', 'まえ') + 'に ' + fg('出', 'で') + 'よう！</div>';
+    } else {
+      h += '<div class="note">つかまえたい ' + fg('恐竜', 'きょうりゅう') + 'を 1ぴき えらんでね（1レースに 1かいだけ）</div><div class="cap-list">' + c.cands.map(function (d) {
+        var reg = state.registered[d.id] === true;
+        return '<button class="cap-btn" data-cap="' + d.id + '">' + dinoSVG(d, false, false, false) +
+          '<span class="pname">' + esc(d.name) + '</span><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' +
+          '<span class="cap-rate">' + fg('成功率', 'せいこうりつ') + ' ' + Math.round(captureRate(d.rarity, c.rank) * 100) + '%</span>' +
+          (reg ? '' : '<span class="cap-new">NEW</span>') + '</button>';
+      }).join('') + '</div><div class="note">つかまえなくても だいじょうぶ。' + fg('順位', 'じゅんい') + 'と ' + fg('経験値', 'けいけんち') + 'は ' + fg('入', 'はい') + 'ってるよ</div>';
+    }
+    return h + '</div>';
+  }
+  // 捕獲を1回だけ試す。成功率は captureRate。結果はモーダルで見せる
+  function tryCapture(id) {
+    var c = raceResult && raceResult.capture;
+    if (!c || c.done || racing || busy) return;
+    var d = c.cands.filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    c.done = true;   // 先に閉じる：二重タップで何回も試せない
+    var ok = Math.random() < captureRate(d.rarity, c.rank);
+    var res = null, newT = [];
+    if (ok) {
+      res = grantDino(d);
+      c.outcome = { ok: true, name: d.name };
+      newT = claimTitles(state);
+      saveState();
+      renderCoins();
+    } else {
+      c.outcome = { ok: false, name: d.name };
+    }
+    var m = $('modal');
+    if (ok) {
+      m.innerHTML = '<h3>🎉 つかまえた！</h3>' + (res.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
+        dinoSVG(d, false, false, res.shiny) +
+        '<div class="rar rar-' + d.rarity + '" style="display:inline-block">' + d.rarity + '</div><h3>' + esc(d.name) + (res.shiny ? shinyMark() : '') + '</h3>' +
+        '<p class="note">' + (res.isNew ? '<b>NEW!</b> ずかんに とうろくしたよ！' : (res.bonusUp ? 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！ ステータスが ＋' + res.bonusUp : (res.rescue ? 'もう さいだいだ！ ' + res.rescue + 'コイン もらったよ' : 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！'))) + '</p>' +
+        titleBannerHTML(newT) + '<button class="bigbtn green" id="capOk">やったね！</button>';
+      snd.fanfare(1);
+      if (res.shiny) snd.eggOpen('SEC');
+    } else {
+      m.innerHTML = '<h3>にげられてしまった…</h3>' + dinoSVG(d, false, false, false) +
+        '<p class="note">' + esc(d.name) + ' は ' + fg('逃', 'に') + 'げちゃった。つぎの レースで また ちょうせんしよう！</p><button class="bigbtn green" id="capOk">とじる</button>';
+      snd.result(4);
+    }
+    $('modalBg').classList.add('show');
+    $('capOk').addEventListener('click', function () { closeModal(); if (currentPage === 'race') renderRaceSetup(); });
+    if (currentPage === 'race') renderRaceSetup();
+  }
   function resultHTML(res) {
-    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + res.prizes[res.myRank - 1] + 'コイン</h3>' +
-      titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
+    var head = res.myRank + '位！' + (res.capMode ? '' : ' +' + res.prizes[res.myRank - 1] + 'コイン');
+    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + head + '</h3>' +
+      captureHTML(res) + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
-        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
+        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.capMode ? '' : '<span>+' + res.prizes[i] + '</span>') + '</li>';
       }).join('') + '</ol>' +
       res.grows.map(function (g) {
         return '<div class="grow"><b>' + esc(g.name) + '</b>　' +
@@ -7206,7 +7326,7 @@
 
   var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
   function labelHTML(r, mk) {
-    return (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + (mk || '') + '</span>';
+    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : 'CPU：')) + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + (mk || '') + '</span>';
   }
 
   // ===== 実況（文の生成は副作用なしの関数。pick は 0以上1未満の乱数を返す関数）=====
@@ -7318,7 +7438,7 @@
     var exclude = {};
     var cpus = [];
     for (var i = 0; i < 3; i++) {
-      var d = rollDino(exclude);
+      var d = captureMode ? (rollWild(DINOS, state.registered, exclude, Math.random) || rollDino(exclude)) : rollDino(exclude);
       exclude[d.id] = true;
       cpus.push(d);
     }
@@ -7667,9 +7787,9 @@
       if (fa !== fb) return fa - fb;
       return b.pos - a.pos;
     });
-    var myRank = 1;
-    order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
-    var prizes = curDiff().prizes;
+    var myRank = 1, myFinished = false;
+    order.forEach(function (r, i) { if (r.me) { myRank = i + 1; myFinished = r.finishTime !== null; } });
+    var prizes = captureMode ? [0, 0, 0, 0] : curDiff().prizes;   // ほかくレースはコイン賞金なし
     state.coins += prizes[myRank - 1];
     var snackGot = 0;
     if (myRank === 1) { addSnacks(state, 1); snackGot = 1; }   // 1位：おやつ1個
@@ -7691,7 +7811,9 @@
     var tr = tourMode ? tourAdvance(state, myRank) : null;
     var newTitles = claimTitles(state);
     saveState();
+    var capCands = captureMode ? captureCandidates(order, myFinished) : [];
     raceResult = {
+      capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null } : null,
       myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
