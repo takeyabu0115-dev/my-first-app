@@ -8269,13 +8269,14 @@
       spdMult = spdMult === 1 ? 2 : (spdMult === 2 ? 4 : 1);
       spdBtn.textContent = 'はやさ ×' + spdMult;
     });
-    ffBtn.addEventListener('click', function () {
+    function startFastForward() {
       if (!racing || counting || fastForward) return;
       fastForward = true;
       ffBtn.disabled = true;
       ffBtn.textContent = '▶▶ はやおくり中…';
       skipBtn.style.display = 'block';
-    });
+    }
+    ffBtn.addEventListener('click', startFastForward);
     // 「けっかへ とぶ」：残りを同じ固定刻みで一気に計算して結果へ（表示を待たないだけで、計算は同じ）
     skipBtn.addEventListener('click', function () {
       if (!racing || counting || !fastForward || skipped) return;
@@ -8420,6 +8421,8 @@
         ffBtn.style.display = 'block';
       }
       if (done && spdRow.style.display !== 'none') spdRow.style.display = 'none';   // 手動のはやさはゴール前だけ
+      // 自分がゴールして、CPUがまだ走っているなら、早送り（16倍）を自動で始める（見た目の時間の進みだけ。計算は同じ）
+      if (done && !fastForward && finishedCount < runners.length - 1) startFastForward();
       meEl.classList.toggle('dashing', dashing && !done);
       updateSwapUI();
       updateSkillUI();
