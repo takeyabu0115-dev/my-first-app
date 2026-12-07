@@ -432,6 +432,13 @@
   .diff-btn { flex: 1; min-height: 52px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
   .diff-btn:disabled { opacity: .6; }
+  .mode-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .mode-btn { flex: 1; min-height: 48px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
+  .mode-btn.sel { border-color: #8e44ad; background: #f3e5f5; color: #6c3483; }
+  .rank-card { background: #fff; border: 3px solid #8e44ad; border-radius: 14px; padding: 10px; margin-bottom: 10px; text-align: center; }
+  .rank-big { font-size: 30px; font-weight: bold; line-height: 1.6; }
+  .rank-sub { font-size: 16px; line-height: 1.8; }
+  .tour-quit { margin-top: 6px; min-height: 44px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 16px; padding: 4px 12px; }
   .track { padding-top: 0; }
   .scenery { display: block; width: 100%; height: 40px; }
   .track .finish { top: 40px; }
@@ -2873,6 +2880,52 @@
     hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 180, prizes: [600, 400, 240, 160], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
+  // RANKS-START
+  // ===== 階級と大会 =====
+  var RANKS = [
+    { name: 'ひよこ', bonus: 0, diff: 'easy' },
+    { name: 'ブロンズ', bonus: 40, diff: 'easy' },
+    { name: 'シルバー', bonus: 80, diff: 'mid' },
+    { name: 'ゴールド', bonus: 120, diff: 'mid' },
+    { name: 'プラチナ', bonus: 170, diff: 'hard' },
+    { name: 'チャンピオン', bonus: 230, diff: 'hard' }
+  ];
+  var RANK_MAX = RANKS.length - 1;
+  var TOUR_RACES = 3, TOUR_WIN_PTS = 12;
+  var TOUR_POINTS = [5, 3, 2, 1];   // 1位〜4位
+  var PROMO_COINS = 1000, PROMO_SNACKS = 2, CHAMP_COINS = 500, CHAMP_SNACKS = 1;
+  function rankInfo(r) { return RANKS[(Number.isInteger(r) && r >= 0 && r <= RANK_MAX) ? r : 0]; }
+  function tourPoints(rank) { return TOUR_POINTS[(rank | 0) - 1] || 0; }
+  // 保存値の検査：変な値は null（＝大会していない）
+  function sanitizeTour(t) {
+    if (!t || typeof t !== 'object') return null;
+    var n = t.n, p = t.pts;
+    if (!Number.isInteger(n) || n < 0 || n >= TOUR_RACES) return null;
+    if (!Number.isInteger(p) || p < 0 || p > n * TOUR_POINTS[0]) return null;
+    return { n: n, pts: p };
+  }
+  // 1レース分の結果を大会に反映する（st を直接更新）。結果を返す
+  function tourAdvance(st, myRank) {
+    if (!sanitizeTour(st.tour)) st.tour = { n: 0, pts: 0 };
+    var gain = tourPoints(myRank);
+    st.tour.n++;
+    st.tour.pts += gain;
+    var res = { gain: gain, race: st.tour.n, total: st.tour.pts, done: false, won: false, promoted: false, rankBefore: st.rank, coins: 0, snacks: 0, trophy: false };
+    if (st.tour.n < TOUR_RACES) { res.need = Math.max(0, TOUR_WIN_PTS - st.tour.pts); return res; }
+    res.done = true;
+    st.tour = null;
+    if (res.total >= TOUR_WIN_PTS) {
+      res.won = true;
+      if (st.rank < RANK_MAX) { st.rank++; res.promoted = true; res.coins = PROMO_COINS; res.snacks = PROMO_SNACKS; }
+      else { st.trophies = (st.trophies | 0) + 1; res.trophy = true; res.coins = CHAMP_COINS; res.snacks = CHAMP_SNACKS; }
+      st.coins += res.coins;
+      addSnacks(st, res.snacks);
+    }
+    res.rankAfter = st.rank;
+    return res;
+  }
+  function tourQuit(st) { st.tour = null; }
+  // RANKS-END
   var START_COINS = 5000;
   var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
   var MIGRATE_BONUS_5000 = 3000;   // 初期コイン5000化に伴う補填（既存セーブに1回だけ）
@@ -2922,7 +2975,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0 }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3144,6 +3197,10 @@
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
       // おやつ：0以上の整数だけ。それ以外（無い・小数・負・文字）は0
       s.snacks = (d && typeof d.snacks === 'number' && Number.isInteger(d.snacks) && d.snacks >= 0 && d.snacks <= STAT_MAX) ? d.snacks : 0;
+      // 階級・トロフィー・大会の途中経過：変な値は初期値
+      s.rank = (d && Number.isInteger(d.rank) && d.rank >= 0 && d.rank <= RANK_MAX) ? d.rank : 0;
+      s.trophies = (d && typeof d.trophies === 'number' && Number.isInteger(d.trophies) && d.trophies >= 0 && d.trophies <= STAT_MAX) ? d.trophies : 0;
+      s.tour = sanitizeTour(d && d.tour);
       // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
       if (d && typeof d.gachaPity === 'number' && Number.isInteger(d.gachaPity) && d.gachaPity >= 0 && d.gachaPity <= PITY_MAX) s.gachaPity = d.gachaPity;
       // お気に入り：実在して入手済みのIDだけ、重複なし
@@ -6860,7 +6917,9 @@
     return svg + '</svg>';
   }
 
-  function curDiff() { return DIFFS[state.difficulty] || DIFFS.easy; }
+  var tourMode = !!(state && state.tour);   // たいかいモードか（大会の途中なら最初からたいかい）
+  function curDiff() { return tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy); }
+  function curBonus() { return tourMode ? rankInfo(state.rank).bonus : curDiff().bonus; }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
   function pickCourse() {
     var list = coursesFor(curDiff().id);
@@ -6949,6 +7008,51 @@
       return '<button class="diff-btn' + (state.difficulty === k ? ' sel' : '') + '" data-diff="' + k + '">' + DIFFS[k].ruby + '</button>';
     }).join('') + '</div>';
   }
+  function modeHTML() {
+    return '<div class="mode-row" id="modeRow">' +
+      '<button class="mode-btn' + (tourMode ? '' : ' sel') + '" data-mode="free">ふつうの レース</button>' +
+      '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button></div>';
+  }
+  function tourHeaderHTML() {
+    var t = state.tour, ri = rankInfo(state.rank);
+    var h = '<div class="rank-card"><div class="rank-sub">' + fg('今', 'いま') + 'の' + fg('階級', 'かいきゅう') + '</div><div class="rank-big">' + esc(ri.name) + '</div>' +
+      '<div class="rank-sub">🏆 トロフィー ' + (state.trophies | 0) + 'こ</div>';
+    if (t) {
+      h += '<div class="rank-sub"><b>' + (t.n + 1) + '</b>' + fg('レース目', 'れーすめ') + '（ぜんぶで ' + TOUR_RACES + 'レース）　' + fg('合計', 'ごうけい') + ' <b>' + t.pts + '</b> ' + fg('点', 'てん') + '</div>' +
+        '<button class="tour-quit" id="tourQuit">たいかいを やめる</button>';
+    } else {
+      h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function openTourQuit() {
+    $('modal').innerHTML = '<h3>たいかいを やめる？</h3><p class="note">ここまでの ' + fg('点数', 'てんすう') + 'は きえて、' + fg('階級', 'かいきゅう') + 'は そのままだよ。</p>' +
+      '<button class="bigbtn" id="tqYes">やめる</button><button class="bigbtn green" id="tqNo">つづける</button>';
+    $('modalBg').classList.add('show');
+    $('tqYes').addEventListener('click', function () { tourQuit(state); saveState(); closeModal(); renderRaceSetup(); });
+    $('tqNo').addEventListener('click', closeModal);
+  }
+  function openTourModal(tr) {
+    var m = $('modal'), ri = rankInfo(tr.rankBefore), h;
+    if (!tr.done) {
+      h = '<h3>🏅 ' + esc(ri.name) + 'たいかい</h3><p class="note"><b>' + tr.race + '</b>' + fg('レース目', 'れーすめ') + 'が おわったよ！ +' + tr.gain + fg('点', 'てん') + '</p>' +
+        '<div class="rank-big">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '</div>' +
+        '<p class="note">' + (tr.need > 0 ? fg('優勝', 'ゆうしょう') + 'まで あと <b>' + tr.need + '</b>' + fg('点', 'てん') : '<b>' + fg('優勝', 'ゆうしょう') + 'ライン とうたつ！</b>') + '（のこり ' + (TOUR_RACES - tr.race) + 'レース）</p>' +
+        '<button class="bigbtn green" id="tourNext">' + fg('次', 'つぎ') + 'の レースへ</button><button class="tour-quit" id="tourQuit2">たいかいを やめる</button>';
+    } else if (tr.promoted) {
+      h = '<h3>🎉 ' + fg('優勝', 'ゆうしょう') + '！ ' + fg('昇級', 'しょうきゅう') + '！</h3><div class="rank-big">' + esc(ri.name) + ' → ' + esc(rankInfo(tr.rankAfter).name) + '</div>' +
+        '<p class="note">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '！ ボーナス ' + tr.coins + 'コイン ＋ 🍪おやつ ' + tr.snacks + 'こ</p><button class="bigbtn green" id="tourNext">やったね！</button>';
+    } else if (tr.won) {
+      h = '<h3>🏆 チャンピオンたいかい ' + fg('優勝', 'ゆうしょう') + '！</h3><div class="rank-big">🏆 トロフィー ' + (state.trophies | 0) + 'こ</div>' +
+        '<p class="note">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '！ ボーナス ' + tr.coins + 'コイン ＋ 🍪おやつ ' + tr.snacks + 'こ ＋ トロフィー 1こ</p><button class="bigbtn green" id="tourNext">やったね！</button>';
+    } else {
+      h = '<h3>ざんねん…</h3><p class="note"><b>' + tr.total + '</b>' + fg('点', 'てん') + 'だったよ（' + TOUR_WIN_PTS + fg('点', 'てん') + 'で ' + fg('優勝', 'ゆうしょう') + '）。' + fg('階級', 'かいきゅう') + 'は そのまま。また ちょうせんしよう！</p><button class="bigbtn green" id="tourNext">とじる</button>';
+    }
+    m.innerHTML = h;
+    $('modalBg').classList.add('show');
+    $('tourNext').addEventListener('click', function () { closeModal(); renderRaceSetup(); window.scrollTo(0, 0); });
+    if ($('tourQuit2')) $('tourQuit2').addEventListener('click', openTourQuit);
+  }
   function setDifficulty(k) {
     if (!DIFFS.hasOwnProperty(k) || racing) return;
     state.difficulty = k;
@@ -6957,7 +7061,7 @@
     renderRaceSetup();
   }
   function courseHTML() {
-    return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+    return (tourMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true) +
       '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
   }
@@ -6972,12 +7076,13 @@
       return;
     }
     state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
-    var html = '';
+    var html = modeHTML();
+    if (tourMode) html += tourHeaderHTML();
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
     html += '<p class="note" id="partyNote"></p>';
-    html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>スタート</button>';
+    html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>' + (tourMode ? 'スタート（' + ((state.tour ? state.tour.n : 0) + 1) + fg('レース目', 'れーすめ') + '）' : 'スタート') + '</button>';
     html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
       var d = DINO_BY_ID[id];
       var pi = state.party.indexOf(id);
@@ -6990,10 +7095,20 @@
     }).join('') + '</div>';
     body.innerHTML = html;
 
-    $('diffRow').addEventListener('click', function (e) {
+    if ($('diffRow')) $('diffRow').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.diff-btn') : null;
       if (t) setDifficulty(t.getAttribute('data-diff'));
     });
+    $('modeRow').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.mode-btn') : null;
+      if (!t || racing) return;
+      var want = t.getAttribute('data-mode') === 'tour';
+      if (want === tourMode) return;
+      tourMode = want;
+      pickCourse();
+      renderRaceSetup();
+    });
+    if ($('tourQuit')) $('tourQuit').addEventListener('click', function () { if (!racing) openTourQuit(); });
     $('pickList').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.pick') : null;
       if (!t || racing) return;
@@ -7184,7 +7299,7 @@
     var cur = 0;   // いま走っているメンバー
     var me = team[0].dino;
     var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny }].concat(
-      cpus.map(function (d) { return { dino: d, st: cpuStats(d, curDiff().bonus), me: false }; })
+      cpus.map(function (d) { return { dino: d, st: cpuStats(d, curBonus()), me: false }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
@@ -7539,6 +7654,7 @@
     missionAdd(state, 'race3', 1, mt);
     if (myRank === 1) missionAdd(state, 'win1', 1, mt);
     if (grows.some(function (g) { return g.ups > 0; })) missionAdd(state, 'lvup1', 1, mt);   // レベルアップが起きたレースは1回
+    var tr = tourMode ? tourAdvance(state, myRank) : null;
     var newTitles = claimTitles(state);
     saveState();
     raceResult = {
@@ -7558,6 +7674,10 @@
       pickCourse();
       if (currentPage === 'race') renderRaceSetup();
       window.scrollTo(0, 0);
+      if (tr && currentPage === 'race') {
+        openTourModal(tr);
+        if (tr.promoted || tr.trophy) snd.fanfare(1);
+      }
     }, 1200);
   }
 
