@@ -268,7 +268,7 @@
       <button class="bigbtn" id="pull1">1回<br>100コイン</button>
       <button class="bigbtn" id="pull5">5回<br>500コイン</button>
     </div>
-    <p class="note">SSR 3% ／ SR 12% ／ R 30% ／ N 55%<br>同じ恐竜がかぶると速さ+1（最大+5）</p>
+    <p class="note">SSR 3% ／ SR 12% ／ R 30% ／ N 55%<br>同じ恐竜がかぶると速さ+2（最大+10）</p>
     <div class="results" id="results"></div>
   </section>
 
@@ -361,7 +361,8 @@
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
 
   var RATES = [ { r: 'SSR', p: 3 }, { r: 'SR', p: 12 }, { r: 'R', p: 30 }, { r: 'N', p: 55 } ];
-  var MAX_BONUS = 5;
+  var MAX_BONUS = 10;
+  var DUP_BONUS = 2;
   var MAX_LV = 10;
   var EXP_BY_RANK = [30, 20, 15, 10];
   function expNeed(lv) { return lv * 20; }
@@ -388,6 +389,8 @@
           var b = Math.floor(Number(o.bonus));
           if (!(c >= 1)) return;
           if (!(b >= 0)) b = 0;
+          // かぶりボーナスは「（持っている数−1）×2」で計算し直す（下がることはない）
+          b = Math.max(b, Math.min(MAX_BONUS, (c - 1) * DUP_BONUS));
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
@@ -1233,7 +1236,8 @@
         res.isNew = true;
       } else {
         o.count += 1;
-        if (o.bonus < MAX_BONUS) { o.bonus += 1; res.bonusUp = true; } else { res.maxed = true; }
+        var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
+        if (add > 0) { o.bonus += add; res.bonusUp = add; } else { res.maxed = true; }
       }
       results.push(res);
     }
@@ -1262,7 +1266,7 @@
     box.className = 'results' + (results.length === 1 ? ' single' : '');
     box.innerHTML = results.map(function (r, i) {
       var d = r.dino;
-      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！速さ+1' : 'かぶり（速さは最大）');
+      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！速さ+' + r.bonusUp : 'かぶり（速さは最大）');
       return '<div class="card b-' + d.rarity + '" style="animation-delay:' + (i * 0.12) + 's">' +
         (r.isNew ? '<span class="new">NEW</span>' : '') +
         dinoSVG(d, false) +
