@@ -553,6 +553,10 @@
   .egg-area.hi-UR::before { background: conic-gradient(#fff59d, #ffb300, #fffde7, #ff8f00, #fff59d); animation-duration: 2s; }
   .egg-area.hi-SEC::before { background: conic-gradient(#ff0040, #ff9a00, #fff200, #00e676, #00b0ff, #7c4dff, #ff00c8, #ff0040); animation-duration: 2.4s; }
   @keyframes rainbowSpin { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 25% { opacity: 0.85; } 100% { opacity: 0; transform: scale(1.3) rotate(200deg); } }
+  .cd-over { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 90; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  .cd-over b { font-size: 120px; line-height: 1; color: #fff; -webkit-text-stroke: 6px #e67e22; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.25); animation: cdPop 0.6s ease-out both; }
+  .cd-over b.go { font-size: 64px; color: #fffde7; -webkit-text-stroke-color: #3d9a3a; }
+  @keyframes cdPop { 0% { transform: scale(2.2); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: scale(0.85); opacity: 0.2; } }
   .gflash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 95; pointer-events: none; opacity: 0; animation: flashAnim 0.9s ease-out forwards; }
   .gflash.f-SSR { background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 50%, rgba(180,220,255,.3) 100%); }
   .gflash.f-UR { background: radial-gradient(circle, #fffde7 0%, rgba(255,214,64,.8) 55%, rgba(255,160,0,.5) 100%); animation-duration: 1.2s; }
@@ -899,10 +903,10 @@
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) {
     document.addEventListener(ev, function () { snd.unlock(); }, true);
   });
-  // ボタンのタップ音（ダッシュ・音ボタンは専用の音があるので除く）
+  // ボタンのタップ音（決定系の主要ボタン＝bigbtn だけ。ダッシュ・音ボタンなどには付けない）
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (b && !b.disabled && b.id !== 'dashBtn' && b.id !== 'soundBtn') snd.tap();
+    if (b && !b.disabled && b.classList.contains('bigbtn')) snd.tap();
   }, true);
   var soundBtn = document.getElementById('soundBtn');
   function renderSoundBtn() {
@@ -7969,15 +7973,16 @@
     }
     function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
     var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
+    var counting = true;   // スタート前のカウントダウン中（実時間）。この間はシミュレーションも操作も止める
     // 手動のはやさ（×1→×2→×4）。時間の進みだけに効かせる：刻み幅 SIM_DT は固定のまま、進める回数を増やす。保存しない
     var spdBtn = $('spdBtn'), spdRow = $('spdRow'), spdMult = 1, SIM_DT = 1 / 60, simAcc = 0;
     spdBtn.addEventListener('click', function () {
-      if (!racing || fastForward || meRunner.finishTime !== null) return;
+      if (!racing || counting || fastForward || meRunner.finishTime !== null) return;
       spdMult = spdMult === 1 ? 2 : (spdMult === 2 ? 4 : 1);
       spdBtn.textContent = 'はやさ ×' + spdMult;
     });
     ffBtn.addEventListener('click', function () {
-      if (!racing || fastForward) return;
+      if (!racing || counting || fastForward) return;
       fastForward = true;
       ffBtn.disabled = true;
       ffBtn.textContent = '▶▶ はやおくり中…';
@@ -7985,7 +7990,7 @@
 
     dashHandler = function (e) {
       if (e) e.preventDefault();
-      if (!racing || meRunner.finishTime !== null) return;
+      if (!racing || counting || meRunner.finishTime !== null) return;
       if (t < dashUntil || stamina < DASH_COST) return;
       stamina -= DASH_COST;
       var plus = meRunner.fx.dashPlus;   // ダッシュきょうか：次の1回だけ強く長く
@@ -8022,7 +8027,7 @@
     function useMySkill(i) {
       var m = team[i];
       var sk = skillOf(m.dino);
-      if (!racing || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
+      if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
       skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); } });
       snd.dash();
@@ -8048,7 +8053,7 @@
       if (b && !b.disabled) { useMySkill(Number(b.getAttribute('data-i'))); skillKey = null; updateSkillUI(); }
     });
     function swapTo(idx) {
-      if (!racing || idx === cur || !team[idx] || meRunner.finishTime !== null || t < swapReadyAt) return false;
+      if (!racing || counting || idx === cur || !team[idx] || meRunner.finishTime !== null || t < swapReadyAt) return false;
       team[cur].sta = meRunner.sta; team[cur].gen = stamina;   // 出るメンバーは いまの残りのまま保持
       cur = idx;
       var m = team[idx];
@@ -8256,8 +8261,28 @@
     renderSwapBtns();
     updateDashUI();
     updateSeg();
-    say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start') }, true);
-    requestAnimationFrame(frame);
+    // 「3・2・1・スタート！」（各0.6秒・実時間）。終わってから実況と走り出し
+    var cdSteps = ['3', '2', '1', 'スタート！'], cdIdx = 0;
+    var cdOver = document.createElement('div');
+    cdOver.className = 'cd-over';
+    cdOver.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cdOver);
+    function cdNext() {
+      if (cdIdx >= cdSteps.length) {
+        if (cdOver.parentNode) cdOver.parentNode.removeChild(cdOver);
+        counting = false;
+        last = null;
+        say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start') }, true);
+        requestAnimationFrame(frame);
+        return;
+      }
+      var go = cdIdx === cdSteps.length - 1;
+      cdOver.innerHTML = '<b' + (go ? ' class="go"' : '') + '>' + cdSteps[cdIdx] + '</b>';
+      snd.tap();
+      cdIdx++;
+      setTimeout(cdNext, 600);
+    }
+    cdNext();
   }
 
   function finishRace(runners, team) {
