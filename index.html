@@ -1046,8 +1046,9 @@
     hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 100, prizes: [600, 400, 240, 160], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
-  var START_COINS = 2000;
+  var START_COINS = 5000;
   var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
+  var MIGRATE_BONUS_5000 = 3000;   // 初期コイン5000化に伴う補填（既存セーブに1回だけ）
   var SAVE_KEY = 'dinoDash_save_v1';
 
   // ===== 個体差（種を初めて入手したとき1回だけ決めてセーブ。[速さ, スタミナ, パワー, ガッツ]） =====
@@ -1078,7 +1079,7 @@
 
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, difficulty: 'easy', party: [] }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [] }; }
 
   function loadState() {
     var raw = null;
@@ -1088,6 +1089,7 @@
       var d = JSON.parse(raw);
       var s = defaultState();
       s.mig2000 = false;
+      s.mig5000 = false;
       var need999 = !(d && d.mig999 === true);   // 旧体系（最大100）のセーブ：roll と bonus を読み込み時に1回だけ10倍する
       if (d && typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0) s.coins = Math.floor(d.coins);
       if (d && d.owned && typeof d.owned === 'object') {
@@ -1134,6 +1136,8 @@
       if (need999) s.migrated = true;   // 保存し直して mig999 を書き込む
       if (d && d.mig2000 === true) s.mig2000 = true;
       else { s.coins += MIGRATE_BONUS; s.mig2000 = true; s.migrated = true; }
+      if (d && d.mig5000 === true) s.mig5000 = true;
+      else { s.coins += MIGRATE_BONUS_5000; s.mig5000 = true; s.migrated = true; }
       return s;
     } catch (e) {
       return defaultState();
