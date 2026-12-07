@@ -160,6 +160,15 @@
   .fav-btn.on { background: #fff4d6; border-color: #f5a623; color: #c97a10; }
   .pick .pfav { flex: none; color: #f5a623; font-size: 26px; line-height: 1; }
   .shiny-mark { margin-left: 3px; font-size: 14px; filter: drop-shadow(0 0 2px #f5b800); }
+  .title-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-size: 14px; }
+  .title-line .tname { font-weight: bold; color: #7a4b00; background: #fff3c4; border: 2px solid #f5b800; border-radius: 999px; padding: 2px 12px; }
+  .title-line .tname.none { color: #777; background: #f1f1f1; border-color: #ccc; font-weight: normal; }
+  .title-line button { min-height: 36px; padding: 2px 12px; border-radius: 10px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 13px; font-weight: bold; }
+  .title-item { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; border: 2px solid #ccc; background: #f1f1f1; color: #888; font-size: 14px; }
+  .title-item .tn { font-weight: bold; font-size: 15px; }
+  .title-item.got { background: #fff3c4; border-color: #f5b800; color: #5a3b00; }
+  .title-item.on { background: #ffe082; border-color: #e65100; }
+  .title-new { grid-column: 1/-1; background: #e8f5e9; border: 2px solid #43a047; border-radius: 12px; padding: 8px; font-size: 14px; font-weight: bold; color: #1b5e20; text-align: center; margin: 6px 0; }
   .shiny-tag { font-weight: bold; color: #b36b00; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
@@ -412,6 +421,7 @@
   <!-- ガチャ -->
   <section class="page active" id="page-gacha">
     <h2>ガチャ</h2>
+    <div class="title-line" id="titleLine"></div>
     <div class="prog" id="progTop"></div>
     <div class="prog" id="missionBox"></div>
     <div class="egg-area" id="eggArea">
@@ -2810,7 +2820,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -2912,6 +2922,47 @@
     });
   }
 
+  // TITLES-START
+  // 称号：条件は既存のセーブから判定する。いちど取った称号は titlesGot に残す（あとで条件を外れても消えない）
+  var TITLES = [
+    { id: 'first',    name: 'はじめの一歩',   cond: 'レースに 1回 でる',        ok: function (st) { return st.raceStats.total >= 1; } },
+    { id: 'race50',   name: 'レース大好き',   cond: 'レースに 50回 でる',       ok: function (st) { return st.raceStats.total >= 50; } },
+    { id: 'win10',    name: '優勝コレクター', cond: '1位を 10回 とる',          ok: function (st) { return st.raceStats.wins >= 10; } },
+    { id: 'win50',    name: 'チャンピオン',   cond: '1位を 50回 とる',          ok: function (st) { return st.raceStats.wins >= 50; } },
+    { id: 'col100',   name: 'コレクター',     cond: 'きょうりゅうを 100しゅ あつめる',  ok: function (st) { return Object.keys(st.owned).length >= 100; } },
+    { id: 'col500',   name: '大コレクター',   cond: 'きょうりゅうを 500しゅ あつめる',  ok: function (st) { return Object.keys(st.owned).length >= 500; } },
+    { id: 'col1000',  name: '全種制覇',       cond: 'きょうりゅうを 1000しゅ あつめる', ok: function (st) { return Object.keys(st.owned).length >= 1000; } },
+    { id: 'shiny',    name: 'キラキラハンター', cond: 'いろちがいを 1たい もつ', ok: function (st) { return Object.keys(st.owned).some(function (id) { return st.owned[id] && st.owned[id].shiny === true; }); } },
+    { id: 'pity',     name: '天井知らず',     cond: 'ガチャの てんじょうで URを だす', ok: function (st) { return st.pityHit === true; } },
+    { id: 'daily7',   name: '常連さん',       cond: 'デイリーボーナスを 7日れんぞく でうけとる', ok: function (st) { return st.dailyStreak >= 7; } }
+  ];
+  var TITLE_BY_ID = {};
+  TITLES.forEach(function (t) { TITLE_BY_ID[t.id] = t; });
+  // 新しく取れた称号のIDを返し、titlesGot に記録する（記録するので同じ称号を2回返さない）
+  function claimTitles(st) {
+    var fresh = [];
+    TITLES.forEach(function (t) {
+      if (st.titlesGot.indexOf(t.id) < 0 && t.ok(st)) { st.titlesGot.push(t.id); fresh.push(t.id); }
+    });
+    return fresh;
+  }
+  function titleBannerHTML(ids) {
+    if (!ids || !ids.length) return '';
+    return '<div class="title-new">🏅 新しい しょうごうを 手に入れた！<br>' + ids.map(function (id) { return esc(TITLE_BY_ID[id].name); }).join('、') + '</div>';
+  }
+  // 読み込み時の検証：実在して取得済みのIDだけ残す。つけている称号も取得済みのものだけ
+  function sanitizeTitles(s, d) {
+    s.titlesGot = [];
+    if (d && Array.isArray(d.titlesGot)) {
+      d.titlesGot.forEach(function (id) {
+        if (typeof id === 'string' && TITLE_BY_ID.hasOwnProperty(id) && s.titlesGot.indexOf(id) < 0) s.titlesGot.push(id);
+      });
+    }
+    s.pityHit = !!(d && d.pityHit === true);
+    s.title = (d && typeof d.title === 'string' && s.titlesGot.indexOf(d.title) >= 0) ? d.title : '';
+  }
+  // TITLES-END
+
   function loadState() {
     var raw = null;
     try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { return defaultState(); }
@@ -2991,6 +3042,7 @@
         var ds = Math.floor(Number(d.dailyStreak));
         s.dailyStreak = (ds >= 1 && ds <= 99999) ? ds : 1;
       }
+      sanitizeTitles(s, d);
       s.mig999 = true;
       if (need999) s.migrated = true;   // 保存し直して mig999 を書き込む
       if (d && d.mig2000 === true) s.mig2000 = true;
@@ -3059,6 +3111,7 @@
     var pi = progressInfo(state.owned, state.milestones);
     $('progTop').innerHTML = progressHTML(pi, true);
     $('progDex').innerHTML = progressHTML(pi, false);
+    renderTitleLine();
     renderMissions();
   }
   function renderMissions() {
@@ -5565,6 +5618,7 @@
     for (var i = 0; i < n; i++) {
       var sure = state.gachaPity >= PITY_MAX;
       var d = sure ? rollUR() : rollDino();
+      if (sure) state.pityHit = true;   // 天井で引いた記録（称号用）
       if (d.rarity === 'UR' || d.rarity === 'SEC') state.gachaPity = 0; else state.gachaPity++;
       var o = state.owned[d.id];
       var res = { dino: d, isNew: false, bonusUp: false, maxed: false, rescue: 0, pity: sure, shiny: false };
@@ -5605,8 +5659,9 @@
         snd.eggOpen(bestTier);
         setTimeout(function () {
           var gotMs = claimMilestones();
-          if (gotMs.length) { saveState(); renderCoins(); }
-          showResults(results, gotMs);
+          var newT = claimTitles(state);
+          if (gotMs.length || newT.length) { saveState(); renderCoins(); }
+          showResults(results, gotMs, newT);
           renderPity();
           if (gotMs.length) snd.coin();
           if (anyShiny) { snd.eggOpen('SEC'); snd.coin(); }   // 色違い：特別な音（既存の音の組み合わせ）
@@ -5624,13 +5679,14 @@
     $('eggDino').innerHTML = '';
   }
 
-  function showResults(results, gotMs) {
+  function showResults(results, gotMs, newT) {
     var box = $('results');
     box.className = 'results' + (results.length === 1 ? ' single' : '');
     var banner = (gotMs || []).map(function (m) {
       return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
         m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン</div>';
     }).join('');
+    banner += titleBannerHTML(newT);
     box.innerHTML = banner + results.map(function (r, i) {
       var d = r.dino;
       var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！全ステータス+' + r.bonusUp : ('ボーナスは ' + fg('最大', 'さいだい') + '！ かわりに ' + r.rescue + 'コイン'));
@@ -5882,6 +5938,44 @@
     });
   }
   $('saveOpen').addEventListener('click', openTransfer);
+
+  // ===== 称号（トップの1行と一覧画面） =====
+  function renderTitleLine() {
+    var el = $('titleLine');
+    if (!el) return;
+    var t = TITLE_BY_ID[state.title];
+    if (t && state.titlesGot.indexOf(t.id) < 0) t = null;
+    el.innerHTML = '<span class="tname' + (t ? '' : ' none') + '">' + (t ? '🏅 ' + esc(t.name) : 'しょうごう なし') + '</span>' +
+      '<button id="titleOpen">しょうごう いちらん</button>';
+    $('titleOpen').addEventListener('click', openTitles);
+  }
+  function openTitles() {
+    if (racing || busy) return;
+    var fresh = claimTitles(state);
+    if (fresh.length) saveState();
+    var m = $('modal');
+    var h = '<h3>しょうごう</h3>' + titleBannerHTML(fresh) +
+      '<p class="note">とった しょうごうを おすと「つける しょうごう」に できるよ。もういちど おすと はずれるよ。</p>';
+    TITLES.forEach(function (t) {
+      var got = state.titlesGot.indexOf(t.id) >= 0, on = state.title === t.id;
+      h += '<button class="title-item' + (got ? ' got' : '') + (on ? ' on' : '') + '" data-t="' + t.id + '"' + (got ? '' : ' disabled') + '>' +
+        '<span class="tn">' + (got ? '🏅 ' : '🔒 ') + esc(t.name) + (on ? '　（つけている）' : '') + '</span><br>' +
+        '<span class="tc">' + t.cond + (got ? '' : '　…まだ') + '</span></button>';
+    });
+    h += '<button class="bigbtn green" id="closeModal">とじる</button>';
+    m.innerHTML = h;
+    $('modalBg').classList.add('show');
+    $('closeModal').addEventListener('click', closeModal);
+    Array.prototype.forEach.call(m.querySelectorAll('.title-item'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-t');
+        if (state.titlesGot.indexOf(id) < 0) return;
+        state.title = (state.title === id) ? '' : id;
+        saveState();
+        openTitles();
+      });
+    });
+  }
 
   // ===== やり直し（2回押し） =====
   var resetTimer = null;
@@ -6262,7 +6356,7 @@
 
   function resultHTML(res) {
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + res.prizes[res.myRank - 1] + 'コイン</h3>' +
-      (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
+      titleBannerHTML(res.newTitles) + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
       }).join('') + '</ol>' +
@@ -6698,9 +6792,10 @@
     missionAdd(state, 'race3', 1, mt);
     if (myRank === 1) missionAdd(state, 'win1', 1, mt);
     if (grows.some(function (g) { return g.ups > 0; })) missionAdd(state, 'lvup1', 1, mt);   // レベルアップが起きたレースは1回
+    var newTitles = claimTitles(state);
     saveState();
     raceResult = {
-      myRank: myRank, prizes: prizes, grows: grows,
+      myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
     };
@@ -6737,9 +6832,15 @@
         state.coins += cur.coins;
         state.lastDaily = cur.today;
         state.dailyStreak = cur.streak;
+        var newD = claimTitles(state);
         saveState();
         renderCoins();
         snd.coin();
+        if (newD.length) {
+          $('modal').innerHTML = '<h3>🎁 うけとったよ！</h3>' + titleBannerHTML(newD) + '<button class="bigbtn green" id="dailyOk">とじる</button>';
+          $('dailyOk').addEventListener('click', closeModal);
+          return;
+        }
       }
       closeModal();
     });
