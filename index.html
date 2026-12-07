@@ -468,6 +468,9 @@
   @keyframes zoom { from { opacity: .9; transform: translateX(6px) scaleX(.7); } to { opacity: .3; transform: translateX(-6px) scaleX(1.1); } }
   .ff-btn { background: #3949ab; box-shadow: 0 5px 0 #1a237e; }
   .ff-btn:active:not(:disabled) { box-shadow: 0 1px 0 #1a237e; }
+  .spd-row { display: flex; justify-content: flex-end; margin: 6px 0 0; }
+  .spd-btn { font: inherit; font-size: 14px; font-weight: bold; color: #fff; background: #3949ab; border: 0; border-radius: 16px; padding: 6px 14px; min-height: 36px; cursor: pointer; box-shadow: 0 3px 0 #1a237e; }
+  .spd-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a237e; }
   .dash-btn.pop { animation: btnpop .25s ease-out; }
   @keyframes btnpop { 0% { transform: scale(1); } 40% { transform: scale(1.06); background: #ff9800; } 100% { transform: scale(1); } }
 </style>
@@ -7150,6 +7153,7 @@
           '<span class="label" id="lbl' + i + '">' + labelHTML(r, mk) + '</span>' +
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true, r.shiny) + '</div></div>';
       }).join('') + '</div>' +
+      '<div class="spd-row" id="spdRow"><button class="spd-btn" id="spdBtn" type="button">はやさ ×1</button></div>' +
       '<div class="dash-area">' +
         '<div class="gauge-label" style="margin-top:14px">' + fg('スタミナ', 'すたみな') + '<span id="staPct"></span></div>' +
         '<div class="gauge"><div class="gauge-fill sta-fill" id="staFill"></div></div>' +
@@ -7176,6 +7180,13 @@
     }
     function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
     var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
+    // 手動のはやさ（×1→×2→×4）。時間の進みだけに効かせる：刻み幅 SIM_DT は固定のまま、進める回数を増やす。保存しない
+    var spdBtn = $('spdBtn'), spdRow = $('spdRow'), spdMult = 1, SIM_DT = 1 / 60, simAcc = 0;
+    spdBtn.addEventListener('click', function () {
+      if (!racing || fastForward || meRunner.finishTime !== null) return;
+      spdMult = spdMult === 1 ? 2 : (spdMult === 2 ? 4 : 1);
+      spdBtn.textContent = 'はやさ ×' + spdMult;
+    });
     ffBtn.addEventListener('click', function () {
       if (!racing || fastForward) return;
       fastForward = true;
@@ -7264,6 +7275,7 @@
         dashBtn.style.display = 'none';
         ffBtn.style.display = 'block';
       }
+      if (done && spdRow.style.display !== 'none') spdRow.style.display = 'none';   // 手動のはやさはゴール前だけ
       meEl.classList.toggle('dashing', dashing && !done);
       updateSwapUI();
     }
@@ -7272,8 +7284,8 @@
       if (last === null) last = now;
       var dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      var steps = fastForward ? FF_MULT : 1;
-      for (var si = 0; si < steps && finishedCount < runners.length - 1; si++) step(dt);
+      simAcc += dt * (fastForward ? FF_MULT : spdMult);   // 倍率は進める時間の量だけに効く
+      while (simAcc >= SIM_DT && finishedCount < runners.length - 1) { step(SIM_DT); simAcc -= SIM_DT; }
       render();
     }
     function step(dt) {
