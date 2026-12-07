@@ -2966,7 +2966,7 @@
 
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
   var MAX_BONUS = 100;
-  var MAXED_DUP_COINS = { N: 30, R: 50, SR: 100, SSR: 200, UR: 500, SEC: 1000 };   // 上限が最大の種へのかぶり救済（count 12 から）
+  var MAXED_DUP_COINS = { N: 60, R: 100, SR: 200, SSR: 400, UR: 1000, SEC: 2000 };   // 上限が最大の種へのかぶり救済（count 12 から）
   var DUP_BONUS = 20;
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // 所持数の節目（ボーナス＝節目×10コイン）
   var MILESTONE_COIN = 10;
@@ -2989,9 +2989,9 @@
   }
   function expNeed(lv) { return lv * 20; }
   var DIFFS = {
-    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 10,   prizes: [300, 200, 120, 80],  exps: [30, 20, 15, 10] },
-    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 70,  prizes: [450, 300, 180, 120], exps: [45, 30, 25, 15] },
-    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 180, prizes: [600, 400, 240, 160], exps: [60, 40, 30, 20] }
+    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 10,   prizes: [600, 400, 240, 160],  exps: [30, 20, 15, 10] },
+    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 70,  prizes: [900, 600, 360, 240], exps: [45, 30, 25, 15] },
+    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 180, prizes: [1200, 800, 480, 320], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
   // CAPTURE-START
@@ -3061,7 +3061,7 @@
   var RANK_MAX = RANKS.length - 1;
   var TOUR_RACES = 3, TOUR_WIN_PTS = 12;
   var TOUR_POINTS = [5, 3, 2, 1];   // 1位〜4位
-  var PROMO_COINS = 1000, PROMO_SNACKS = 2, CHAMP_COINS = 500, CHAMP_SNACKS = 1;
+  var PROMO_COINS = 2000, PROMO_SNACKS = 2, CHAMP_COINS = 1000, CHAMP_SNACKS = 1;
   function rankInfo(r) { return RANKS[(Number.isInteger(r) && r >= 0 && r <= RANK_MAX) ? r : 0]; }
   function tourPoints(rank) { return TOUR_POINTS[(rank | 0) - 1] || 0; }
   // 保存値の検査：変な値は null（＝大会していない）
@@ -3107,7 +3107,7 @@
     return out;
   }
   // RANKS-END
-  var START_COINS = 5000;
+  var START_COINS = 20000;
   var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
   var MIGRATE_BONUS_5000 = 3000;   // 初期コイン5000化に伴う補填（既存セーブに1回だけ）
   var SAVE_KEY = 'dinoDash_save_v1';
@@ -3206,7 +3206,7 @@
     { key: 'swap2',  goal: 2, html: function () { return fg('交代', 'こうたい') + 'を 2' + fg('回', 'かい') + 'する'; } },
     { key: 'lvup1',  goal: 1, html: function () { return 'レベルアップを 1' + fg('回', 'かい') + 'する'; } }
   ];
-  var MISSION_COIN = 100, MISSION_BONUS = 200;
+  var MISSION_COIN = 200, MISSION_BONUS = 500;
   // ===== 育成：おやつ・とっくん =====
   var SNACK_EXP = 30, TRAIN_COST = 150, TRAIN_EXP = 20;
   function addSnacks(st, n) { st.snacks = Math.min(999999, (st.snacks | 0) + n); }
@@ -3266,7 +3266,7 @@
   function claimMission(st, i, t) {
     var dm = ensureMissions(st, t), it = dm.items[i];
     if (!it || it.claimed || !missionDone(it)) return 0;
-    it.claimed = true; st.coins += MISSION_COIN; addSnacks(st, 1);   // 個別報酬：コイン100＋おやつ1個
+    it.claimed = true; st.coins += MISSION_COIN; addSnacks(st, 1);   // 個別報酬：コイン200＋おやつ1個
     return MISSION_COIN;
   }
   function claimMissionBonus(st, t) {
@@ -3288,7 +3288,7 @@
     { key: 'wdash20', goal: 20, html: function () { return 'ダッシュを 20' + fg('回', 'かい') + fg('使', 'つか') + 'う'; } },
     { key: 'wrace5',  goal: 5,  html: function () { return 'レースに 5' + fg('回', 'かい') + fg('出', 'で') + 'る'; } }
   ];
-  var WEEKLY_COIN = 500, WEEKLY_BONUS_COIN = 1000, WEEKLY_BONUS_SNACKS = 2;
+  var WEEKLY_COIN = 1000, WEEKLY_BONUS_COIN = 2000, WEEKLY_BONUS_SNACKS = 2;
   function weeklyDef(key) {
     for (var i = 0; i < WEEKLY_POOL.length; i++) if (WEEKLY_POOL[i].key === key) return WEEKLY_POOL[i];
     return null;
@@ -3802,7 +3802,7 @@
   }
 
   // デイリーボーナス：きょう受け取れるなら {streak, coins}、受け取り済みなら null
-  var DAILY_BASE = 200, DAILY_STEP = 50, DAILY_MAX = 500;
+  var DAILY_BASE = 500, DAILY_STEP = 100, DAILY_MAX = 1000;
   function dailyAmount(streak) { return Math.min(DAILY_MAX, DAILY_BASE + DAILY_STEP * (streak - 1)); }
   function dailyOffer() {
     var t = todayStr();
