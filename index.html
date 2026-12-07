@@ -5171,9 +5171,11 @@
     if (o.sail) s += sailShape(p, cx - rx * 0.5, cx + rx * 0.4, cy - ry * 0.5, o.sail, 6);
     if (o.spines) { for (var i = 0; i < o.spines; i++) { var sx = cx - rx * 0.4 + i * (rx * 1.3 / o.spines); s += p.line(pl(sx, cy - ry * 0.8, sx - 1, cy - ry - o.spineH), p.dk, 2.1); } }
     if (o.plates) s += zig(p, cx - rx * 0.6, cx + rx * 0.6, cy - ry * 0.7, o.plates, 6);
+    if (o.backLine) s += p.backPlates(cx - rx * 0.5, cy - ry * 0.9, Math.max(3, Math.round(rx / 3.4)), 3.6, 0);
     // 尾
     var tm = (tl + cx - rx) / 2;
     s += p.path(dd('M', cx - rx + 3, cy - 4, 'Q', tm, cy - 2 + tdy * 0.3, tl, cy + tdy + 3, 'Q', tm, cy + 4 + tdy * 0.4, cx - rx + 4, cy + 10, 'Z'), p.c, true);
+    if (o.tailTip) s += p.ell(tl + 1, cy + tdy + 3, 3, 2.5, p.dk, 0, true);
     if (o.clubTail) s += p.ell(tl + 2, cy + tdy + 3, 4.5, 3.5, p.dk, 0, true) + p.spike(pl(tl + 2, cy + tdy, tl, cy + tdy - 8), 1.8) + p.spike(pl(tl + 2, cy + tdy + 3, tl - 4, cy + tdy + 9), 1.8);
     if (o.tailStripe) s += p.stripes(tm, cy + tdy * 0.3, (cx - tl) * 0.25, 4, 3);
     if (o.bumps) for (var b = 0; b < o.bumps; b++) s += p.ell(cx - rx * 0.6 + b * (rx * 1.3 / Math.max(1, o.bumps - 1)), cy - ry * 0.85, 2.3, 2.3, p.lt, 0, true);
@@ -5183,6 +5185,7 @@
     // 首
     var nsx = cx + rx * 0.5, nsy = cy - ry * 0.95;
     s += p.path(dd('M', nsx, nsy, 'Q', (nsx + hxp) / 2 + bend, (nsy + hyp) / 2 - bend, hxp, hyp, 'L', hxp + nt * 0.8, hyp + nt * 1.1, 'Q', (nsx + hxp) / 2 + nt + bend * 0.5, (nsy + hyp) / 2 + nt * 1.2 - bend, cx + rx * 0.95, cy + ry * 0.1, 'Z'), p.c, true);
+    if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
     if (o.neckSpines) for (var k = 0; k < o.neckSpines; k++) { var t = (k + 0.7) / (o.neckSpines + 0.4); var nx2 = nsx + (hxp - nsx) * t, ny2 = nsy + (hyp - nsy) * t - bend * 0.2 - 2; s += p.line(pl(nx2, ny2, nx2 - 2, ny2 - 8 - (o.neckSpineH || 0)), p.dk, 1.8); }
     s += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
     if (o.boxHead) s += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
