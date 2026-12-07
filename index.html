@@ -2393,19 +2393,19 @@
   // ===== レース =====
   var selectedId = null;
   var raceResult = null;   // 直前のレース結果（表示用）
-  var TRACK_TIME_K = 1 / 855; // 速さ95・揺れ平均1.0でおよそ9秒
+  var TRACK_TIME_K = 1 / 3840; // 速さ80・揺れ平均1.0で1区間およそ8秒、全体およそ48秒
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
-    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'ike'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
-    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi'], family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
-    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
-    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike'], family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
-    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato'], family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
-    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
-    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
-    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki'], family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi', 'shibafu', 'iwaba'], family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa', 'ike', 'shibafu'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
+    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike', 'kusamura', 'sunachi'], family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
+    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato', 'yougan', 'yakeato'], family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
+    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
+    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
+    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
+    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
   var TERRAINS = {
@@ -2537,8 +2537,8 @@
     var list = coursesFor(curDiff().id);
     course = list[Math.floor(Math.random() * list.length)];
   }
-  var SEG_N = 4;
-  // 進んだ距離(0〜1)から区間番号(0〜3)。ゴール(1)は最終区間
+  var SEG_N = 6;
+  // 進んだ距離(0〜1)から区間番号(0〜5)。ゴール(1)は最終区間
   function segIndex(pos) {
     var i = Math.floor(pos * SEG_N);
     return i < 0 ? 0 : (i > SEG_N - 1 ? SEG_N - 1 : i);
