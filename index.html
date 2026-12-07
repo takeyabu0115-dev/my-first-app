@@ -1714,6 +1714,7 @@
     { id: 'smilosuchus', name: 'スミロスクス', rarity: 'R', era: '三畳紀後期', size: '約8m', speed: 638, type: 'marine', color: '#589b87' },
     { id: 'pleurosaurus', name: 'プレウロサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約1.5m', speed: 547, type: 'marine', color: '#737a31' },
     { id: 'champsosaurus', name: 'ケンプソサウルス', rarity: 'N', era: '白亜紀後期', size: '約3m', speed: 533, type: 'marine', color: '#5d9085' },
+    { id: 'cryolophosaurus', name: 'クリオロフォサウルス', rarity: 'SR', era: 'ジュラ紀前期', size: '約6.5m', speed: 631, type: 'bigCarn', color: '#6f8a9c' },
     // 超隠しキャラ（SEC）：ガチャ確率0.5%。ずかんでは入手するまで名前も姿も出さない
     { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' }
   ];
@@ -2725,6 +2726,7 @@
     smilosuchus: [627, 596, 534],
     pleurosaurus: [597, 561, 539],
     champsosaurus: [493, 523, 469],
+    cryolophosaurus: [668, 594, 627],
     dragon: [980, 990, 970]   // SEC：URの帯の上限920を超える別格（意図的。速さ999は DINOS 側）
   };
   DINOS.forEach(function (d) {
@@ -3007,7 +3009,7 @@
   }
 
   // ===== コレクションの進み具合 =====
-  // 所持数は claimMilestones と同じ数え方（ドラゴンも入手済みなら含む）。目標は全種（1000）
+  // 所持数は claimMilestones と同じ数え方（ドラゴンも入手済みなら含む）。目標は DINOS の総数（動的）
   function progressInfo(owned, claimed) {
     var rar = ['N', 'R', 'SR', 'SSR', 'UR'], per = {}, have = 0;
     rar.forEach(function (r) { per[r] = { have: 0, total: 0 }; });
@@ -5420,7 +5422,8 @@
     mystriosuchus: TPL.marine({pat:["b"],teeth:7,rx:19,ry:6.2,cy:44,hl:26,hh:6.7,tail:7,flip:7,flip2:6,spineRow:8,armor:6,crest:"bump"}),
     smilosuchus: TPL.marine({pat:["e"],teeth:7,rx:21,ry:7.5,cy:44,hl:14,hh:6.1,tail:7,flip:6,flip2:6,spineRow:8,crest:"bump",tailKind:"fluke"}),
     pleurosaurus: TPL.marine({pat:["m"],teeth:6,rx:17,ry:6.2,cy:44,hl:25,hh:8.1,tail:7,flip:6,flip2:5,spineRow:5,crest:"bump",dfin:3,tailKind:"fluke"}),
-    champsosaurus: TPL.marine({pat:["p"],teeth:5,rx:19,ry:6.5,cy:44,hl:15,hh:7.4,tail:8,flip:7,flip2:5,spineRow:8,crest:"bump",bigEye:1})
+    champsosaurus: TPL.marine({pat:["p"],teeth:5,rx:19,ry:6.5,cy:44,hl:15,hh:7.4,tail:8,flip:7,flip2:5,spineRow:8,crest:"bump",bigEye:1}),
+    cryolophosaurus: TPL.bigCarn({rx:16,ry:10,hl:25,hh:11,crest:"comb",arm:"twofinger",teeth:5,tail:3,pat:["s",4],lw:5.5})
   });
   function dinoSVG(dino, silhouette, run, shiny) {
     var p = new Pen(dino, silhouette, run, shiny);
