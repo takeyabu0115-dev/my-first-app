@@ -294,6 +294,15 @@
   .seg.cur { border-color: #ffd54f; box-shadow: 0 0 0 2px #e67e22; }
   .seg.cur .here { display: block; }
   .seg .r { top: -0.95em; }
+  .seg .gm { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+  .segmap.mini .seg .gm { font-size: 11px; }
+  .gim-legend { font-size: 13px; line-height: 1.9; margin: -2px 0 6px; font-weight: bold; color: #444; }
+  .gim-legend span.gl { display: inline-block; margin-right: 12px; }
+  /* レース背景：ハードル＝柵、坂道＝ななめの地面 */
+  .track.g-hurdle::after, .track.g-slope::after { content: ""; position: absolute; left: 0; right: 0; top: 40px; bottom: 0; z-index: 1; pointer-events: none; }
+  .track.g-hurdle::after { background: repeating-linear-gradient(90deg, transparent 0 56px, #fff 56px 59px, transparent 59px 78px), repeating-linear-gradient(90deg, transparent 0 40px, rgba(139,90,43,.95) 40px 44px, transparent 44px 78px); background-size: 100% 100%; opacity: .75; }
+  .track.g-slope::after { background: linear-gradient(to top right, rgba(110,70,30,.55) 0%, rgba(110,70,30,.35) 50%, transparent 50.5%); }
+  .track.g-slope .scenery { transform: skewY(-4deg); transform-origin: left bottom; }
   .diff-row { display: flex; gap: 8px; margin-bottom: 8px; }
   .diff-btn { flex: 1; min-height: 52px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
@@ -3926,13 +3935,21 @@
     var g = guts < 0 ? 0 : (guts > 1000 ? 1000 : guts);
     return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1000) * x;
   }
-  function trackClass(tid) {
-    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '');
+  function trackClass(tid, gk) {
+    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '') + (gk ? ' g-' + gk : '');
   }
   function segMapHTML(c, mini, id) {
     return '<div class="segmap' + (mini ? ' mini' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + c.segs.map(function (f, i) {
-      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">★</span>' : '') + '</div>';
-    }).join('') + '</div>';
+      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">★</span>' : '') + gimMarkHTML(gimOf(c, i)) + '</div>';
+    }).join('') + '</div>' + gimLegendHTML(c);
+  }
+  function gimMarkHTML(k) { return k === 'hurdle' ? '<span class="gm" title="ハードル">🚧</span>' : (k === 'slope' ? '<span class="gm" title="さかみち">⛰️</span>' : ''); }
+  function gimLegendHTML(c) {
+    var has = { hurdle: false, slope: false };
+    Object.keys(c.gim || {}).forEach(function (i) { has[c.gim[i]] = true; });
+    return (has.hurdle || has.slope) ? '<div class="gim-legend">' +
+      (has.hurdle ? '<span class="gl">🚧 ハードル</span>' : '') +
+      (has.slope ? '<span class="gl">⛰️ ' + fg('坂道', 'さかみち') + '</span>' : '') + '</div>' : '';
   }
   // 選択画面用：4区間のうち得意・苦手の区間数
   function markHTML(dino) {
@@ -3960,7 +3977,7 @@
   function courseHTML() {
     return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true) +
-      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ</p>';
+      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
   }
 
   function renderRaceSetup() {
@@ -4089,7 +4106,7 @@
     var body = $('raceBody');
     body.innerHTML =
       segMapHTML(course, false, 'segMap') +
-      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
+      '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -4246,7 +4263,7 @@
         curSeg = si;
         var fam = course.segs[si];
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
-        trackEl.className = trackClass(fam);
+        trackEl.className = trackClass(fam, gimOf(course, si));
         sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
