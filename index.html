@@ -2699,6 +2699,9 @@
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
   var MAX_BONUS = 100;
   var DUP_BONUS = 20;
+  var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // 所持数の節目（ボーナス＝節目×10コイン）
+  var MILESTONE_COIN = 10;
+  var MAXED_DUP_COINS = { N: 30, R: 50, SR: 100, SSR: 200, UR: 500, SEC: 1000 };   // 上限到達種のかぶり救済
   var LV_STEP = 10;   // 1レベルあたりの上昇（全ステータス）
   var MAX_LV = 10;
   function expNeed(lv) { return lv * 20; }
@@ -2741,7 +2744,7 @@
 
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [] }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [] }; }
 
   function loadState() {
     var raw = null;
@@ -2797,6 +2800,13 @@
         if (first) s.party.push(first);
       }
       if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
+      // 受け取り済みの節目（記録がなければ空：すでに超えている節目は次のガチャ結果で受け取れる）
+      s.milestones = [];
+      if (d && Array.isArray(d.milestones)) {
+        d.milestones.forEach(function (m) {
+          if (MILESTONES.indexOf(m) >= 0 && s.milestones.indexOf(m) < 0) s.milestones.push(m);
+        });
+      }
       s.mig999 = true;
       if (need999) s.migrated = true;   // 保存し直して mig999 を書き込む
       if (d && d.mig2000 === true) s.mig2000 = true;
@@ -2813,6 +2823,16 @@
     var ok = true;
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
     document.getElementById('saveWarn').style.display = ok ? 'none' : 'block';
+  }
+
+  // 所持数が超えていて未受け取りの節目をまとめて受け取る。受け取った節目の一覧を返す
+  function claimMilestones() {
+    var have = Object.keys(state.owned).length;
+    var got = [];
+    MILESTONES.forEach(function (m) {
+      if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; got.push(m); }
+    });
+    return got;
   }
 
   var state = loadState();
@@ -5255,14 +5275,15 @@
     for (var i = 0; i < n; i++) {
       var d = rollDino();
       var o = state.owned[d.id];
-      var res = { dino: d, isNew: false, bonusUp: false, maxed: false };
+      var res = { dino: d, isNew: false, bonusUp: false, maxed: false, rescue: 0 };
       if (!o) {
         state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
         res.isNew = true;
       } else {
         o.count += 1;
         var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
-        if (add > 0) { o.bonus += add; res.bonusUp = add; } else { res.maxed = true; }
+        if (add > 0) { o.bonus += add; res.bonusUp = add; }
+        else { res.maxed = true; res.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += res.rescue; }
       }
       results.push(res);
     }
@@ -5290,7 +5311,10 @@
         egg.classList.add('open');
         snd.eggOpen(bestTier);
         setTimeout(function () {
-          showResults(results);
+          var gotMs = claimMilestones();
+          if (gotMs.length) { saveState(); renderCoins(); }
+          showResults(results, gotMs);
+          if (gotMs.length) snd.coin();
           resetEgg();
           busy = false;
           setTabsLocked(false);
@@ -5305,12 +5329,16 @@
     $('eggDino').innerHTML = '';
   }
 
-  function showResults(results) {
+  function showResults(results, gotMs) {
     var box = $('results');
     box.className = 'results' + (results.length === 1 ? ' single' : '');
-    box.innerHTML = results.map(function (r, i) {
+    var banner = (gotMs || []).map(function (m) {
+      return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
+        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン</div>';
+    }).join('');
+    box.innerHTML = banner + results.map(function (r, i) {
       var d = r.dino;
-      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！全ステータス+' + r.bonusUp : 'かぶり（ボーナスは最大）');
+      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！全ステータス+' + r.bonusUp : ('ボーナスは ' + fg('最大', 'さいだい') + '！ かわりに ' + r.rescue + 'コイン'));
       return '<div class="card b-' + d.rarity + '" style="animation-delay:' + (i * 0.12) + 's">' +
         (r.isNew ? '<span class="new">NEW</span>' : '') +
         dinoSVG(d, false) +
