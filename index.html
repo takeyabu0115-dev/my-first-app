@@ -5120,6 +5120,7 @@
     if (o.armor) { for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.1 / Math.max(1, o.armor - 1)), cy - ry * 0.85, 2, 2, p.lt, 0, true); }
     var mx = (tl + cx - 16) / 2;
     s += p.path(dd('M', cx - 16, cy - 5, 'Q', mx, cy - 7 + (o.tt || 0) * 0.5, tl, cy - 4 + (o.tt || 0), 'Q', mx, cy + 5, cx - 14, cy + 8, 'Z'), p.c, true);
+    if (o.tailFeather) s += '<g transform="matrix(-1 0 0 1 ' + nr(2 * (tl + 1)) + ' 0)">' + p.tailFin(nr(tl + 1), nr(cy - 4 + (o.tt || 0)), 9, 'fan') + '</g>';   // 尾の先で左向きに開く扇
     if (o.tendon) s += p.line(pl(cx - 14, cy - 3, tl + 4, cy - 4 + (o.tt || 0)), p.dk, 1, 0.7);
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
     if (o.graze) {
@@ -5138,7 +5139,11 @@
     if (c === 'fan') s += p.path(dd('M', x0 + 2, y0 + 5, 'L', x0 - 8, y0 - 8, 'Q', x0 + 2, y0 - 14, x0 + 12, y0 - 8, 'L', x0 + 12, y0 + 4, 'Z'), p.lt, true);
     if (c === 'unicorn') s += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'L', x0 + hl * 0.2, y0 - 24, 'L', x0 + hl * 0.5, y0 + 2, 'Z'), p.ivory, true);
     if (c === 'spikes') s += p.spike(pl(x0 + 4, y0 + 2, x0 - 4, y0 - 5), 1.8) + p.spike(pl(x0 + 8, y0 + 1, x0 + 4, y0 - 8), 1.8) + p.spike(pl(x0 + 12, y0 + 1, x0 + 12, y0 - 9), 1.8);
+    if (c === 'long') s += p.path(dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
+    if (c === 'round') s += p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
     s += skull(p, x0, y0, hl, hh);
+    if (o.beakShape === 'point') s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.12, 'L', x0 + hl + 7, y0 + hh * 0.55, 'L', x0 + hl * 0.8, y0 + hh * 0.82, 'Z'), p.dk, true);
+    if (o.beakShape === 'flat') s += p.path(dd('M', x0 + hl * 0.76, y0 + hh * 0.36, 'L', x0 + hl + 6, y0 + hh * 0.4, 'Q', x0 + hl + 8, y0 + hh * 0.58, x0 + hl + 6, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.8, 'Z'), p.dk, true);
     if (o.duck) s += p.path(dd('M', x0 + hl * 0.78, y0 + hh * 0.2, 'L', x0 + hl + 3, y0 + hh * 0.42, 'L', x0 + hl + 1, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.72, 'Z'), p.dk, false);
     if (o.beak) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.3, x0 + hl + 2, y0 + hh * 0.95, 'L', x0 + hl * 0.78, y0 + hh * 0.8, 'Z'), p.dk, true);
     if (o.dome) s += p.ell(x0 + hl * 0.42, y0 + 1, hl * 0.4, 7, p.lt, 0, true);
