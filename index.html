@@ -3711,17 +3711,36 @@
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
-    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
-    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi', 'shibafu', 'iwaba'], family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
-    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa', 'ike', 'shibafu'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
-    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike', 'kusamura', 'sunachi'], family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
-    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato', 'yougan', 'yakeato'], family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
-    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
-    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
-    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], gim: { 1: 'hurdle', 3: 'hurdle' }, family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi', 'shibafu', 'iwaba'], gim: { 2: 'slope', 5: 'slope' }, family: 'stone', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa', 'ike', 'shibafu'], gim: { 2: 'hurdle' }, family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
+    { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike', 'kusamura', 'sunachi'], gim: { 1: 'hurdle', 5: 'slope' }, family: 'stone', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
+    { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato', 'yougan', 'yakeato'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'fire', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
+    { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], gim: { 2: 'hurdle', 5: 'hurdle' }, family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
+    { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], gim: { 1: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
+    { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
+    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
+  // 特殊地形（仕掛け）：コースの gim = { 区間番号: 種類 }
+  var HURDLE_GOOD = ['smallCarn', 'ornitho', 'pterosaur', 'dragon'];
+  var HURDLE_BAD = ['sauropod', 'ankylo', 'stego', 'marine'];
+  var HURDLE_MULT_MID = 0.93, HURDLE_MULT_BAD = 0.86;
+  function hurdleMult(dino) {
+    if (HURDLE_GOOD.indexOf(dino.type) >= 0) return 1;
+    if (HURDLE_BAD.indexOf(dino.type) >= 0) return HURDLE_MULT_BAD;
+    return HURDLE_MULT_MID;
+  }
+  function slopeMult(power) {
+    var p = power < 0 ? 0 : (power > 999 ? 999 : power);
+    return Math.round((0.87 + 0.13 * (p / 999)) * 1000) / 1000;
+  }
+  function gimOf(c, si) { return (c.gim && c.gim[si]) || null; }
+  function gimMult(kind, dino, power) {
+    if (kind === 'hurdle') return hurdleMult(dino);
+    if (kind === 'slope') return slopeMult(power);
+    return 1;
+  }
   var TERRAINS = {
     shibafu:  { fam: 'grass', heavy: false, scene: 'grass',    ruby: '<span class="fg">芝生<span class="r">しばふ</span></span>' },
     kusamura: { fam: 'grass', heavy: true,  scene: 'jungle',   ruby: '<span class="fg">草<span class="r">くさ</span></span>むら' },
@@ -4206,7 +4225,8 @@
         }
         r.seg = segIndex(r.pos);
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power);
-        var v = r.speed * r.factor * r.cmult * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
+        var gm = gimMult(gimOf(course, r.seg), r.dino, r.st.power);   // 仕掛け：いま走っている恐竜のタイプ・パワーで決まる
+        var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
         r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, m > 1));
