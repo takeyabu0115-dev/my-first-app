@@ -155,6 +155,17 @@
   .dex-item.unknown { background: #e8e4d8; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
+  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 12px 10px; margin-bottom: 12px; }
+  .prog-total { text-align: center; font-weight: bold; font-size: 15px; padding-top: 6px; }
+  .prog-total .big { font-size: 34px; color: #d4741a; line-height: 1.1; margin: 0 4px; }
+  .prog-bar { height: 10px; background: #e8e1c8; border-radius: 6px; overflow: hidden; }
+  .prog-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb74d, #ff7043); border-radius: 6px; }
+  .prog-total .prog-bar { height: 14px; margin: 6px 0 2px; }
+  .prog-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+  .prog-row .lbl { width: 40px; font-weight: bold; text-align: center; }
+  .prog-row .prog-bar { flex: 1; }
+  .prog-row .num { min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+  .prog-next { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; padding-top: 6px; }
   .dex-filter { margin-bottom: 10px; }
   .dex-search { width: 100%; box-sizing: border-box; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; padding: 6px 12px; font-size: 18px; font-family: inherit; background: #fff; }
   .dex-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
@@ -374,6 +385,7 @@
   <!-- ガチャ -->
   <section class="page active" id="page-gacha">
     <h2>ガチャ</h2>
+    <div class="prog" id="progTop"></div>
     <div class="egg-area" id="eggArea">
       <svg class="egg" id="egg" viewBox="0 0 120 150">
         <defs>
@@ -415,6 +427,7 @@
   <!-- ずかん -->
   <section class="page" id="page-dex">
     <h2>ずかん</h2>
+    <div class="prog" id="progDex"></div>
     <div class="dex-count" id="dexCount"></div>
     <div class="dex-filter" id="dexFilter">
       <input type="search" class="dex-search" id="dexSearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
@@ -2845,6 +2858,7 @@
   function saveState() {
     var ok = true;
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    if (typeof renderProgress === 'function') renderProgress();
     document.getElementById('saveWarn').style.display = ok ? 'none' : 'block';
   }
 
@@ -2856,6 +2870,43 @@
       if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; got.push(m); }
     });
     return got;
+  }
+
+  // ===== コレクションの進み具合 =====
+  // 所持数は claimMilestones と同じ数え方（ドラゴンも入手済みなら含む）。目標は全種（1000）
+  function progressInfo(owned, claimed) {
+    var rar = ['N', 'R', 'SR', 'SSR', 'UR'], per = {}, have = 0;
+    rar.forEach(function (r) { per[r] = { have: 0, total: 0 }; });
+    DINOS.forEach(function (d) {
+      if (per[d.rarity]) { per[d.rarity].total++; if (owned[d.id]) per[d.rarity].have++; }
+    });
+    have = Object.keys(owned).length;
+    var next = null;
+    for (var i = 0; i < MILESTONES.length; i++) { if (MILESTONES[i] > have) { next = MILESTONES[i]; break; } }
+    var allClaimed = MILESTONES.every(function (m) { return claimed.indexOf(m) >= 0; });
+    return { have: have, goal: DINOS.length, rarities: rar, per: per, next: next, remain: next === null ? 0 : next - have, allClaimed: allClaimed };
+  }
+  function progressHTML(pi, withRows) {
+    function bar(h, t) { return '<div class="prog-bar"><i style="width:' + (t ? Math.min(100, h / t * 100) : 0) + '%"></i></div>'; }
+    var hiki = fg('匹', 'ひき');
+    var h = '<div class="prog-total">' + fg('集', 'あつ') + 'めた ' + fg('数', 'かず') + '<span class="big">' + pi.have + '</span>/ ' + pi.goal + hiki + bar(pi.have, pi.goal) + '</div>';
+    if (withRows) {
+      pi.rarities.forEach(function (r) {
+        var p = pi.per[r];
+        h += '<div class="prog-row"><span class="lbl">' + r + '</span>' + bar(p.have, p.total) + '<span class="num">' + p.have + ' / ' + p.total + hiki + '</span></div>';
+      });
+      var msg;
+      if (pi.next !== null) msg = 'つぎの ボーナスまで あと ' + pi.remain + hiki;
+      else if (pi.allClaimed) msg = 'ぜんぶの ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'ったよ！';
+      else msg = 'ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'れるよ！';
+      h += '<div class="prog-next">' + msg + '</div>';
+    }
+    return h;
+  }
+  function renderProgress() {
+    var pi = progressInfo(state.owned, state.milestones);
+    $('progTop').innerHTML = progressHTML(pi, true);
+    $('progDex').innerHTML = progressHTML(pi, false);
   }
 
   // デイリーボーナス：きょう受け取れるなら {streak, coins}、受け取り済みなら null
@@ -6420,6 +6471,7 @@
 
   // ===== 起動 =====
   renderCoins();
+  renderProgress();
   saveState();
   showDailyBonus();
 })();
