@@ -287,7 +287,7 @@
   .pchip { min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
   .pchip .pc-name { font-size: 14px; }
   .pchip .pc-sub { font-size: 10px; font-weight: normal; color: #2e7d32; }
-  .pchip .pc-sub.empty { color: #888; }
+  .pchip .pc-sub.empty { color: #888; padding: 0; background: none; border-radius: 0; } /* 汎用 .empty の余白(30px)がチームボタンに当たって伸びるのを防ぐ */
   .pchip.on .pc-sub { color: #fff; }
   .tchip { min-height: 44px; padding: 2px 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 13px; font-weight: bold; }
   .tchip.on { background: #f5a623; border-color: #c97a10; color: #fff; }
@@ -697,6 +697,7 @@
   #raceBody > .rank-card .rank-sub { font-size: 12px; line-height: 1.5; }
   #raceBody .rparty { margin: 4px 0; }
   #raceBody .rparty .note { font-size: 11px; line-height: 1.9; margin: 0 0 2px; }
+  #raceBody > .note { font-size: 11px; line-height: 1.9; margin: 0 0 2px; }
   #raceBody .rparty .pslot { padding: 2px 2px 3px; border-width: 2px; }
   #raceBody .rparty .pslot svg { width: 64%; margin: 0 auto; }
   #raceBody .rparty .pslot.empty { min-height: 64px; font-size: 12px; }
