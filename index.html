@@ -749,10 +749,10 @@
   var SAVE_KEY = 'dinoDash_save_v1';
 
   // ===== 個体差（種を初めて入手したとき1回だけ決めてセーブ。[速さ, スタミナ, パワー, ガッツ]） =====
-  var ROLL_SPEED = { N: [-3, 3], R: [-3, 3], SR: [-4, 4], SSR: [-2, 5], UR: [0, 5] };
+  var ROLL_SPEED = { N: [-3, 3], R: [-3, 3], SR: [-4, 4], SSR: [-3, 5], UR: [-3, 5] };
   function rollRange(rarity, k) {
     if (k === 0) return ROLL_SPEED[rarity] || ROLL_SPEED.N;
-    return (rarity === 'SSR' || rarity === 'UR') ? [-2, 5] : [-5, 5];
+    return [-5, 5];
   }
   function newRoll(rarity) {
     var out = [];
@@ -2429,25 +2429,24 @@
     ankylo:    { good: 'fire',  bad: 'ice' },
     ornitho:   { good: 'water', bad: 'stone' }
   };
-  // レア度で広がる得意（SSRは good2 まで、URは good3 まで）
+  // レア度で広がる得意（SSR・URは good2 まで）
   var AFFINITY_EXTRA = {
-    bigCarn:   { good2: 'stone', good3: 'ice' },
-    smallCarn: { good2: 'grass', good3: 'stone' },
-    sauropod:  { good2: 'water', good3: 'stone' },
-    ceratops:  { good2: 'grass', good3: 'fire' },
-    ankylo:    { good2: 'stone', good3: 'water' },
-    ornitho:   { good2: 'ice',   good3: 'grass' },
-    stego:     { good2: 'ice',   good3: 'water' }
+    bigCarn:   { good2: 'stone' },
+    smallCarn: { good2: 'grass' },
+    sauropod:  { good2: 'water' },
+    ceratops:  { good2: 'grass' },
+    ankylo:    { good2: 'stone' },
+    ornitho:   { good2: 'ice' },
+    stego:     { good2: 'ice' }
   };
   var SR_BAD_MULT = 0.95, SR_HEAVY_BAD_MULT = 0.9; // SR以上：苦手をやわらげる
-  // その恐竜のレア度を反映した得意・苦手の系統。SRは苦手が弱まり、SSRは さらに得意2つ、URは得意3つで苦手なし
+  // その恐竜のレア度を反映した得意・苦手の系統。SRは苦手が弱まり、SSRは さらに得意2つ、URは得意2つ＋苦手1つ（SRと同じ緩和）
   function affinityOf(dino) {
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
     var goods = [a.good], bads = [a.bad];
     if (r === 'SSR' || r === 'UR') goods.push(x.good2);
-    if (r === 'UR') { goods.push(x.good3); bads = []; }
-    return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' };
+    return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' };
   }
   var GOOD_MULT = 1.15, BAD_MULT = 0.9;          // 軽い地形
   var HEAVY_GOOD_MULT = 1.25, HEAVY_BAD_MULT = 0.8; // 重い地形
