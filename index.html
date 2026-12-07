@@ -5008,6 +5008,23 @@
     return p.spike(pl(x, y, x + 7, y - 2), 1.4) + p.spike(pl(x, y, x + 7, y + 2), 1.4) + p.spike(pl(x, y, x + 4, y + 6), 1.4);
   }
 
+  // 肉食（大型・小型）共通の新しい頭まわり部品（パーツパック第1弾）
+  // 頭の後ろ・上に出るもの（頭より先に描く）：crest の mohawk / fan / horn2
+  function carnCrestExt(p, crest, x0, y0, hl, hh) {
+    if (crest === 'mohawk') return p.spike(pl(x0 + hl * 0.24, y0 + 2, x0 + hl * 0.2, y0 - 7), 1.6) + p.spike(pl(x0 + hl * 0.4, y0 + 1, x0 + hl * 0.38, y0 - 9), 1.6) + p.spike(pl(x0 + hl * 0.56, y0 + 1, x0 + hl * 0.57, y0 - 7), 1.6);
+    if (crest === 'fan') return p.finRow(x0 - 5, y0 + hh * 0.45, 3, 6);
+    if (crest === 'horn2') return p.path(dd('M', x0 + hl * 0.28, y0 + hh * 0.2, 'L', x0 + hl * 0.27, y0 - 7, 'L', x0 + hl * 0.38, y0 + hh * 0.2, 'Z'), p.ivory, true) +
+      p.path(dd('M', x0 + hl * 0.42, y0 + hh * 0.2, 'L', x0 + hl * 0.44, y0 - 7, 'L', x0 + hl * 0.54, y0 + hh * 0.2, 'Z'), p.ivory, true);
+    return '';
+  }
+  // 頭より手前に出るもの：spike1（鼻先の小角）／jawSpike（下あごの小トゲ2つ）
+  function carnFaceExt(p, o, x0, y0, hl, hh) {
+    var s = '';
+    if (o.crest === 'spike1') s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.15, 'L', x0 + hl * 0.88, y0 - 6, 'L', x0 + hl * 0.95, y0 + hh * 0.2, 'Z'), p.ivory, true);
+    if (o.jawSpike) s += p.spike(pl(x0 + hl * 0.5, y0 + hh * 0.95, x0 + hl * 0.46, y0 + hh + 4.5), 1.4) + p.spike(pl(x0 + hl * 0.7, y0 + hh * 0.9, x0 + hl * 0.68, y0 + hh + 4), 1.4);
+    return s;
+  }
+
   var TPL = {};
 
   // --- 肉食（大型）---
@@ -5017,6 +5034,7 @@
     var nx = cx + rx - 2, x0 = nx + 2, y0 = cy - 25 - nl, s = '';
     s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1);
     if (o.sail) s += sailShape(p, cx - rx * 0.7, cx + rx * 0.5, cy - ry * 0.4, o.sail, 6);
+    else if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 5, Math.max(3.5, rx * 0.22));   // sail があるときは描かない
     if (o.ridge) s += zig(p, cx - rx * 0.75, cx + rx * 0.55, cy - ry * 0.7, o.ridge[0], o.ridge[1]);
     if (o.hump) s += p.path(dd('M', cx - rx * 0.4, cy - ry * 0.5, 'Q', cx, cy - ry - o.hump, cx + rx * 0.5, cy - ry * 0.4, 'Z'), p.c, true);
     var mx = (tl + cx - 16) / 2;
@@ -5026,7 +5044,9 @@
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 2, rx, ry, rot);
     if (o.fluff) s += tufts(p, cx - 12, nx - 8, cy - ry * 0.9, 4, 6);
     s += p.path(dd('M', nx - 7, cy - 10, 'L', nx + 3, cy - 17 - nl, 'L', nx + 9, cy - 8 - nl * 0.8, 'L', nx - 1, cy + 3, 'Z'), p.c, true);
+    if (o.neckRuff) s += p.finRow(nx - 5, cy - 13 - nl * 0.6, 3, 4.5);
     if (o.bump) for (var b = 0; b < o.bump; b++) s += p.ell(x0 + hl * (0.35 + b * 0.14), y0 + hh * 0.1, 1.6, 1.6, p.lt, 0, true);
+    s += carnCrestExt(p, o.crest, x0, y0, hl, hh);
     if (o.crest === 'twin') s += p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'Q', x0 + hl * 0.25, y0 - 10, x0 + hl * 0.55, y0 - 4, 'Q', x0 + hl * 0.5, y0 + 2, x0 + hl * 0.45, y0 + hh * 0.2, 'Z'), p.lt, true) +
       p.path(dd('M', x0 + hl * 0.25, y0 + hh * 0.2, 'Q', x0 + hl * 0.15, y0 - 8, x0 + hl * 0.4, y0 - 3, 'Q', x0 + hl * 0.38, y0 + 3, x0 + hl * 0.34, y0 + hh * 0.2, 'Z'), p.dk, true);
     if (o.crest === 'fin') s += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'Q', x0 + hl * 0.3, y0 - 9, x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
@@ -5035,6 +5055,7 @@
     if (o.crest === 'comb') s += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.28, y0 - 12, x0 + hl * 0.62, y0 - 11, 'Q', x0 + hl * 0.78, y0 - 4, x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
     if (o.crest === 'tuft') s += p.feather(dd('M', x0 + 2, y0 + hh * 0.3, 'L', x0 - 8, y0 - 6, 'L', x0 - 2, y0 - 2, 'L', x0 - 4, y0 - 10, 'L', x0 + 4, y0 - 2, 'L', x0 + 8, y0 - 8, 'L', x0 + 8, y0 + hh * 0.2, 'Z'));
     s += skull(p, x0, y0, hl, hh);
+    s += carnFaceExt(p, o, x0, y0, hl, hh);
     if (o.nose) s += p.path(dd('M', x0 + hl * 0.7, y0 + hh * 0.15, 'L', x0 + hl * 0.78, y0 - o.nose, 'L', x0 + hl * 0.86, y0 + hh * 0.18, 'Z'), p.ivory, true);
     if (o.brow) for (var e = 0; e < o.brow; e++) s += p.path(dd('M', x0 + hl * (0.28 + e * 0.17), y0 + hh * 0.18, 'L', x0 + hl * (0.33 + e * 0.17), y0 - 3 - e, 'L', x0 + hl * (0.4 + e * 0.17), y0 + hh * 0.2, 'Z'), p.dk, true);
     if (o.hook) s += p.path(dd('M', x0 + hl * 0.85, y0 + hh * 0.45, 'L', x0 + hl + 1, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.7, 'Z'), p.dk, true);
