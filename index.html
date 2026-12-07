@@ -325,6 +325,8 @@
   }
   .track .lane.me { background: #ffe082; }
   .note { line-height: 1.7; }
+  .commentary { background: #fff8e1; border: 2px solid #ffb74d; border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; font-size: 16px; font-weight: bold; color: #5d4037; line-height: 2; min-height: 4em; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; }
+  .commentary.me-lead { background: #ffe0b2; border-color: #e65100; color: #bf360c; }
   .mark { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: bold; padding: 1px 6px; border-radius: 6px; }
   .mark.good { background: #e8f6e0; color: #2e7d32; }
   .mark.bad { background: #fde8e6; color: #c0392b; }
@@ -5930,6 +5932,102 @@
     return (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + (mk || '') + '</span>';
   }
 
+  // ===== 実況（文の生成は副作用なしの関数。pick は 0以上1未満の乱数を返す関数）=====
+  // COMMENTARY-START
+  function cmPick(list, pick) { return list[Math.min(list.length - 1, Math.floor(pick() * list.length))]; }
+  function nm(n) { return esc(n); }
+  function commentaryText(kind, c, pick) {
+    var n = c.name != null ? nm(c.name) : '';
+    if (kind === 'start') {
+      return cmPick([
+        'よーい、スタート！ ' + c.courseRuby + 'コースの ' + c.diffRuby + 'レースだ！',
+        c.courseRuby + 'で ' + fg('勝負', 'しょうぶ') + '！ ' + c.diffRuby + 'の レース、スタート！',
+        'いっせいに とびだした！ ' + c.courseRuby + 'を ' + fg('駆', 'か') + 'けぬけろ！'
+      ], pick);
+    }
+    if (kind === 'segment') {
+      var head = cmPick([
+        'つぎは ' + c.terrainRuby + '！',
+        c.terrainRuby + 'に ' + fg('入', 'はい') + 'ったよ！',
+        'ここから ' + c.terrainRuby + 'だ！'
+      ], pick);
+      var gim = c.gim === 'hurdle'
+        ? cmPick([' ハードルが あるぞ！', ' ' + fg('柵', 'さく') + 'を とびこえろ！'], pick)
+        : (c.gim === 'slope' ? cmPick([' さかみちが あるぞ！', ' ' + fg('坂道', 'さかみち') + 'に ' + fg('注意', 'ちゅうい') + '！'], pick) : '');
+      var aff = '';
+      if (c.aff === 'good') aff = ' ' + n + 'は ' + cmPick(['とくいだ！', 'とくいな ばしょだ！', 'まかせろ！ とくいだ！'], pick);
+      else if (c.aff === 'bad') aff = ' ' + n + 'は ' + cmPick(['にがてかも…', 'ちょっと にがてだ…', 'がんばれ！ にがてだぞ！'], pick);
+      return head + gim + aff;
+    }
+    if (kind === 'dash') {
+      return cmPick([
+        n + 'が ダッシュ！',
+        n + '、ぐんぐん スピードアップ！',
+        'ダッシュだ！ ' + n + 'が とびだした！'
+      ], pick);
+    }
+    if (kind === 'swap') {
+      return cmPick([
+        fg('交代', 'こうたい') + '！ ' + n + 'の ' + fg('出番', 'でばん') + 'だ！',
+        n + 'に バトンタッチ！',
+        n + 'が ' + fg('走', 'はし') + 'りだした！'
+      ], pick);
+    }
+    if (kind === 'lead') {
+      if (c.me) return cmPick([
+        'やった！ ' + n + 'が せんとうに ' + fg('立', 'た') + 'った！',
+        n + 'が トップだ！ いいぞ いいぞ！',
+        'きみの ' + n + 'が 1ばんだ！'
+      ], pick);
+      return cmPick([
+        n + 'が せんとうに ' + fg('出', 'で') + 'た！',
+        n + 'が ぬいた！ トップが かわった！',
+        'いま せんとうは ' + n + 'だ！'
+      ], pick);
+    }
+    if (kind === 'goal') {
+      if (c.rank === 1) return cmPick([
+        'ゴール！ ' + n + 'が ' + fg('優勝', 'ゆうしょう') + 'だ！ おめでとう！',
+        '1い ゴール！ ' + n + '、すごい！',
+        'やったね！ ' + n + 'が いちばんで ゴール！'
+      ], pick);
+      return cmPick([
+        'ゴール！ ' + c.rank + 'い だったよ。よく がんばったね！',
+        n + 'が ' + c.rank + 'いで ゴール！ おつかれさま！',
+        c.rank + 'い ゴール！ つぎは もっと はやいぞ！'
+      ], pick);
+    }
+    return '';
+  }
+  // 先頭の判定：いちばん進んでいる走者。同じ位置なら ゴールが早い方、それも同じなら今の先頭を維持
+  function findLeader(runners, current) {
+    var best = null;
+    runners.forEach(function (r) {
+      if (!best) { best = r; return; }
+      if (r.pos > best.pos) { best = r; return; }
+      if (r.pos === best.pos) {
+        var fa = r.finishTime === null ? Infinity : r.finishTime, fb = best.finishTime === null ? Infinity : best.finishTime;
+        if (fa < fb || (fa === fb && r === current)) best = r;
+      }
+    });
+    return best;
+  }
+  // 自分の順位：自分より先にゴールした走者の数 + 1
+  function goalRank(runners, meR) {
+    var n = 1;
+    runners.forEach(function (r) { if (r !== meR && r.finishTime !== null && r.finishTime < meR.finishTime) n++; });
+    return n;
+  }
+  // COMMENTARY-END
+  var cmLastHTML = null;
+  function setCommentary(html, meLead) {
+    var el = document.getElementById('commentary');
+    if (!el || html === cmLastHTML) return;   // 欄がない画面・同じ文のときは何もしない
+    cmLastHTML = html;
+    el.innerHTML = html;
+    el.classList.toggle('me-lead', !!meLead);
+  }
+
   function startRace() {
     if (racing || !state.party.length || !state.owned[state.party[0]]) return;
     racing = true;
@@ -5976,7 +6074,9 @@
     var swapReadyAt = 0;   // この時刻（レース内の秒）になるまで交代できない
 
     var body = $('raceBody');
+    cmLastHTML = null;
     body.innerHTML =
+      '<div class="commentary" id="commentary" aria-live="off"></div>' +
       segMapHTML(course, false, 'segMap') +
       '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
@@ -6002,6 +6102,15 @@
     var meEl = els[runners.indexOf(meRunner)];
     var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), staFill = $('staFill'), staPct = $('staPct');
     var t = 0, last = null, finishedCount = 0;
+    var cmLastT = -99, cmLeader = null, cmLeadCheckT = 0, cmGoalSaid = false;
+    // 実況を出す。force でなければ、直前の実況から1.2秒たっていないときは見送る（大事な実況を流さないため）
+    function say(kind, c, force) {
+      if (cmGoalSaid) return;
+      if (!force && t - cmLastT < 1.2) return;
+      cmLastT = t;
+      setCommentary(commentaryText(kind, c, Math.random), kind === 'lead' && c.me);
+    }
+    function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
     var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
     ffBtn.addEventListener('click', function () {
       if (!racing || fastForward) return;
@@ -6017,6 +6126,7 @@
       stamina -= DASH_COST;
       dashUntil = t + DASH_TIME;
       snd.dash();
+      say('dash', { name: meRunner.dino.name }, true);
       dashBtn.classList.remove('pop');
       void dashBtn.offsetWidth;
       dashBtn.classList.add('pop');
@@ -6053,6 +6163,7 @@
       els[mi].innerHTML = dinoSVG(m.dino, false, true);
       $('lbl' + mi).innerHTML = labelHTML(meRunner, '');
       renderSwapBtns();
+      say('swap', { name: m.dino.name }, true);
       return true;
     }
     if (swapArea) swapArea.addEventListener('click', function (e) {
@@ -6128,13 +6239,28 @@
           r.pos = np;
         }
       });
+      if (meRunner.finishTime !== null) {
+        if (!cmGoalSaid) {
+          say('goal', { name: meRunner.dino.name, rank: goalRank(runners, meRunner) }, true);
+          cmGoalSaid = true;
+        }
+      } else if (t - cmLeadCheckT >= 0.5) {
+        cmLeadCheckT = t;
+        var ld = findLeader(runners, cmLeader);
+        if (ld.finishTime === null && cmLeader && ld !== cmLeader) say('lead', { name: ld.dino.name, me: ld.me }, false);
+        cmLeader = ld;
+      }
     }
     var curSeg = -1, trackEl = track, sceneEl = $('scene'), segEls = document.querySelectorAll('#segMap .seg');
     function updateSeg() {
       var si = segIndex(meRunner.pos);
       if (si !== curSeg) {
+        var firstSeg = curSeg === -1;
         curSeg = si;
         var fam = course.segs[si];
+        if (!firstSeg && meRunner.finishTime === null) {
+          say('segment', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby, gim: gimOf(course, si), aff: affOf(meRunner, fam) }, true);
+        }
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
         trackEl.className = trackClass(fam, gimOf(course, si));
         sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
@@ -6186,6 +6312,7 @@
     renderSwapBtns();
     updateDashUI();
     updateSeg();
+    say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby }, true);
     requestAnimationFrame(frame);
   }
 
