@@ -273,6 +273,15 @@
   .party-sec { margin-top: 16px; background: #fff; border: 3px solid #e0c870; border-radius: 14px; padding: 10px 12px; }
   .party-sec h3 { margin: 0 0 6px; font-size: 17px; }
   .train-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .preset-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+  .preset-name { flex: none; min-width: 64px; }
+  .preset-mem { flex: 1 1 100px; font-size: 13px; color: #555; min-width: 0; word-break: break-all; }
+  .tchip:disabled { opacity: .5; }
+  .rparty { margin: 8px 0; }
+  .rparty .pslots { margin-bottom: 6px; }
+  .rparty .pslot { padding: 4px 2px 4px; }
+  .rparty .pslot .pn { min-height: 0; }
+  .rchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
   .tchip { min-height: 44px; padding: 2px 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 13px; font-weight: bold; }
   .tchip.on { background: #f5a623; border-color: #c97a10; color: #fff; }
   .train-target { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -669,6 +678,7 @@
     <h2>パーティー</h2>
     <div class="pslots" id="partySlots"></div>
     <p class="note" id="partyMsg" role="status"></p>
+    <div class="party-sec" id="presetBox"></div>
     <div class="party-picker" id="partyPicker" hidden>
       <p class="note" id="partyPickTitle"></p>
       <div class="dex-filter" id="partyFilter">
@@ -3083,6 +3093,19 @@
     return res;
   }
   function tourQuit(st) { st.tour = null; }
+  // パーティーのプリセット：種IDの配列×3。実在する種だけ・重複なし・3体まで。変な値は空
+  var PRESET_N = 3;
+  function sanitizePresets(raw) {
+    var out = [];
+    for (var i = 0; i < PRESET_N; i++) {
+      var a = [];
+      if (Array.isArray(raw) && Array.isArray(raw[i])) raw[i].forEach(function (id) {
+        if (typeof id === 'string' && DINO_BY_ID.hasOwnProperty(id) && a.indexOf(id) < 0 && a.length < 3) a.push(id);
+      });
+      out.push(a);
+    }
+    return out;
+  }
   // RANKS-END
   var START_COINS = 5000;
   var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
@@ -3171,7 +3194,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []] }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3482,6 +3505,7 @@
       s.rank = (d && Number.isInteger(d.rank) && d.rank >= 0 && d.rank <= RANK_MAX) ? d.rank : 0;
       s.trophies = (d && typeof d.trophies === 'number' && Number.isInteger(d.trophies) && d.trophies >= 0 && d.trophies <= STAT_MAX) ? d.trophies : 0;
       s.tour = sanitizeTour(d && d.tour);
+      s.partyPresets = sanitizePresets(d && d.partyPresets);
       // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
       if (d && typeof d.gachaPity === 'number' && Number.isInteger(d.gachaPity) && d.gachaPity >= 0 && d.gachaPity <= PITY_MAX) s.gachaPity = d.gachaPity;
       // お気に入り：実在して入手済みのIDだけ、重複なし
@@ -6854,6 +6878,30 @@
   function cleanParty() {
     state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
   }
+  // プリセット：保存＝今の編成を書き込む／読み込み＝いま持っている種だけで編成（消えた種の枠は空＝つめる）
+  function presetSave(i) {
+    if (i < 0 || i >= PRESET_N || !state.party.length) return false;
+    state.partyPresets[i] = state.party.slice(0, PARTY_MAX);
+    saveState();
+    return true;
+  }
+  function presetUsable(i) {
+    return (state.partyPresets[i] || []).filter(function (id) { return state.owned[id]; });
+  }
+  function presetLoad(i) {
+    if (i < 0 || i >= PRESET_N) return null;
+    var ids = presetUsable(i);
+    if (!ids.length) return null;
+    state.party = ids.slice(0, PARTY_MAX);
+    saveState();
+    return { n: ids.length, missing: (state.partyPresets[i] || []).length - ids.length };
+  }
+  function presetChipsHTML(act) {
+    return [0, 1, 2].map(function (i) {
+      var n = presetUsable(i).length, saved = (state.partyPresets[i] || []).length;
+      return '<button class="tchip pchip" data-pre="' + i + '" data-act="' + act + '"' + (n ? '' : ' disabled') + '>チーム' + (i + 1) + (n ? '（' + n + fg('匹', 'ひき') + '）' : '（からっぽ）') + '</button>';
+    }).join('');
+  }
   function resetPartyUI() {
     partyMode = null; partyMsgHTML = ''; trainMsgHTML = ''; trainId = null; fuseSel = [null, null]; fuseMsgHTML = '';
     partyF = { q: '', rarity: 'all', fav: 'all' };
@@ -6900,11 +6948,37 @@
       sl.innerHTML = h;
     }
     $('partyMsg').innerHTML = partyMsgHTML || (have && state.party.length <= 1 ? 'さいごの 1ぴきは はずせないよ' : '');
+    renderPresetBox();
     renderPartyPicker();
     renderPartyRecord();
     renderTrain();
     renderFuse();
   }
+  var presetMsgHTML = '';
+  function renderPresetBox() {
+    var h = '<h3>パーティーの ほぞん</h3><p class="note">いまの ' + fg('編成', 'へんせい') + 'を チームに ほぞん／よびだしできるよ</p>';
+    for (var i = 0; i < PRESET_N; i++) {
+      var ids = presetUsable(i);
+      h += '<div class="preset-row"><b class="preset-name">チーム' + (i + 1) + '</b>' +
+        '<span class="preset-mem">' + (ids.length ? ids.map(function (id) { return esc(DINO_BY_ID[id].name); }).join('、') : 'からっぽ') + '</span>' +
+        '<button class="tchip" data-psave="' + i + '">ほぞん</button>' +
+        '<button class="tchip" data-pload="' + i + '"' + (ids.length ? '' : ' disabled') + '>よびだす</button></div>';
+    }
+    $('presetBox').innerHTML = h + '<p class="note" id="presetMsg" role="status">' + presetMsgHTML + '</p>';
+  }
+  $('presetBox').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || b.disabled) return;
+    if (b.hasAttribute('data-psave')) {
+      var i = Number(b.getAttribute('data-psave'));
+      presetMsgHTML = presetSave(i) ? 'チーム' + (i + 1) + 'に ほぞんしたよ' : '';
+    } else if (b.hasAttribute('data-pload')) {
+      var j = Number(b.getAttribute('data-pload')), r = presetLoad(j);
+      presetMsgHTML = r ? 'チーム' + (j + 1) + 'を よびだしたよ' + (r.missing > 0 ? '（いない ' + fg('恐竜', 'きょうりゅう') + 'は ぬけたよ）' : '') : 'このチームは つかえないよ';
+      partyMode = null; partyMsgHTML = '';
+    } else return;
+    renderParty();
+  });
   function renderPartyRecord() {
     $('partyRecord').innerHTML =
       '<h3>' + fg('自分', 'じぶん') + 'の' + fg('記録', 'きろく') + '</h3>' +
@@ -7633,6 +7707,7 @@
   }
 
   function renderRaceSetup() {
+    raceSlot = null; racePartyMsg = '';
     if (!course || course.diff !== curDiff().id) pickCourse();
     var body = $('raceBody');
     var ids = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) { return d.id; });
@@ -7647,19 +7722,8 @@
     if (captureMode) html += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
-    html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
-    html += '<p class="note" id="partyNote"></p>';
+    html += '<div class="rparty" id="raceParty"></div>';
     html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>' + (tourMode ? 'スタート（' + ((state.tour ? state.tour.n : 0) + 1) + fg('レース目', 'れーすめ') + '）' : 'スタート') + '</button>';
-    html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
-      var d = DINO_BY_ID[id];
-      var pi = state.party.indexOf(id);
-      return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + id + '">' +
-        '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' +
-        dinoSVG(d, false, false, isShiny(id)) +
-        '<span class="pname">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + markHTML(d) + '</span>' +
-        (isFav(id) ? '<span class="pfav" aria-label="お気に入り">★</span>' : '') +
-        '<span class="pspd">レベル' + state.owned[id].lv + '<br>速さ ' + totalSpeed(id) + '</span></button>';
-    }).join('') + '</div>';
     body.innerHTML = html;
 
     if ($('diffRow')) $('diffRow').addEventListener('click', function (e) {
@@ -7678,16 +7742,7 @@
       renderRaceSetup();
     });
     if ($('tourQuit')) $('tourQuit').addEventListener('click', function () { if (!racing) openTourQuit(); });
-    $('pickList').addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('.pick') : null;
-      if (!t || racing) return;
-      var id = t.getAttribute('data-id'), at = state.party.indexOf(id);
-      if (at >= 0) state.party.splice(at, 1);
-      else if (state.party.length < PARTY_MAX) state.party.push(id);
-      else { updatePartyUI(true); return; }
-      saveState();
-      updatePartyUI(false);
-    });
+    $('raceParty').addEventListener('click', onRacePartyClick);
     updatePartyUI(false);
     Array.prototype.forEach.call(document.querySelectorAll('.cap-btn'), function (b) {
       b.addEventListener('click', function () { tryCapture(b.getAttribute('data-cap')); });
@@ -7703,18 +7758,67 @@
     startRace();
   }
 
-  // えらんだ順番の数字・スタートボタンの状態を反映
+  // レース画面のパーティー表示。編成は state.party そのもの（パーティー画面と共通）。
+  // 付け替え：枠をタップ→えらびリストで別の恐竜をタップ。大会中も出走時に state.party を読むだけなので大会の進行は壊れない
+  var raceSlot = null;   // null | 付け替え中の枠番号（人数と同じなら「追加」）
+  var racePartyMsg = '';
   function updatePartyUI(full) {
-    Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (p) {
-      var pi = state.party.indexOf(p.getAttribute('data-id'));
-      p.classList.toggle('sel', pi >= 0);
-      var o = p.querySelector('.ord');
-      if (o) o.textContent = pi >= 0 ? String(pi + 1) : '';
-    });
+    cleanParty();
+    var box = $('raceParty');
+    if (!box) return;
+    var h = '<div class="note">いまの パーティー（' + state.party.length + ' / ' + PARTY_MAX + '）　' + fg('走', 'はし') + 'る' + fg('順番', 'じゅんばん') + 'は 1・2・3だよ</div><div class="pslots">';
+    for (var i = 0; i < PARTY_MAX; i++) {
+      var id = state.party[i], sel = raceSlot === i && ' sel';
+      if (!id) { h += '<div class="pslot empty' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '">＋ いれる</div>'; continue; }
+      var d = DINO_BY_ID[id], o = state.owned[id];
+      h += '<div class="pslot' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '"><span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id)) +
+        '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + '</div><div class="pl">レベル' + o.lv + '</div></div>';
+    }
+    h += '</div><p class="note" role="status">' + (full ? '<b>' + racePartyMsg + '</b>' : racePartyMsg) + '</p>';
+    if (raceSlot !== null) {
+      h += '<div class="party-picker"><p class="note">' + (raceSlot >= state.party.length ? 'パーティーに いれる' : (raceSlot + 1) + 'ばんめと ' + fg('入', 'い') + 'れかえる') + ' ' + fg('恐竜', 'きょうりゅう') + 'を えらんでね</p><div class="pick-list" id="pickList">' +
+        DINOS.filter(function (x) { return state.owned[x.id]; }).map(function (x) {
+          var pi = state.party.indexOf(x.id);
+          return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + x.id + '">' +
+            '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' + dinoSVG(x, false, false, isShiny(x.id)) +
+            '<span class="pname">' + esc(x.name) + (isShiny(x.id) ? shinyMark() : '') + markHTML(x) + '</span>' +
+            (isFav(x.id) ? '<span class="pfav" aria-label="お気に入り">★</span>' : '') +
+            '<span class="pspd">レベル' + state.owned[x.id].lv + '<br>速さ ' + totalSpeed(x.id) + '</span></button>';
+        }).join('') + '</div>' +
+        (raceSlot < state.party.length ? '<button class="tour-quit" data-roff="1"' + (state.party.length <= 1 ? ' disabled' : '') + '>この ' + fg('恐竜', 'きょうりゅう') + 'を はずす</button> ' : '') +
+        '<button class="tour-quit" data-rclose="1">とじる</button></div>';
+    }
+    h += '<div class="note">パーティーの きりかえ</div><div class="rchips">' + presetChipsHTML('race') + '</div>' +
+      '<button class="tour-quit" id="partyEdit">パーティーを へんしゅう</button>';
+    box.innerHTML = h;
     var sb = $('startRace');
     if (sb) sb.disabled = !state.party.length;
-    var n = $('partyNote');
-    if (n) n.innerHTML = full ? '<b>' + fg('3匹', 'さんびき') + 'までだよ。はずしてから えらんでね</b>' : state.party.length + ' / ' + PARTY_MAX + ' ' + fg('匹', 'ひき') + 'えらんでる';
+  }
+  function onRacePartyClick(e) {
+    if (racing || busy) return;
+    var t = e.target.closest ? e.target.closest('button, .pslot') : null;
+    if (!t || t.disabled) return;
+    racePartyMsg = '';
+    if (t.id === 'partyEdit') { showPage('party'); return; }
+    if (t.hasAttribute('data-pre')) {
+      var i = Number(t.getAttribute('data-pre')), r = presetLoad(i);
+      racePartyMsg = r ? 'チーム' + (i + 1) + 'に きりかえたよ' + (r.missing > 0 ? '（いない ' + fg('恐竜', 'きょうりゅう') + 'は ぬけたよ）' : '') : 'このチームは つかえないよ';
+      raceSlot = null;
+    } else if (t.hasAttribute('data-rs')) {
+      var k = Math.min(Number(t.getAttribute('data-rs')), state.party.length);
+      raceSlot = raceSlot === k ? null : k;
+    } else if (t.hasAttribute('data-rclose')) raceSlot = null;
+    else if (t.hasAttribute('data-roff')) {
+      if (raceSlot !== null && raceSlot < state.party.length && state.party.length > 1) { state.party.splice(raceSlot, 1); saveState(); }
+      raceSlot = null;
+    } else if (t.classList.contains('pick') && raceSlot !== null) {
+      var id = t.getAttribute('data-id'), at = state.party.indexOf(id);
+      if (raceSlot >= state.party.length) { if (at < 0 && state.party.length < PARTY_MAX) state.party.push(id); }
+      else if (at !== raceSlot) { if (at >= 0) { var tmp = state.party[raceSlot]; state.party[raceSlot] = id; state.party[at] = tmp; } else state.party[raceSlot] = id; }
+      saveState();
+      raceSlot = null;
+    } else return;
+    updatePartyUI(false);
   }
 
   // PODIUM-START
