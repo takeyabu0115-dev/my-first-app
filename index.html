@@ -245,6 +245,18 @@
   .t-snow .lane { background-color: #f4fafe; background-image: radial-gradient(circle at 20% 30%, rgba(120,160,200,.45) 2px, transparent 3px), radial-gradient(circle at 60% 70%, rgba(120,160,200,.4) 2px, transparent 3px), radial-gradient(circle at 85% 20%, rgba(255,255,255,1) 3px, transparent 4px); background-size: 55px 40px; }
   .t-sea { background: #1b6fb8; }
   .t-sea .lane { background-color: #2f8fd6; background-image: repeating-linear-gradient(170deg, rgba(255,255,255,.3) 0 3px, transparent 3px 14px), repeating-linear-gradient(10deg, rgba(10,60,120,.2) 0 2px, transparent 2px 18px); }
+  /* 区間マップ */
+  .segmap { display: flex; gap: 3px; margin-bottom: 6px; }
+  .segmap.mini { margin: 2px 0 6px; }
+  .seg { flex: 1; position: relative; text-align: center; color: #fff; font-weight: bold; font-size: 15px; line-height: 1.5; padding: 12px 2px 4px; border-radius: 8px; border: 3px solid transparent; }
+  .segmap.mini .seg { font-size: 13px; padding: 10px 1px 2px; border-radius: 6px; border-width: 2px; }
+  .seg.f-grass { background: #5aa83a; }
+  .seg.f-mountain { background: #8d6e52; }
+  .seg.f-water { background: #3a8fc4; }
+  .seg .here { display: none; position: absolute; top: 1px; left: 3px; font-size: 11px; line-height: 1; color: #e65100; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+  .seg.cur { border-color: #ffd54f; box-shadow: 0 0 0 2px #e67e22; }
+  .seg.cur .here { display: block; }
+  .seg .r { top: -0.95em; }
   .diff-row { display: flex; gap: 8px; margin-bottom: 8px; }
   .diff-btn { flex: 1; min-height: 52px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
   .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
@@ -2156,15 +2168,15 @@
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
-    { id: 'grass', family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
-    { id: 'mountain', family: 'mountain', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
-    { id: 'water', family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
-    { id: 'badland', family: 'grass', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
-    { id: 'volcano', family: 'mountain', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
-    { id: 'river', family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
-    { id: 'jungle', family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
-    { id: 'snow', family: 'mountain', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'grass', segs: ['grass', 'grass', 'mountain', 'water'], family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', segs: ['mountain', 'grass', 'mountain', 'mountain'], family: 'mountain', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water', segs: ['water', 'water', 'grass', 'mountain'], family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
+    { id: 'badland', segs: ['grass', 'mountain', 'grass', 'water'], family: 'grass', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
+    { id: 'volcano', segs: ['mountain', 'grass', 'mountain', 'water'], family: 'mountain', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
+    { id: 'river', segs: ['water', 'grass', 'water', 'mountain'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
+    { id: 'jungle', segs: ['grass', 'water', 'mountain', 'grass'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
+    { id: 'snow', segs: ['mountain', 'water', 'mountain', 'grass'], family: 'mountain', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
+    { id: 'sea', segs: ['water', 'mountain', 'water', 'grass'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
   var AFFINITY = {
     bigCarn:   { good: 'grass',    bad: 'mountain' },
@@ -2262,18 +2274,39 @@
     var list = coursesFor(curDiff().id);
     course = list[Math.floor(Math.random() * list.length)];
   }
-  function courseMult(dino) {
+  var SEG_N = 4;
+  var FAM_LABEL = {
+    grass: '<span class="fg">草原<span class="r">そうげん</span></span>',
+    mountain: '<span class="fg">山<span class="r">やま</span></span>',
+    water: '<span class="fg">水辺<span class="r">みずべ</span></span>'
+  };
+  // 進んだ距離(0〜1)から区間番号(0〜3)。ゴール(1)は最終区間
+  function segIndex(pos) {
+    var i = Math.floor(pos * SEG_N);
+    return i < 0 ? 0 : (i > SEG_N - 1 ? SEG_N - 1 : i);
+  }
+  function terrainMult(dino, fam) {
     var a = AFFINITY[dino.type];
-    if (!a || !course) return 1;
-    if (a.good === course.family) return GOOD_MULT;
-    if (a.bad === course.family) return BAD_MULT;
+    if (!a) return 1;
+    if (a.good === fam) return GOOD_MULT;
+    if (a.bad === fam) return BAD_MULT;
     return 1;
   }
+  function segMapHTML(c, mini, id) {
+    return '<div class="segmap' + (mini ? ' mini' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + c.segs.map(function (f, i) {
+      return '<div class="seg f-' + f + '" data-seg="' + i + '"><span class="here">▼</span>' + FAM_LABEL[f] + '</div>';
+    }).join('') + '</div>';
+  }
+  // 選択画面用：4区間のうち得意・苦手の区間数
   function markHTML(dino) {
-    var m = courseMult(dino);
-    if (m > 1) return '<span class="mark good">◎とくい</span>';
-    if (m < 1) return '<span class="mark bad">△にがて</span>';
-    return '';
+    if (!course) return '';
+    var g = 0, b = 0;
+    course.segs.forEach(function (f) {
+      var m = terrainMult(dino, f);
+      if (m > 1) g++; else if (m < 1) b++;
+    });
+    return (g ? '<span class="mark good">◎とくい×' + g + '</span>' : '') +
+           (b ? '<span class="mark bad">△にがて×' + b + '</span>' : '');
   }
   function diffHTML() {
     return '<div class="note">むずかしさ</div><div class="diff-row" id="diffRow">' + DIFF_ORDER.map(function (k) {
@@ -2289,7 +2322,8 @@
   }
   function courseHTML() {
     return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
-      '<p class="note">◎とくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>は はやく、△にがてな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>は おそくなるよ</p>';
+      segMapHTML(course, true) +
+      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ</p>';
   }
 
   function renderRaceSetup() {
@@ -2372,7 +2406,8 @@
       r.pos = 0; r.finishTime = null;
       r.factor = 0.8 + Math.random() * 0.4;
       r.nextChange = 0.4;
-      r.cmult = courseMult(r.dino);
+      r.cmult = terrainMult(r.dino, course.segs[0]);
+      r.seg = 0;
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
@@ -2380,12 +2415,13 @@
 
     var body = $('raceBody');
     body.innerHTML =
-      '<div class="track t-' + course.id + '" id="track">' + sceneryHTML(course.id) +
+      segMapHTML(course, false, 'segMap') +
+      '<div class="track t-' + course.segs[0] + '" id="track"><div id="scene">' + sceneryHTML(course.segs[0]) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
-          '<span class="label">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）' + mk + '</span>' +
+          '<span class="label" id="lbl' + i + '">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + mk + '</span></span>' +
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
@@ -2456,6 +2492,8 @@
         if (r.me) {
           if (prevT < dashUntil) m = DASH_MULT;
         }
+        r.seg = segIndex(r.pos);
+        r.cmult = terrainMult(r.dino, course.segs[r.seg]);
         var v = r.speed * r.factor * r.cmult * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         if (np >= 1) {
@@ -2467,7 +2505,24 @@
         }
       });
     }
+    var curSeg = -1, trackEl = track, sceneEl = $('scene'), segEls = document.querySelectorAll('#segMap .seg');
+    function updateSeg() {
+      var si = segIndex(meRunner.pos);
+      if (si !== curSeg) {
+        curSeg = si;
+        var fam = course.segs[si];
+        Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
+        trackEl.className = 'track t-' + fam;
+        sceneEl.innerHTML = sceneryHTML(fam);
+      }
+      runners.forEach(function (r, i) {
+        var m = terrainMult(r.dino, course.segs[segIndex(r.pos)]);
+        var mk = document.querySelector('#lbl' + i + ' .mk');
+        if (mk) mk.textContent = m > 1 ? ' ◎' : (m < 1 ? ' △' : '');
+      });
+    }
     function render() {
+      updateSeg();
       var width = track.clientWidth - 70 - 16;
       runners.forEach(function (r, i) {
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
@@ -2488,6 +2543,7 @@
       }
     }
     updateDashUI();
+    updateSeg();
     requestAnimationFrame(frame);
   }
 
