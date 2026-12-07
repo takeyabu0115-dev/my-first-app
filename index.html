@@ -415,13 +415,17 @@
   'use strict';
 
   // ===== 恐竜データ =====
-  // type: bigCarn=大型肉食, smallCarn=小型肉食, sauropod=首長竜脚類, ceratops=角竜, stego=剣竜, ankylo=鎧竜, ornitho=鳥脚類
+  // type: bigCarn=大型肉食, smallCarn=小型肉食, sauropod=首長竜脚類, ceratops=角竜, stego=剣竜, ankylo=鎧竜, ornitho=鳥脚類, pterosaur=翼竜, marine=海棲爬虫類
   var DINOS = [
     { id: 'tyranno',   name: 'ティラノサウルス',     rarity: 'UR',  era: '白亜紀後期',   size: '約12m',  speed: 90, type: 'bigCarn',   color: '#8e3b2e' },
     { id: 'tricera',   name: 'トリケラトプス',       rarity: 'UR',  era: '白亜紀後期',   size: '約9m',   speed: 87, type: 'ceratops',  color: '#6b7f3a' },
     { id: 'bronto', name: 'ブロントサウルス', rarity: 'UR', era: '白亜紀後期', size: '約21m', speed: 86, type: 'sauropod', color: '#6f8fb0' },
     { id: 'tarbo', name: 'タルボサウルス', rarity: 'UR', era: '白亜紀後期', size: '約10m', speed: 89, type: 'bigCarn', color: '#7a4a3a' },
     { id: 'seismo', name: 'セイスモサウルス', rarity: 'UR', era: 'ジュラ紀後期', size: '約33m', speed: 84, type: 'sauropod', color: '#7f9a8e' },
+    { id: 'albertosaurus', name: 'アルバートサウルス', rarity: 'UR', era: '白亜紀後期', size: '約9m', speed: 87, type: 'bigCarn', color: '#7d4a3c' },
+    { id: 'quetzalcoatlus', name: 'ケツァルコアトルス', rarity: 'UR', era: '白亜紀後期', size: '約11m', speed: 90, type: 'pterosaur', color: '#8a8a95' },
+    { id: 'mosasaurus', name: 'モササウルス', rarity: 'UR', era: '白亜紀後期', size: '約12m', speed: 89, type: 'marine', color: '#6a7a5a' },
+    { id: 'liopleurodon', name: 'リオプレウロドン', rarity: 'UR', era: 'ジュラ紀中期', size: '約7m', speed: 87, type: 'marine', color: '#4a6a7a' },
     { id: 'brachio',   name: 'ブラキオサウルス',     rarity: 'SSR', era: 'ジュラ紀後期', size: '約22m',  speed: 84, type: 'sauropod',  color: '#5b8c8a' },
     { id: 'stego',     name: 'ステゴサウルス',       rarity: 'SSR', era: 'ジュラ紀後期', size: '約9m',   speed: 85, type: 'stego',     color: '#7a9a3c' },
     { id: 'giga', name: 'ギガノトサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約13m', speed: 86, type: 'bigCarn', color: '#6b5a4e' },
@@ -433,6 +437,16 @@
     { id: 'kryo', name: 'クリョロフォサウルス', rarity: 'SSR', era: 'ジュラ紀前期', size: '約6.5m', speed: 83, type: 'bigCarn', color: '#4f7fa8' },
     { id: 'irritator', name: 'イリタトル', rarity: 'SSR', era: '白亜紀前期', size: '約8m', speed: 82, type: 'bigCarn', color: '#3f8f7a' },
     { id: 'shantungo', name: 'シャントゥンゴサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約15m', speed: 82, type: 'ornitho', color: '#6f8f5a' },
+    { id: 'gorgosaurus', name: 'ゴルゴサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約9m', speed: 83, type: 'bigCarn', color: '#8a5a3a' },
+    { id: 'daspletosaurus', name: 'ダスプレトサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約9m', speed: 84, type: 'bigCarn', color: '#6a4f3a' },
+    { id: 'deinocheirus', name: 'ディノケイルス', rarity: 'SSR', era: '白亜紀後期', size: '約11m', speed: 81, type: 'bigCarn', color: '#7a8a5a' },
+    { id: 'mapusaurus', name: 'マプサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約11m', speed: 82, type: 'bigCarn', color: '#9a6a4a' },
+    { id: 'paralititan', name: 'パラリティタン', rarity: 'SSR', era: '白亜紀後期', size: '約30m', speed: 81, type: 'sauropod', color: '#8a8a6a' },
+    { id: 'pteranodon', name: 'プテラノドン', rarity: 'SSR', era: '白亜紀後期', size: '約6m', speed: 86, type: 'pterosaur', color: '#b5651d' },
+    { id: 'elasmosaurus', name: 'エラスモサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約10m', speed: 83, type: 'marine', color: '#5a8a9a' },
+    { id: 'pliosaurus', name: 'プリオサウルス', rarity: 'SSR', era: 'ジュラ紀後期', size: '約10m', speed: 83, type: 'marine', color: '#3f5f70' },
+    { id: 'shonisaurus', name: 'ショニサウルス', rarity: 'SSR', era: '三畳紀後期', size: '約15m', speed: 84, type: 'marine', color: '#5a6a8a' },
+    { id: 'tylosaurus', name: 'ティロサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約13m', speed: 84, type: 'marine', color: '#7a6a4a' },
     { id: 'velo',      name: 'ヴェロキラプトル',     rarity: 'SR',  era: '白亜紀後期',   size: '約2m',   speed: 78, type: 'smallCarn', color: '#b5762f' },
     { id: 'spino',     name: 'スピノサウルス',       rarity: 'SR',  era: '白亜紀',       size: '約15m',  speed: 78, type: 'bigCarn',   color: '#4f6d8f' },
     { id: 'allo',      name: 'アロサウルス',         rarity: 'SR',  era: 'ジュラ紀後期', size: '約9m',   speed: 78, type: 'bigCarn',   color: '#a0522d' },
@@ -458,6 +472,26 @@
     { id: 'altirhinus', name: 'アルティリヌス', rarity: 'SR', era: '白亜紀前期', size: '約8m', speed: 74, type: 'ornitho', color: '#a0824f' },
     { id: 'euoplo', name: 'エウオプロケファルス', rarity: 'SR', era: '白亜紀後期', size: '約6m', speed: 73, type: 'ankylo', color: '#8f7a52' },
     { id: 'shuno', name: 'シュノサウルス', rarity: 'SR', era: 'ジュラ紀中期', size: '約10m', speed: 73, type: 'sauropod', color: '#9a8a6a' },
+    { id: 'pentaceratops', name: 'ペンタケラトプス', rarity: 'SR', era: '白亜紀後期', size: '約7m', speed: 72, type: 'ceratops', color: '#7a6a9a' },
+    { id: 'torosaurus', name: 'トロサウルス', rarity: 'SR', era: '白亜紀後期', size: '約8m', speed: 72, type: 'ceratops', color: '#9a5a4a' },
+    { id: 'stygimoloch', name: 'スティギモロク', rarity: 'SR', era: '白亜紀後期', size: '約3m', speed: 76, type: 'ornitho', color: '#6a5a7a' },
+    { id: 'hypacrosaurus', name: 'ヒパクロサウルス', rarity: 'SR', era: '白亜紀後期', size: '約9m', speed: 74, type: 'ornitho', color: '#4f8a7a' },
+    { id: 'dakotaraptor', name: 'ダコタラプトル', rarity: 'SR', era: '白亜紀後期', size: '約5.5m', speed: 78, type: 'smallCarn', color: '#6a5a4a' },
+    { id: 'supersaurus', name: 'スーパーサウルス', rarity: 'SR', era: 'ジュラ紀後期', size: '約33m', speed: 70, type: 'sauropod', color: '#7a8f8a' },
+    { id: 'sauroposeidon', name: 'サウロポセイドン', rarity: 'SR', era: '白亜紀前期', size: '約30m', speed: 70, type: 'sauropod', color: '#9aa07a' },
+    { id: 'zuul', name: 'ズール', rarity: 'SR', era: '白亜紀後期', size: '約6m', speed: 71, type: 'ankylo', color: '#5a4a3a' },
+    { id: 'abelisaurus', name: 'アベリサウルス', rarity: 'SR', era: '白亜紀後期', size: '約8m', speed: 74, type: 'bigCarn', color: '#a0603a' },
+    { id: 'megaraptor', name: 'メガラプトル', rarity: 'SR', era: '白亜紀後期', size: '約8m', speed: 78, type: 'bigCarn', color: '#7f6a8a' },
+    { id: 'turiasaurus', name: 'トゥリアサウルス', rarity: 'SR', era: 'ジュラ紀後期', size: '約30m', speed: 70, type: 'sauropod', color: '#8a7a6a' },
+    { id: 'dreadnoughtus', name: 'ドレッドノータス', rarity: 'SR', era: '白亜紀後期', size: '約26m', speed: 70, type: 'sauropod', color: '#6a7a9a' },
+    { id: 'diabloceratops', name: 'ディアブロケラトプス', rarity: 'SR', era: '白亜紀後期', size: '約6m', speed: 72, type: 'ceratops', color: '#8a4a5a' },
+    { id: 'nyctosaurus', name: 'ニクトサウルス', rarity: 'SR', era: '白亜紀後期', size: '約2.5m', speed: 78, type: 'pterosaur', color: '#6a6a8a' },
+    { id: 'tapejara', name: 'タペヤラ', rarity: 'SR', era: '白亜紀前期', size: '約3.5m', speed: 77, type: 'pterosaur', color: '#c0603a' },
+    { id: 'tropeognathus', name: 'トロペオグナトゥス', rarity: 'SR', era: '白亜紀前期', size: '約8m', speed: 78, type: 'pterosaur', color: '#7a8aa0' },
+    { id: 'hatzegopteryx', name: 'ハツェゴプテリクス', rarity: 'SR', era: '白亜紀後期', size: '約12m', speed: 76, type: 'pterosaur', color: '#6a7a6a' },
+    { id: 'ichthyosaurus', name: 'イクチオサウルス', rarity: 'SR', era: 'ジュラ紀前期', size: '約2m', speed: 76, type: 'marine', color: '#4a7a9a' },
+    { id: 'plesiosaurus', name: 'プレシオサウルス', rarity: 'SR', era: 'ジュラ紀前期', size: '約3.5m', speed: 75, type: 'marine', color: '#6a9a8a' },
+    { id: 'kronosaurus', name: 'クロノサウルス', rarity: 'SR', era: '白亜紀前期', size: '約10m', speed: 73, type: 'marine', color: '#3a5a6a' },
     { id: 'carno',     name: 'カルノタウルス',       rarity: 'R',   era: '白亜紀後期',   size: '約8m',   speed: 70, type: 'bigCarn',   color: '#b03a3a' },
     { id: 'dilo',      name: 'ディロフォサウルス',   rarity: 'R',   era: 'ジュラ紀前期', size: '約7m',   speed: 70, type: 'bigCarn',   color: '#c9a227' },
     { id: 'parasau',   name: 'パラサウロロフス',     rarity: 'R',   era: '白亜紀後期',   size: '約9m',   speed: 70, type: 'ornitho',   color: '#4f8f5f' },
@@ -504,6 +538,46 @@
     { id: 'struthio', name: 'ストルティオミムス', rarity: 'R', era: '白亜紀後期', size: '約4m', speed: 70, type: 'smallCarn', color: '#c9a05b' },
     { id: 'archaeocera', name: 'アーケオケラトプス', rarity: 'R', era: '白亜紀前期', size: '約1m', speed: 64, type: 'ceratops', color: '#b08f6a' },
     { id: 'pinaco', name: 'ピナコサウルス', rarity: 'R', era: '白亜紀後期', size: '約5m', speed: 64, type: 'ankylo', color: '#8a7a6f' },
+    { id: 'elaphrosaurus', name: 'エラフロサウルス', rarity: 'R', era: 'ジュラ紀後期', size: '約6m', speed: 70, type: 'smallCarn', color: '#b09a6a' },
+    { id: 'gojirasaurus', name: 'ゴジラサウルス', rarity: 'R', era: '三畳紀後期', size: '約5.5m', speed: 67, type: 'smallCarn', color: '#6a8a6a' },
+    { id: 'plateosaurus', name: 'プラテオサウルス', rarity: 'R', era: '三畳紀後期', size: '約8m', speed: 63, type: 'ornitho', color: '#8a9a6a' },
+    { id: 'dryptosaurus', name: 'ドリプトサウルス', rarity: 'R', era: '白亜紀後期', size: '約7.5m', speed: 64, type: 'bigCarn', color: '#8a5a4a' },
+    { id: 'austroraptor', name: 'オーストロラプトル', rarity: 'R', era: '白亜紀後期', size: '約5m', speed: 70, type: 'smallCarn', color: '#5a8a8a' },
+    { id: 'rapetosaurus', name: 'ラペトサウルス', rarity: 'R', era: '白亜紀後期', size: '約15m', speed: 61, type: 'sauropod', color: '#9aa86a' },
+    { id: 'patagosaurus', name: 'パタゴサウルス', rarity: 'R', era: 'ジュラ紀中期', size: '約15m', speed: 61, type: 'sauropod', color: '#a08a6a' },
+    { id: 'haplocanthosaurus', name: 'ハプロカントサウルス', rarity: 'R', era: 'ジュラ紀後期', size: '約15m', speed: 63, type: 'sauropod', color: '#8a9a7a' },
+    { id: 'hadrosaurus', name: 'ハドロサウルス', rarity: 'R', era: '白亜紀後期', size: '約7m', speed: 66, type: 'ornitho', color: '#7a8a5f' },
+    { id: 'anatotitan', name: 'アナトティタン', rarity: 'R', era: '白亜紀後期', size: '約11m', speed: 66, type: 'ornitho', color: '#8f9a6a' },
+    { id: 'anchiceratops', name: 'アンキケラトプス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 63, type: 'ceratops', color: '#9a7a5a' },
+    { id: 'albertaceratops', name: 'アルバータケラトプス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 61, type: 'ceratops', color: '#8a6a4a' },
+    { id: 'achelousaurus', name: 'アケロウサウルス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 61, type: 'ceratops', color: '#a08a5a' },
+    { id: 'kosmoceratops', name: 'コスモケラトプス', rarity: 'R', era: '白亜紀後期', size: '約4.5m', speed: 62, type: 'ceratops', color: '#9a4a7a' },
+    { id: 'dracorex', name: 'ドラコレックス', rarity: 'R', era: '白亜紀後期', size: '約3m', speed: 68, type: 'ornitho', color: '#7a5a8a' },
+    { id: 'nanotyrannus', name: 'ナノティラヌス', rarity: 'R', era: '白亜紀後期', size: '約5m', speed: 68, type: 'bigCarn', color: '#7a4a4a' },
+    { id: 'lythronax', name: 'リトロナクス', rarity: 'R', era: '白亜紀後期', size: '約8m', speed: 65, type: 'bigCarn', color: '#9a5a4a' },
+    { id: 'fukuiraptor', name: 'フクイラプトル', rarity: 'R', era: '白亜紀前期', size: '約4.2m', speed: 67, type: 'bigCarn', color: '#9a6a4a' },
+    { id: 'alamosaurus', name: 'アラモサウルス', rarity: 'R', era: '白亜紀後期', size: '約21m', speed: 60, type: 'sauropod', color: '#a08f6a' },
+    { id: 'liliensternus', name: 'リリエンステルヌス', rarity: 'R', era: '三畳紀後期', size: '約5m', speed: 65, type: 'bigCarn', color: '#8a7a5a' },
+    { id: 'kritosaurus', name: 'クリトサウルス', rarity: 'R', era: '白亜紀後期', size: '約9m', speed: 65, type: 'ornitho', color: '#7a8a6a' },
+    { id: 'prosaurolophus', name: 'プロサウロロフス', rarity: 'R', era: '白亜紀後期', size: '約8.5m', speed: 65, type: 'ornitho', color: '#9a8a5a' },
+    { id: 'citipati', name: 'シチパチ', rarity: 'R', era: '白亜紀後期', size: '約3m', speed: 70, type: 'smallCarn', color: '#c07a5a' },
+    { id: 'saurornithoides', name: 'サウロルニトイデス', rarity: 'R', era: '白亜紀後期', size: '約2m', speed: 70, type: 'smallCarn', color: '#7a8a8a' },
+    { id: 'giraffatitan', name: 'ギラファティタン', rarity: 'R', era: 'ジュラ紀後期', size: '約23m', speed: 61, type: 'sauropod', color: '#8a9aa0' },
+    { id: 'bistahieversor', name: 'ビスタヒエバーソル', rarity: 'R', era: '白亜紀後期', size: '約9m', speed: 65, type: 'bigCarn', color: '#7f5a4a' },
+    { id: 'anhanguera', name: 'アンハングエラ', rarity: 'R', era: '白亜紀前期', size: '約4.5m', speed: 70, type: 'pterosaur', color: '#5a8a9a' },
+    { id: 'rhamphorhynchus', name: 'ランフォリンクス', rarity: 'R', era: 'ジュラ紀後期', size: '約1.8m', speed: 70, type: 'pterosaur', color: '#5f7f4a' },
+    { id: 'pterodactylus', name: 'プテロダクティルス', rarity: 'R', era: 'ジュラ紀後期', size: '約1m', speed: 70, type: 'pterosaur', color: '#a08a5a' },
+    { id: 'tupandactylus', name: 'ツパンダクティルス', rarity: 'R', era: '白亜紀前期', size: '約3m', speed: 69, type: 'pterosaur', color: '#b04a6a' },
+    { id: 'dimorphodon', name: 'ディモルフォドン', rarity: 'R', era: 'ジュラ紀前期', size: '約1.4m', speed: 69, type: 'pterosaur', color: '#7a6a5a' },
+    { id: 'platecarpus', name: 'プラテカルプス', rarity: 'R', era: '白亜紀後期', size: '約5m', speed: 67, type: 'marine', color: '#7a8a5a' },
+    { id: 'clidastes', name: 'クリダステス', rarity: 'R', era: '白亜紀後期', size: '約3.5m', speed: 69, type: 'marine', color: '#8a8a4a' },
+    { id: 'prognathodon', name: 'プログナトドン', rarity: 'R', era: '白亜紀後期', size: '約8m', speed: 63, type: 'marine', color: '#6a6a4a' },
+    { id: 'ophthalmosaurus', name: 'オフタルモサウルス', rarity: 'R', era: 'ジュラ紀後期', size: '約6m', speed: 67, type: 'marine', color: '#4a6a8a' },
+    { id: 'stenopterygius', name: 'ステノプテリギウス', rarity: 'R', era: 'ジュラ紀前期', size: '約3.5m', speed: 66, type: 'marine', color: '#5a7aa0' },
+    { id: 'archelon', name: 'アルケロン', rarity: 'R', era: '白亜紀後期', size: '約4m', speed: 64, type: 'marine', color: '#7a8a4a' },
+    { id: 'tanystropheus', name: 'タニストロフェウス', rarity: 'R', era: '三畳紀中期', size: '約6m', speed: 65, type: 'marine', color: '#8a7a5a' },
+    { id: 'aristonectes', name: 'アリストネクテス', rarity: 'R', era: '白亜紀後期', size: '約11m', speed: 65, type: 'marine', color: '#5a7a8a' },
+    { id: 'futabasaurus', name: 'フタバサウルス', rarity: 'R', era: '白亜紀後期', size: '約7m', speed: 67, type: 'marine', color: '#5a8a8a' },
     { id: 'galli',     name: 'ガリミムス',           rarity: 'N',   era: '白亜紀後期',   size: '約6m',   speed: 62, type: 'smallCarn', color: '#d18f4a' },
     { id: 'compso',    name: 'コンプソグナトゥス',   rarity: 'N',   era: 'ジュラ紀後期', size: '約1m',   speed: 60, type: 'smallCarn', color: '#7fa34a' },
     { id: 'fukui',     name: 'フクイサウルス',       rarity: 'N',   era: '白亜紀前期',   size: '約5m',   speed: 57, type: 'ornitho',   color: '#c0785a' },
@@ -534,6 +608,57 @@
     { id: 'conchoraptor', name: 'コンコラプトル', rarity: 'N', era: '白亜紀後期', size: '約1.5m', speed: 57, type: 'smallCarn', color: '#c07f7a' },
     { id: 'homalo', name: 'ホマロケファレ', rarity: 'N', era: '白亜紀後期', size: '約2m', speed: 56, type: 'ornitho', color: '#9a7fa5' },
     { id: 'struthiosaurus', name: 'ストルティオサウルス', rarity: 'N', era: '白亜紀後期', size: '約2.5m', speed: 53, type: 'ankylo', color: '#7a8a6a' },
+    { id: 'scipionyx', name: 'スキピオニクス', rarity: 'N', era: '白亜紀前期', size: '約1.8m', speed: 61, type: 'smallCarn', color: '#b0906a' },
+    { id: 'halszkaraptor', name: 'ハルシュカラプトル', rarity: 'N', era: '白亜紀後期', size: '約0.7m', speed: 57, type: 'smallCarn', color: '#5a7a7a' },
+    { id: 'yunnanosaurus', name: 'ユンナノサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約7m', speed: 50, type: 'ornitho', color: '#8a9a7a' },
+    { id: 'massospondylus', name: 'マッソスポンディルス', rarity: 'N', era: 'ジュラ紀前期', size: '約5m', speed: 53, type: 'ornitho', color: '#9a8a6a' },
+    { id: 'riojasaurus', name: 'リオハサウルス', rarity: 'N', era: '三畳紀後期', size: '約10m', speed: 44, type: 'sauropod', color: '#8a8a7a' },
+    { id: 'mussaurus', name: 'ムスサウルス', rarity: 'N', era: '三畳紀後期', size: '約3m', speed: 56, type: 'ornitho', color: '#b0a07a' },
+    { id: 'anchisaurus', name: 'アンキサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約2.5m', speed: 59, type: 'ornitho', color: '#9a9a6a' },
+    { id: 'melanorosaurus', name: 'メラノロサウルス', rarity: 'N', era: '三畳紀後期', size: '約12m', speed: 44, type: 'sauropod', color: '#6a6a5a' },
+    { id: 'staurikosaurus', name: 'スタウリコサウルス', rarity: 'N', era: '三畳紀後期', size: '約2m', speed: 60, type: 'smallCarn', color: '#a0805a' },
+    { id: 'appalachiosaurus', name: 'アパラチオサウルス', rarity: 'N', era: '白亜紀後期', size: '約7m', speed: 53, type: 'bigCarn', color: '#8a5a4a' },
+    { id: 'opisthocoelicaudia', name: 'オピストコエリカウディア', rarity: 'N', era: '白亜紀後期', size: '約12m', speed: 45, type: 'sauropod', color: '#9a8a6a' },
+    { id: 'probactrosaurus', name: 'プロバクトロサウルス', rarity: 'N', era: '白亜紀前期', size: '約6m', speed: 54, type: 'ornitho', color: '#8a8f5f' },
+    { id: 'valdosaurus', name: 'ヴァルドサウルス', rarity: 'N', era: '白亜紀前期', size: '約4m', speed: 57, type: 'ornitho', color: '#9f9a5f' },
+    { id: 'othnielia', name: 'オスニエリア', rarity: 'N', era: 'ジュラ紀後期', size: '約1.4m', speed: 59, type: 'ornitho', color: '#7aa06a' },
+    { id: 'utahceratops', name: 'ユタケラトプス', rarity: 'N', era: '白亜紀後期', size: '約6m', speed: 48, type: 'ceratops', color: '#a07a6a' },
+    { id: 'brachyceratops', name: 'ブラキケラトプス', rarity: 'N', era: '白亜紀後期', size: '約1.8m', speed: 50, type: 'ceratops', color: '#b09a6a' },
+    { id: 'gargoyleosaurus', name: 'ガルゴイレオサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約3m', speed: 50, type: 'ankylo', color: '#7a6a5a' },
+    { id: 'shamosaurus', name: 'シャモサウルス', rarity: 'N', era: '白亜紀前期', size: '約6m', speed: 46, type: 'ankylo', color: '#8a7a5a' },
+    { id: 'antarctopelta', name: 'アンタルクトペルタ', rarity: 'N', era: '白亜紀後期', size: '約4m', speed: 48, type: 'ankylo', color: '#6a8a8a' },
+    { id: 'loricatosaurus', name: 'ロリカトサウルス', rarity: 'N', era: 'ジュラ紀中期', size: '約5m', speed: 47, type: 'stego', color: '#a07a5a' },
+    { id: 'gigantspinosaurus', name: 'ギガントスピノサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約4.2m', speed: 44, type: 'stego', color: '#6a8a7a' },
+    { id: 'goyocephale', name: 'ゴヨケファレ', rarity: 'N', era: '白亜紀後期', size: '約2.5m', speed: 55, type: 'ornitho', color: '#9a7a8a' },
+    { id: 'sphaerotholus', name: 'スファエロトルス', rarity: 'N', era: '白亜紀後期', size: '約2.5m', speed: 52, type: 'ornitho', color: '#8a6a7a' },
+    { id: 'saurornitholestes', name: 'サウロルニトレステス', rarity: 'N', era: '白亜紀後期', size: '約1.8m', speed: 62, type: 'smallCarn', color: '#7a6a4a' },
+    { id: 'bambiraptor', name: 'バンビラプトル', rarity: 'N', era: '白亜紀後期', size: '約1m', speed: 59, type: 'smallCarn', color: '#a08a7a' },
+    { id: 'alvarezsaurus', name: 'アルバレスサウルス', rarity: 'N', era: '白亜紀後期', size: '約1m', speed: 62, type: 'smallCarn', color: '#9a9a8a' },
+    { id: 'beipiaosaurus', name: 'ベイピャオサウルス', rarity: 'N', era: '白亜紀前期', size: '約2.2m', speed: 53, type: 'smallCarn', color: '#c0a07a' },
+    { id: 'shaochilong', name: 'シャオチロン', rarity: 'N', era: '白亜紀後期', size: '約5m', speed: 56, type: 'bigCarn', color: '#8a6a5a' },
+    { id: 'ornitholestes', name: 'オルニトレステス', rarity: 'N', era: 'ジュラ紀後期', size: '約2m', speed: 62, type: 'smallCarn', color: '#9a8f5a' },
+    { id: 'teratophoneus', name: 'テラトフォネウス', rarity: 'N', era: '白亜紀後期', size: '約6m', speed: 54, type: 'bigCarn', color: '#7a5a5a' },
+    { id: 'euhelopus', name: 'エウヘロプス', rarity: 'N', era: '白亜紀前期', size: '約15m', speed: 44, type: 'sauropod', color: '#8a9a6a' },
+    { id: 'nemegtosaurus', name: 'ネメグトサウルス', rarity: 'N', era: '白亜紀後期', size: '約12m', speed: 46, type: 'sauropod', color: '#8f9a8a' },
+    { id: 'fukuititan', name: 'フクイティタン', rarity: 'N', era: '白亜紀前期', size: '約10m', speed: 46, type: 'sauropod', color: '#9a8a7a' },
+    { id: 'yamatosaurus', name: 'ヤマトサウルス', rarity: 'N', era: '白亜紀後期', size: '約8m', speed: 57, type: 'ornitho', color: '#7a8a7a' },
+    { id: 'shuvuuia', name: 'シュヴウイア', rarity: 'N', era: '白亜紀後期', size: '約0.6m', speed: 62, type: 'smallCarn', color: '#a09a7a' },
+    { id: 'pelecanimimus', name: 'ペレカニミムス', rarity: 'N', era: '白亜紀前期', size: '約2.5m', speed: 59, type: 'smallCarn', color: '#b09a6a' },
+    { id: 'deltadromeus', name: 'デルタドロメウス', rarity: 'N', era: '白亜紀後期', size: '約8m', speed: 59, type: 'bigCarn', color: '#a0805a' },
+    { id: 'limusaurus', name: 'リムサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約1.7m', speed: 62, type: 'smallCarn', color: '#8a7a9a' },
+    { id: 'haplocheirus', name: 'ハプロケイルス', rarity: 'N', era: 'ジュラ紀後期', size: '約2.3m', speed: 62, type: 'smallCarn', color: '#7a9a7a' },
+    { id: 'pegomastax', name: 'ペゴマクサ', rarity: 'N', era: 'ジュラ紀前期', size: '約0.6m', speed: 54, type: 'ornitho', color: '#9a7a5a' },
+    { id: 'piatnitzkysaurus', name: 'ピアトニツキサウルス', rarity: 'N', era: 'ジュラ紀中期', size: '約4.3m', speed: 58, type: 'bigCarn', color: '#8a6a4a' },
+    { id: 'monolophosaurus', name: 'モノロフォサウルス', rarity: 'N', era: 'ジュラ紀中期', size: '約5m', speed: 51, type: 'bigCarn', color: '#7a5a6a' },
+    { id: 'sinosaurus', name: 'シノサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約6m', speed: 59, type: 'bigCarn', color: '#9a6a5a' },
+    { id: 'zupaysaurus', name: 'ズパイサウルス', rarity: 'N', era: '三畳紀後期', size: '約4m', speed: 57, type: 'bigCarn', color: '#8a7a6a' },
+    { id: 'tawa', name: 'タワ', rarity: 'N', era: '三畳紀後期', size: '約2.5m', speed: 61, type: 'smallCarn', color: '#8a8a6a' },
+    { id: 'eocursor', name: 'エオクルソル', rarity: 'N', era: '三畳紀後期', size: '約1m', speed: 61, type: 'ornitho', color: '#8a7a5a' },
+    { id: 'pisanosaurus', name: 'ピサノサウルス', rarity: 'N', era: '三畳紀後期', size: '約1m', speed: 58, type: 'ornitho', color: '#7a9a8a' },
+    { id: 'lufengosaurus', name: 'ルーフェンゴサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約6m', speed: 49, type: 'ornitho', color: '#9a9a7a' },
+    { id: 'panphagia', name: 'パンファギア', rarity: 'N', era: '三畳紀後期', size: '約1.3m', speed: 57, type: 'ornitho', color: '#aa9a7a' },
+    { id: 'micropachycephalosaurus', name: 'ミクロパキケファロサウルス', rarity: 'N', era: '白亜紀後期', size: '約0.5m', speed: 55, type: 'ornitho', color: '#8a6a8a' },
+    { id: 'falcarius', name: 'ファルカリウス', rarity: 'N', era: '白亜紀前期', size: '約4m', speed: 54, type: 'smallCarn', color: '#a09a5a' },
     { id: 'mononykus', name: 'モノニクス', rarity: 'N', era: '白亜紀後期', size: '約1m', speed: 51, type: 'smallCarn', color: '#8fa07a' },
     { id: 'sinosauropteryx', name: 'シノサウロプテリクス', rarity: 'N', era: '白亜紀前期', size: '約1.2m', speed: 62, type: 'smallCarn', color: '#d0904f' },
     { id: 'caudipteryx', name: 'カウディプテリクス', rarity: 'N', era: '白亜紀前期', size: '約1m', speed: 61, type: 'smallCarn', color: '#4f8a9f' },
@@ -567,7 +692,21 @@
     { id: 'animantarx', name: 'アニマンタルクス', rarity: 'N', era: '白亜紀前期', size: '約3m', speed: 52, type: 'ankylo', color: '#6a8f6a' },
     { id: 'pawpaw', name: 'パウパウサウルス', rarity: 'N', era: '白亜紀前期', size: '約3m', speed: 49, type: 'ankylo', color: '#8f8a5f' },
     { id: 'hesperosaurus', name: 'ヘスペロサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約6m', speed: 51, type: 'stego', color: '#7a9a5f' },
+    { id: 'nothosaurus', name: 'ノトサウルス', rarity: 'N', era: '三畳紀中期', size: '約3m', speed: 55, type: 'marine', color: '#8a8a6a' },
+    { id: 'placodus', name: 'プラコドゥス', rarity: 'N', era: '三畳紀中期', size: '約2m', speed: 50, type: 'marine', color: '#8a7a5a' },
+    { id: 'mixosaurus', name: 'ミクソサウルス', rarity: 'N', era: '三畳紀中期', size: '約1m', speed: 56, type: 'marine', color: '#5a7a9a' },
+    { id: 'cryptoclidus', name: 'クリプトクリドゥス', rarity: 'N', era: 'ジュラ紀中期', size: '約4m', speed: 57, type: 'marine', color: '#7a9a8a' },
+    { id: 'muraenosaurus', name: 'ムラエノサウルス', rarity: 'N', era: 'ジュラ紀中期', size: '約6m', speed: 54, type: 'marine', color: '#5a8a7a' },
+    { id: 'henodus', name: 'ヘノドゥス', rarity: 'N', era: '三畳紀後期', size: '約1m', speed: 51, type: 'marine', color: '#8a9a6a' },
+    { id: 'metriorhynchus', name: 'メトリオリンクス', rarity: 'N', era: 'ジュラ紀中期', size: '約3m', speed: 56, type: 'marine', color: '#7a8a7a' },
+    { id: 'pistosaurus', name: 'ピストサウルス', rarity: 'N', era: '三畳紀中期', size: '約3m', speed: 55, type: 'marine', color: '#8a8a7a' },
     { id: 'dacentrurus', name: 'ダケントルルス', rarity: 'N', era: 'ジュラ紀後期', size: '約8m', speed: 50, type: 'stego', color: '#a0804f' },
+    { id: 'eudimorphodon', name: 'エウディモルフォドン', rarity: 'N', era: '三畳紀後期', size: '約1m', speed: 59, type: 'pterosaur', color: '#9a7a5a' },
+    { id: 'sordes', name: 'ソルデス', rarity: 'N', era: 'ジュラ紀後期', size: '約0.6m', speed: 58, type: 'pterosaur', color: '#8a6a3a' },
+    { id: 'anurognathus', name: 'アヌログナトゥス', rarity: 'N', era: 'ジュラ紀後期', size: '約0.5m', speed: 61, type: 'pterosaur', color: '#6a6a5a' },
+    { id: 'darwinopterus', name: 'ダーウィノプテルス', rarity: 'N', era: 'ジュラ紀中期', size: '約0.9m', speed: 60, type: 'pterosaur', color: '#8a5a6a' },
+    { id: 'peteinosaurus', name: 'ペテイノサウルス', rarity: 'N', era: '三畳紀後期', size: '約0.6m', speed: 58, type: 'pterosaur', color: '#7a7a6a' },
+    { id: 'dsungaripterus', name: 'ズンガリプテルス', rarity: 'N', era: '白亜紀前期', size: '約3m', speed: 58, type: 'pterosaur', color: '#6a8a8a' },
     { id: 'miragaia', name: 'ミラガイア', rarity: 'N', era: 'ジュラ紀後期', size: '約6m', speed: 51, type: 'stego', color: '#9a6f7f' },
     { id: 'paranthodon', name: 'パラントドン', rarity: 'N', era: '白亜紀前期', size: '約5m', speed: 51, type: 'stego', color: '#8a8f5f' },
     { id: 'chialingo', name: 'チアリンゴサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約4m', speed: 52, type: 'stego', color: '#6f7f9a' },
@@ -746,6 +885,148 @@
     vulcanodon: [58, 62, 62],
     spinophoro: [44, 47, 53],
     bellusaurus: [52, 48, 43],
+    // 陸の恐竜
+    albertosaurus: [87, 79, 90],
+    gorgosaurus: [77, 78, 76],
+    daspletosaurus: [79, 82, 80],
+    deinocheirus: [83, 74, 79],
+    mapusaurus: [78, 77, 79],
+    paralititan: [86, 76, 71],
+    pentaceratops: [73, 72, 68],
+    torosaurus: [77, 72, 69],
+    stygimoloch: [73, 63, 76],
+    hypacrosaurus: [74, 63, 65],
+    dakotaraptor: [68, 59, 74],
+    supersaurus: [78, 65, 66],
+    sauroposeidon: [78, 74, 63],
+    zuul: [72, 73, 71],
+    abelisaurus: [70, 71, 71],
+    megaraptor: [70, 70, 72],
+    turiasaurus: [78, 76, 66],
+    dreadnoughtus: [78, 78, 71],
+    diabloceratops: [69, 74, 75],
+    elaphrosaurus: [60, 48, 63],
+    gojirasaurus: [61, 53, 70],
+    plateosaurus: [68, 58, 58],
+    dryptosaurus: [62, 63, 69],
+    austroraptor: [66, 55, 63],
+    rapetosaurus: [70, 59, 54],
+    patagosaurus: [68, 64, 53],
+    haplocanthosaurus: [67, 55, 56],
+    hadrosaurus: [70, 56, 56],
+    anatotitan: [67, 60, 58],
+    anchiceratops: [63, 59, 56],
+    albertaceratops: [59, 58, 64],
+    achelousaurus: [59, 63, 57],
+    kosmoceratops: [59, 55, 60],
+    dracorex: [64, 55, 59],
+    nanotyrannus: [61, 58, 66],
+    lythronax: [62, 62, 66],
+    fukuiraptor: [58, 57, 63],
+    alamosaurus: [68, 64, 57],
+    liliensternus: [61, 58, 62],
+    kritosaurus: [69, 53, 52],
+    prosaurolophus: [65, 55, 59],
+    citipati: [60, 51, 70],
+    saurornithoides: [57, 48, 65],
+    giraffatitan: [70, 67, 54],
+    bistahieversor: [63, 64, 61],
+    scipionyx: [53, 40, 55],
+    halszkaraptor: [55, 40, 55],
+    yunnanosaurus: [61, 47, 50],
+    massospondylus: [58, 45, 46],
+    riojasaurus: [62, 57, 46],
+    mussaurus: [57, 42, 46],
+    anchisaurus: [54, 48, 50],
+    melanorosaurus: [55, 62, 50],
+    staurikosaurus: [50, 40, 59],
+    appalachiosaurus: [51, 50, 57],
+    opisthocoelicaudia: [59, 56, 51],
+    probactrosaurus: [61, 44, 45],
+    valdosaurus: [54, 42, 49],
+    othnielia: [53, 42, 46],
+    utahceratops: [53, 52, 54],
+    brachyceratops: [50, 48, 48],
+    gargoyleosaurus: [52, 51, 50],
+    shamosaurus: [60, 52, 49],
+    antarctopelta: [54, 50, 57],
+    loricatosaurus: [53, 48, 50],
+    gigantspinosaurus: [53, 51, 54],
+    goyocephale: [52, 47, 56],
+    sphaerotholus: [53, 44, 58],
+    saurornitholestes: [53, 40, 62],
+    bambiraptor: [50, 40, 53],
+    alvarezsaurus: [55, 43, 59],
+    beipiaosaurus: [48, 46, 53],
+    shaochilong: [51, 50, 54],
+    ornitholestes: [48, 41, 56],
+    teratophoneus: [56, 53, 54],
+    euhelopus: [61, 48, 46],
+    nemegtosaurus: [62, 53, 46],
+    fukuititan: [56, 53, 52],
+    yamatosaurus: [58, 45, 52],
+    shuvuuia: [48, 40, 52],
+    pelecanimimus: [55, 43, 59],
+    deltadromeus: [51, 51, 53],
+    limusaurus: [52, 43, 53],
+    haplocheirus: [55, 46, 54],
+    pegomastax: [53, 41, 54],
+    piatnitzkysaurus: [53, 53, 56],
+    monolophosaurus: [53, 55, 53],
+    sinosaurus: [56, 53, 57],
+    zupaysaurus: [49, 47, 57],
+    tawa: [48, 44, 56],
+    eocursor: [51, 45, 49],
+    pisanosaurus: [50, 41, 49],
+    lufengosaurus: [55, 45, 51],
+    panphagia: [53, 46, 47],
+    micropachycephalosaurus: [49, 40, 53],
+    falcarius: [47, 45, 57],
+    // 翼竜（大きさは翼を広げた幅）
+    quetzalcoatlus: [92, 87, 83],
+    pteranodon: [86, 73, 74],
+    nyctosaurus: [69, 56, 69],
+    tapejara: [72, 66, 71],
+    tropeognathus: [75, 70, 65],
+    hatzegopteryx: [74, 75, 73],
+    anhanguera: [70, 57, 61],
+    rhamphorhynchus: [61, 53, 64],
+    pterodactylus: [65, 49, 59],
+    tupandactylus: [61, 56, 63],
+    dimorphodon: [60, 53, 67],
+    eudimorphodon: [60, 48, 51],
+    sordes: [53, 47, 53],
+    anurognathus: [51, 47, 52],
+    darwinopterus: [57, 49, 51],
+    peteinosaurus: [58, 41, 51],
+    dsungaripterus: [58, 48, 54],
+    // 海にすむ爬虫類
+    mosasaurus: [89, 89, 85],
+    liopleurodon: [92, 87, 86],
+    elasmosaurus: [86, 72, 74],
+    pliosaurus: [85, 86, 81],
+    shonisaurus: [86, 80, 80],
+    tylosaurus: [82, 83, 86],
+    ichthyosaurus: [71, 59, 72],
+    plesiosaurus: [78, 68, 68],
+    kronosaurus: [72, 74, 74],
+    platecarpus: [70, 60, 59],
+    clidastes: [61, 53, 57],
+    prognathodon: [68, 66, 63],
+    ophthalmosaurus: [68, 57, 59],
+    stenopterygius: [66, 55, 64],
+    archelon: [66, 63, 57],
+    tanystropheus: [58, 53, 66],
+    aristonectes: [69, 63, 59],
+    futabasaurus: [66, 59, 62],
+    nothosaurus: [58, 50, 53],
+    placodus: [55, 52, 51],
+    mixosaurus: [53, 48, 50],
+    cryptoclidus: [62, 51, 56],
+    muraenosaurus: [61, 47, 56],
+    henodus: [53, 51, 54],
+    metriorhynchus: [59, 50, 57],
+    pistosaurus: [55, 49, 56],
     dragon: [90, 92, 90]   // SEC：URの帯の上限92を超える別格（意図的）
   };
   DINOS.forEach(function (d) {
@@ -1784,7 +2065,13 @@
     if (!pat) return '';
     if (pat[0] === 's') return p.stripes(cx, cy, rx * 0.75, ry * 0.9, pat[1] || 4, rot);
     if (pat[0] === 'p') return p.spots(cx, cy, rx * 0.8, ry * 0.8, rot);
-    return '';
+    if (p.sil) return '';
+    var tf = rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '';
+    if (pat[0] === 'b') return p.ell(cx, cy - ry * 0.55, rx * 0.85, ry * 0.3, p.dk, rot, false, ' opacity="0.45"');   // 背の濃い帯
+    if (pat[0] === 'm') return '<g' + tf + ' fill="' + p.dk + '" opacity="0.32">' + [[-0.5, -0.2, 0.2, 0.3], [-0.1, -0.45, 0.22, 0.25], [0.3, -0.15, 0.2, 0.3], [0.55, -0.4, 0.14, 0.2], [-0.2, 0.15, 0.18, 0.2]].map(function (q) {
+      return '<ellipse cx="' + nr(cx + q[0] * rx) + '" cy="' + nr(cy + q[1] * ry) + '" rx="' + nr(q[2] * rx) + '" ry="' + nr(q[3] * ry) + '"/>'; }).join('') + '</g>';   // まだら
+    if (pat[0] === 'e') return '<g' + tf + '><ellipse cx="' + nr(cx + rx * 0.15) + '" cy="' + nr(cy - ry * 0.1) + '" rx="' + nr(ry * 0.45) + '" ry="' + nr(ry * 0.45) + '" fill="' + p.lt + '" stroke="' + p.dk + '" stroke-width="1.2"/><circle cx="' + nr(cx + rx * 0.15) + '" cy="' + nr(cy - ry * 0.1) + '" r="' + nr(ry * 0.2) + '" fill="' + p.dk + '"/></g>';   // 目玉もよう
+    return '';   // 'n'＝無地
   }
   function zig(p, x1, x2, yb, n, h, round) {
     var st = (x2 - x1) / n, a = ['M', x1, yb + 6];
@@ -2053,7 +2340,7 @@
     if (o.club) s += p.ell(tl + 2, 54 + (o.tt || 0), o.club, o.club * 0.8, p.dk, 0, true) + (o.club > 6 ? p.ell(tl - 2, 54 + (o.tt || 0), 3, 4, p.dk, 0, true) : '');
     if (o.tailSpikes) for (var t = 0; t < o.tailSpikes; t++) s += p.spike(pl(tl + 6 + t * 5, 52, tl + 4 + t * 5, 45), 1.8);
     if (o.tailBlade) s += p.path(dd('M', tl + 3, 53, 'L', tl - 4, 46, 'L', tl - 2, 54, 'L', tl - 5, 62, 'Z'), p.dk, true);
-    s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + arm + spk;
+    s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
     if (o.ridge) s += zig(p, 34, 70, top + 2, o.ridge, 7);
     var hx = 77 + bw, hlen = o.hl || 18;
     s += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
@@ -2094,6 +2381,123 @@
     if (o.beak) s += p.path(dd('M', hx + 18, 49, 'L', hx + 23, 53, 'L', hx + 17, 55, 'Z'), p.dk, false);
     s += p.eye(hx + 15, 49.5, 1.6);
     s += p.leg4(34, ll, 9, p.c, 'lgA') + p.leg4(64, ll + 2, 7, p.c, 'lgB');
+    return s;
+  }; };
+
+  // --- 翼竜（つばさを大きく上げた姿。細い脚で立つ）---
+  TPL.pterosaur = function (o) { return function (p) {
+    var cx = o.cx || 50, cy = o.cy || 50, rx = o.rx || 11, ry = o.ry || 6.5, ws = o.ws || 1, nl = o.nl == null ? 10 : o.nl;
+    var hl = o.hl || 24, hh = o.hh || 6, tl = o.tl == null ? 8 : o.tl, lw = o.lw || 2.8, s = '';
+    var sx = cx + 3, sy = cy - ry * 0.6;
+    var wx = sx + 5, wy = sy - 21 * ws;                      // つばさの手首
+    var tx = sx - 30 * ws, ty = sy - 26 * ws + (o.wdrop || 0); // つばさのさき
+    var bx = cx - rx - 1, by = cy + 1;                       // つばさ後ろのつけね
+    function wing(dx, dy, fill) {
+      return p.path(dd('M', sx + dx, sy + dy, 'L', wx + dx, wy + dy, 'L', tx + dx, ty + dy,
+        'Q', tx + (bx - tx) * 0.3 + dx, ty + (by - ty) * 0.45 + 7 + dy, tx + (bx - tx) * 0.55 + dx, ty + (by - ty) * 0.6 + 2 + dy,
+        'Q', tx + (bx - tx) * 0.8 + dx, ty + (by - ty) * 0.85 + 6 + dy, bx + dx, by + dy, 'Z'), fill, true);
+    }
+    s += p.leg2(cx + 1, cy + ry * 0.6, lw * 0.85, p.dk, 'lgB', lw * 0.9);
+    s += wing(6, 3, p.c);
+    // しっぽ（長いものは先に菱形のひれ）
+    var tx2 = cx - rx - tl, ty2 = cy + 2 + (o.tt || 0);
+    s += p.path(dd('M', cx - rx + 3, cy - 2, 'L', tx2, ty2 - 0.8, 'L', tx2, ty2 + 0.8, 'L', cx - rx + 3, cy + 3, 'Z'), p.c, true);
+    if (o.vane) s += p.path(dd('M', tx2 + 2, ty2, 'L', tx2 - 3, ty2 - 5, 'L', tx2 - 10, ty2, 'L', tx2 - 3, ty2 + 5, 'Z'), p.dk, true);
+    if (o.fuzz) s += tufts(p, cx - rx + 2, cx + rx - 2, cy - ry * 0.85, o.fuzz, 3.5);
+    // 体
+    s += p.ell(cx, cy, rx, ry, p.c, -6, true) + p.shadeBody(cx, cy, rx, ry, -6) + stripeSet(p, o.pat, cx, cy - 1, rx, ry, -6);
+    // 首
+    var nxs = cx + rx - 3, nys = cy - ry * 0.4;
+    var hx = cx + rx + nl * 0.75 + 2, hy = cy - ry - nl * 0.9 - 2;
+    s += p.path(dd('M', nxs - 2, nys - 3, 'Q', (nxs + hx) / 2 + 1, (nys + hy) / 2 + 2, hx, hy - hh * 0.2, 'L', hx + 2, hy + hh * 0.6,
+      'Q', (nxs + hx) / 2 + 5, (nys + hy) / 2 + 8, nxs + 4, nys + 6, 'Z'), p.c, true);
+    if (o.pouch) s += p.path(dd('M', hx + hl * 0.3, hy + hh * 0.3, 'Q', hx + hl * 0.5, hy + hh * 0.3 + o.pouch, hx + hl * 0.2, hy + hh * 0.9, 'Z'), p.lt, true);
+    // 近い側のつばさ：手首からさきへ、ほねの筋
+    s += wing(0, 0, p.lt);
+    if (!p.sil) {
+      s += p.line(pl(sx, sy, wx, wy, tx, ty), p.dk, 1.6, 0.8);
+      for (var k = 1; k <= 3; k++) s += p.line(pl(wx - 1, wy + 2, tx + (bx - tx) * (k / 4), ty + (by - ty) * (k / 4) + 3), p.dk, 0.8, 0.5);
+      if (o.wpat === 'p') [[0.3, 0.5], [0.5, 0.35], [0.6, 0.62], [0.4, 0.72]].forEach(function (q) { s += '<circle cx="' + nr(sx + (tx - sx) * q[0] * 0.8) + '" cy="' + nr(sy + (wy - sy) * 0.6 * (1 - q[1] * 0.2) + 6 * q[1]) + '" r="1.8" fill="' + p.dk + '" opacity="0.45"/>'; });
+      if (o.wpat === 's') for (var m = 0; m < 3; m++) s += p.line(pl(wx - 6 - m * 7 * ws, wy + 5 + m, wx - 8 - m * 7 * ws, wy + 17 + m * 2), p.dk, 1.8, 0.4);
+    }
+    // 頭：とさか → あたま → くちばし
+    var x0 = hx - 3, y0 = hy - hh * 0.5, dr = o.droop == null ? 2 : o.droop, up = o.up || 0;
+    var tipx = x0 + hl, tipy = y0 + hh * 0.55 + dr - up, cr = o.crest, cl = o.cl || 14;
+    if (cr === 'blade') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
+    if (cr === 'sail') s += p.path(dd('M', x0 + hl * 0.5, y0 + 1, 'Q', x0 + hl * 0.45, y0 - cl, x0 + 2, y0 - cl * 0.7, 'L', x0 - 3, y0 + 2, 'L', x0 + 3, y0 + hh * 0.7, 'Z'), p.lt, true) +
+      (p.sil ? '' : p.line(pl(x0 + hl * 0.4, y0, x0 + 4, y0 - cl * 0.5), p.dk, 0.9, 0.6));
+    if (cr === 'tall') s += p.path(dd('M', x0 + hl * 0.62, y0 + 1, 'Q', x0 + hl * 0.55, y0 - cl, x0 + hl * 0.2, y0 - cl * 0.8, 'L', x0 + 2, y0 + hh * 0.6, 'Z'), p.lt, true);
+    if (cr === 'antler') s += p.spike(pl(x0 + 4, y0 + 1, x0 - 2, y0 - cl * 0.6, x0 + 3, y0 - cl), 1.6) + p.spike(pl(x0 - 2, y0 - cl * 0.6, x0 - 12, y0 - cl * 0.7), 1.4) + p.spike(pl(x0 - 1, y0 - cl * 0.4, x0 - 10, y0 - cl * 0.25), 1.2);
+    if (cr === 'rod') s += p.path(dd('M', x0 + 4, y0 + 1, 'L', x0 - cl, y0 - 1, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.dk, true);
+    if (cr === 'knob') s += p.ell(x0 + hl * 0.3, y0 - 1, hl * 0.18, 4.2, p.lt, 0, true);
+    s += skull(p, x0, y0, hl * 0.36, hh);
+    var jx = x0 + hl * 0.3;
+    s += p.path(dd('M', jx, y0 + hh * 0.05, 'L', tipx, tipy - 0.6, 'L', tipx - 1, tipy + 1.1, 'L', jx, y0 + hh * 0.58, 'Z'), p.c, true);
+    s += p.path(dd('M', jx, y0 + hh * 0.58, 'L', tipx - 2.5, tipy + 1.2, 'L', tipx - 3.5, tipy + 2.6, 'L', jx - 1, y0 + hh * 0.95, 'Z'), p.dk, true);
+    if (cr === 'keel') s += p.path(dd('M', tipx - 8, tipy - 0.6, 'Q', tipx - 3, tipy - 6, tipx + 0.5, tipy - 1, 'Z'), p.lt, true) + p.path(dd('M', tipx - 8, tipy + 3, 'Q', tipx - 4, tipy + 8, tipx - 1.5, tipy + 3, 'Z'), p.lt, true);
+    if (cr === 'ridge') s += p.path(dd('M', jx + 2, y0 + hh * 0.08, 'Q', (jx + tipx) / 2, y0 - 4, tipx - 3, tipy - 0.8, 'Z'), p.lt, true);
+    if (o.teeth) { var tp = []; for (var i = 0; i < o.teeth; i++) tp.push(jx + 4 + i * ((tipx - jx - 12) / Math.max(1, o.teeth - 1)), tipy + 1 + (i % 2 ? 2.2 : 0)); s += p.teeth(pl.apply(null, tp)); }
+    s += p.eye(x0 + hl * 0.2, y0 + hh * 0.38, o.bigEye ? 2.4 : 1.7);
+    s += p.leg2(cx - 3, cy + ry * 0.6, lw, p.c, 'lgA', lw * 1.1);
+    return s;
+  }; };
+
+  // --- 海にすむ爬虫類（首長竜・魚竜・モササウルス類・カメなど。水面をただよう姿）---
+  TPL.marine = function (o) { return function (p) {
+    var cx = o.cx || 50, cy = o.cy || 42, rx = o.rx || 20, ry = o.ry || 9, rot = o.rot || 0, s = '';
+    var nl = o.nl || 0, hl = o.hl || 14, hh = o.hh || 7, tl = o.tail == null ? 8 : o.tail, tt = o.tt || 0;
+    var wl = cy + ry * 0.45;   // 水面
+    // 水面のうしろがわ（ひれの奥）
+    var fl = o.flip == null ? 11 : o.flip, fl2 = o.flip2 == null ? fl * 0.85 : o.flip2;
+    function paddle(x, y, len, w, cls, fill, rt) {
+      return '<g class="' + cls + '">' + p.swing(x, y, cls) + p.ell(x, y + len * 0.45, w, len * 0.5, fill, rt, true) + '</g>';
+    }
+    if (fl) s += paddle(cx + rx * 0.4, cy + ry * 0.4, fl, 3.2, 'lgB', p.dk, -30);
+    // しっぽ
+    var tk = o.tailKind || 'point', tx = tl, ty = cy + tt, mx = (tx + cx - rx) / 2;
+    s += p.path(dd('M', cx - rx + 4, cy - ry * 0.55, 'Q', mx, cy - ry * 0.4 + tt * 0.5, tx, ty - 1, 'L', tx, ty + 1.6, 'Q', mx, cy + ry * 0.5 + tt * 0.5, cx - rx + 4, cy + ry * 0.6, 'Z'), p.c, true);
+    if (tk === 'fluke') s += p.path(dd('M', tx + 2, ty, 'L', tx - 8, ty - 11, 'Q', tx - 3, ty - 2, tx - 5, ty + 1, 'Q', tx - 3, ty + 7, tx - 9, ty + 14, 'L', tx + 2, ty + 2, 'Z'), p.lt, true);
+    if (tk === 'eel') s += p.path(dd('M', tx + 4, ty - 1, 'Q', tx - 4, ty - 12, tx - 7, ty - 5, 'Q', tx - 3, ty + 1, tx - 8, ty + 8, 'Q', tx - 1, ty + 8, tx + 4, ty + 3, 'Z'), p.lt, true);
+    if (tk === 'diamond') s += p.path(dd('M', tx + 2, ty, 'L', tx - 4, ty - 5, 'L', tx - 11, ty + 0.5, 'L', tx - 4, ty + 6, 'Z'), p.lt, true);
+    if (o.dfin) s += p.path(dd('M', cx - rx * 0.25, cy - ry * 0.85, 'Q', cx - rx * 0.1, cy - ry - o.dfin, cx + rx * 0.35, cy - ry * 0.7, 'Q', cx + rx * 0.1, cy - ry * 0.85 - 1, cx - rx * 0.25, cy - ry * 0.85, 'Z'), p.lt, true);
+    if (o.spineRow) s += zig(p, cx - rx * 0.7, cx + rx * 0.6, cy - ry * 0.85, o.spineRow, 5);
+    // 首
+    var hx = cx + rx - 2, hy = cy - ry * 0.3;
+    if (nl) {
+      var ang = (o.nang == null ? 55 : o.nang) * Math.PI / 180, bd = o.nbend || 0;
+      hx = cx + rx * 0.7 + nl * Math.cos(ang); hy = cy - ry * 0.7 - nl * Math.sin(ang);
+      var nt = o.nt || 4.2, mx2 = (cx + rx * 0.7 + hx) / 2 + bd, my2 = (cy - ry * 0.5 + hy) / 2 + (bd ? -bd * 0.6 : 0);
+      s += p.path(dd('M', cx + rx * 0.5, cy - ry * 0.7, 'Q', mx2, my2 - 3, hx, hy - 1, 'L', hx + 1, hy + nt * 0.8, 'Q', mx2 + nt, my2 + nt, cx + rx * 0.95, cy + ry * 0.2, 'Z'), p.c, true);
+    }
+    // 体
+    if (o.shell) s += p.ell(cx + 1, cy - ry * 0.35, rx * 0.95, ry * 0.9, p.dk, 0, true);
+    s += p.ell(cx, cy, rx, ry, o.shell ? p.lt : p.c, rot, true);
+    if (o.shell) {
+      s += p.ell(cx + 1, cy - ry * 0.3, rx * 0.88, ry * 0.8, p.c, 0, true);
+      if (!p.sil) for (var q = 0; q < 5; q++) s += p.line(pl(cx - rx * 0.6 + q * rx * 0.3, cy - ry * 0.95 + Math.abs(q - 2) * 1.5, cx - rx * 0.6 + q * rx * 0.3 + 1, cy + ry * 0.25), p.dk, 1, 0.5);
+    } else s += p.shadeBody(cx, cy, rx, ry, rot);
+    s += stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
+    if (o.armor) for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.2 / Math.max(1, o.armor - 1)), cy - ry * 0.75, 2.1, 1.8, p.lt, 0, true);
+    // 頭
+    var x0 = hx - 2, y0 = hy - hh * 0.5;
+    if (o.crest === 'ridge') s += p.path(dd('M', x0 + hl * 0.2, y0 + 1, 'Q', x0 + hl * 0.4, y0 - 5, x0 + hl * 0.75, y0 + 1, 'Z'), p.lt, true);
+    if (o.crest === 'bump') s += p.ell(x0 + hl * 0.5, y0 + 0.5, hl * 0.2, 3, p.lt, 0, true);
+    s += skull(p, x0, y0, hl, hh);
+    if (o.beak) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 4, y0 + hh * 0.3, x0 + hl + 3, y0 + hh * 0.95, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
+    if (o.snout) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.2, 'L', x0 + hl + o.snout, y0 + hh * 0.5, 'L', x0 + hl * 0.8, y0 + hh * 0.62, 'Z'), p.c, true) +
+      p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.62, 'L', x0 + hl + o.snout - 3, y0 + hh * 0.58, 'L', x0 + hl * 0.78, y0 + hh * 0.85, 'Z'), p.dk, true);
+    s += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
+    if (o.bigEye && !p.sil) s += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
+    else s += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    // ひれ（手前）
+    if (fl) s += paddle(cx + rx * 0.3, cy + ry * 0.5, fl, 3.6, 'lgA', p.c, -22);
+    if (fl2 && o.flip2 !== 0) s += paddle(cx - rx * 0.45, cy + ry * 0.5, fl2, 3.2, 'lgB', p.c, -18);
+    // 水面（半とうめいの水）
+    if (!p.sil) {
+      var wy = nr(wl + (o.wdy || 0));
+      s += '<path d="M6 ' + wy + ' Q16 ' + (wy - 3) + ' 26 ' + wy + ' T46 ' + wy + ' T66 ' + wy + ' T86 ' + wy + ' T106 ' + wy + ' L106 68 Q106 74 98 74 L14 74 Q6 74 6 68 Z" fill="#3b86c9" opacity="0.32"/>' +
+        '<path d="M6 ' + wy + ' Q16 ' + (wy - 3) + ' 26 ' + wy + ' T46 ' + wy + ' T66 ' + wy + ' T86 ' + wy + ' T106 ' + wy + '" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.7"/>';
+    }
     return s;
   }; };
 
@@ -2197,7 +2601,149 @@
     brachytrachelopan: TPL.sauropod({cx:44,rx:18,ry:12,hx:72,hy:30,nt:8,tail:2,tdy:8,lw:7.5,neckSpines:5,neckSpineH:2,hl:10,hh:7,hump:3}),
     vulcanodon: TPL.sauropod({cx:46,rx:17,ry:10,hx:82,hy:26,nt:6,tail:3,tdy:10,lw:6.5,pat:["s",3],hl:10,hh:6}),
     spinophoro: TPL.sauropod({cx:46,rx:18,ry:11,hx:88,hy:18,nt:6,bend:2,tail:2,tdy:8,lw:7,clubTail:1,hl:11,hh:7,spines:4,spineH:5}),
-    bellusaurus: TPL.sauropod({cx:42,rx:12,ry:8,hx:66,hy:34,nt:5,tail:8,tdy:4,lw:5,hl:9,hh:6,pat:["p"]})
+    bellusaurus: TPL.sauropod({cx:42,rx:12,ry:8,hx:66,hy:34,nt:5,tail:8,tdy:4,lw:5,hl:9,hh:6,pat:["p"]}),
+    // 陸の恐竜
+    albertosaurus: TPL.bigCarn({rx:19,ry:11,hl:26,hh:12,brow:2,arm:"twofinger",teeth:5,tail:2,pat:["s",4],lw:6.5}),
+    gorgosaurus: TPL.bigCarn({rx:19,ry:11,hl:27,hh:12,brow:1,bump:2,arm:"twofinger",teeth:5,tail:3,pat:["b"],lw:6.5}),
+    daspletosaurus: TPL.bigCarn({rx:21,ry:13,hl:28,hh:15,bump:4,brow:2,arm:"tiny",teeth:5,tail:2,pat:["m"],lw:7}),
+    deinocheirus: TPL.bigCarn({rx:20,ry:13,sail:11,arm:"claw",teeth:0,hook:1,hl:24,hh:10,tail:5,pat:["m"],nl:2,lw:7}),
+    mapusaurus: TPL.bigCarn({rx:21,ry:12,hl:30,hh:13,brow:2,arm:"twofinger",teeth:6,tail:1,pat:["s",5],lw:6.5}),
+    paralititan: TPL.sauropod({cx:46,rx:21,ry:13,hx:94,hy:20,nt:7,tail:2,tdy:10,lw:9,hl:11,hh:7,scutes:6,bumps:5,pat:["m"]}),
+    pentaceratops: TPL.ceratops({frill:"holes",fw:30,fh:32,brow:"long",nose:"short",cheek:1,scallops:9,pat:["b"]}),
+    torosaurus: TPL.ceratops({frill:"holes",fw:36,fh:30,brow:"long",nose:"bump",scallops:7,pat:["m"]}),
+    stygimoloch: TPL.ornitho({cy:44,rx:13,ry:9,hl:15,hh:8,dome:1,knobs:1,nasal:"bump",crest:"horn",tail:9,lw:4.2,pat:["b"]}),
+    hypacrosaurus: TPL.ornitho({rx:18,ry:12,hl:21,hh:10,crest:"fan",hump:5,duck:1,tail:3,tendon:1,pat:["s",4]}),
+    dakotaraptor: TPL.smallCarn({rx:13,ry:8,hl:20,hh:8,arm:"wing",sickle:1,fluff:5,tail:2,tw:3,teeth:4,pat:["m"],lw:4.2}),
+    supersaurus: TPL.sauropod({cx:46,rx:20,ry:12,hx:96,hy:16,nt:6,bend:3,tail:0,tdy:14,lw:8,hl:11,hh:7,tailStripe:1,nostrilHigh:1,pat:["b"]}),
+    sauroposeidon: TPL.sauropod({cx:44,rx:19,ry:13,hx:78,hy:2,nt:5,bend:-2,tail:2,tdy:6,lw:8.5,hl:9,hh:6,neckSpines:4,hump:4,pat:["p"]}),
+    zuul: TPL.ankylo({top:33,rows:2,cols:4,knob:2.2,club:9,side:6,sideH:4,headHorn:2,tail:8,hl:17,pat:["m"]}),
+    abelisaurus: TPL.bigCarn({rx:18,ry:12,hl:20,hh:16,bump:3,brow:1,arm:"tiny",teeth:4,tail:2,pat:["s",4],lw:6,nostril:1}),
+    megaraptor: TPL.bigCarn({rx:17,ry:10,hl:26,hh:11,arm:"claw",teeth:5,tail:3,lw:5.5,hook:1,pat:["b"]}),
+    turiasaurus: TPL.sauropod({cx:46,rx:21,ry:13,hx:86,hy:26,nt:8,tail:4,tdy:8,lw:10,hl:12,hh:8,scutes:5,pat:["p"]}),
+    dreadnoughtus: TPL.sauropod({cx:46,rx:22,ry:13,hx:92,hy:22,nt:7,bend:2,tail:0,tdy:9,lw:10,hl:11,hh:7,hump:3,pat:["n"]}),
+    diabloceratops: TPL.ceratops({frill:"horned",fw:26,fh:30,nose:"bump",brow:"short",fspikes:5,fspikeLen:7,pat:["p"]}),
+    elaphrosaurus: TPL.smallCarn({rx:13,ry:8,nl:4,hl:14,hh:6,teeth:0,beak:1,tail:4,arm:"stub",stripe:4,pat:["n"],lw:4.2}),
+    gojirasaurus: TPL.smallCarn({rx:13,ry:8,hl:18,hh:8,teeth:4,arm:"claw",crest:"horn",tail:3,pat:["b"],lw:4}),
+    plateosaurus: TPL.ornitho({rx:19,ry:12,nl:10,hl:16,hh:8,thumb:1,tail:4,tendon:1,pat:["b"],beak:1}),
+    dryptosaurus: TPL.bigCarn({rx:18,ry:11,hl:25,hh:12,arm:"claw",teeth:5,tail:2,pat:["s",3],lw:6}),
+    austroraptor: TPL.smallCarn({rx:13,ry:7.5,hl:22,hh:6,teeth:5,arm:"stub",tail:4,fluff:4,pat:["p"],lw:4}),
+    rapetosaurus: TPL.sauropod({cx:44,rx:17,ry:11,hx:80,hy:26,nt:6,tail:3,tdy:8,lw:7.5,hl:12,hh:6,scutes:4,pat:["b"]}),
+    patagosaurus: TPL.sauropod({cx:44,rx:18,ry:11,hx:78,hy:24,nt:7,tail:0,tdy:10,lw:8,hl:10,hh:7,nostrilHigh:1,pat:["s",3]}),
+    haplocanthosaurus: TPL.sauropod({cx:44,rx:16,ry:10,hx:80,hy:22,nt:6,tail:6,tdy:6,lw:7,hl:10,hh:6,spines:4,spineH:3,pat:["m"]}),
+    hadrosaurus: TPL.ornitho({rx:18,ry:12,hl:20,hh:10,nasal:"arch",duck:1,quad:1,tail:3,tendon:1,pat:["b"]}),
+    anatotitan: TPL.ornitho({rx:20,ry:12,hl:26,hh:9,duck:1,quad:1,nl:3,tail:4,hump:5,pat:["n"]}),
+    anchiceratops: TPL.ceratops({frill:"round",fw:30,fh:30,scallops:9,brow:"curve",nose:"short",pat:["s",3]}),
+    albertaceratops: TPL.ceratops({frill:"round",fw:24,fh:28,brow:"curve",nose:"bump",fdots:1,pat:["b"]}),
+    achelousaurus: TPL.ceratops({frill:"short",fspikes:2,fspikeLen:7,nose:"bump",brow:"bumps",pat:["m"]}),
+    kosmoceratops: TPL.ceratops({frill:"round",fspikes:9,fspikeLen:6,fw:26,fh:28,brow:"long",nose:"bump",pat:["p"]}),
+    dracorex: TPL.ornitho({cy:43,rx:13,ry:9,hl:15,hh:8,crest:"spikes",knobs:1,tail:9,lw:4.2,pat:["s",3]}),
+    nanotyrannus: TPL.bigCarn({rx:15,ry:9,hl:28,hh:10,arm:"twofinger",teeth:6,tail:3,pat:["s",5],lw:5.5,brow:1}),
+    lythronax: TPL.bigCarn({rx:19,ry:12,hl:26,hh:14,arm:"tiny",teeth:5,brow:2,tail:2,pat:["p"]}),
+    fukuiraptor: TPL.bigCarn({rx:15,ry:9,hl:23,hh:10,arm:"claw",teeth:4,tail:4,pat:["b"],lw:5,ridge:[4,4]}),
+    alamosaurus: TPL.sauropod({cx:46,rx:19,ry:11,hx:94,hy:18,nt:6,bend:3,tail:2,tdy:12,lw:8,hl:10,hh:6,pat:["n"],scutes:4}),
+    liliensternus: TPL.bigCarn({rx:15,ry:9,hl:22,hh:10,brow:1,nostril:1,arm:"twofinger",teeth:5,tail:4,pat:["s",3],lw:5}),
+    kritosaurus: TPL.ornitho({rx:18,ry:12,hl:22,hh:10,nasal:"bump",duck:1,quad:1,tail:3,pat:["p"]}),
+    prosaurolophus: TPL.ornitho({rx:18,ry:12,hl:22,hh:10,nasal:"bump",crest:"flat",duck:1,tail:3,pat:["s",4]}),
+    citipati: TPL.smallCarn({rx:12,ry:8,hl:13,hh:9,beak:1,crest:"high",arm:"wing",tailFan:1,tail:9,nl:3,lw:3.6,pat:["s",4]}),
+    saurornithoides: TPL.smallCarn({rx:10,ry:6.5,hl:18,hh:6,bigEye:1,arm:"claw",sickle:1,tail:6,teeth:4,pat:["b"],lw:3.2}),
+    giraffatitan: TPL.sauropod({cx:44,rx:19,ry:13,rot:-5,hx:80,hy:4,nt:5,tail:2,tdy:6,lw:8,hl:9,hh:6,hump:5,pat:["p"]}),
+    bistahieversor: TPL.bigCarn({rx:19,ry:11,hl:28,hh:12,bump:2,brow:1,arm:"twofinger",teeth:7,tail:3,pat:["p"]}),
+    scipionyx: TPL.smallCarn({rx:10,ry:6.5,hl:14,hh:7,fluff:5,tail:4,arm:"claw",teeth:3,pat:["m"],lw:3.2}),
+    halszkaraptor: TPL.smallCarn({rx:8,ry:5.5,nl:4,hl:15,hh:5,teeth:5,arm:"wing",tail:6,tw:2,pat:["s",3],lw:2.6,tailFan:1}),
+    yunnanosaurus: TPL.ornitho({rx:17,ry:11,nl:4,hl:14,hh:7,quad:1,thumb:1,tail:2,tendon:1,pat:["p"]}),
+    massospondylus: TPL.ornitho({rx:15,ry:9,nl:6,hl:12,hh:6,quad:1,thumb:1,tail:6,pat:["b"]}),
+    riojasaurus: TPL.sauropod({cx:46,rx:18,ry:12,hx:78,hy:30,nt:8,tail:6,tdy:6,lw:8,hl:9,hh:7,pat:["m"],bumps:3}),
+    mussaurus: TPL.ornitho({cy:45,rx:11,ry:7,nl:4,hl:11,hh:6,quad:1,tail:8,lw:3.4,pat:["p"],bigEye:1}),
+    anchisaurus: TPL.ornitho({cy:44,rx:10,ry:6.5,nl:6,hl:12,hh:6,thumb:1,tail:10,tendon:1,lw:3.2,pat:["s",3]}),
+    melanorosaurus: TPL.sauropod({cx:46,rx:20,ry:13,hx:76,hy:30,nt:9,tail:4,tdy:6,lw:10,hl:9,hh:7,pat:["b"],hump:3}),
+    staurikosaurus: TPL.smallCarn({rx:11,ry:6.5,hl:17,hh:7,teeth:4,arm:"claw",tail:2,pat:["s",3],stripe:3,lw:3.4}),
+    appalachiosaurus: TPL.bigCarn({rx:17,ry:10,hl:25,hh:11,crest:"comb",bump:2,arm:"twofinger",teeth:5,tail:3,pat:["m"]}),
+    opisthocoelicaudia: TPL.sauropod({cx:46,rx:19,ry:12,hx:80,hy:28,nt:8,tail:14,tdy:2,lw:9,hl:9,hh:7,hump:2,pat:["n"]}),
+    probactrosaurus: TPL.ornitho({rx:17,ry:11,hl:19,hh:9,beak:1,quad:1,tail:4,thumb:1,pat:["b"],tendon:1}),
+    valdosaurus: TPL.ornitho({cy:45,rx:12,ry:8,hl:13,hh:7,beak:1,tail:6,tendon:1,lw:3.8,pat:["m"],thumb:1}),
+    othnielia: TPL.ornitho({cy:46,rx:9,ry:6,hl:11,hh:6,beak:1,tail:8,tendon:1,lw:3,pat:["s",2],bigEye:1}),
+    utahceratops: TPL.ceratops({frill:"horned",fw:28,fh:28,brow:"curve",nose:"bump",pat:["b"]}),
+    brachyceratops: TPL.ceratops({frill:"short",rx:14,ry:9,fw:16,fh:16,cy:46,nose:"short",cheek:1,pat:["p"]}),
+    gargoyleosaurus: TPL.ankylo({top:37,rows:2,cols:3,knob:1.8,spikes:4,spikeH:6,side:4,tail:12,hl:17,pat:["b"],bw:-2}),
+    shamosaurus: TPL.ankylo({top:34,rows:2,cols:4,knob:2.2,bands:3,tail:7,hl:16,beak:1,pat:["s",4],headHorn:1}),
+    antarctopelta: TPL.ankylo({top:36,rows:1,cols:4,ridge:5,side:5,sideH:3,tail:8,hl:16,pat:["p"]}),
+    loricatosaurus: TPL.stego({arch:26,plates:8,ph:11,shape:"tri",pw:4.5,tailSp:4,shoulder:1,tail:4,pat:["s",4]}),
+    gigantspinosaurus: TPL.stego({arch:28,plates:6,ph:8,shape:"round",pw:5,tailSp:3,shoulder:1,shoulderUp:1,tail:5,ll:52,pat:["m"]}),
+    goyocephale: TPL.ornitho({cy:44,rx:12,ry:8,hl:14,hh:7,knobs:1,tail:9,lw:3.8,tendon:1,pat:["s",3]}),
+    sphaerotholus: TPL.ornitho({cy:44,rx:12,ry:8.5,hl:14,hh:8,dome:1,tail:8,lw:4,pat:["e"]}),
+    saurornitholestes: TPL.smallCarn({rx:10,ry:6.5,hl:15,hh:7,sickle:1,teeth:4,arm:"wing",fluff:4,tail:5,pat:["b"],lw:3.2}),
+    bambiraptor: TPL.smallCarn({cy:46,rx:8,ry:5.5,hl:12,hh:6.5,sickle:1,arm:"wing",tailFan:1,tail:10,bigEye:1,pat:["m"],lw:2.8}),
+    alvarezsaurus: TPL.smallCarn({cy:44,rx:9,ry:5.5,hl:13,hh:5,tail:8,arm:"stub",nl:3,lw:2.8,teeth:3,pat:["s",3]}),
+    beipiaosaurus: TPL.smallCarn({rx:12,ry:8,hl:11,hh:7,beak:1,fluff:7,arm:"claw",ribbon:1,tail:5,pat:["n"],lw:3.4}),
+    shaochilong: TPL.bigCarn({rx:15,ry:9,hl:24,hh:12,crest:"dome",brow:1,arm:"twofinger",teeth:4,tail:3,lw:5.5,pat:["b"]}),
+    ornitholestes: TPL.smallCarn({rx:10,ry:6.5,hl:15,hh:7,crest:"horn",teeth:4,arm:"claw",tail:8,lw:3.2,pat:["m"]}),
+    teratophoneus: TPL.bigCarn({rx:17,ry:11,hl:20,hh:14,bump:3,arm:"tiny",teeth:4,tail:3,lw:5.5,pat:["s",4]}),
+    euhelopus: TPL.sauropod({cx:44,rx:14,ry:9,hx:84,hy:8,nt:4,bend:2,tail:6,tdy:4,lw:6,hl:9,hh:5,neckSpines:3,pat:["b"]}),
+    nemegtosaurus: TPL.sauropod({cx:44,rx:16,ry:10,hx:80,hy:22,nt:6,tail:3,tdy:8,lw:7,hl:15,hh:6,spines:3,spineH:3,pat:["s",3]}),
+    fukuititan: TPL.sauropod({cx:44,rx:16,ry:10,hx:76,hy:26,nt:6,tail:6,tdy:4,lw:7,hl:10,hh:6,bumps:4,pat:["m"]}),
+    yamatosaurus: TPL.ornitho({rx:18,ry:11,hl:20,hh:9,duck:1,quad:1,tail:3,crest:"flat",pat:["s",3]}),
+    shuvuuia: TPL.smallCarn({cy:47,rx:7,ry:5,hl:15,hh:4.5,arm:"stub",tail:9,tw:2,lw:2.6,nl:1,teeth:2,fluff:3,pat:["n"]}),
+    pelecanimimus: TPL.smallCarn({rx:11,ry:7,hl:17,hh:7,teeth:6,fluff:3,arm:"claw",tail:6,crest:"bone",pat:["b"],lw:3.4}),
+    deltadromeus: TPL.bigCarn({rx:16,ry:9,hl:22,hh:10,lw:7,arm:"long",teeth:4,tail:4,pat:["s",3],nl:1}),
+    limusaurus: TPL.smallCarn({rx:10,ry:6.5,hl:13,hh:6,beak:1,teeth:0,arm:"claw",tail:6,pat:["p"],lw:3.2,nl:2}),
+    haplocheirus: TPL.smallCarn({rx:11,ry:7,hl:17,hh:7,arm:"wing",fluff:5,tail:7,pat:["b"],lw:3.4}),
+    pegomastax: TPL.ornitho({cy:47,rx:8,ry:5.5,hl:11,hh:6,beak:1,fang:1,crest:"spikes",tail:7,lw:2.8,pat:["m"]}),
+    piatnitzkysaurus: TPL.bigCarn({rx:15,ry:9,hl:22,hh:10,arm:"long",teeth:5,tail:4,lw:5,pat:["n"],nostril:1}),
+    monolophosaurus: TPL.bigCarn({rx:16,ry:10,hl:25,hh:11,crest:"fin",arm:"long",teeth:5,tail:3,pat:["s",3]}),
+    sinosaurus: TPL.bigCarn({rx:16,ry:10,hl:24,hh:11,crest:"twin",arm:"twofinger",teeth:5,tail:4,pat:["p"],lw:5.5}),
+    zupaysaurus: TPL.bigCarn({rx:14,ry:8,hl:20,hh:9,crest:"tall",arm:"twofinger",teeth:4,tail:5,lw:4.5,pat:["b"],tt:2}),
+    tawa: TPL.smallCarn({rx:10,ry:6.5,hl:15,hh:6.5,teeth:4,arm:"claw",tail:7,stripe:4,pat:["m"],lw:3.2}),
+    eocursor: TPL.ornitho({cy:46,rx:8,ry:5.5,hl:10,hh:6,beak:1,fang:1,tail:8,lw:2.8,pat:["b"]}),
+    pisanosaurus: TPL.ornitho({cy:46,rx:8,ry:5.5,hl:11,hh:6,beak:1,tendon:1,tail:7,lw:3,pat:["s",3]}),
+    lufengosaurus: TPL.ornitho({rx:16,ry:11,nl:8,hl:13,hh:7,quad:1,thumb:1,tail:4,pat:["b"],tendon:1}),
+    panphagia: TPL.ornitho({cy:46,rx:9,ry:6,hl:11,hh:6,tail:9,thumb:1,lw:3,pat:["p"],nl:2}),
+    micropachycephalosaurus: TPL.ornitho({cy:47,rx:7,ry:5,hl:9,hh:5.5,dome:1,tail:6,lw:2.6,pat:["n"],bigEye:1}),
+    falcarius: TPL.smallCarn({rx:14,ry:10,nl:3,hl:12,hh:7,beak:1,arm:"claw",fluff:5,tail:6,pat:["m"],lw:3.8}),
+    // 翼竜（大きさは翼を広げた幅）
+    quetzalcoatlus: TPL.pterosaur({cy:34,rx:10,ry:6,ws:1.15,nl:20,hl:34,hh:5,crest:"rod",cl:8,lw:2.4,pat:["p"],wpat:"p"}),
+    pteranodon: TPL.pterosaur({ws:1.2,nl:10,hl:30,crest:"blade",cl:16,tl:6,pat:["b"],wpat:"s"}),
+    nyctosaurus: TPL.pterosaur({ws:1.15,nl:7,hl:24,crest:"antler",cl:20,tl:3,pat:["e"],wpat:"p"}),
+    tapejara: TPL.pterosaur({ws:0.95,nl:8,hl:18,hh:7,crest:"tall",cl:16,tl:4,pat:["b"],wpat:"s"}),
+    tropeognathus: TPL.pterosaur({ws:1.2,nl:9,hl:30,hh:6,crest:"keel",teeth:6,pouch:3,tl:5,pat:["m"],wpat:"p"}),
+    hatzegopteryx: TPL.pterosaur({cy:36,rx:12,ry:7,ws:1.2,nl:14,hl:30,hh:10,crest:"rod",cl:6,lw:3,droop:3,pat:["m"],wpat:"s"}),
+    anhanguera: TPL.pterosaur({ws:1,nl:10,hl:30,crest:"keel",teeth:7,tl:4,pat:["s",3],wpat:"s"}),
+    rhamphorhynchus: TPL.pterosaur({ws:0.8,nl:6,hl:18,tl:18,vane:1,teeth:6,pat:["s",3],wpat:"s"}),
+    pterodactylus: TPL.pterosaur({ws:0.8,nl:8,hl:20,tl:3,teeth:8,crest:"ridge",pat:["p"],wpat:"p"}),
+    tupandactylus: TPL.pterosaur({ws:0.9,nl:8,hl:16,hh:7,crest:"sail",cl:24,tl:4,pat:["e"],wpat:"s"}),
+    dimorphodon: TPL.pterosaur({ws:0.75,nl:4,hl:20,hh:9,tl:16,teeth:6,pat:["b"],tt:1}),
+    eudimorphodon: TPL.pterosaur({ws:0.75,nl:5,hl:16,tl:14,teeth:7,pat:["s",3],wpat:"s"}),
+    sordes: TPL.pterosaur({ws:0.7,nl:5,hl:14,fuzz:6,tl:14,vane:1,teeth:5,pat:["m"]}),
+    anurognathus: TPL.pterosaur({ws:0.65,nl:2,hl:9,hh:8,tl:3,teeth:4,bigEye:1,pat:["b"]}),
+    darwinopterus: TPL.pterosaur({ws:0.75,nl:7,hl:17,crest:"blade",cl:8,tl:16,pat:["p"],wpat:"p"}),
+    peteinosaurus: TPL.pterosaur({ws:0.7,nl:4,hl:14,tl:20,vane:1,teeth:5,pat:["n"],wpat:"p"}),
+    dsungaripterus: TPL.pterosaur({ws:1,nl:9,hl:28,up:5,crest:"knob",tl:4,pat:["n"],wpat:"s",droop:0}),
+    // 海にすむ爬虫類
+    mosasaurus: TPL.marine({rx:24,ry:6.5,cy:44,hl:25,hh:9,teeth:6,tail:6,tailKind:"eel",flip:8,flip2:7,pat:["s",6]}),
+    liopleurodon: TPL.marine({rx:20,ry:10,nl:5,nang:20,hl:26,hh:12,teeth:5,tail:10,flip:14,flip2:14,pat:["b"]}),
+    elasmosaurus: TPL.marine({rx:15,ry:8,nl:42,nang:35,nbend:-6,nt:3.4,hl:9,hh:5,teeth:4,tail:14,flip:13,flip2:13,pat:["p"]}),
+    pliosaurus: TPL.marine({rx:21,ry:10,nl:4,nang:20,hl:28,hh:13,teeth:6,crest:"ridge",tail:10,flip:15,flip2:15,pat:["m"]}),
+    shonisaurus: TPL.marine({rx:26,ry:9,nl:0,snout:16,hl:11,hh:8,bigEye:1,dfin:5,tail:6,tt:-1,tailKind:"fluke",flip:10,flip2:10,teeth:0,pat:["s",5]}),
+    tylosaurus: TPL.marine({rx:25,ry:7,cy:44,hl:26,hh:8,beak:1,teeth:6,tail:8,tailKind:"eel",flip:9,flip2:8,pat:["b"]}),
+    ichthyosaurus: TPL.marine({rx:20,ry:8.5,snout:13,bigEye:1,dfin:7,tail:8,tt:-2,tailKind:"fluke",flip:8,flip2:0,teeth:5,hl:10,hh:8,pat:["n"]}),
+    plesiosaurus: TPL.marine({rx:13,ry:7,nl:20,nang:45,nbend:-3,hl:8,hh:5,teeth:3,tail:12,flip:12,flip2:12,pat:["s",4]}),
+    kronosaurus: TPL.marine({rx:21,ry:10,nl:4,hl:27,hh:12,teeth:5,tail:9,flip:13,flip2:13,pat:["p"],crest:"bump"}),
+    platecarpus: TPL.marine({rx:20,ry:6,cy:44,hl:19,hh:7,teeth:5,tail:6,tailKind:"eel",flip:7,flip2:6,pat:["m"]}),
+    clidastes: TPL.marine({rx:18,ry:5.5,cy:44,hl:15,hh:6,teeth:4,tail:8,tailKind:"eel",flip:6,flip2:5,pat:["s",3]}),
+    prognathodon: TPL.marine({rx:22,ry:8,cy:44,hl:24,hh:11,teeth:6,tail:6,tailKind:"eel",flip:9,flip2:8,pat:["p"]}),
+    ophthalmosaurus: TPL.marine({rx:20,ry:9,snout:10,bigEye:1,dfin:6,tail:8,tailKind:"fluke",flip:8,flip2:0,teeth:0,hl:10,hh:9,pat:["n"]}),
+    stenopterygius: TPL.marine({rx:20,ry:7.5,snout:12,dfin:5,tail:8,tailKind:"fluke",flip:9,flip2:0,teeth:4,hl:10,hh:7,pat:["s",4]}),
+    archelon: TPL.marine({rx:18,ry:10,hl:10,hh:6,shell:1,beak:1,tail:30,flip:16,flip2:6,pat:["n"]}),
+    tanystropheus: TPL.marine({rx:12,ry:6,nl:36,nang:12,nt:3,hl:8,hh:4.5,teeth:4,tail:14,flip:5,flip2:5,pat:["s",3]}),
+    aristonectes: TPL.marine({rx:17,ry:9,nl:22,nang:40,nt:4.5,hl:12,hh:6,teeth:7,tail:10,flip:13,flip2:13,pat:["b"]}),
+    futabasaurus: TPL.marine({rx:16,ry:8,nl:30,nang:40,nbend:-4,nt:3.6,hl:9,hh:5,tail:12,flip:12,flip2:12,pat:["m"],crest:"bump"}),
+    nothosaurus: TPL.marine({cx:48,rx:14,ry:5,hl:15,hh:5,teeth:6,tail:8,flip:6,flip2:6,pat:["b"]}),
+    placodus: TPL.marine({rx:17,ry:8,hl:14,hh:8,armor:6,tail:14,flip:8,flip2:8,pat:["m"],crest:"bump"}),
+    mixosaurus: TPL.marine({rx:15,ry:6,snout:8,dfin:5,tailKind:"fluke",tail:10,flip:6,flip2:0,teeth:5,hl:9,hh:6,bigEye:1,pat:["s",3]}),
+    cryptoclidus: TPL.marine({rx:12,ry:7,nl:16,nang:45,hl:8,hh:5,teeth:6,tail:10,flip:11,flip2:11,pat:["p"]}),
+    muraenosaurus: TPL.marine({rx:13,ry:7,nl:28,nang:40,nbend:-3,hl:7,hh:4.5,teeth:4,tail:12,flip:11,flip2:11,pat:["e"]}),
+    henodus: TPL.marine({rx:15,ry:8,hl:9,hh:5,shell:1,beak:1,tail:20,flip:8,flip2:6,pat:["m"],armor:5}),
+    metriorhynchus: TPL.marine({rx:17,ry:5.5,cy:44,hl:18,hh:6,teeth:5,tail:10,tailKind:"fluke",flip:7,flip2:0,pat:["s",4]}),
+    pistosaurus: TPL.marine({rx:14,ry:6,nl:10,nang:30,hl:12,hh:5,teeth:5,tail:12,flip:8,flip2:8,crest:"ridge",pat:["n"]})
   };
   Object.keys(NEW_DRAW).forEach(function (k) { DRAW[k] = NEW_DRAW[k]; });
 
@@ -2498,6 +3044,8 @@
     stego:     { good: 'stone', bad: 'fire' },
     ankylo:    { good: 'fire',  bad: 'ice' },
     ornitho:   { good: 'water', bad: 'stone' },
+    pterosaur: { good: 'stone', bad: 'ice' },
+    marine:    { good: 'water', bad: 'fire' },
     dragon:    { good: 'fire',  bad: 'ice' }
   };
   // レア度で広がる得意（SSR・URは good2 まで）
@@ -2509,6 +3057,8 @@
     ankylo:    { good2: 'stone' },
     ornitho:   { good2: 'ice' },
     stego:     { good2: 'ice' },
+    pterosaur: { good2: 'grass' },
+    marine:    { good2: 'ice' },
     dragon:    { good2: 'stone' }
   };
   var SR_BAD_MULT = 0.95, SR_HEAVY_BAD_MULT = 0.9; // SR以上：苦手をやわらげる
