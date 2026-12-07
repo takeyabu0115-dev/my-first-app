@@ -26,6 +26,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.2);
   }
   header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+  .hright { display: flex; align-items: center; gap: 8px; }
+  .sound-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); background: rgba(255,255,255,.18); color: #fff; font-size: 20px; padding: 0; line-height: 1; }
   .coins {
     background: #ffd54a; color: #5a3d00; font-weight: bold; font-size: 18px;
     border-radius: 999px; padding: 6px 14px; min-width: 110px; text-align: right;
@@ -362,7 +364,7 @@
 
 <header>
   <h1>ダイノ・ダッシュ</h1>
-  <div class="coins" id="coins">1000</div>
+  <div class="hright"><button class="sound-btn" id="soundBtn" aria-label="おと">🔊</button><div class="coins" id="coins">1000</div></div>
 </header>
 <div id="saveWarn">セーブできませんでした（このままでも遊べます）</div>
 
@@ -454,6 +456,224 @@
 <script>
 (function () {
   'use strict';
+
+  // ===== サウンド（Web Audio で合成。外部ファイルなし） =====
+  // SOUND-BEGIN
+  function createSound(win, doc) {
+    var KEY = 'dinoDash_settings';
+    var on = true, ctx = null, master = null, sfxBus = null, bgmBus = null, noiseBuf = null;
+    var bgmTimer = null, bgmStep = 0, bgmNext = 0, bgmPlaying = false;
+
+    function loadSettings() {
+      try {
+        var raw = win.localStorage.getItem(KEY);
+        if (raw) { var o = JSON.parse(raw); if (o && typeof o.sound === 'boolean') on = o.sound; }
+      } catch (e) {}
+    }
+    function saveSettings() {
+      try { win.localStorage.setItem(KEY, JSON.stringify({ sound: on })); } catch (e) {}
+    }
+    loadSettings();
+
+    // AudioContext は必ずユーザー操作の中で呼ばれる unlock() から作る
+    function unlock() {
+      try {
+        if (!ctx) {
+          var AC = win.AudioContext || win.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          var comp = ctx.createDynamicsCompressor();
+          var lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass'; lp.frequency.value = 5500;
+          master = ctx.createGain(); master.gain.value = 0.8;
+          sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5;
+          bgmBus = ctx.createGain(); bgmBus.gain.value = 0.22;
+          sfxBus.connect(master); bgmBus.connect(master);
+          master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended' && ctx.resume) { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+        if (on) startBgm();
+        return true;
+      } catch (e) { ctx = null; return false; }
+    }
+    function ready() { return on && !!ctx; }
+
+    function tone(freq, start, dur, type, vol, slideTo, bus) {
+      var t0 = ctx.currentTime + start;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.015, dur / 3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(bus || sfxBus);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    function noise(start, dur, f0, f1, vol) {
+      if (!noiseBuf) {
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var t0 = ctx.currentTime + start;
+      var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; s.loop = true;
+      f.type = 'bandpass'; f.Q.value = 0.9;
+      f.frequency.setValueAtTime(f0, t0);
+      f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      s.connect(f); f.connect(g); g.connect(sfxBus);
+      s.start(t0); s.stop(t0 + dur + 0.02);
+    }
+    function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    // ---- 効果音（どれも控えめな音量・やわらかい波形） ----
+    var fx = {
+      tap: function () { tone(520, 0, 0.09, 'sine', 0.35, 780); },
+      eggShake: function () {
+        for (var i = 0; i < 6; i++) tone(i % 2 ? 190 : 230, i * 0.22, 0.12, 'triangle', 0.3, i % 2 ? 160 : 200);
+      },
+      eggCrack: function () {
+        tone(900, 0, 0.05, 'triangle', 0.22, 600);
+        tone(1100, 0.09, 0.05, 'triangle', 0.22, 700);
+        tone(800, 0.2, 0.07, 'triangle', 0.26, 500);
+      },
+      eggOpen: function (rarity) {
+        var tier = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4, SEC: 5 }[rarity];
+        if (tier === undefined) tier = 0;
+        noise(0, 0.25, 1200, 3000, 0.12);
+        var base = 72;                       // C5
+        var notes = [[0, 4], [0, 4, 7], [0, 4, 7, 12], [0, 4, 7, 12, 16], [0, 4, 7, 12, 16, 19], [0, 4, 7, 12, 16, 19, 24]][tier];
+        for (var i = 0; i < notes.length; i++) {
+          tone(hz(base + notes[i]), 0.05 + i * (tier >= 4 ? 0.09 : 0.07), 0.5 + tier * 0.12, 'triangle', 0.3);
+        }
+        if (tier >= 2) tone(hz(base + 12), 0.1, 0.9, 'sine', 0.12);
+        if (tier >= 4) {                     // UR・SEC：きらきらした高音と、あたたかい和音
+          for (var k = 0; k < 6; k++) tone(hz(96 + [0, 4, 7, 12, 7, 4][k]), 0.5 + k * 0.08, 0.35, 'sine', 0.1);
+          [0, 4, 7].forEach(function (n) { tone(hz(60 + n), 0.6, 1.3, 'sine', 0.14); });
+        }
+        if (tier >= 5) {                     // SEC：さらに上昇音とベル
+          tone(300, 0.1, 0.9, 'sine', 0.1, 1200);
+          [0, 7, 12, 19].forEach(function (n, k) { tone(hz(84 + n), 1.0 + k * 0.12, 0.8, 'sine', 0.12); });
+        }
+      },
+      dash: function () { noise(0, 0.5, 500, 2200, 0.2); tone(220, 0, 0.3, 'triangle', 0.1, 440); },
+      fanfare: function (rank) {
+        var seq = rank === 1 ? [0, 4, 7, 12, 7, 12, 16] : [0, 4, 7, 12];
+        for (var i = 0; i < seq.length; i++) tone(hz(67 + seq[i]), i * 0.13, 0.3, 'triangle', 0.28);
+        var end = seq.length * 0.13;
+        [0, 4, 7, 12].forEach(function (n) { tone(hz(67 + n), end, rank === 1 ? 0.9 : 0.6, 'triangle', 0.2); });
+      },
+      result: function (rank) {
+        var seq = rank === 1 ? [0, 7, 12, 16] : (rank === 2 ? [0, 7, 12] : [0, 7]);
+        for (var i = 0; i < seq.length; i++) tone(hz(76 + seq[i]), i * 0.11, 0.45, 'sine', 0.25);
+      },
+      coin: function () { tone(hz(83), 0, 0.08, 'square', 0.1); tone(hz(88), 0.07, 0.35, 'square', 0.1); }
+    };
+
+    // ---- BGM：ハ長調・8小節（1小節=8ステップ=8分音符）を先読みスケジューラで繰り返す ----
+    var BPM = 128, STEP = 60 / BPM / 2;
+    var MELODY = [
+      76,0,79,76, 72,0,76,0,   81,0,76,72, 69,0,72,0,
+      77,0,81,77, 72,0,77,0,   79,0,74,79, 71,0,74,0,
+      76,79,84,79, 76,0,72,0,  81,0,79,76, 72,76,81,0,
+      77,81,77,72, 74,0,77,0,  79,77,76,74, 72,0,0,0
+    ];
+    var ROOTS = [48, 45, 41, 43, 48, 45, 41, 43];
+    var BGM_LEN = MELODY.length;
+    function scheduleStep(i, when) {
+      var rel = when - ctx.currentTime, bar = Math.floor(i / 8), s = i % 8;
+      var m = MELODY[i];
+      if (m) tone(hz(m), rel, STEP * 1.6, 'triangle', 0.3, 0, bgmBus);
+      var root = ROOTS[bar];
+      if (s === 0) tone(hz(root), rel, STEP * 3.5, 'sine', 0.42, 0, bgmBus);
+      if (s === 4) tone(hz(root + 7), rel, STEP * 3.5, 'sine', 0.34, 0, bgmBus);
+      if (s === 2 || s === 6) { tone(hz(root + 24), rel, STEP * 0.8, 'sine', 0.1, 0, bgmBus); tone(hz(root + 28 - (bar % 2 === 1 ? 1 : 0)), rel, STEP * 0.8, 'sine', 0.08, 0, bgmBus); }
+    }
+    function bgmPump() {
+      if (!bgmPlaying || !ctx) return;
+      try {
+        var horizon = ctx.currentTime + 0.8;
+        if (bgmNext < ctx.currentTime) bgmNext = ctx.currentTime + 0.05;
+        while (bgmNext < horizon) {
+          scheduleStep(bgmStep, bgmNext);
+          bgmNext += STEP;
+          bgmStep = (bgmStep + 1) % BGM_LEN;
+        }
+      } catch (e) { stopBgm(); }
+    }
+    function startBgm() {
+      if (!ready() || bgmPlaying) return;
+      bgmPlaying = true;
+      bgmBus.gain.cancelScheduledValues(ctx.currentTime);
+      bgmBus.gain.setValueAtTime(0.22, ctx.currentTime);
+      bgmNext = 0;
+      bgmPump();
+      bgmTimer = setInterval(bgmPump, 250);
+    }
+    function stopBgm() {
+      bgmPlaying = false;
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      try {
+        if (ctx && bgmBus) {   // すでに予約された音は、BGM全体の音量を落として消す
+          bgmBus.gain.cancelScheduledValues(ctx.currentTime);
+          bgmBus.gain.setValueAtTime(0.0001, ctx.currentTime);
+        }
+      } catch (e) {}
+    }
+    // 画面が隠れている間はBGMごと止める
+    if (doc && doc.addEventListener) {
+      doc.addEventListener('visibilitychange', function () {
+        try {
+          if (!ctx) return;
+          if (doc.hidden) { if (ctx.suspend) ctx.suspend(); }
+          else if (on && ctx.resume) ctx.resume();
+        } catch (e) {}
+      });
+    }
+
+    var api = {
+      isOn: function () { return on; },
+      setOn: function (v) {
+        on = !!v; saveSettings();
+        try { if (on) { unlock(); } else { stopBgm(); } } catch (e) {}
+      },
+      unlock: unlock
+    };
+    Object.keys(fx).forEach(function (name) {
+      api[name] = function (a) {
+        if (!ready()) return;
+        try { fx[name](a); } catch (e) {}
+      };
+    });
+    return api;
+  }
+  // SOUND-END
+  var snd = createSound(window, document);
+  // 最初のユーザー操作でオーディオを開始（再生はページ全体で1つだけ管理）
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () { snd.unlock(); }, true);
+  });
+  // ボタンのタップ音（ダッシュ・音ボタンは専用の音があるので除く）
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && !b.disabled && b.id !== 'dashBtn' && b.id !== 'soundBtn') snd.tap();
+  }, true);
+  var soundBtn = document.getElementById('soundBtn');
+  function renderSoundBtn() {
+    soundBtn.textContent = snd.isOn() ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-label', snd.isOn() ? 'おと：オン' : 'おと：オフ');
+    soundBtn.setAttribute('aria-pressed', snd.isOn() ? 'true' : 'false');
+  }
+  soundBtn.addEventListener('click', function () {
+    snd.setOn(!snd.isOn());
+    renderSoundBtn();
+    if (snd.isOn()) snd.tap();
+  });
+  renderSoundBtn();
 
   // ===== 恐竜データ =====
   // type: bigCarn=大型肉食, smallCarn=小型肉食, sauropod=首長竜脚類, ceratops=角竜, stego=剣竜, ankylo=鎧竜, ornitho=鳥脚類, pterosaur=翼竜, marine=海棲爬虫類
@@ -3545,11 +3765,16 @@
     }
     void egg.getBoundingClientRect();
     egg.classList.add('shake');
+    snd.eggShake();
+    var bestTier = 'N', TIER_ORDER = ['N', 'R', 'SR', 'SSR', 'UR', 'SEC'];
+    results.forEach(function (r) { if (TIER_ORDER.indexOf(r.dino.rarity) > TIER_ORDER.indexOf(bestTier)) bestTier = r.dino.rarity; });
     setTimeout(function () {
       egg.classList.remove('shake');
       egg.classList.add('cracked');
+      snd.eggCrack();
       setTimeout(function () {
         egg.classList.add('open');
+        snd.eggOpen(bestTier);
         setTimeout(function () {
           showResults(results);
           resetEgg();
@@ -4249,6 +4474,7 @@
       if (t < dashUntil || stamina < DASH_COST) return;
       stamina -= DASH_COST;
       dashUntil = t + DASH_TIME;
+      snd.dash();
       dashBtn.classList.remove('pop');
       void dashBtn.offsetWidth;
       dashBtn.classList.add('pop');
@@ -4453,7 +4679,10 @@
     };
     var msg = $('raceMsg');
     if (msg) msg.textContent = 'ゴール！';
+    snd.fanfare(myRank);
     setTimeout(function () {
+      snd.result(myRank);
+      if (prizes[myRank - 1] > 0) setTimeout(function () { snd.coin(); }, 450);
       racing = false;
       setTabsLocked(false);
       renderCoins();
