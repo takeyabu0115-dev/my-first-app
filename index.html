@@ -201,6 +201,28 @@
   .t-mountain .lane { background-color: #c2a894; background-image: radial-gradient(circle at 20% 35%, rgba(90,60,40,.35) 2px, transparent 3px), radial-gradient(circle at 65% 80%, rgba(90,60,40,.3) 3px, transparent 4px), radial-gradient(circle at 85% 30%, rgba(255,255,255,.3) 2px, transparent 3px); background-size: 70px 40px; }
   .t-water { background: #4fa3d1; }
   .t-water .lane { background-color: #8fcbe8; background-image: repeating-linear-gradient(172deg, rgba(255,255,255,.28) 0 2px, transparent 2px 16px); }
+  .c-badland { background: #b5703a; }
+  .c-volcano { background: #b8321f; }
+  .c-river { background: #2e86ab; }
+  .c-jungle { background: #1f7a3a; }
+  .c-snow { background: #6f8fb0; }
+  .c-sea { background: #0d5ea6; }
+  .t-badland { background: #c98a52; }
+  .t-badland .lane { background-color: #e0b27a; background-image: radial-gradient(circle at 25% 40%, rgba(120,60,20,.4) 2px, transparent 3px), radial-gradient(circle at 70% 75%, rgba(120,60,20,.35) 3px, transparent 4px), repeating-linear-gradient(0deg, rgba(160,90,40,.12) 0 3px, transparent 3px 9px); background-size: 60px 40px, 80px 40px, auto; }
+  .t-volcano { background: #5d2a22; }
+  .t-volcano .lane { background-color: #6e3a30; background-image: radial-gradient(ellipse at 20% 80%, rgba(255,110,30,.55) 4px, transparent 6px), radial-gradient(ellipse at 60% 30%, rgba(255,170,40,.5) 3px, transparent 5px), radial-gradient(ellipse at 90% 70%, rgba(255,90,20,.5) 4px, transparent 6px); background-size: 90px 40px; }
+  .t-river { background: #3b9ac2; }
+  .t-river .lane { background-color: #6fc0dc; background-image: repeating-linear-gradient(100deg, rgba(255,255,255,.32) 0 14px, transparent 14px 34px), repeating-linear-gradient(175deg, rgba(20,90,130,.18) 0 2px, transparent 2px 12px); }
+  .t-jungle { background: #2e7d32; }
+  .t-jungle .lane { background-color: #4a9a45; background-image: radial-gradient(circle at 15% 30%, rgba(20,80,25,.5) 5px, transparent 6px), radial-gradient(circle at 55% 70%, rgba(20,80,25,.45) 6px, transparent 7px), radial-gradient(circle at 85% 25%, rgba(110,190,80,.5) 4px, transparent 5px); background-size: 75px 40px; }
+  .t-snow { background: #cfe3f1; }
+  .t-snow .lane { background-color: #f4fafe; background-image: radial-gradient(circle at 20% 30%, rgba(120,160,200,.45) 2px, transparent 3px), radial-gradient(circle at 60% 70%, rgba(120,160,200,.4) 2px, transparent 3px), radial-gradient(circle at 85% 20%, rgba(255,255,255,1) 3px, transparent 4px); background-size: 55px 40px; }
+  .t-sea { background: #1b6fb8; }
+  .t-sea .lane { background-color: #2f8fd6; background-image: repeating-linear-gradient(170deg, rgba(255,255,255,.3) 0 3px, transparent 3px 14px), repeating-linear-gradient(10deg, rgba(10,60,120,.2) 0 2px, transparent 2px 18px); }
+  .diff-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .diff-btn { flex: 1; min-height: 52px; border: 3px solid #bbb; border-radius: 12px; background: #fff; font-size: 18px; font-weight: bold; color: #444; padding: 4px 2px; line-height: 1.7; }
+  .diff-btn.sel { border-color: #e67e22; background: #fff3e0; color: #c25a00; }
+  .diff-btn:disabled { opacity: .6; }
   .track { padding-top: 0; }
   .scenery { display: block; width: 100%; height: 40px; }
   .track .finish { top: 40px; }
@@ -366,13 +388,18 @@
   var MAX_LV = 10;
   var EXP_BY_RANK = [30, 20, 15, 10];
   function expNeed(lv) { return lv * 20; }
-  var PRIZES = [300, 200, 120, 80];
+  var DIFFS = {
+    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 0,  prizes: [300, 200, 120, 80] },
+    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 5,  prizes: [450, 300, 180, 120] },
+    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 10, prizes: [600, 400, 240, 160] }
+  };
+  var DIFF_ORDER = ['easy', 'mid', 'hard'];
   var START_COINS = 2000;
   var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
   var SAVE_KEY = 'dinoDash_save_v1';
 
   // ===== セーブ =====
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy' }; }
 
   function loadState() {
     var raw = null;
@@ -403,6 +430,7 @@
           s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex };
         });
       }
+      if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
       if (d && d.mig2000 === true) s.mig2000 = true;
       else { s.coins += MIGRATE_BONUS; s.mig2000 = true; s.migrated = true; }
       return s;
@@ -1397,9 +1425,15 @@
 
   // コースと得意・苦手（ゲーム用の割り当て）
   var COURSES = [
-    { id: 'grass',    ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
-    { id: 'mountain', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
-    { id: 'water',    ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' }
+    { id: 'grass', family: 'grass', diff: 'easy', ruby: '<span class="fg">草原<span class="r">そうげん</span></span>' },
+    { id: 'mountain', family: 'mountain', diff: 'easy', ruby: '<span class="fg">山<span class="r">やま</span></span>' },
+    { id: 'water', family: 'water', diff: 'easy', ruby: '<span class="fg">水辺<span class="r">みずべ</span></span>' },
+    { id: 'badland', family: 'grass', diff: 'mid', ruby: '<span class="fg">荒野<span class="r">こうや</span></span>' },
+    { id: 'volcano', family: 'mountain', diff: 'mid', ruby: '<span class="fg">火山<span class="r">かざん</span></span>' },
+    { id: 'river', family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
+    { id: 'jungle', family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
+    { id: 'snow', family: 'mountain', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
+    { id: 'sea', family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
   var AFFINITY = {
     bigCarn:   { good: 'grass',    bad: 'mountain' },
@@ -1433,23 +1467,75 @@
         '<path d="M70 40 L140 2 L210 40 Z" fill="#7b6f63"/><path d="M124 11 L140 2 L156 11 L148 9 L140 14 L132 9 Z" fill="#fff"/>' +
         '<path d="M180 40 L250 12 L320 40 Z" fill="#9e8e7e"/><path d="M290 40 L340 18 L390 40 Z" fill="#857565"/>' +
         '<ellipse cx="40" cy="38" rx="10" ry="4" fill="#6d5c4d"/><ellipse cx="230" cy="38" rx="8" ry="3" fill="#6d5c4d"/>';
-    } else {
+    } else if (id === 'water') {
       svg += '<rect width="360" height="40" fill="#cdeefe"/>' +
         '<path d="M0 26 Q40 14 80 24 Q130 12 180 24 Q240 14 290 24 Q330 16 360 22 L360 30 L0 30 Z" fill="#6aa86f"/>' +
         '<rect y="28" width="360" height="12" fill="#3a8fc4"/>' +
         '<path d="M10 33 q6 -3 12 0 M70 36 q6 -3 12 0 M150 33 q6 -3 12 0 M230 36 q6 -3 12 0 M310 33 q6 -3 12 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>' +
         '<path d="M100 40 L102 22 M104 40 L107 25 M108 40 L108 20 M250 40 L252 24 M255 40 L257 21" stroke="#4e7d3a" stroke-width="2" stroke-linecap="round"/>' +
         '<ellipse cx="107" cy="21" rx="1.6" ry="4" fill="#795548"/><ellipse cx="256" cy="21" rx="1.6" ry="4" fill="#795548"/>';
+    } else if (id === 'badland') {
+      svg += '<rect width="360" height="40" fill="#f6d9a8"/><circle cx="300" cy="11" r="8" fill="#fff3b0"/>' +
+        '<path d="M0 40 L0 22 L30 22 L36 14 L70 14 L76 24 L110 24 L110 40 Z" fill="#c0703a"/>' +
+        '<path d="M200 40 L200 20 L225 20 L232 10 L275 10 L282 22 L330 22 L330 40 Z" fill="#b5602e"/>' +
+        '<rect y="32" width="360" height="8" fill="#d9a066"/>' +
+        '<ellipse cx="150" cy="35" rx="11" ry="5" fill="#8a5a3a"/><ellipse cx="172" cy="37" rx="6" ry="3" fill="#7a4d30"/>' +
+        '<path d="M120 36 l3 -7 l3 7 M340 36 l3 -7 l3 7" stroke="#8a6b2e" stroke-width="2" fill="none"/>';
+    } else if (id === 'volcano') {
+      svg += '<rect width="360" height="40" fill="#5a2a2a"/>' +
+        '<ellipse cx="170" cy="6" rx="34" ry="7" fill="#4a4040" opacity=".85"/><ellipse cx="195" cy="3" rx="24" ry="5" fill="#6a5f5f" opacity=".85"/>' +
+        '<path d="M90 40 L160 14 L200 14 L270 40 Z" fill="#3b2b2b"/><path d="M160 14 L200 14 L195 18 L165 18 Z" fill="#ff7a1a"/>' +
+        '<path d="M180 18 L176 40 L186 40 Z" fill="#ff5a14"/><path d="M168 18 L150 40 L160 40 Z" fill="#ff8a2a" opacity=".8"/>' +
+        '<circle cx="172" cy="9" r="2" fill="#ffb02e"/><circle cx="190" cy="7" r="1.6" fill="#ff7a1a"/>' +
+        '<path d="M0 40 L40 26 L80 40 Z" fill="#2f2323"/><path d="M280 40 L320 28 L360 40 Z" fill="#2f2323"/>' +
+        '<rect y="36" width="360" height="4" fill="#ff6a1a"/>';
+    } else if (id === 'river') {
+      svg += '<rect width="360" height="40" fill="#d6f0fb"/>' +
+        '<path d="M0 22 Q60 10 120 20 Q200 8 280 20 Q330 12 360 18 L360 26 L0 26 Z" fill="#7cb862"/>' +
+        '<path d="M0 26 Q90 22 180 30 Q270 36 360 26 L360 40 L0 40 Z" fill="#4aa8d4"/>' +
+        '<path d="M20 31 q12 -3 24 0 M110 34 q12 -3 24 0 M200 33 q12 -3 24 0 M290 31 q12 -3 24 0" stroke="#fff" stroke-width="1.6" fill="none"/>' +
+        '<ellipse cx="80" cy="33" rx="9" ry="4" fill="#7a7a7a"/><ellipse cx="250" cy="36" rx="8" ry="3.5" fill="#6a6a6a"/>' +
+        '<ellipse cx="82" cy="31" rx="4" ry="2" fill="#9a9a9a"/>' +
+        '<path d="M40 22 L38 12 M44 22 L46 10" stroke="#4e7d3a" stroke-width="2" stroke-linecap="round"/>';
+    } else if (id === 'jungle') {
+      svg += '<rect width="360" height="40" fill="#bfe3b0"/>' +
+        '<path d="M0 40 Q40 10 90 28 Q140 6 200 26 Q260 8 310 26 Q340 14 360 24 L360 40 Z" fill="#2e7d32"/>' +
+        [20,75,130,190,250,305,345].map(function (x, k) {
+          return '<rect x="' + (x - 2) + '" y="14" width="4" height="26" fill="#4e342e"/>' +
+            '<circle cx="' + x + '" cy="' + (12 + (k % 2) * 4) + '" r="' + (11 - (k % 3)) + '" fill="' + (k % 2 ? '#1b5e20' : '#2e7d32') + '"/>';
+        }).join('') +
+        '<path d="M50 0 Q56 14 50 26 M160 0 Q154 12 160 24 M280 0 Q286 14 280 26" stroke="#66bb6a" stroke-width="2" fill="none"/>' +
+        '<rect y="36" width="360" height="4" fill="#1b5e20"/>';
+    } else if (id === 'snow') {
+      svg += '<rect width="360" height="40" fill="#e3f0fa"/>' +
+        '<path d="M-10 40 L60 6 L130 40 Z" fill="#fff"/><path d="M60 6 L130 40 L95 40 L70 20 Z" fill="#cfe0ee"/>' +
+        '<path d="M90 40 L180 2 L270 40 Z" fill="#fafdff"/><path d="M180 2 L270 40 L225 40 L190 18 Z" fill="#c4d8e8"/>' +
+        '<path d="M240 40 L310 12 L380 40 Z" fill="#fff"/>' +
+        '<rect y="35" width="360" height="5" fill="#fff"/>' +
+        '<g fill="#fff" stroke="#b7cde0" stroke-width=".6"><circle cx="30" cy="8" r="1.6"/><circle cx="115" cy="14" r="1.6"/><circle cx="215" cy="6" r="1.6"/><circle cx="300" cy="10" r="1.6"/><circle cx="340" cy="4" r="1.6"/></g>' +
+        '<path d="M140 35 l3 -8 l3 8 M146 35 l3 -6 l3 6" fill="#2e6b4a"/>';
+    } else if (id === 'sea') {
+      svg += '<rect width="360" height="16" fill="#cfeeff"/><circle cx="50" cy="8" r="7" fill="#ffe066"/>' +
+        '<ellipse cx="220" cy="7" rx="16" ry="4" fill="#fff"/>' +
+        '<rect y="15" width="360" height="25" fill="#1e7fd0"/><rect y="26" width="360" height="14" fill="#1565b0"/>' +
+        '<path d="M0 15 Q15 10 30 15 T60 15 T90 15 T120 15 T150 15 T180 15 T210 15 T240 15 T270 15 T300 15 T330 15 T360 15" stroke="#fff" stroke-width="1.6" fill="none"/>' +
+        '<path d="M10 24 q8 -5 16 0 q8 5 16 0 M120 30 q8 -5 16 0 q8 5 16 0 M230 25 q8 -5 16 0 q8 5 16 0 M300 34 q8 -5 16 0 q8 5 16 0" stroke="#bfe6ff" stroke-width="1.5" fill="none"/>' +
+        '<path d="M290 15 L290 4 L302 14 Z" fill="#fff"/><path d="M284 15 L308 15 L304 19 L288 19 Z" fill="#8d5a3a"/>';
     }
     return svg + '</svg>';
   }
 
-  function pickCourse() { course = COURSES[Math.floor(Math.random() * COURSES.length)]; }
+  function curDiff() { return DIFFS[state.difficulty] || DIFFS.easy; }
+  function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
+  function pickCourse() {
+    var list = coursesFor(curDiff().id);
+    course = list[Math.floor(Math.random() * list.length)];
+  }
   function courseMult(dino) {
     var a = AFFINITY[dino.type];
     if (!a || !course) return 1;
-    if (a.good === course.id) return GOOD_MULT;
-    if (a.bad === course.id) return BAD_MULT;
+    if (a.good === course.family) return GOOD_MULT;
+    if (a.bad === course.family) return BAD_MULT;
     return 1;
   }
   function markHTML(dino) {
@@ -1458,13 +1544,25 @@
     if (m < 1) return '<span class="mark bad">△にがて</span>';
     return '';
   }
+  function diffHTML() {
+    return '<div class="note">むずかしさ</div><div class="diff-row" id="diffRow">' + DIFF_ORDER.map(function (k) {
+      return '<button class="diff-btn' + (state.difficulty === k ? ' sel' : '') + '" data-diff="' + k + '">' + DIFFS[k].ruby + '</button>';
+    }).join('') + '</div>';
+  }
+  function setDifficulty(k) {
+    if (!DIFFS.hasOwnProperty(k) || racing) return;
+    state.difficulty = k;
+    saveState();
+    pickCourse();
+    renderRaceSetup();
+  }
   function courseHTML() {
-    return '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+    return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       '<p class="note">◎とくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>は はやく、△にがてな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>は おそくなるよ</p>';
   }
 
   function renderRaceSetup() {
-    if (!course) pickCourse();
+    if (!course || course.diff !== curDiff().id) pickCourse();
     var body = $('raceBody');
     var ids = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) { return d.id; });
     if (!ids.length) {
@@ -1487,6 +1585,10 @@
     html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
     body.innerHTML = html;
 
+    $('diffRow').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.diff-btn') : null;
+      if (t) setDifficulty(t.getAttribute('data-diff'));
+    });
     $('pickList').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.pick') : null;
       if (!t || racing) return;
@@ -1500,9 +1602,9 @@
   }
 
   function resultHTML(res) {
-    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + PRIZES[res.myRank - 1] + 'コイン</h3><ol>' +
+    return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + res.prizes[res.myRank - 1] + 'コイン</h3><ol>' +
       res.order.map(function (r, i) {
-        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + PRIZES[i] + '</span></li>';
+        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
       }).join('') + '</ol>' +
       '<div class="grow">' +
         (res.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + res.gain) +
@@ -1527,7 +1629,7 @@
     }
     var me = DINO_BY_ID[selectedId];
     var runners = [{ dino: me, speed: totalSpeed(me.id), me: true }].concat(
-      cpus.map(function (d) { return { dino: d, speed: d.speed, me: false }; })
+      cpus.map(function (d) { return { dino: d, speed: d.speed + curDiff().bonus, me: false }; })
     );
     // レーン順をシャッフル
     for (var k = runners.length - 1; k > 0; k--) {
@@ -1667,7 +1769,8 @@
     });
     var myRank = 1;
     order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
-    state.coins += PRIZES[myRank - 1];
+    var prizes = curDiff().prizes;
+    state.coins += prizes[myRank - 1];
     // 経験値とレベル
     var myId = null;
     runners.forEach(function (r) { if (r.me) myId = r.dino.id; });
@@ -1682,7 +1785,7 @@
     }
     saveState();
     raceResult = {
-      myRank: myRank,
+      myRank: myRank, prizes: prizes,
       gain: gain, ups: ups,
       lv: mo ? mo.lv : 1, toNext: mo ? toNextHTML(mo) : '',
       maxed: mo ? (mo.lv >= MAX_LV && ups === 0) : false,
