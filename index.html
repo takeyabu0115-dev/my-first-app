@@ -2706,11 +2706,13 @@
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
       }).join('') + '</ol>' +
-      '<div class="grow">' +
-        (res.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + res.gain) +
-        (res.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + res.lv + 'になった！ ぜんぶのステータス ＋' + res.ups + '</div>' : '') +
-        '<div class="next">レベル' + res.lv + '　つぎのレベルまで ' + res.toNext + '</div>' +
-      '</div></div>';
+      res.grows.map(function (g) {
+        return '<div class="grow"><b>' + esc(g.name) + '</b>　' +
+          (g.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + g.gain) +
+          (g.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + g.lv + 'になった！ ぜんぶのステータス ＋' + g.ups + '</div>' : '') +
+          '<div class="next">レベル' + g.lv + '　つぎのレベルまで ' + g.toNext + '</div></div>';
+      }).join('') +
+      '</div>';
   }
 
   var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
@@ -2969,24 +2971,23 @@
     order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
     var prizes = curDiff().prizes;
     state.coins += prizes[myRank - 1];
-    // 経験値とレベル
-    var myId = null;
-    runners.forEach(function (r) { if (r.me) myId = r.dino.id; });
-    var mo = state.owned[myId];
-    var gain = curDiff().exps[myRank - 1], ups = 0;
-    if (mo) {
+    // 経験値とレベル：実際に走ったメンバー全員に、順位に応じた同じ量を配る
+    var gain = curDiff().exps[myRank - 1];
+    var grows = [];
+    team.forEach(function (m) {
+      if (!m.ran) return;
+      var mo = state.owned[m.dino.id], ups = 0;
+      if (!mo) return;
       if (mo.lv < MAX_LV) {
         mo.exp += gain;
         while (mo.lv < MAX_LV && mo.exp >= expNeed(mo.lv)) { mo.exp -= expNeed(mo.lv); mo.lv++; ups++; }
         if (mo.lv >= MAX_LV) mo.exp = 0;
       }
-    }
+      grows.push({ name: m.dino.name, gain: gain, ups: ups, lv: mo.lv, toNext: toNextHTML(mo), maxed: mo.lv >= MAX_LV && ups === 0 });
+    });
     saveState();
     raceResult = {
-      myRank: myRank, prizes: prizes,
-      gain: gain, ups: ups,
-      lv: mo ? mo.lv : 1, toNext: mo ? toNextHTML(mo) : '',
-      maxed: mo ? (mo.lv >= MAX_LV && ups === 0) : false,
+      myRank: myRank, prizes: prizes, grows: grows,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; })
     };
     var msg = $('raceMsg');
