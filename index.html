@@ -753,7 +753,7 @@
     d.stamina = s[0]; d.power = s[1]; d.guts = s[2];
   });
 
-  var RATES = [ { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 50 } ];
+  var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
   var MAX_BONUS = 10;
   var DUP_BONUS = 2;
   var MAX_LV = 10;
@@ -769,7 +769,7 @@
   var SAVE_KEY = 'dinoDash_save_v1';
 
   // ===== 個体差（種を初めて入手したとき1回だけ決めてセーブ。[速さ, スタミナ, パワー, ガッツ]） =====
-  var ROLL_SPEED = { N: [-3, 3], R: [-3, 3], SR: [-4, 4], SSR: [-3, 5], UR: [-3, 5] };
+  var ROLL_SPEED = { N: [-3, 3], R: [-3, 3], SR: [-4, 4], SSR: [-3, 5], UR: [-3, 5], SEC: [-3, 5] };
   function rollRange(rarity, k) {
     if (k === 0) return ROLL_SPEED[rarity] || ROLL_SPEED.N;
     return [-5, 5];
