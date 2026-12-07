@@ -379,7 +379,7 @@
       <button class="bigbtn" id="pull1">1回<br>100コイン</button>
       <button class="bigbtn" id="pull10">10回<br>1000コイン</button>
     </div>
-    <p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると速さ+2（最大+10）</p>
+    <p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）</p>
     <div class="results" id="results"></div>
   </section>
 
@@ -1035,8 +1035,9 @@
   });
 
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
-  var MAX_BONUS = 10;
-  var DUP_BONUS = 2;
+  var MAX_BONUS = 100;
+  var DUP_BONUS = 20;
+  var LV_STEP = 10;   // 1レベルあたりの上昇（全ステータス）
   var MAX_LV = 10;
   function expNeed(lv) { return lv * 20; }
   var DIFFS = {
@@ -1050,10 +1051,10 @@
   var SAVE_KEY = 'dinoDash_save_v1';
 
   // ===== 個体差（種を初めて入手したとき1回だけ決めてセーブ。[速さ, スタミナ, パワー, ガッツ]） =====
-  var ROLL_SPEED = { N: [-3, 3], R: [-3, 3], SR: [-4, 4], SSR: [-3, 5], UR: [-3, 5], SEC: [-3, 5] };
+  var ROLL_SPEED = { N: [-30, 30], R: [-30, 30], SR: [-40, 40], SSR: [-30, 50], UR: [-30, 50], SEC: [-30, 50] };
   function rollRange(rarity, k) {
     if (k === 0) return ROLL_SPEED[rarity] || ROLL_SPEED.N;
-    return [-5, 5];
+    return [-50, 50];
   }
   function newRoll(rarity) {
     var out = [];
@@ -1063,20 +1064,21 @@
     }
     return out;
   }
-  function validRoll(r) {
+  function validRoll(r, lim) {
+    lim = lim || 50;
     if (!Array.isArray(r) || r.length !== 4) return null;
     var out = [];
     for (var k = 0; k < 4; k++) {
       var v = Math.floor(Number(r[k]));
       if (!isFinite(v)) return null;
-      out.push(Math.max(-10, Math.min(10, v)));
+      out.push(Math.max(-lim, Math.min(lim, v)));
     }
     return out;
   }
 
   // ===== セーブ =====
   var PARTY_MAX = 3;
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy', party: [] }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, difficulty: 'easy', party: [] }; }
 
   function loadState() {
     var raw = null;
@@ -1086,6 +1088,7 @@
       var d = JSON.parse(raw);
       var s = defaultState();
       s.mig2000 = false;
+      var need999 = !(d && d.mig999 === true);   // 旧体系（最大100）のセーブ：roll と bonus を読み込み時に1回だけ10倍する
       if (d && typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0) s.coins = Math.floor(d.coins);
       if (d && d.owned && typeof d.owned === 'object') {
         Object.keys(d.owned).forEach(function (id) {
@@ -1095,8 +1098,15 @@
           var b = Math.floor(Number(o.bonus));
           if (!(c >= 1)) return;
           if (!(b >= 0)) b = 0;
+          // 移行は検証より前：旧値を旧範囲（±5/±10、bonus上限10）で整えてから10倍し、新範囲で検証する
+          var rl = o.roll;
+          if (need999) {
+            b = Math.min(b, 10) * 10;
+            rl = validRoll(rl, 10);
+            if (rl) rl = rl.map(function (v) { return v * 10; });
+          }
           // かぶりボーナスは「（持っている数−1）×2」で計算し直す（下がることはない）
-          b = Math.max(b, Math.min(MAX_BONUS, (c - 1) * DUP_BONUS));
+          b = Math.max(b, Math.min(MAX_BONUS, (c - 1) * DUP_BONUS));   // 新体系：1回+20、上限+100
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
@@ -1104,7 +1114,7 @@
           var ex = Math.floor(Number(o.exp));
           if (!(ex >= 0)) ex = 0;
           if (lv >= MAX_LV) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
-          s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(o.roll) || newRoll(DINO_BY_ID[id].rarity) };
+          s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(rl) || newRoll(DINO_BY_ID[id].rarity) };
         });
       }
       // パーティー：持っていない・重複・4体目以降は取り除く。無ければ selectedId（あれば）か、持っている最初の恐竜で初期化
@@ -1120,6 +1130,8 @@
         if (first) s.party.push(first);
       }
       if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
+      s.mig999 = true;
+      if (need999) s.migrated = true;   // 保存し直して mig999 を書き込む
       if (d && d.mig2000 === true) s.mig2000 = true;
       else { s.coins += MIGRATE_BONUS; s.mig2000 = true; s.migrated = true; }
       return s;
@@ -2764,12 +2776,12 @@
   // ===== 共通 =====
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-  // 実効ステータス：基礎値 ＋ (Lv−1) ＋ 個体差（速さはさらに かぶりボーナス）。持っていない恐竜（CPU）は基礎値のまま
+  // 実効ステータス：基礎値 ＋ (Lv−1)×10 ＋ 個体差 ＋ かぶりボーナス（全ステータス）。持っていない恐竜（CPU）は基礎値のまま
   var STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
   function effStat(dino, o, k) {
     var base = dino[STAT_KEYS[k]];
     if (!o) return base;
-    return base + (o.lv - 1) + (o.roll ? o.roll[k] : 0) + (k === 0 ? o.bonus : 0);
+    return base + (o.lv - 1) * LV_STEP + (o.roll ? o.roll[k] : 0) + o.bonus;
   }
   function effStats(dino, o) {
     return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) };
@@ -2905,7 +2917,7 @@
     box.className = 'results' + (results.length === 1 ? ' single' : '');
     box.innerHTML = results.map(function (r, i) {
       var d = r.dino;
-      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！速さ+' + r.bonusUp : 'かぶり（速さは最大）');
+      var extra = r.isNew ? '' : (r.bonusUp ? 'かぶり！全ステータス+' + r.bonusUp : 'かぶり（ボーナスは最大）');
       return '<div class="card b-' + d.rarity + '" style="animation-delay:' + (i * 0.12) + 's">' +
         (r.isNew ? '<span class="new">NEW</span>' : '') +
         dinoSVG(d, false) +
@@ -2960,7 +2972,7 @@
       '<tr><td>レベル</td><td><b>' + o.lv + '</b>' + (o.lv >= MAX_LV ? '（さいだい）' : '') + '</td></tr>' +
       '<tr><td>つぎのレベルまで</td><td>' + toNextHTML(o) + '</td></tr>' +
       '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + st.speed + '<div class="speed-break">（もとの' + fg('速', 'はや') + 'さ ' + d.speed +
-        '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) + '　' + fg('個体差', 'こたいさ') + ' ' + signed(o.roll[0]) + '）</div></td></tr>' +
+        '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) * LV_STEP + '　' + fg('個体差', 'こたいさ') + ' ' + signed(o.roll[0]) + '）</div></td></tr>' +
       '<tr><td>スタミナ</td><td>' + st.stamina + '</td></tr>' +
       '<tr><td>パワー</td><td>' + st.power + '</td></tr>' +
       '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
