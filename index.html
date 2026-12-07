@@ -2711,7 +2711,7 @@
     var body = $('raceBody');
     body.innerHTML =
       segMapHTML(course, false, 'segMap') +
-      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(TERRAINS[course.segs[0]].scene) + '</div>' +
+      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -2817,7 +2817,7 @@
         var fam = course.segs[si];
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
         trackEl.className = trackClass(fam);
-        sceneEl.innerHTML = sceneryHTML(TERRAINS[fam].scene);
+        sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
         var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power);
