@@ -293,6 +293,8 @@
   .gauge { height: 16px; background: #ddd; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
   .gauge-fill { height: 100%; width: 100%; background: #4caf50; }
   .gauge-fill.low { background: #e67e22; }
+  .gauge-fill.sta-fill.mid { background: #f1c40f; }
+  .gauge-fill.sta-fill.empty { background: #e53935; }
   .dash-btn {
     display: block; width: 100%; min-height: 76px; border: none; border-radius: 16px;
     font-size: 26px; font-weight: bold; color: #fff; background: #e74c3c;
@@ -2562,14 +2564,23 @@
     var t = TERRAINS[tid];
     return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
   }
-  // 疲れ：進み具合(0〜1)に応じて遅くなる。(スタミナ＋ガッツ)が高いほど小さい（最低クラス70で終盤−20%、最高クラス200で−5%）
-  var FATIGUE_LO = 70, FATIGUE_HI = 200, FATIGUE_MAX = 0.20, FATIGUE_MIN = 0.05;
-  function fatigueMult(pos, stamina, guts) {
-    var f = (stamina + guts - FATIGUE_LO) / (FATIGUE_HI - FATIGUE_LO);
-    f = f < 0 ? 0 : (f > 1 ? 1 : f);
-    var maxDrop = FATIGUE_MAX - (FATIGUE_MAX - FATIGUE_MIN) * f;
-    var p = pos < 0 ? 0 : (pos > 1 ? 1 : pos);
-    return 1 - maxDrop * p;
+  // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ100で中立コースのゴール時に約38%残る
+  var STA_DRAIN = 62;          // 距離1.0あたりの基本消費（スタミナ値の単位）
+  var STA_BAD_K = 1.3, STA_HEAVY_K = 1.2, STA_DASH_K = 2;
+  function staDrain(dino, tid, dist, dashing) {
+    var t = TERRAINS[tid], k = 1;
+    if (terrainMult(dino, tid) < 1) k *= STA_BAD_K;
+    if (t && t.heavy) k *= STA_HEAVY_K;
+    if (dashing) k *= STA_DASH_K;
+    return STA_DRAIN * dist * k;
+  }
+  // 残りスタミナ(割合0〜1)による速度倍率：50%以上は影響なし、50%→0%で最大−25%（ガッツ100で−12%）
+  var STA_DROP_MAX = 0.25, STA_DROP_GUTS = 0.13;
+  function staMult(ratio, guts) {
+    if (ratio >= 0.5) return 1;
+    var x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
+    var g = guts < 0 ? 0 : (guts > 100 ? 100 : guts);
+    return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 100) * x;
   }
   function trackClass(tid) {
     return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '');
@@ -2691,10 +2702,11 @@
       r.nextChange = 0.4;
       r.cmult = terrainMultP(r.dino, course.segs[0], r.st.power);
       r.seg = 0;
+      r.staMax = r.st.stamina; r.sta = r.staMax; // レース中のスタミナ（毎レース全快）
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
-    var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0;
+    var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
 
     var body = $('raceBody');
     body.innerHTML =
@@ -2708,6 +2720,8 @@
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
+        '<div class="gauge-label" style="margin-top:14px">' + fg('スタミナ', 'すたみな') + '<span id="staPct"></span></div>' +
+        '<div class="gauge"><div class="gauge-fill sta-fill" id="staFill"></div></div>' +
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
@@ -2718,7 +2732,7 @@
     var track = $('track');
     var els = runners.map(function (r, i) { return $('runner' + i); });
     var meEl = els[runners.indexOf(meRunner)];
-    var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill');
+    var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), staFill = $('staFill'), staPct = $('staPct');
     var t = 0, last = null, finishedCount = 0;
     var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
     ffBtn.addEventListener('click', function () {
@@ -2744,6 +2758,11 @@
       var dashing = t < dashUntil;
       gaugeFill.style.width = (stamina / staMax * 100) + '%';
       gaugeFill.classList.toggle('low', stamina < DASH_COST);
+      var sr = Math.max(0, meRunner.sta / meRunner.staMax);
+      staFill.style.width = (sr * 100) + '%';
+      staFill.classList.toggle('mid', sr <= 0.5 && sr > 0.25);
+      staFill.classList.toggle('empty', sr <= 0.25);
+      staPct.textContent = ' ' + Math.round(sr * 100) + '%';
       var done = meRunner.finishTime !== null;
       dashBtn.disabled = done || stamina < DASH_COST;
       if (done && ffBtn.style.display === 'none') {
@@ -2777,8 +2796,10 @@
         }
         r.seg = segIndex(r.pos);
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power);
-        var v = r.speed * r.factor * r.cmult * fatigueMult(r.pos, r.st.stamina, r.st.guts) * m * TRACK_TIME_K;
+        var v = r.speed * r.factor * r.cmult * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
+        var dd = (np >= 1 ? 1 : np) - r.pos;
+        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, m > 1));
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
           r.pos = 1;
@@ -2873,7 +2894,7 @@
     }, 1200);
   }
 
-  window.__t = { DINOS: DINOS, STATS: STATS, effStats: effStats, totalSpeed: totalSpeed, affinityOf: affinityOf, terrainMultP: terrainMultP, powerAdjust: powerAdjust, fatigueMult: fatigueMult, newRoll: newRoll, loadState: loadState, saveState: saveState, getState: function () { return state; }, setState: function (x) { state = x; }, doPull: doPull, startRace: startRace, setSelected: function (id) { selectedId = id; }, getRaceResult: function () { return raceResult; }, renderDex: renderDex, openDetail: openDetail, renderRaceSetup: renderRaceSetup, showResults: showResults, setCourse: function (c) { course = c; }, pickCourse: pickCourse, COURSES: COURSES, TERRAINS: TERRAINS, AFFINITY: AFFINITY, terrainMult: terrainMult, segMapHTML: segMapHTML, trackClass: trackClass, markHTML: markHTML };
+  window.__t = { DINOS: DINOS, STATS: STATS, effStats: effStats, totalSpeed: totalSpeed, affinityOf: affinityOf, terrainMultP: terrainMultP, powerAdjust: powerAdjust, staDrain: staDrain, staMult: staMult, STA_DRAIN: STA_DRAIN, newRoll: newRoll, loadState: loadState, saveState: saveState, getState: function () { return state; }, setState: function (x) { state = x; }, doPull: doPull, startRace: startRace, setSelected: function (id) { selectedId = id; }, getRaceResult: function () { return raceResult; }, renderDex: renderDex, openDetail: openDetail, renderRaceSetup: renderRaceSetup, showResults: showResults, setCourse: function (c) { course = c; }, pickCourse: pickCourse, COURSES: COURSES, TERRAINS: TERRAINS, AFFINITY: AFFINITY, terrainMult: terrainMult, segMapHTML: segMapHTML, trackClass: trackClass, markHTML: markHTML };
 
   // ===== 起動 =====
   renderCoins();
