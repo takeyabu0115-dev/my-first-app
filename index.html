@@ -1575,6 +1575,7 @@
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<p class="note">走らせる恐竜を1匹えらんでね（参加無料）</p>';
+    html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
     html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
       var d = DINO_BY_ID[id];
       return '<button class="pick' + (id === selectedId ? ' sel' : '') + '" data-id="' + id + '">' +
@@ -1582,7 +1583,6 @@
         '<span class="pname">' + esc(d.name) + markHTML(d) + '</span>' +
         '<span class="pspd">レベル' + state.owned[id].lv + '<br>速さ ' + totalSpeed(id) + '</span></button>';
     }).join('') + '</div>';
-    html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
     body.innerHTML = html;
 
     $('diffRow').addEventListener('click', function (e) {
