@@ -259,6 +259,9 @@
 
   /* モーダル */
   .dex-item.gone { background: #eef1f6; }
+  .dex-item.seen { background: #dcdde6; }
+  .sil-img { display: block; filter: brightness(0); }
+  .seen-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #8a7fb0; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #6b7a90; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-note { color: #51607a; font-weight: bold; }
   .pslot-evo { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #c97a10; border-radius: 8px; background: #fff4d6; color: #c97a10; font-size: 12px; font-weight: bold; }
@@ -557,7 +560,7 @@
       </div>
       <div class="dex-row" data-key="own">
         <div class="dex-row-label"><span class="fg">持<span class="r">も</span></span>っているか</div>
-        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="have"><span class="fg">持<span class="r">も</span></span>っている</button><button class="dex-fbtn" data-val="reg">とうろくずみ</button><button class="dex-fbtn" data-val="not">まだ</button>
+        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="have"><span class="fg">持<span class="r">も</span></span>っている</button><button class="dex-fbtn" data-val="reg">とうろくずみ</button><button class="dex-fbtn" data-val="seen">みた</button><button class="dex-fbtn" data-val="not">まだ</button>
       </div>
       <div class="dex-row" data-key="fav">
         <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
@@ -2975,7 +2978,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3181,6 +3184,11 @@
       else if (regRaw && typeof regRaw === 'object') { regOk = true; Object.keys(regRaw).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && regRaw[id] === true) s.registered[id] = true; }); }
       Object.keys(s.owned).forEach(function (id) { s.registered[id] = true; });
       if (!regOk) s.migrated = true;
+      // 図鑑の「みた」：実在する種IDだけ（配列でもオブジェクトでも読む）。変な値は空。進捗・節目・称号には使わない
+      s.seen = {};
+      var seenRaw = d ? d.seen : undefined;
+      if (Array.isArray(seenRaw)) seenRaw.forEach(function (id) { if (typeof id === 'string' && DINO_BY_ID.hasOwnProperty(id)) s.seen[id] = true; });
+      else if (seenRaw && typeof seenRaw === 'object') Object.keys(seenRaw).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && seenRaw[id] === true) s.seen[id] = true; });
       // パーティー：持っていない・重複・4体目以降は取り除く。無ければ selectedId（あれば）か、持っている最初の恐竜で初期化
       s.party = [];
       if (d && Array.isArray(d.party)) {
@@ -5920,7 +5928,7 @@
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
   }
   // reg：登録済み（省略時は所持＝登録として扱う）。own: all／have（所持中）／reg（登録済みだが未所持）／not（未登録）
-  function dexList(dinos, owned, f, favs, reg) {
+  function dexList(dinos, owned, f, favs, reg, seen) {
     reg = reg || owned;
     var q = toKata(f.q.trim());
     var list = dinos.filter(function (d) {
@@ -5928,18 +5936,20 @@
       if (d.rarity === 'SEC' && !r) return false;            // 未登録シークレットは対象外（？？？枠で扱う）
       if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
       if (f.own === 'have' && !o) return false;
-      if (f.own === 'reg' && !(r && !o)) return false;
-      if (f.own === 'not' && r) return false;
+      var stg = dexStage(d, owned, reg, seen);
+      if (f.own === 'reg' && stg !== 'reg') return false;
+      if (f.own === 'seen' && stg !== 'seen') return false;
+      if (f.own === 'not' && stg !== 'none') return false;
       if (f.fav === 'fav' && !(o && favs && favs.indexOf(d.id) >= 0)) return false;
-      if (q && !(r && toKata(d.name).indexOf(q) >= 0)) return false;   // 未登録は名前を出さないので検索対象外
+      if (q && !((r || stg === 'seen') && toKata(d.name).indexOf(q) >= 0)) return false;   // まだ（未遭遇）は名前を出さないので検索対象外
       return true;
     });
     if (f.sort === 'speed') {
       list = list.map(function (d, i) { return [d, i]; }).sort(function (x, y) { return (y[0].speed - x[0].speed) || (x[1] - y[1]); }).map(function (x) { return x[0]; });
     } else if (f.sort === 'name') {
-      var named = list.filter(function (d) { return reg[d.id] || owned[d.id]; }), rest = list.filter(function (d) { return !(reg[d.id] || owned[d.id]); });
+      var named = list.filter(function (d) { return dexStage(d, owned, reg, seen) !== 'none'; }), rest = list.filter(function (d) { return dexStage(d, owned, reg, seen) === 'none'; });
       named = named.map(function (d, i) { return [d, i]; }).sort(function (x, y) { return toKata(x[0].name).localeCompare(toKata(y[0].name), 'ja') || (x[1] - y[1]); }).map(function (x) { return x[0]; });
-      list = named.concat(rest);   // 未登録は名前が分からないので最後に図鑑順
+      list = named.concat(rest);   // まだ（名前が分からない）は最後に図鑑順
     }
     return list;
   }
@@ -5964,6 +5974,19 @@
     saveState();
     return true;
   }
+  // 図鑑の段階：own（もっている）／reg（とうろくずみ）／seen（みた）／none（まだ）。超隠しは登録するまで「みた」にしない
+  function dexStage(d, owned, reg, seen) {
+    if (owned[d.id]) return 'have';
+    if (reg[d.id]) return 'reg';
+    if (seen && seen[d.id] === true && d.rarity !== 'SEC') return 'seen';
+    return 'none';
+  }
+  function markSeen(dinos) {
+    var changed = false;
+    if (!state.seen || typeof state.seen !== 'object') state.seen = {};
+    dinos.forEach(function (d) { if (d && DINO_BY_ID.hasOwnProperty(d.id) && state.seen[d.id] !== true) { state.seen[d.id] = true; changed = true; } });
+    return changed;
+  }
   function goneMarkHTML() { return '<span class="gone-mark">いまは いない</span>'; }
   function renderDex() {
     var have = 0, total = 0;
@@ -5973,9 +5996,10 @@
       total++;
       if (r) have++;
     });
-    var list = dexList(DINOS, state.owned, dexF, state.favorites, state.registered);
+    var list = dexList(DINOS, state.owned, dexF, state.favorites, state.registered, state.seen);
     var html = list.map(function (d) {
-      var o = state.owned[d.id], r = !!(state.registered[d.id] || o);
+      var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
+      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '"><span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
       return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' +
         (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !r, false, !!(o && o.shiny === true)) +
@@ -6010,13 +6034,21 @@
     var t = e.target.closest ? e.target.closest('.dex-item') : null;
     if (!t) return;
     var id = t.getAttribute('data-id');
-    if (!state.owned[id] && !state.registered[id]) return;   // 未登録は開けない
+    if (!state.owned[id] && !state.registered[id] && !isSeenOnly(id)) return;   // まだ（未遭遇）は開けない
     openDetail(id);
   });
 
+  function isSeenOnly(id) { return !!DINO_BY_ID[id] && dexStage(DINO_BY_ID[id], state.owned, state.registered, state.seen) === 'seen'; }
   function openDetail(id) {
     var d = DINO_BY_ID[id], o = state.owned[id];
-    if (!d || (!o && !state.registered[id])) return;
+    if (!d || (!o && !state.registered[id] && !isSeenOnly(id))) return;
+    if (!o && !state.registered[id]) {   // みた：シルエットと名前と注記だけ
+      $('modal').innerHTML = '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><h3>' + esc(d.name) + '</h3>' +
+        '<p class="note">レースで みたことがあるよ</p><button class="bigbtn green" id="closeModal">とじる</button>';
+      $('modalBg').classList.add('show');
+      $('closeModal').addEventListener('click', closeModal);
+      return;
+    }
     var st = effStats(d, o), af = affinityOf(d), gone = !o;
     var evoTo = canEvolve(id) ? DINO_BY_ID[evolveTarget(id)] : null;
     var rows = '<tr><td>レア' + fg('度', 'ど') + '</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
@@ -7290,6 +7322,8 @@
       exclude[d.id] = true;
       cpus.push(d);
     }
+    // 図鑑の「みた」：相手に出てきた種をレース開始時に記録
+    if (markSeen(cpus)) saveState();
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
       var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
