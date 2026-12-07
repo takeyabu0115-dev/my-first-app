@@ -167,6 +167,13 @@
     background: #fff; color: #c0392b; font-size: 16px; font-weight: bold;
   }
   .reset-btn.armed { background: #c0392b; color: #fff; }
+  .save-open { display: block; margin: 18px auto 0; min-height: 48px; padding: 6px 18px; border-radius: 12px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 15px; font-weight: bold; }
+  .xfer-ta { width: 100%; box-sizing: border-box; height: 90px; font-size: 12px; font-family: monospace; border: 2px solid #bdb59a; border-radius: 8px; padding: 6px; margin-bottom: 8px; }
+  .xfer-msg { font-size: 15px; font-weight: bold; margin: 8px 0; min-height: 1em; }
+  .xfer-msg.ng { color: #c0392b; }
+  .xfer-msg.ok { color: #2e7d32; }
+  .xfer-btns { display: flex; gap: 8px; margin-bottom: 8px; }
+  .xfer-btns .bigbtn { flex: 1; margin: 0; }
 
   /* モーダル */
   .modal-bg {
@@ -398,6 +405,7 @@
     </div>
     <p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）</p>
     <div class="results" id="results"></div>
+    <button class="save-open" id="saveOpen">セーブデータ</button>
   </section>
 
   <!-- ずかん -->
@@ -1517,6 +1525,9 @@
   function loadState() {
     var raw = null;
     try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { return defaultState(); }
+    return stateFromRaw(raw);
+  }
+  function stateFromRaw(raw) {
     if (!raw) return defaultState();
     try {
       var d = JSON.parse(raw);
@@ -3683,6 +3694,100 @@
   function famListHTML(list) { return list.map(function (f) { return FAM_RUBY[f]; }).join('・'); }
   function closeModal() { $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg')) closeModal(); });
+
+  // ===== セーブデータの書き出し・読み込み =====
+  // 戻り値：{ok:true, text} か {ok:false, msg}。msg は子ども向け（ふりがな付きHTML）
+  function checkSaveText(text) {
+    var d;
+    try { d = JSON.parse(String(text).replace(/^\uFEFF/, '').trim()); }
+    catch (e) { return { ok: false, msg: 'セーブデータの' + fg('形', 'かたち') + 'じゃないよ。コピーしたものを、まるごと' + fg('貼', 'は') + 'ってね。' }; }
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return { ok: false, msg: 'ダイノ・ダッシュのセーブデータじゃないみたい。' };
+    if (typeof d.coins !== 'number' || !isFinite(d.coins) || d.coins < 0) return { ok: false, msg: 'セーブデータにコインの' + fg('数', 'かず') + 'がないよ。' };
+    if (!d.owned || typeof d.owned !== 'object' || Array.isArray(d.owned)) return { ok: false, msg: 'セーブデータに' + fg('恐竜', 'きょうりゅう') + 'のデータがないよ。' };
+    return { ok: true, text: JSON.stringify(d) };
+  }
+  function applyImportedSave(text) {
+    var c = checkSaveText(text);
+    if (!c.ok) return c;
+    var s = stateFromRaw(c.text);   // 既存のサニタイズ・移行処理を通す
+    state = s;
+    if (state.migrated) delete state.migrated;
+    saveState();
+    raceResult = null;
+    $('results').innerHTML = '';
+    renderCoins();
+    resetDexFilter();
+    renderDex();
+    return { ok: true };
+  }
+  var xferPending = null;
+  function xferMsg(html, cls) { var m = $('xferMsg'); m.className = 'xfer-msg ' + cls; m.innerHTML = html; }
+  function openTransfer() {
+    if (racing || busy) return;
+    xferPending = null;
+    var m = $('modal');
+    m.innerHTML =
+      '<h3>セーブデータ</h3>' +
+      '<p class="note"><b>' + fg('書', 'か') + 'き' + fg('出', 'だ') + 'し</b>：' + fg('下', 'した') + 'の' + fg('文字', 'もじ') + 'をコピーしておくと、あとで' + fg('元', 'もと') + 'にもどせるよ。</p>' +
+      '<textarea class="xfer-ta" id="xferOut" readonly></textarea>' +
+      '<div class="xfer-btns"><button class="bigbtn" id="xferCopy">コピー</button><button class="bigbtn" id="xferDl">ファイルにほぞん</button></div>' +
+      '<p class="note"><b>' + fg('読', 'よ') + 'み' + fg('込', 'こ') + 'み</b>：コピーした' + fg('文字', 'もじ') + 'を' + fg('貼', 'は') + 'るか、ファイルをえらんでね。</p>' +
+      '<textarea class="xfer-ta" id="xferIn" placeholder="ここに貼る"></textarea>' +
+      '<input type="file" id="xferFile" accept=".json,application/json,text/plain" style="margin-bottom:8px;max-width:100%">' +
+      '<div class="xfer-btns"><button class="bigbtn" id="xferLoad">この' + fg('文字', 'もじ') + 'から' + fg('読', 'よ') + 'み' + fg('込', 'こ') + 'む</button></div>' +
+      '<div class="xfer-msg" id="xferMsg"></div>' +
+      '<div id="xferConfirm"></div>' +
+      '<button class="bigbtn green" id="closeModal">とじる</button>';
+    $('modalBg').classList.add('show');
+    var raw = null;
+    try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) {}
+    $('xferOut').value = raw || JSON.stringify(state);
+    $('closeModal').addEventListener('click', closeModal);
+    $('xferCopy').addEventListener('click', function () {
+      var ta = $('xferOut');
+      var done = function () { xferMsg('コピーしたよ！', 'ok'); };
+      var fail = function () { ta.focus(); ta.select(); xferMsg('コピーできなかったよ。' + fg('文字', 'もじ') + 'をえらんだので、ながおししてコピーしてね。', 'ng'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fail);
+      else { ta.focus(); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (ok) done(); else fail(); }
+    });
+    $('xferDl').addEventListener('click', function () {
+      try {
+        var url = URL.createObjectURL(new Blob([$('xferOut').value], { type: 'application/json' }));
+        var a = document.createElement('a');
+        a.href = url; a.download = 'dino-dash-save.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        xferMsg('ファイルにほぞんしたよ！', 'ok');
+      } catch (e) { xferMsg('ほぞんできなかったよ。コピーをつかってね。', 'ng'); }
+    });
+    $('xferFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { $('xferIn').value = String(fr.result || ''); xferMsg('ファイルを' + fg('読', 'よ') + 'んだよ。「' + fg('読', 'よ') + 'み' + fg('込', 'こ') + 'む」をおしてね。', 'ok'); };
+      fr.onerror = function () { xferMsg('ファイルが' + fg('読', 'よ') + 'めなかったよ。', 'ng'); };
+      fr.readAsText(f);
+    });
+    $('xferLoad').addEventListener('click', function () {
+      var c = checkSaveText($('xferIn').value);
+      $('xferConfirm').innerHTML = '';
+      if (!c.ok) { xferMsg(c.msg, 'ng'); return; }
+      xferMsg('', '');
+      xferPending = $('xferIn').value;
+      $('xferConfirm').innerHTML =
+        '<p class="note" style="color:#c0392b;font-weight:bold">いまの' + fg('恐竜', 'きょうりゅう') + 'やコインが、ぜんぶ' + fg('入', 'い') + 'れかわるよ。もとにはもどせないよ。ほんとうに' + fg('読', 'よ') + 'み' + fg('込', 'こ') + 'む？</p>' +
+        '<div class="xfer-btns"><button class="bigbtn" id="xferNo">やめる</button><button class="bigbtn green" id="xferYes">' + fg('読', 'よ') + 'み' + fg('込', 'こ') + 'む</button></div>';
+      $('xferNo').addEventListener('click', function () { xferPending = null; $('xferConfirm').innerHTML = ''; });
+      $('xferYes').addEventListener('click', function () {
+        var r = applyImportedSave(xferPending);
+        xferPending = null;
+        $('xferConfirm').innerHTML = '';
+        if (r.ok) { $('xferOut').value = JSON.stringify(state); xferMsg('' + fg('読', 'よ') + 'み' + fg('込', 'こ') + 'みできたよ！', 'ok'); }
+        else xferMsg(r.msg, 'ng');
+      });
+    });
+  }
+  $('saveOpen').addEventListener('click', openTransfer);
 
   // ===== やり直し（2回押し） =====
   var resetTimer = null;
