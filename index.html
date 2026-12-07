@@ -562,6 +562,175 @@
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
 
+  // ===== 4ステータス（マスターデータ：[スタミナ, パワー, ガッツ]。速さは DINOS の speed） =====
+  // レア度の帯：N 35〜60／R 45〜70／SR 55〜80／SSR 65〜90／UR 75〜100（3ステータス共通）
+  var STATS = {
+    tyranno: [95, 94, 95],
+    tricera: [90, 90, 93],
+    bronto: [97, 98, 100],
+    tarbo: [82, 96, 90],
+    seismo: [89, 90, 90],
+    brachio: [87, 90, 78],
+    stego: [80, 78, 73],
+    giga: [75, 84, 82],
+    therizino: [85, 81, 83],
+    argentino: [85, 82, 80],
+    acro: [81, 90, 86],
+    saurophaganax: [73, 83, 79],
+    sinraptor: [77, 86, 81],
+    kryo: [90, 85, 89],
+    irritator: [76, 75, 88],
+    shantungo: [90, 73, 81],
+    velo: [60, 68, 69],
+    spino: [68, 75, 67],
+    allo: [69, 64, 72],
+    diplo: [66, 77, 68],
+    ankylo: [74, 76, 64],
+    carcharo: [70, 77, 75],
+    utah: [61, 65, 67],
+    edmontosaurus: [79, 75, 75],
+    styraco: [66, 74, 72],
+    mamenchi: [76, 71, 65],
+    chasmo: [70, 80, 73],
+    saichania: [77, 68, 65],
+    yangchuano: [66, 66, 76],
+    scomimus: [68, 65, 76],
+    conca: [75, 67, 69],
+    nasuto: [69, 76, 80],
+    einio: [62, 65, 70],
+    centro: [77, 79, 80],
+    ourano: [71, 65, 62],
+    tarchia: [80, 80, 75],
+    olorotitan: [80, 69, 76],
+    tsintao: [80, 74, 80],
+    altirhinus: [66, 69, 68],
+    euoplo: [69, 71, 67],
+    shuno: [80, 72, 74],
+    carno: [60, 57, 69],
+    dilo: [60, 65, 70],
+    parasau: [70, 50, 63],
+    pachy: [61, 47, 67],
+    iguano: [62, 52, 64],
+    proto: [53, 64, 64],
+    baryonyx: [62, 69, 66],
+    deinonychus: [65, 54, 70],
+    ornithomimus: [52, 55, 58],
+    lambeo: [68, 52, 59],
+    corytho: [65, 61, 63],
+    pachyrhino: [57, 57, 65],
+    amarga: [60, 68, 52],
+    nodo: [70, 61, 64],
+    megalo: [59, 58, 60],
+    saurolo: [59, 52, 59],
+    gastonia: [64, 70, 51],
+    apato: [65, 70, 61],
+    gigantoraptor: [64, 50, 59],
+    neovenator: [49, 52, 59],
+    cerato: [54, 56, 61],
+    coelophysis: [70, 54, 67],
+    majunga: [56, 58, 54],
+    herrera: [61, 60, 69],
+    guanlong: [62, 65, 70],
+    saltasaurus: [60, 53, 51],
+    tenonto: [63, 50, 50],
+    jobaria: [61, 58, 57],
+    dryosaurus: [59, 56, 51],
+    zuniceratops: [70, 66, 64],
+    dicraeo: [70, 70, 56],
+    campto: [70, 62, 65],
+    sauropelta: [68, 70, 67],
+    cetio: [63, 65, 66],
+    montano: [53, 51, 64],
+    stegoceras: [62, 48, 66],
+    polacanthus: [70, 62, 54],
+    segno: [70, 57, 64],
+    yutyrannus: [63, 63, 66],
+    tuojiang: [55, 64, 59],
+    wuerho: [60, 55, 64],
+    brachylopho: [66, 52, 70],
+    niger: [70, 69, 66],
+    struthio: [57, 56, 69],
+    archaeocera: [57, 63, 62],
+    pinaco: [60, 68, 49],
+    galli: [42, 48, 51],
+    compso: [39, 39, 40],
+    fukui: [60, 37, 48],
+    kentro: [45, 44, 40],
+    maia: [49, 41, 48],
+    camara: [56, 59, 48],
+    edmonto: [45, 50, 37],
+    ovirap: [41, 42, 50],
+    troodon: [40, 35, 48],
+    microrap: [49, 39, 56],
+    hetero: [54, 47, 51],
+    lesotho: [42, 39, 35],
+    psittaco: [42, 41, 48],
+    minmi: [58, 55, 45],
+    scelido: [56, 48, 36],
+    huayang: [50, 52, 49],
+    hypsilo: [53, 35, 39],
+    kamui: [38, 39, 40],
+    tamba: [55, 44, 39],
+    sinocera: [47, 47, 38],
+    nippono: [59, 42, 49],
+    mutta: [52, 42, 45],
+    leaellyna: [58, 42, 43],
+    dilong: [36, 38, 43],
+    avimimus: [55, 51, 60],
+    leptoceratops: [40, 53, 41],
+    bagaceratops: [45, 60, 60],
+    conchoraptor: [58, 49, 60],
+    homalo: [45, 41, 45],
+    struthiosaurus: [57, 60, 52],
+    mononykus: [59, 48, 59],
+    sinosauropteryx: [55, 47, 60],
+    caudipteryx: [47, 43, 52],
+    anchiornis: [43, 51, 54],
+    juravenator: [56, 40, 54],
+    eoraptor: [49, 55, 60],
+    sinornitho: [50, 39, 51],
+    archaeopteryx: [60, 53, 60],
+    buitre: [43, 47, 51],
+    eustrepto: [46, 56, 52],
+    proceratosaurus: [41, 40, 36],
+    thescelo: [49, 40, 45],
+    orodromeus: [60, 51, 53],
+    gaspari: [42, 35, 35],
+    agilisaurus: [40, 35, 38],
+    prenocephale: [55, 36, 47],
+    gryposaurus: [59, 41, 51],
+    bactrosaurus: [53, 35, 52],
+    wannano: [39, 35, 41],
+    jeholo: [50, 43, 60],
+    liaoceratops: [45, 49, 52],
+    microceratus: [37, 49, 40],
+    yamaceratops: [43, 44, 49],
+    auroraceratops: [45, 60, 52],
+    koreaceratops: [50, 51, 53],
+    graciliceratops: [49, 52, 60],
+    hylaeo: [52, 60, 47],
+    tsagantegia: [60, 60, 56],
+    talarurus: [52, 60, 60],
+    scolo: [60, 54, 52],
+    animantarx: [45, 47, 44],
+    pawpaw: [37, 47, 42],
+    hesperosaurus: [52, 49, 44],
+    dacentrurus: [43, 58, 48],
+    miragaia: [51, 39, 40],
+    paranthodon: [46, 54, 54],
+    chialingo: [38, 42, 54],
+    europasaurus: [42, 52, 39],
+    magyaro: [52, 47, 48],
+    brachytrachelopan: [60, 53, 52],
+    vulcanodon: [56, 60, 60],
+    spinophoro: [39, 43, 50],
+    bellusaurus: [49, 44, 38]
+  };
+  DINOS.forEach(function (d) {
+    var s = STATS[d.id];
+    d.stamina = s[0]; d.power = s[1]; d.guts = s[2];
+  });
+
   var RATES = [ { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 50 } ];
   var MAX_BONUS = 10;
   var DUP_BONUS = 2;
@@ -576,6 +745,31 @@
   var START_COINS = 2000;
   var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
   var SAVE_KEY = 'dinoDash_save_v1';
+
+  // ===== 個体差（種を初めて入手したとき1回だけ決めてセーブ。[速さ, スタミナ, パワー, ガッツ]） =====
+  var ROLL_SPEED = { N: [-3, 3], R: [-3, 3], SR: [-4, 4], SSR: [-2, 5], UR: [0, 5] };
+  function rollRange(rarity, k) {
+    if (k === 0) return ROLL_SPEED[rarity] || ROLL_SPEED.N;
+    return (rarity === 'SSR' || rarity === 'UR') ? [-2, 5] : [-5, 5];
+  }
+  function newRoll(rarity) {
+    var out = [];
+    for (var k = 0; k < 4; k++) {
+      var rg = rollRange(rarity, k);
+      out.push(rg[0] + Math.floor(Math.random() * (rg[1] - rg[0] + 1)));
+    }
+    return out;
+  }
+  function validRoll(r) {
+    if (!Array.isArray(r) || r.length !== 4) return null;
+    var out = [];
+    for (var k = 0; k < 4; k++) {
+      var v = Math.floor(Number(r[k]));
+      if (!isFinite(v)) return null;
+      out.push(Math.max(-10, Math.min(10, v)));
+    }
+    return out;
+  }
 
   // ===== セーブ =====
   function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy' }; }
@@ -606,7 +800,7 @@
           var ex = Math.floor(Number(o.exp));
           if (!(ex >= 0)) ex = 0;
           if (lv >= MAX_LV) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
-          s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex };
+          s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(o.roll) || newRoll(DINO_BY_ID[id].rarity) };
         });
       }
       if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
@@ -1957,7 +2151,17 @@
   // ===== 共通 =====
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-  function totalSpeed(id) { var o = state.owned[id]; return DINO_BY_ID[id].speed + (o ? o.bonus + (o.lv - 1) : 0); }
+  // 実効ステータス：基礎値 ＋ (Lv−1) ＋ 個体差（速さはさらに かぶりボーナス）。持っていない恐竜（CPU）は基礎値のまま
+  var STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
+  function effStat(dino, o, k) {
+    var base = dino[STAT_KEYS[k]];
+    if (!o) return base;
+    return base + (o.lv - 1) + (o.roll ? o.roll[k] : 0) + (k === 0 ? o.bonus : 0);
+  }
+  function effStats(dino, o) {
+    return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) };
+  }
+  function totalSpeed(id) { return effStat(DINO_BY_ID[id], state.owned[id], 0); }
   // ふりがな
   function fg(kanji, kana) { return '<span class="fg">' + kanji + '<span class="r">' + kana + '</span></span>'; }
   var ERA_KANA = [['三畳', 'さんじょう'], ['白亜紀', 'はくあき'], ['紀', 'き'], ['前期', 'ぜんき'], ['中期', 'ちゅうき'], ['後期', 'こうき']];
@@ -2039,7 +2243,7 @@
       var o = state.owned[d.id];
       var res = { dino: d, isNew: false, bonusUp: false, maxed: false };
       if (!o) {
-        state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0 };
+        state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
         res.isNew = true;
       } else {
         o.count += 1;
@@ -2123,6 +2327,7 @@
 
   function openDetail(id) {
     var d = DINO_BY_ID[id], o = state.owned[id];
+    var st = effStats(d, o), af = affinityOf(d);
     $('modal').innerHTML =
       dinoSVG(d, false) +
       '<h3>' + esc(d.name) + '</h3>' +
@@ -2132,14 +2337,22 @@
       '<tr><td>' + fg('大', 'おお') + 'きさ</td><td>' + sizeRuby(d.size) + '</td></tr>' +
       '<tr><td>レベル</td><td><b>' + o.lv + '</b>' + (o.lv >= MAX_LV ? '（さいだい）' : '') + '</td></tr>' +
       '<tr><td>つぎのレベルまで</td><td>' + toNextHTML(o) + '</td></tr>' +
-      '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + totalSpeed(id) + '<div class="speed-break">（もとの' + fg('速', 'はや') + 'さ ' + d.speed +
-        '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) + '）</div></td></tr>' +
+      '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + st.speed + '<div class="speed-break">（もとの' + fg('速', 'はや') + 'さ ' + d.speed +
+        '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) + '　' + fg('個体差', 'こたいさ') + ' ' + signed(o.roll[0]) + '）</div></td></tr>' +
+      '<tr><td>スタミナ</td><td>' + st.stamina + '</td></tr>' +
+      '<tr><td>パワー</td><td>' + st.power + '</td></tr>' +
+      '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
+      '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
+      '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>' +
       '</table>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
   }
+  function signed(n) { return (n >= 0 ? '＋' : '−') + Math.abs(n); }
+  var FAM_RUBY = { grass: fg('草', 'くさ'), stone: fg('石', 'いし'), water: fg('水', 'みず'), ice: fg('氷', 'こおり'), fire: fg('火', 'ひ') };
+  function famListHTML(list) { return list.map(function (f) { return FAM_RUBY[f]; }).join('・'); }
   function closeModal() { $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg')) closeModal(); });
 
@@ -2212,13 +2425,33 @@
     ankylo:    { good: 'fire',  bad: 'ice' },
     ornitho:   { good: 'water', bad: 'stone' }
   };
+  // レア度で広がる得意（SSRは good2 まで、URは good3 まで）
+  var AFFINITY_EXTRA = {
+    bigCarn:   { good2: 'stone', good3: 'ice' },
+    smallCarn: { good2: 'grass', good3: 'stone' },
+    sauropod:  { good2: 'water', good3: 'stone' },
+    ceratops:  { good2: 'grass', good3: 'fire' },
+    ankylo:    { good2: 'stone', good3: 'water' },
+    ornitho:   { good2: 'ice',   good3: 'grass' },
+    stego:     { good2: 'ice',   good3: 'water' }
+  };
+  var SR_BAD_MULT = 0.95, SR_HEAVY_BAD_MULT = 0.9; // SR以上：苦手をやわらげる
+  // その恐竜のレア度を反映した得意・苦手の系統。SRは苦手が弱まり、SSRは さらに得意2つ、URは得意3つで苦手なし
+  function affinityOf(dino) {
+    var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = dino.rarity;
+    if (!a) return { goods: [], bads: [], softBad: false };
+    var goods = [a.good], bads = [a.bad];
+    if (r === 'SSR' || r === 'UR') goods.push(x.good2);
+    if (r === 'UR') { goods.push(x.good3); bads = []; }
+    return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' };
+  }
   var GOOD_MULT = 1.15, BAD_MULT = 0.9;          // 軽い地形
   var HEAVY_GOOD_MULT = 1.25, HEAVY_BAD_MULT = 0.8; // 重い地形
   var course = null;
 
   // ダッシュ
   var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 20;
-  var STAMINA_MAX = 100, STAMINA_REGEN = 6;
+  var STAMINA_REGEN = 6;   // げんきの上限は その恐竜のスタミナ（実効値）
   var dashHandler = null;
 
   function sceneryHTML(id) {
@@ -2306,12 +2539,37 @@
     var i = Math.floor(pos * SEG_N);
     return i < 0 ? 0 : (i > SEG_N - 1 ? SEG_N - 1 : i);
   }
+  // 地形の倍率（レア度の適応込み・パワーなし）
   function terrainMult(dino, tid) {
-    var t = TERRAINS[tid], a = AFFINITY[dino.type];
-    if (!t || !a) return 1;
-    if (a.good === t.fam) return t.heavy ? HEAVY_GOOD_MULT : GOOD_MULT;
-    if (a.bad === t.fam) return t.heavy ? HEAVY_BAD_MULT : BAD_MULT;
+    var t = TERRAINS[tid], a = affinityOf(dino);
+    if (!t) return 1;
+    if (a.goods.indexOf(t.fam) >= 0) return t.heavy ? HEAVY_GOOD_MULT : GOOD_MULT;
+    if (a.bads.indexOf(t.fam) >= 0) {
+      if (a.softBad) return t.heavy ? SR_HEAVY_BAD_MULT : SR_BAD_MULT;
+      return t.heavy ? HEAVY_BAD_MULT : BAD_MULT;
+    }
     return 1;
+  }
+  // パワー：重い地形でだけ効く。ペナルティをやわらげ、ボーナスを少し伸ばす（実効パワー100でペナルティ半分）
+  function powerAdjust(mult, power, heavy) {
+    if (!heavy) return mult;
+    var k = power / 200;
+    if (mult < 1) return 1 - (1 - mult) * (1 - k);
+    if (mult > 1) return mult + (mult - 1) * k;
+    return mult;
+  }
+  function terrainMultP(dino, tid, power) {
+    var t = TERRAINS[tid];
+    return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
+  }
+  // 疲れ：進み具合(0〜1)に応じて遅くなる。(スタミナ＋ガッツ)が高いほど小さい（最低クラス70で終盤−20%、最高クラス200で−5%）
+  var FATIGUE_LO = 70, FATIGUE_HI = 200, FATIGUE_MAX = 0.20, FATIGUE_MIN = 0.05;
+  function fatigueMult(pos, stamina, guts) {
+    var f = (stamina + guts - FATIGUE_LO) / (FATIGUE_HI - FATIGUE_LO);
+    f = f < 0 ? 0 : (f > 1 ? 1 : f);
+    var maxDrop = FATIGUE_MAX - (FATIGUE_MAX - FATIGUE_MIN) * f;
+    var p = pos < 0 ? 0 : (pos > 1 ? 1 : pos);
+    return 1 - maxDrop * p;
   }
   function trackClass(tid) {
     return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '');
@@ -2397,7 +2655,7 @@
       }).join('') + '</ol>' +
       '<div class="grow">' +
         (res.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + res.gain) +
-        (res.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + res.lv + 'になった！ ' + fg('速', 'はや') + 'さ ＋' + res.ups + '</div>' : '') +
+        (res.ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + res.lv + 'になった！ ぜんぶのステータス ＋' + res.ups + '</div>' : '') +
         '<div class="next">レベル' + res.lv + '　つぎのレベルまで ' + res.toNext + '</div>' +
       '</div></div>';
   }
@@ -2417,9 +2675,10 @@
       cpus.push(d);
     }
     var me = DINO_BY_ID[selectedId];
-    var runners = [{ dino: me, speed: totalSpeed(me.id), me: true }].concat(
-      cpus.map(function (d) { return { dino: d, speed: d.speed + curDiff().bonus, me: false }; })
+    var runners = [{ dino: me, st: effStats(me, state.owned[me.id]), me: true }].concat(
+      cpus.map(function (d) { var st = effStats(d, null); st.speed += curDiff().bonus; return { dino: d, st: st, me: false }; })
     );
+    runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
     for (var k = runners.length - 1; k > 0; k--) {
       var j = Math.floor(Math.random() * (k + 1));
@@ -2430,12 +2689,12 @@
       r.pos = 0; r.finishTime = null;
       r.factor = 0.8 + Math.random() * 0.4;
       r.nextChange = 0.4;
-      r.cmult = terrainMult(r.dino, course.segs[0]);
+      r.cmult = terrainMultP(r.dino, course.segs[0], r.st.power);
       r.seg = 0;
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
-    var stamina = STAMINA_MAX, dashUntil = 0;
+    var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0;
 
     var body = $('raceBody');
     body.innerHTML =
@@ -2483,7 +2742,7 @@
 
     function updateDashUI() {
       var dashing = t < dashUntil;
-      gaugeFill.style.width = (stamina / STAMINA_MAX * 100) + '%';
+      gaugeFill.style.width = (stamina / staMax * 100) + '%';
       gaugeFill.classList.toggle('low', stamina < DASH_COST);
       var done = meRunner.finishTime !== null;
       dashBtn.disabled = done || stamina < DASH_COST;
@@ -2505,7 +2764,7 @@
     function step(dt) {
       var prevT = t;
       t += dt;
-      stamina = Math.min(STAMINA_MAX, stamina + STAMINA_REGEN * dt);
+      stamina = Math.min(staMax, stamina + STAMINA_REGEN * dt);
       runners.forEach(function (r) {
         if (r.finishTime !== null) return;
         while (t >= r.nextChange) {
@@ -2517,8 +2776,8 @@
           if (prevT < dashUntil) m = DASH_MULT;
         }
         r.seg = segIndex(r.pos);
-        r.cmult = terrainMult(r.dino, course.segs[r.seg]);
-        var v = r.speed * r.factor * r.cmult * m * TRACK_TIME_K;
+        r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power);
+        var v = r.speed * r.factor * r.cmult * fatigueMult(r.pos, r.st.stamina, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
@@ -2540,7 +2799,7 @@
         sceneEl.innerHTML = sceneryHTML(TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
-        var m = terrainMult(r.dino, course.segs[segIndex(r.pos)]);
+        var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power);
         var mk = document.querySelector('#lbl' + i + ' .mk');
         if (mk) mk.textContent = m > 1 ? ' ◎' : (m < 1 ? ' △' : '');
       });
@@ -2614,7 +2873,7 @@
     }, 1200);
   }
 
-  window.__t = { COURSES: COURSES, TERRAINS: TERRAINS, AFFINITY: AFFINITY, terrainMult: terrainMult, segMapHTML: segMapHTML, trackClass: trackClass, markHTML: markHTML };
+  window.__t = { DINOS: DINOS, STATS: STATS, effStats: effStats, totalSpeed: totalSpeed, affinityOf: affinityOf, terrainMultP: terrainMultP, powerAdjust: powerAdjust, fatigueMult: fatigueMult, newRoll: newRoll, loadState: loadState, saveState: saveState, getState: function () { return state; }, setState: function (x) { state = x; }, doPull: doPull, startRace: startRace, setSelected: function (id) { selectedId = id; }, getRaceResult: function () { return raceResult; }, renderDex: renderDex, openDetail: openDetail, renderRaceSetup: renderRaceSetup, showResults: showResults, setCourse: function (c) { course = c; }, pickCourse: pickCourse, COURSES: COURSES, TERRAINS: TERRAINS, AFFINITY: AFFINITY, terrainMult: terrainMult, segMapHTML: segMapHTML, trackClass: trackClass, markHTML: markHTML };
 
   // ===== 起動 =====
   renderCoins();
