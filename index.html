@@ -371,7 +371,7 @@
     font-size: 15px; border-radius: 8px; padding: 6px 10px 2px; line-height: 1.5;
   }
   .track .lane.me { background: #ffe082; }
-  .note { line-height: 1.7; }
+  .note { line-height: 2.15; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
   .commentary { background: #fff8e1; border: 2px solid #ffb74d; border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; font-size: 16px; font-weight: bold; color: #5d4037; line-height: 2; min-height: 4em; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; }
   .commentary.me-lead { background: #ffe0b2; border-color: #e65100; color: #bf360c; }
   .mark { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: bold; padding: 1px 6px; border-radius: 6px; }
@@ -3077,14 +3077,18 @@
   function progressInfo(owned, claimed) {
     var rar = ['N', 'R', 'SR', 'SSR', 'UR'], per = {}, have = 0;
     rar.forEach(function (r) { per[r] = { have: 0, total: 0 }; });
+    var goal = 0, haveDisp = 0;
     DINOS.forEach(function (d) {
       if (per[d.rarity]) { per[d.rarity].total++; if (owned[d.id]) per[d.rarity].have++; }
+      // 表示用：未入手のドラゴン(SEC)は図鑑(renderDex)と同じく分母に入れない
+      if (d.rarity === 'SEC' && !owned[d.id]) return;
+      goal++; if (owned[d.id]) haveDisp++;
     });
     have = Object.keys(owned).length;
     var next = null;
     for (var i = 0; i < MILESTONES.length; i++) { if (MILESTONES[i] > have) { next = MILESTONES[i]; break; } }
     var allClaimed = MILESTONES.every(function (m) { return claimed.indexOf(m) >= 0; });
-    return { have: have, goal: DINOS.length, rarities: rar, per: per, next: next, remain: next === null ? 0 : next - have, allClaimed: allClaimed };
+    return { have: haveDisp, goal: goal, rarities: rar, per: per, next: next, remain: next === null ? 0 : next - have, allClaimed: allClaimed };
   }
   function progressHTML(pi, withRows) {
     function bar(h, t) { return '<div class="prog-bar"><i style="width:' + (t ? Math.min(100, h / t * 100) : 0) + '%"></i></div>'; }
@@ -6275,7 +6279,7 @@
       (has.hurdle ? '<span class="gl">🚧 ハードル</span>' : '') +
       (has.slope ? '<span class="gl">⛰️ ' + fg('坂道', 'さかみち') + '</span>' : '') + '</div>' : '';
   }
-  // 選択画面用：4区間のうち得意・苦手の区間数
+  // 選択画面用：6区間のうち得意・苦手の区間数
   function markHTML(dino) {
     if (!course) return '';
     var g = 0, b = 0;
@@ -6301,7 +6305,7 @@
   function courseHTML() {
     return diffHTML() + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true) +
-      '<p class="note">コースは 4つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
+      '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
   }
 
   function renderRaceSetup() {
