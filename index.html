@@ -2194,7 +2194,7 @@
   // ===== タブ =====
   var currentPage = 'gacha';
   function showPage(name) {
-    if (racing) return;
+    if (racing || busy) return;
     currentPage = name;
     Array.prototype.forEach.call(document.querySelectorAll('.page'), function (p) {
       p.classList.toggle('active', p.id === 'page-' + name);
@@ -2238,6 +2238,7 @@
     var cost = n * 100;
     if (busy || racing || state.coins < cost) return;
     busy = true;
+    setTabsLocked(true);
     state.coins -= cost;
     var results = [];
     for (var i = 0; i < n; i++) {
@@ -2276,6 +2277,7 @@
           showResults(results);
           resetEgg();
           busy = false;
+          setTabsLocked(false);
           renderCoins();
         }, n === 1 ? 1300 : 800);
       }, 450);
