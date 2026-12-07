@@ -287,7 +287,7 @@
   .pchip { min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
   .pchip .pc-name { font-size: 14px; }
   .pchip .pc-sub { font-size: 10px; font-weight: normal; color: #2e7d32; }
-  .pchip .pc-sub.empty { color: #888; }
+  .pchip .pc-sub.empty { color: #888; padding: 0; background: none; border-radius: 0; } /* 汎用 .empty の余白(30px)がチームボタンに当たって伸びるのを防ぐ */
   .pchip.on .pc-sub { color: #fff; }
   .tchip { min-height: 44px; padding: 2px 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 13px; font-weight: bold; }
   .tchip.on { background: #f5a623; border-color: #c97a10; color: #fff; }
@@ -697,6 +697,7 @@
   #raceBody > .rank-card .rank-sub { font-size: 12px; line-height: 1.5; }
   #raceBody .rparty { margin: 4px 0; }
   #raceBody .rparty .note { font-size: 11px; line-height: 1.9; margin: 0 0 2px; }
+  #raceBody > .note { font-size: 11px; line-height: 1.9; margin: 0 0 2px; }
   #raceBody .rparty .pslot { padding: 2px 2px 3px; border-width: 2px; }
   #raceBody .rparty .pslot svg { width: 64%; margin: 0 auto; }
   #raceBody .rparty .pslot.empty { min-height: 64px; font-size: 12px; }
@@ -4062,6 +4063,61 @@
     return s + '</g>';
   };
 
+  // ===== パーツパック第1弾（新部品。基準点 x,y＋大きさ s の相対指定。色は c/dk/lt/ivory のみ） =====
+  // 背中に沿う板状プレート列（上が丸い四角。dk縁＋c塗り）。tilt＝列の傾き（度、x方向へ進むほど下がる向きが＋）
+  Pen.prototype.backPlates = function (x, y, n, s, tilt) {
+    var g = '', t = Math.tan((tilt || 0) * Math.PI / 180), w = s * 0.7, h = s * 1.1;
+    for (var i = 0; i < n; i++) {
+      var px = nr(x + i * s * 0.95), py = nr(y + i * s * 0.95 * t - Math.sin((i + 0.5) / n * Math.PI) * s * 0.25);
+      var l = nr(px - w / 2), r = nr(px + w / 2), b = nr(py), tp = nr(py - h + w / 2);
+      g += this.path('M' + l + ' ' + b + ' L' + l + ' ' + tp + ' A' + nr(w / 2) + ' ' + nr(w / 2) + ' 0 0 1 ' + r + ' ' + tp + ' L' + r + ' ' + b + ' Z', this.c, true);
+    }
+    return g;
+  };
+  // 背ビレの小さい三角の列（lt塗り・dk縁）
+  Pen.prototype.finRow = function (x, y, n, s) {
+    var g = '';
+    for (var i = 0; i < n; i++) {
+      var px = x + i * s * 0.9;
+      g += this.path('M' + nr(px) + ' ' + nr(y) + ' L' + nr(px + s * 0.45) + ' ' + nr(y - s) + ' L' + nr(px + s * 0.9) + ' ' + nr(y) + ' Z', this.lt, true);
+    }
+    return g;
+  };
+  // 首〜背に沿うトゲ列（spike の列版）。dir＝1で上向き、-1で下向き
+  Pen.prototype.neckSpikes = function (x, y, n, s, dir) {
+    var g = '', d = dir === -1 ? 1 : -1;
+    for (var i = 0; i < n; i++) {
+      var px = x + i * s * 0.9;
+      g += this.spike(nr(px) + ',' + nr(y) + ' ' + nr(px + s * 0.1) + ',' + nr(y + d * s), Math.max(1, s * 0.22));
+    }
+    return g;
+  };
+  // 尾の先の形：fan（扇）/ fin（縦ヒレ）/ club2（こぶ2段）
+  Pen.prototype.tailFin = function (x, y, s, shape) {
+    if (shape === 'fin') return this.path('M' + x + ' ' + y + ' Q' + nr(x + s * 0.5) + ' ' + nr(y - s * 1.1) + ' ' + nr(x + s * 0.9) + ' ' + nr(y - s * 0.7) + ' Q' + nr(x + s * 0.7) + ' ' + nr(y) + ' ' + nr(x + s * 0.9) + ' ' + nr(y + s * 0.7) + ' Q' + nr(x + s * 0.5) + ' ' + nr(y + s * 1.1) + ' ' + x + ' ' + y + ' Z', this.lt, true);
+    if (shape === 'club2') return this.ell(nr(x + s * 0.3), y, nr(s * 0.45), nr(s * 0.4), this.dk, 0, true) + this.ell(nr(x + s * 0.95), y, nr(s * 0.6), nr(s * 0.55), this.c, 0, true);
+    return this.path('M' + x + ' ' + y + ' L' + nr(x + s) + ' ' + nr(y - s * 0.8) + ' Q' + nr(x + s * 1.25) + ' ' + y + ' ' + nr(x + s) + ' ' + nr(y + s * 0.8) + ' Z', this.lt, true) +
+      (this.sil ? '' : this.line(x + ',' + y + ' ' + nr(x + s * 1.05) + ',' + nr(y - s * 0.4), this.dk, 0.8, 0.6) + this.line(x + ',' + y + ' ' + nr(x + s * 1.1) + ',' + y, this.dk, 0.8, 0.6) + this.line(x + ',' + y + ' ' + nr(x + s * 1.05) + ',' + nr(y + s * 0.4), this.dk, 0.8, 0.6));
+  };
+  // 顔まわりの模様：band（目を通る帯）/ mask（口元だけlt）/ brow2（目の上の眉状ライン）。x,y は目の位置
+  Pen.prototype.faceMark = function (x, y, s, kind) {
+    if (this.sil) return '';
+    if (kind === 'band') return '<rect x="' + nr(x - s * 1.2) + '" y="' + nr(y - s * 0.3) + '" width="' + nr(s * 2.6) + '" height="' + nr(s * 0.6) + '" rx="' + nr(s * 0.3) + '" fill="' + this.dk + '" opacity="0.5"/>';
+    if (kind === 'mask') return this.ell(nr(x + s * 0.5), nr(y + s * 0.8), nr(s * 1.1), nr(s * 0.5), this.lt, 0, false, ' opacity="0.9"');
+    return this.line(nr(x - s * 0.7) + ',' + nr(y - s * 0.7) + ' ' + nr(x) + ',' + nr(y - s * 1) + ' ' + nr(x + s * 0.8) + ',' + nr(y - s * 0.6), this.dk, Math.max(0.9, s * 0.25)) +
+      this.line(nr(x - s * 0.5) + ',' + nr(y - s * 1.3) + ' ' + nr(x + s * 0.5) + ',' + nr(y - s * 1.5), this.dk, Math.max(0.8, s * 0.2), 0.6);
+  };
+  // 腹の下側の鱗の弧（dkの細線2〜3本）。x,y＝左端の基準点、w＝幅。shadeBody と併用可
+  Pen.prototype.bellyLine = function (x, y, w) {
+    if (this.sil) return '';
+    var s = '', n = w > 14 ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var x0 = x + i * (w / n) + (i % 2 ? w * 0.04 : 0), x1 = x0 + w / n * 0.85;
+      s += '<path d="M' + nr(x0) + ' ' + nr(y + (i % 2) * 1.5) + ' Q' + nr((x0 + x1) / 2) + ' ' + nr(y + 2.6 + (i % 2) * 1.5) + ' ' + nr(x1) + ' ' + nr(y + (i % 2) * 1.5) + '" fill="none" stroke="' + this.dk + '" stroke-width="0.9" stroke-linecap="round" opacity="0.6"/>';
+    }
+    return s;
+  };
+
   // 羽（つばさ・尾羽）：明るい色で、羽の筋を入れる
   Pen.prototype.feather = function (d, lines) {
     var s = this.path(d, this.lt, true);
@@ -4897,6 +4953,32 @@
     if (pat[0] === 'm') return '<g' + tf + ' fill="' + p.dk + '" opacity="0.32">' + [[-0.5, -0.2, 0.2, 0.3], [-0.1, -0.45, 0.22, 0.25], [0.3, -0.15, 0.2, 0.3], [0.55, -0.4, 0.14, 0.2], [-0.2, 0.15, 0.18, 0.2]].map(function (q) {
       return '<ellipse cx="' + nr(cx + q[0] * rx) + '" cy="' + nr(cy + q[1] * ry) + '" rx="' + nr(q[2] * rx) + '" ry="' + nr(q[3] * ry) + '"/>'; }).join('') + '</g>';   // まだら
     if (pat[0] === 'e') return '<g' + tf + '><ellipse cx="' + nr(cx + rx * 0.15) + '" cy="' + nr(cy - ry * 0.1) + '" rx="' + nr(ry * 0.45) + '" ry="' + nr(ry * 0.45) + '" fill="' + p.lt + '" stroke="' + p.dk + '" stroke-width="1.2"/><circle cx="' + nr(cx + rx * 0.15) + '" cy="' + nr(cy - ry * 0.1) + '" r="' + nr(ry * 0.2) + '" fill="' + p.dk + '"/></g>';   // 目玉もよう
+    if (pat[0] === 'r') {   // リング：尾側（左）と首側（右）に n 本の輪
+      var rn = Math.max(1, pat[1] || 3), rr = '<g' + tf + ' fill="none" stroke="' + p.dk + '" stroke-width="1.6" stroke-linecap="round" opacity="0.6">';
+      for (var ri = 0; ri < rn; ri++) {
+        var rxp = (ri % 2 ? 1 : -1) * rx * (0.55 + 0.4 * (ri >> 1) / Math.max(1, rn >> 1)), rh = ry * Math.sqrt(Math.max(0.1, 1 - rxp * rxp / (rx * rx))) * 0.9;
+        rr += '<path d="M' + nr(cx + rxp - 1) + ' ' + nr(cy - rh) + ' Q' + nr(cx + rxp + 2) + ' ' + nr(cy) + ' ' + nr(cx + rxp - 1) + ' ' + nr(cy + rh) + '"/>';
+      }
+      return rr + '</g>';
+    }
+    if (pat[0] === 'g') return p.ell(cx, cy - ry * 0.55, rx * 0.85, ry * 0.3, p.dk, rot, false, ' opacity="0.45"') + p.ell(cx + 1, cy + ry * 0.55, rx * 0.7, ry * 0.25, p.lt, rot, false, ' opacity="0.9"');   // 背濃・腹淡の帯
+    if (pat[0] === 'd') {   // 背中のダイヤ
+      var dn = Math.max(1, pat[1] || 3), dd = '<g' + tf + ' fill="' + p.lt + '" opacity="0.9">';
+      for (var di = 0; di < dn; di++) {
+        var dx = cx - rx * 0.6 + di * (rx * 1.2 / Math.max(1, dn - 1)), dy = cy - ry * 0.35, dw = Math.min(rx * 0.22, 3.5), dh = Math.min(ry * 0.3, 3.5);
+        dd += '<path d="M' + nr(dx) + ' ' + nr(dy - dh) + ' L' + nr(dx + dw) + ' ' + nr(dy) + ' L' + nr(dx) + ' ' + nr(dy + dh) + ' L' + nr(dx - dw) + ' ' + nr(dy) + ' Z"/>';
+      }
+      return dd + '</g>';
+    }
+    if (pat[0] === 's2') {   // 二重縞：太縞＋細縞のペア n 組
+      var sn = Math.max(1, pat[1] || 3), ss = '<g' + tf + ' fill="none" stroke="' + p.dk + '" stroke-linecap="round">';
+      for (var si = 0; si < sn; si++) {
+        var sx = cx - rx * 0.6 + si * (rx * 1.2 / Math.max(1, sn - 1)) - (sn > 1 ? 0 : 0);
+        ss += '<path d="M' + nr(sx) + ' ' + nr(cy - ry * 0.9) + ' Q' + nr(sx + 3) + ' ' + nr(cy - ry * 0.35) + ' ' + nr(sx - 1) + ' ' + nr(cy + ry * 0.05) + '" stroke-width="2.4" opacity="0.55"/>' +
+          '<path d="M' + nr(sx + 2.6) + ' ' + nr(cy - ry * 0.9) + ' Q' + nr(sx + 5.6) + ' ' + nr(cy - ry * 0.35) + ' ' + nr(sx + 1.6) + ' ' + nr(cy + ry * 0.05) + '" stroke-width="1" opacity="0.55"/>';
+      }
+      return ss + '</g>';
+    }
     return '';   // 'n'＝無地
   }
   function zig(p, x1, x2, yb, n, h, round) {
@@ -7863,6 +7945,7 @@
     if (tourMode) html += tourHeaderHTML();
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
+    html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
     html += '<div class="rparty" id="raceParty"></div>';
     html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>' + (tourMode ? 'スタート（' + ((state.tour ? state.tour.n : 0) + 1) + fg('レース目', 'れーすめ') + '）' : 'スタート') + '</button>';
     body.innerHTML = html;
