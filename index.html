@@ -183,6 +183,8 @@
   .pick .pname { font-weight: bold; flex: 1; }
   .pick .pspd { font-size: 13px; color: #555; text-align: right; line-height: 1.5; }
   .pick.sel { border-color: #f1c40f; background: #fff9db; }
+  .pick .ord { flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; font-weight: bold; font-size: 14px; border: 2px dashed #ccc; color: #fff; }
+  .pick.sel .ord { background: #e67e22; border: 2px solid #e67e22; }
   .pick:disabled { opacity: .5; }
   .track { background: #8bc34a; border-radius: 12px; padding: 6px 0; margin-bottom: 12px; position: relative; overflow: hidden; }
   .lane {
@@ -774,7 +776,8 @@
   }
 
   // ===== セーブ =====
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy' }; }
+  var PARTY_MAX = 3;
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, difficulty: 'easy', party: [] }; }
 
   function loadState() {
     var raw = null;
@@ -804,6 +807,18 @@
           if (lv >= MAX_LV) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
           s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(o.roll) || newRoll(DINO_BY_ID[id].rarity) };
         });
+      }
+      // パーティー：持っていない・重複・4体目以降は取り除く。無ければ selectedId（あれば）か、持っている最初の恐竜で初期化
+      s.party = [];
+      if (d && Array.isArray(d.party)) {
+        d.party.forEach(function (id) {
+          if (typeof id === 'string' && s.owned[id] && s.party.indexOf(id) < 0 && s.party.length < PARTY_MAX) s.party.push(id);
+        });
+      } else {
+        var first = null;
+        if (d && typeof d.selectedId === 'string' && s.owned[d.selectedId]) first = d.selectedId;
+        else DINOS.some(function (x) { if (s.owned[x.id]) { first = x.id; return true; } return false; });
+        if (first) s.party.push(first);
       }
       if (d && typeof d.difficulty === 'string' && DIFFS.hasOwnProperty(d.difficulty)) s.difficulty = d.difficulty;
       if (d && d.mig2000 === true) s.mig2000 = true;
@@ -2381,7 +2396,6 @@
     state = defaultState();
     try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
     saveState();
-    selectedId = null;
     raceResult = null;
     $('results').innerHTML = '';
     renderCoins();
@@ -2391,7 +2405,6 @@
   });
 
   // ===== レース =====
-  var selectedId = null;
   var raceResult = null;   // 直前のレース結果（表示用）
   var TRACK_TIME_K = 1 / 3840; // 速さ80・揺れ平均1.0で1区間およそ8秒、全体およそ48秒
 
@@ -2629,15 +2642,18 @@
         '<button class="bigbtn green" disabled>スタート</button>';
       return;
     }
-    if (selectedId && !state.owned[selectedId]) selectedId = null;
+    state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
     var html = '';
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
-    html += '<p class="note">走らせる恐竜を1匹えらんでね（参加無料）</p>';
-    html += '<button class="bigbtn green" id="startRace"' + (selectedId ? '' : ' disabled') + '>スタート</button>';
+    html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
+    html += '<p class="note" id="partyNote"></p>';
+    html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>スタート</button>';
     html += '<div class="pick-list" id="pickList">' + ids.map(function (id) {
       var d = DINO_BY_ID[id];
-      return '<button class="pick' + (id === selectedId ? ' sel' : '') + '" data-id="' + id + '">' +
+      var pi = state.party.indexOf(id);
+      return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + id + '">' +
+        '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' +
         dinoSVG(d, false) +
         '<span class="pname">' + esc(d.name) + markHTML(d) + '</span>' +
         '<span class="pspd">レベル' + state.owned[id].lv + '<br>速さ ' + totalSpeed(id) + '</span></button>';
@@ -2651,13 +2667,29 @@
     $('pickList').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.pick') : null;
       if (!t || racing) return;
-      selectedId = t.getAttribute('data-id');
-      Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (p) {
-        p.classList.toggle('sel', p.getAttribute('data-id') === selectedId);
-      });
-      $('startRace').disabled = !selectedId;
+      var id = t.getAttribute('data-id'), at = state.party.indexOf(id);
+      if (at >= 0) state.party.splice(at, 1);
+      else if (state.party.length < PARTY_MAX) state.party.push(id);
+      else { updatePartyUI(true); return; }
+      saveState();
+      updatePartyUI(false);
     });
+    updatePartyUI(false);
     $('startRace').addEventListener('click', startRace);
+  }
+
+  // えらんだ順番の数字・スタートボタンの状態を反映
+  function updatePartyUI(full) {
+    Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (p) {
+      var pi = state.party.indexOf(p.getAttribute('data-id'));
+      p.classList.toggle('sel', pi >= 0);
+      var o = p.querySelector('.ord');
+      if (o) o.textContent = pi >= 0 ? String(pi + 1) : '';
+    });
+    var sb = $('startRace');
+    if (sb) sb.disabled = !state.party.length;
+    var n = $('partyNote');
+    if (n) n.innerHTML = full ? '<b>' + fg('3匹', 'さんびき') + 'までだよ。はずしてから えらんでね</b>' : state.party.length + ' / ' + PARTY_MAX + ' ' + fg('匹', 'ひき') + 'えらんでる';
   }
 
   function resultHTML(res) {
@@ -2673,7 +2705,7 @@
   }
 
   function startRace() {
-    if (racing || !selectedId || !state.owned[selectedId]) return;
+    if (racing || !state.party.length || !state.owned[state.party[0]]) return;
     racing = true;
     setTabsLocked(true);
     renderCoins();
@@ -2686,7 +2718,7 @@
       exclude[d.id] = true;
       cpus.push(d);
     }
-    var me = DINO_BY_ID[selectedId];
+    var me = DINO_BY_ID[state.party[0]];
     var runners = [{ dino: me, st: effStats(me, state.owned[me.id]), me: true }].concat(
       cpus.map(function (d) { var st = effStats(d, null); st.speed += curDiff().bonus; return { dino: d, st: st, me: false }; })
     );
