@@ -178,6 +178,13 @@
   .prog-bar { height: 10px; background: #e8e1c8; border-radius: 6px; overflow: hidden; }
   .prog-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb74d, #ff7043); border-radius: 6px; }
   .prog-total .prog-bar { height: 14px; margin: 6px 0 2px; }
+  .tb-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #ccc; }
+  .tb-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+  .tb-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; flex-wrap: wrap; }
+  .tb-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #888; flex: none; }
+  .tb-name { font-weight: bold; min-width: 8.5em; }
+  .tb-num { min-width: 4.5em; }
+  .tb-next { color: #666; }
   .prog-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
   .prog-row .lbl { width: 40px; font-weight: bold; text-align: center; }
   .prog-row .prog-bar { flex: 1; }
@@ -3041,7 +3048,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3290,6 +3297,13 @@
           if (MILESTONES.indexOf(m) >= 0 && s.milestones.indexOf(m) < 0) s.milestones.push(m);
         });
       }
+      // 受け取り済みのタイプ別バッジ（'タイプ:段階'）。実在する組み合わせだけ、重複なし。変な値は無視
+      s.typeBadges = [];
+      if (d && Array.isArray(d.typeBadges)) {
+        d.typeBadges.forEach(function (k) {
+          if (typeof k === 'string' && TB_KEYS.hasOwnProperty(k) && s.typeBadges.indexOf(k) < 0) s.typeBadges.push(k);
+        });
+      }
       // デイリーボーナス：最終受け取り日（実在する YYYY-MM-DD だけ）と連続日数。変な値は初期化
       if (d && typeof d.lastDaily === 'string' && dateStrOk(d.lastDaily)) {
         s.lastDaily = d.lastDaily;
@@ -3324,6 +3338,71 @@
       if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; addSnacks(state, 1); got.push(m); }
     });
     return got;
+  }
+
+  // ===== タイプ別ミニバッジ =====
+  // 登録数（registered）ベース。必要数＝そのタイプの総種数×割合の切り上げ。SEC（ドラゴン）は数えない
+  var TB_TYPES = [
+    { id: 'bigCarn', name: 'おおがた にくしょく' }, { id: 'smallCarn', name: 'こがた にくしょく' }, { id: 'sauropod', name: 'くびなが' },
+    { id: 'ceratops', name: 'つの' }, { id: 'stego', name: 'せなかの いた' }, { id: 'ankylo', name: 'よろい' },
+    { id: 'ornitho', name: 'くちばし' }, { id: 'pterosaur', name: 'かぜ' }, { id: 'marine', name: 'うみ' }
+  ];
+  var TB_TIERS = [
+    { id: 'bronze', name: 'ブロンズ', pct: 30, coins: 300, snacks: 0, color: '#cd7f32' },
+    { id: 'silver', name: 'シルバー', pct: 70, coins: 800, snacks: 0, color: '#9aa5b1' },
+    { id: 'gold', name: 'ゴールド', pct: 100, coins: 2000, snacks: 3, color: '#f5b800' }
+  ];
+  var TB_KEYS = {};
+  TB_TYPES.forEach(function (t) { TB_TIERS.forEach(function (r) { TB_KEYS[t.id + ':' + r.id] = true; }); });
+  function tbNeed(total, pct) { return Math.ceil(total * pct / 100 - 1e-9); }   // 浮動小数の誤差で1多くならないように
+  // タイプごとの総種数と登録数（SEC は除外）
+  function tbCounts(registered) {
+    var c = {};
+    TB_TYPES.forEach(function (t) { c[t.id] = { have: 0, total: 0 }; });
+    DINOS.forEach(function (d) {
+      if (d.rarity === 'SEC' || !c[d.type]) return;
+      c[d.type].total++;
+      if (registered && registered[d.id] === true) c[d.type].have++;
+    });
+    return c;
+  }
+  // 受け取り済みでなく条件を満たした段階をまとめて受け取る。受け取った {type, tier} の一覧を返す（1段階につき1回だけ）
+  function claimTypeBadges() {
+    var c = tbCounts(state.registered), got = [];
+    if (!Array.isArray(state.typeBadges)) state.typeBadges = [];
+    TB_TYPES.forEach(function (t) {
+      TB_TIERS.forEach(function (r) {
+        var k = t.id + ':' + r.id, n = c[t.id];
+        if (n.total > 0 && n.have >= tbNeed(n.total, r.pct) && state.typeBadges.indexOf(k) < 0) {
+          state.typeBadges.push(k);
+          state.coins += r.coins;
+          if (r.snacks) addSnacks(state, r.snacks);
+          got.push({ type: t.id, tier: r.id });
+        }
+      });
+    });
+    return got;
+  }
+  function typeBadgeBannerHTML(got) {
+    return (got || []).map(function (g) {
+      var t = TB_TYPES.filter(function (x) { return x.id === g.type; })[0], r = TB_TIERS.filter(function (x) { return x.id === g.tier; })[0];
+      if (!t || !r) return '';
+      return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid ' + r.color + ';border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center;margin:6px 0">🏅 ' +
+        esc(t.name) + 'タイプの ' + r.name + 'バッジ！ ' + r.coins + 'コイン' + (r.snacks ? ' ＋ 🍪おやつ ' + r.snacks + 'こ' : '') + '</div>';
+    }).join('');
+  }
+  // 図鑑の「タイプ別バッジ」欄
+  function typeBadgesHTML() {
+    var c = tbCounts(state.registered), shu = fg('種', 'しゅ');
+    var h = '<div class="tb-box"><div class="tb-title">🏅 タイプ' + fg('別', 'べつ') + 'バッジ</div>';
+    TB_TYPES.forEach(function (t) {
+      var n = c[t.id], cur = null, nxt = null;
+      TB_TIERS.forEach(function (r) { if (n.have >= tbNeed(n.total, r.pct)) cur = r; else if (!nxt) nxt = r; });
+      var msg = nxt ? nxt.name + 'まで あと ' + (tbNeed(n.total, nxt.pct) - n.have) + shu : 'ぜんぶ ' + fg('集', 'あつ') + 'めた！';
+      h += '<div class="tb-row"><span class="tb-dot" style="background:' + (cur ? cur.color : '#d8d8d8') + '"></span><span class="tb-name">' + esc(t.name) +
+        '</span><span class="tb-num">' + n.have + '／' + n.total + shu + '</span><span class="tb-next">' + msg + '</span></div>';
+    });
+    return h + '</div>';
   }
 
   // ===== コレクションの進み具合 =====
@@ -3374,7 +3453,7 @@
   function renderProgress() {
     var pi = progressInfo(state.registered, state.milestones);
     $('progTop').innerHTML = progressCompactHTML(pi);
-    $('progDex').innerHTML = progressHTML(pi, true);
+    $('progDex').innerHTML = progressHTML(pi, true) + typeBadgesHTML();
     renderTitleLine();
     renderMissionBadge();
     if (currentPage === 'party') renderPartyRecord();
@@ -5960,11 +6039,12 @@
         snd.eggOpen(bestTier);
         setTimeout(function () {
           var gotMs = claimMilestones();
+          var gotTb = claimTypeBadges();
           var newT = claimTitles(state);
-          if (gotMs.length || newT.length) { saveState(); renderCoins(); }
-          showResults(results, gotMs, newT);
+          if (gotMs.length || gotTb.length || newT.length) { saveState(); renderCoins(); }
+          showResults(results, gotMs, newT, gotTb);
           renderPity();
-          if (gotMs.length) snd.coin();
+          if (gotMs.length || gotTb.length) snd.coin();
           if (anyShiny) { snd.eggOpen('SEC'); snd.coin(); }   // 色違い：特別な音（既存の音の組み合わせ）
           resetEgg();
           busy = false;
@@ -5980,13 +6060,14 @@
     $('eggDino').innerHTML = '';
   }
 
-  function showResults(results, gotMs, newT) {
+  function showResults(results, gotMs, newT, gotTb) {
     var box = $('results');
     box.className = 'results' + (results.length === 1 ? ' single' : '');
     var banner = (gotMs || []).map(function (m) {
       return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
         m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ</div>';
     }).join('');
+    banner += typeBadgeBannerHTML(gotTb);
     banner += titleBannerHTML(newT);
     box.innerHTML = banner + results.map(function (r, i) {
       var d = r.dino;
@@ -6240,9 +6321,9 @@
   }
   // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
   function afterAcquire() {
-    var gotMs = claimMilestones(), newT = claimTitles(state);
+    var gotMs = claimMilestones(), gotTb = claimTypeBadges(), newT = claimTitles(state);
     saveState(); renderCoins();
-    return { gotMs: gotMs, newT: newT };
+    return { gotMs: gotMs, gotTb: gotTb, newT: newT };
   }
   function milestoneBannerHTML(gotMs) {
     return (gotMs || []).map(function (m) {
@@ -6274,7 +6355,7 @@
       if (!state.party.length) state.party.push(to);
     }
     var g = afterAcquire();
-    res.gotMs = g.gotMs; res.newT = g.newT;
+    res.gotMs = g.gotMs; res.gotTb = g.gotTb; res.newT = g.newT;
     return res;
   }
 
@@ -6335,7 +6416,7 @@
     }
     if (!state.party.length) state.party.push(d.id);
     var g = afterAcquire();
-    res.gotMs = g.gotMs; res.newT = g.newT;
+    res.gotMs = g.gotMs; res.gotTb = g.gotTb; res.newT = g.newT;
     return res;
   }
 
@@ -6361,7 +6442,7 @@
     if (!r) { closeModal(); return; }
     var from = DINO_BY_ID[r.from], to = DINO_BY_ID[r.to], sh = isShiny(r.to);
     snd.fanfare(1);
-    $('modal').innerHTML = (r.gotMs && r.gotMs.length ? '<div class="fuse-banner">' + milestoneBannerHTML(r.gotMs) + '</div>' : '') + (r.newT && r.newT.length ? titleBannerHTML(r.newT) : '') +
+    $('modal').innerHTML = (r.gotMs && r.gotMs.length ? '<div class="fuse-banner">' + milestoneBannerHTML(r.gotMs) + '</div>' : '') + (r.gotTb && r.gotTb.length ? '<div class="fuse-banner">' + typeBadgeBannerHTML(r.gotTb) + '</div>' : '') + (r.newT && r.newT.length ? titleBannerHTML(r.newT) : '') +
       dinoSVG(to, false, false, sh) +
       '<h3>しんか！ ' + esc(from.name) + 'が ' + esc(to.name) + 'に なった！</h3>' + shinyLabel(r.to) +
       '<span class="rar rar-' + to.rarity + '">' + to.rarity + '</span>' +
@@ -6427,7 +6508,7 @@
         egg.classList.add('open'); snd.eggOpen(r.dino.rarity);
         setTimeout(function () {
           var d = r.dino;
-          $('modal').innerHTML = (r.gotMs && r.gotMs.length ? '<div class="fuse-banner">' + milestoneBannerHTML(r.gotMs) + '</div>' : '') + (r.newT && r.newT.length ? titleBannerHTML(r.newT) : '') +
+          $('modal').innerHTML = (r.gotMs && r.gotMs.length ? '<div class="fuse-banner">' + milestoneBannerHTML(r.gotMs) + '</div>' : '') + (r.gotTb && r.gotTb.length ? '<div class="fuse-banner">' + typeBadgeBannerHTML(r.gotTb) + '</div>' : '') + (r.newT && r.newT.length ? titleBannerHTML(r.newT) : '') +
             dinoSVG(d, false, false, r.shiny) +
             '<h3>がったい！ ' + esc(d.name) + 'が うまれた！</h3>' +
             (r.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
@@ -6435,7 +6516,7 @@
             (r.isNew ? '' : '<p class="note">' + dupLineHTML(r) + '</p>') +
             '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
           $('closeModal').addEventListener('click', closeModal);
-          if (r.gotMs && r.gotMs.length) snd.coin();
+          if ((r.gotMs && r.gotMs.length) || (r.gotTb && r.gotTb.length)) snd.coin();
           if (r.shiny) { snd.eggOpen('SEC'); snd.coin(); }
           busy = false; setTabsLocked(false);
           renderCoins(); refreshAfterChange();
@@ -7312,10 +7393,11 @@
     if (!d) return;
     c.done = true;   // 先に閉じる：二重タップで何回も試せない
     var ok = Math.random() < captureRate(d.rarity, c.rank);
-    var res = null, newT = [];
+    var res = null, newT = [], gotTb = [];
     if (ok) {
       res = grantDino(d);
       c.outcome = { ok: true, name: d.name };
+      gotTb = claimTypeBadges();
       newT = claimTitles(state);
       saveState();
       renderCoins();
@@ -7328,7 +7410,7 @@
         dinoSVG(d, false, false, res.shiny) +
         '<div class="rar rar-' + d.rarity + '" style="display:inline-block">' + d.rarity + '</div><h3>' + esc(d.name) + (res.shiny ? shinyMark() : '') + '</h3>' +
         '<p class="note">' + (res.isNew ? '<b>NEW!</b> ずかんに とうろくしたよ！' : (res.bonusUp ? 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！ ステータスが ＋' + res.bonusUp : 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！<br>' + dupLineHTML(res))) + '</p>' +
-        titleBannerHTML(newT) + '<button class="bigbtn green" id="capOk">やったね！</button>';
+        typeBadgeBannerHTML(gotTb) + titleBannerHTML(newT) + '<button class="bigbtn green" id="capOk">やったね！</button>';
       snd.fanfare(1);
       if (res.shiny) snd.eggOpen('SEC');
     } else {
