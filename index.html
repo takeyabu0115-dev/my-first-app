@@ -537,6 +537,51 @@
   .spd-row { display: flex; justify-content: flex-end; margin: 6px 0 0; }
   .spd-btn { font: inherit; font-size: 14px; font-weight: bold; color: #fff; background: #3949ab; border: 0; border-radius: 16px; padding: 6px 14px; min-height: 36px; cursor: pointer; box-shadow: 0 3px 0 #1a237e; }
   .spd-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a237e; }
+  /* R7: レース中だけ1画面に収める（表示だけ。計算には関与しない）。body.race-live はレース開始〜結果確定の間だけ付く */
+  body.race-live { overflow: hidden; height: 100vh; height: 100dvh; padding-bottom: 0; overscroll-behavior: none; }
+  body.race-live nav, body.race-live #saveWarn { display: none; }
+  body.race-live header { position: static; padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  body.race-live .sound-btn { width: 36px; height: 36px; }
+  body.race-live .coins { padding: 3px 12px; font-size: 16px; }
+  body.race-live main { display: flex; flex-direction: column; height: calc(100vh - 46px - env(safe-area-inset-top)); height: calc(100dvh - 46px - env(safe-area-inset-top)); padding: 4px 10px calc(4px + env(safe-area-inset-bottom)); overflow: hidden; }
+  body.race-live #page-race { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.race-live #page-race > h2 { display: none; }
+  body.race-live #raceBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.race-live #raceBody > * { flex: none; }
+  body.race-live .rank-live { position: static; font-size: 22px; line-height: 1.2; padding: 1px 0; margin: 0 0 3px; border-width: 2px; border-radius: 10px; }
+  body.race-live .commentary { height: 46px; min-height: 0; margin: 0 0 3px; padding: 0 8px; font-size: 14px; line-height: 1.5; }
+  body.race-live .segmap { margin-bottom: 3px; }
+  body.race-live .segmap .seg { font-size: 12px; line-height: 1.3; padding: 8px 1px 1px; border-width: 2px; border-radius: 6px; }
+  body.race-live .segmap .seg .gm { font-size: 10px; }
+  body.race-live #raceBody > .track { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-bottom: 3px; padding-bottom: 2px; }
+  body.race-live .track .farview { height: 18px; flex: none; }
+  body.race-live .track #scene { flex: none; }
+  body.race-live .track .scenery { height: 14px; }
+  body.race-live .track .course-tag { top: 2px; font-size: 12px; padding: 2px 8px 0; }
+  body.race-live .track .finish { top: 32px; bottom: 0; }
+  body.race-live .track .lane { flex: 1 1 0; min-height: 0; height: auto; margin: 2px 0; }
+  body.race-live .lane .label { font-size: 10px; line-height: 1.3; }
+  body.race-live .runner svg { width: 46px; margin-left: 12px; max-height: 100%; }
+  body.race-live .spd-row { margin: 0 0 3px; }
+  body.race-live .spd-btn { min-height: 28px; padding: 2px 12px; font-size: 13px; }
+  body.race-live .dash-area { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  body.race-live .dash-area > * { grid-column: 1 / -1; }
+  body.race-live .dash-area > .gauge-label:nth-child(1) { grid-column: 1; grid-row: 1; }
+  body.race-live .dash-area > .gauge:nth-child(2) { grid-column: 1; grid-row: 2; }
+  body.race-live .dash-area > .gauge-label:nth-child(3) { grid-column: 2; grid-row: 1; }
+  body.race-live .dash-area > .gauge:nth-child(4) { grid-column: 2; grid-row: 2; }
+  body.race-live .gauge-label { font-size: 12px; margin: 0 0 1px !important; line-height: 1.6; }
+  body.race-live .gauge { height: 10px; margin-bottom: 4px; }
+  body.race-live .dash-btn { min-height: 52px; font-size: 22px; box-shadow: 0 3px 0 #a93226; margin-bottom: 4px; }
+  body.race-live .ff-btn { box-shadow: 0 3px 0 #1a237e; }
+  body.race-live .dash-area > .gauge-label.lbl-skill, body.race-live .dash-area > .gauge-label.lbl-swap { display: none; }
+  body.race-live .skill-area, body.race-live .swap-area { margin-bottom: 4px; gap: 6px; }
+  body.race-live .skill-btn { min-height: 44px; padding: 2px 4px; gap: 0; }
+  body.race-live .skill-btn .sn { font-size: 12px; }
+  body.race-live .skill-btn { font-size: 11px; }
+  body.race-live .swap-btn { padding: 2px 6px; min-height: 44px; }
+  body.race-live .swap-btn .spct { font-size: 10px; line-height: 1.1; }
+  body.race-live #raceMsg { display: none; }
   .dash-btn.pop { animation: btnpop .25s ease-out; }
   @keyframes btnpop { 0% { transform: scale(1); } 40% { transform: scale(1.06); background: #ff9800; } 100% { transform: scale(1); } }
 
@@ -8086,6 +8131,7 @@
   function raceAbort(err) {
     if (window.console && console.error) console.error('レース処理でエラー', err);
     racing = false;
+    setRaceLive(false);
     if (raceCleanupEl && raceCleanupEl.parentNode) raceCleanupEl.parentNode.removeChild(raceCleanupEl);
     raceCleanupEl = null;
     try { setTabsLocked(false); } catch (e) { console.error(e); }
@@ -8096,8 +8142,10 @@
     racing = true;
     try { startRaceInner(); } catch (err) { raceAbort(err); }
   }
+  function setRaceLive(on) { if (document.body) document.body.classList.toggle('race-live', !!on); if (on) window.scrollTo(0, 0); }   // R7: レース中だけ画面固定
   function startRaceInner() {
     setTabsLocked(true);
+    setRaceLive(true);
     renderCoins();
     raceResult = null;
 
@@ -8172,8 +8220,8 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
-        '<div class="gauge-label">とくぎ（1レースに 1かい）</div><div class="skill-area" id="skillArea"></div>' +
-        (team.length > 1 ? '<div class="gauge-label">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-area" id="swapArea"></div>' : '') +
+        '<div class="gauge-label lbl-skill">とくぎ（1レースに 1かい）</div><div class="skill-area" id="skillArea"></div>' +
+        (team.length > 1 ? '<div class="gauge-label lbl-swap">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-area" id="swapArea"></div>' : '') +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
       '</div>' +
       '<p class="note" id="raceMsg">レース中…</p>';
@@ -8579,6 +8627,7 @@
         if (prizes[myRank - 1] > 0) setTimeout(function () { snd.coin(); }, 450);
       } catch (err) { console.error(err); }
       racing = false;
+      setRaceLive(false);
       setTabsLocked(false);
       try {
         renderCoins();
