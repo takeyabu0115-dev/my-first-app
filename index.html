@@ -127,11 +127,16 @@
   .rar { display: inline-block; font-weight: bold; font-size: 12px; padding: 1px 8px; border-radius: 6px; color: #fff; }
   .rar-UR { background: linear-gradient(90deg, #f1c40f, #ff7675, #a29bfe, #55efc4, #f1c40f); background-size: 200% 100%; color: #4a3200; text-shadow: 0 0 3px #fff; box-shadow: 0 0 6px #f1c40f; animation: urShine 3s linear infinite; }
   @keyframes urShine { to { background-position: 200% 0; } }
+  /* SEC（超隠し）：URの金＋虹よりさらに派手。虹の帯＋強い光＋きらめき */
+  .rar-SEC { background: linear-gradient(90deg, #ff0040, #ff9a00, #fff200, #00e676, #00b0ff, #7c4dff, #ff00c8, #ff0040); background-size: 300% 100%; color: #fff; font-size: 13px; letter-spacing: 1px; text-shadow: 0 0 2px #000, 0 0 6px #fff; box-shadow: 0 0 0 1px #fff, 0 0 10px 2px #ffd54f, 0 0 18px 4px rgba(255,0,200,.6); animation: secShine 1.6s linear infinite, secPulse 1.2s ease-in-out infinite; }
+  @keyframes secShine { to { background-position: 300% 0; } }
+  @keyframes secPulse { 50% { filter: brightness(1.35) saturate(1.3); } }
   .rar-SSR { background: linear-gradient(90deg, #e84393, #fdcb6e, #00b894); }
   .rar-SR { background: #f39c12; }
   .rar-R { background: #3498db; }
   .rar-N { background: #95a5a6; }
   .card.b-UR { border-color: #f1c40f; background: linear-gradient(135deg, #fff9d6, #ffe8f3 50%, #e6f0ff); box-shadow: 0 0 0 2px #fff, 0 0 12px 2px rgba(241,196,15,.75); }
+  .card.b-SEC, .dex-item.b-SEC { border: 3px solid transparent; background: linear-gradient(135deg, #fffbe0, #ffe0f4 40%, #dff3ff 70%, #fffbe0) padding-box, linear-gradient(120deg, #ff0040, #ff9a00, #fff200, #00e676, #00b0ff, #7c4dff, #ff00c8, #ff0040) border-box; background-size: 100% 100%, 300% 100%; box-shadow: 0 0 0 2px #fff, 0 0 14px 4px rgba(255,200,0,.9), 0 0 26px 8px rgba(255,0,200,.45); animation: secShine 1.6s linear infinite; }
   .card.b-SSR { border-color: #e84393; background: #fff6fb; }
   .card.b-SR { border-color: #f39c12; }
   .card.b-R { border-color: #3498db; }
@@ -146,6 +151,7 @@
   .dex-item svg { width: 100%; height: auto; display: block; }
   .dex-item .name { font-size: 11px; font-weight: bold; line-height: 1.2; min-height: 26px; }
   .dex-item.unknown { background: #e8e4d8; }
+  .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .reset-area { margin-top: 28px; }
   .reset-btn {
@@ -2370,15 +2376,22 @@
 
   // ===== ずかん =====
   function renderDex() {
-    var have = 0;
-    $('dex').innerHTML = DINOS.map(function (d) {
+    var have = 0, secretSlot = false, total = 0;
+    var html = DINOS.map(function (d) {
       var o = state.owned[d.id];
+      if (d.rarity === 'SEC' && !o) {   // 超隠し：入手するまで名前も姿もレア度も出さない（最後に「？？？」を1枠だけ）
+        secretSlot = true;
+        return '';
+      }
+      total++;
       if (o) have++;
-      return '<button class="dex-item' + (o ? '' : ' unknown') + '" data-id="' + d.id + '">' +
+      return '<button class="dex-item' + (o ? '' : ' unknown') + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' +
         dinoSVG(d, !o) +
         '<div class="name">' + (o ? esc(d.name) : '？？？') + '</div></button>';
     }).join('');
-    $('dexCount').textContent = '集めた数 ' + have + ' / ' + DINOS.length;
+    if (secretSlot) html += '<div class="dex-item unknown secret-slot"><div class="secret-q">？</div><div class="name">？？？</div></div>';
+    $('dex').innerHTML = html;
+    $('dexCount').textContent = '集めた数 ' + have + ' / ' + total;
   }
   $('dex').addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('.dex-item') : null;
