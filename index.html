@@ -171,6 +171,13 @@
   .prog-row .lbl { width: 40px; font-weight: bold; text-align: center; }
   .prog-row .prog-bar { flex: 1; }
   .prog-row .num { min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+  .msn { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; border-top: 1px dashed #ddd; }
+  .msn .mt { flex: 1; font-weight: bold; }
+  .msn .mp { font-weight: bold; color: #555; }
+  .msn .mb { font-size: 12px; color: #888; min-width: 76px; text-align: center; }
+  .msn.got .mt { color: #888; }
+  .msn-btn { min-width: 96px; min-height: 36px; border: 0; border-radius: 10px; background: #f39c12; color: #fff; font-weight: bold; font-size: 13px; }
+  .msn-btn:disabled { background: #ccc; }
   .prog-next { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; padding-top: 6px; }
   .dex-filter { margin-bottom: 10px; }
   .dex-search { width: 100%; box-sizing: border-box; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; padding: 6px 12px; font-size: 18px; font-family: inherit; background: #fff; }
@@ -392,6 +399,7 @@
   <section class="page active" id="page-gacha">
     <h2>ガチャ</h2>
     <div class="prog" id="progTop"></div>
+    <div class="prog" id="missionBox"></div>
     <div class="egg-area" id="eggArea">
       <svg class="egg" id="egg" viewBox="0 0 120 150">
         <defs>
@@ -2786,7 +2794,76 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, raceStats: { total: 0, wins: 0, byDino: {} } }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null }; }
+
+  // ===== デイリーミッション =====
+  var MISSION_POOL = [
+    { key: 'race3',  goal: 3, html: function () { return 'レースに 3' + fg('回', 'かい') + fg('出', 'で') + 'る'; } },
+    { key: 'win1',   goal: 1, html: function () { return 'レースで 1' + fg('位', 'い') + 'を とる'; } },
+    { key: 'gacha1', goal: 1, html: function () { return 'ガチャを 1' + fg('回', 'かい') + fg('引', 'ひ') + 'く'; } },
+    { key: 'gacha5', goal: 5, html: function () { return 'ガチャを 5' + fg('回', 'かい') + fg('引', 'ひ') + 'く'; } },
+    { key: 'dash5',  goal: 5, html: function () { return 'ダッシュを 5' + fg('回', 'かい') + fg('使', 'つか') + 'う'; } },
+    { key: 'swap2',  goal: 2, html: function () { return fg('交代', 'こうたい') + 'を 2' + fg('回', 'かい') + 'する'; } },
+    { key: 'lvup1',  goal: 1, html: function () { return 'レベルアップを 1' + fg('回', 'かい') + 'する'; } }
+  ];
+  var MISSION_COIN = 100, MISSION_BONUS = 200;
+  function missionDef(key) {
+    for (var i = 0; i < MISSION_POOL.length; i++) if (MISSION_POOL[i].key === key) return MISSION_POOL[i];
+    return null;
+  }
+  // その日の3つ：日数で3つ組（35通り）を選ぶ。11は35と互いに素なので、翌日は必ず別の組み合わせになる
+  function missionKeysFor(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+    var day = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+    var idx = (((day * 11) % 35) + 35) % 35, n = 0, out = [];
+    for (var a = 0; a < 7; a++) for (var b = a + 1; b < 7; b++) for (var c = b + 1; c < 7; c++) {
+      if (n++ === idx) out = [MISSION_POOL[a].key, MISSION_POOL[b].key, MISSION_POOL[c].key];
+    }
+    return out;
+  }
+  function newMissions(t) {
+    return { date: t, bonusClaimed: false, items: missionKeysFor(t).map(function (k) { return { key: k, prog: 0, claimed: false }; }) };
+  }
+  // セーブ値の検証：変なら（または日付が t でなければ）作り直す
+  function sanitizeMissions(raw, t) {
+    if (!raw || typeof raw !== 'object' || raw.date !== t || !Array.isArray(raw.items) || raw.items.length !== 3) return newMissions(t);
+    var keys = missionKeysFor(t), out = { date: t, bonusClaimed: false, items: [] };
+    for (var i = 0; i < 3; i++) {
+      var it = raw.items[i], def = missionDef(keys[i]);
+      if (!it || typeof it !== 'object' || it.key !== keys[i]) return newMissions(t);
+      var p = Number(it.prog);
+      if (!Number.isInteger(p) || p < 0) return newMissions(t);
+      p = Math.min(p, def.goal);
+      out.items.push({ key: keys[i], prog: p, claimed: it.claimed === true && p >= def.goal });
+    }
+    out.bonusClaimed = raw.bonusClaimed === true && out.items.every(function (x) { return x.claimed; });
+    return out;
+  }
+  function ensureMissions(st, t) {
+    if (!st.dailyMissions || st.dailyMissions.date !== t) st.dailyMissions = sanitizeMissions(st.dailyMissions, t);
+    return st.dailyMissions;
+  }
+  // アクションが起きたとき：その種類のミッションを目標まで増やす
+  function missionAdd(st, key, n, t) {
+    ensureMissions(st, t).items.forEach(function (it) {
+      if (it.key === key) it.prog = Math.min(missionDef(key).goal, it.prog + n);
+    });
+  }
+  function missionDone(it) { return it.prog >= missionDef(it.key).goal; }
+  // 受け取り：戻り値は受け取ったコイン（受け取れなければ0）
+  function claimMission(st, i, t) {
+    var dm = ensureMissions(st, t), it = dm.items[i];
+    if (!it || it.claimed || !missionDone(it)) return 0;
+    it.claimed = true; st.coins += MISSION_COIN;
+    return MISSION_COIN;
+  }
+  function claimMissionBonus(st, t) {
+    var dm = ensureMissions(st, t);
+    if (dm.bonusClaimed || !dm.items.every(missionDone)) return 0;
+    dm.bonusClaimed = true; st.coins += MISSION_BONUS;
+    return MISSION_BONUS;
+  }
+  // ===== /デイリーミッション =====
 
   // 戦績：変な値は0に。1位は参加数を超えない
   var STAT_MAX = 999999;
@@ -2873,6 +2950,7 @@
         if (first) s.party.push(first);
       }
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.owned);
+      s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
       // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
       if (d && typeof d.gachaPity === 'number' && Number.isInteger(d.gachaPity) && d.gachaPity >= 0 && d.gachaPity <= PITY_MAX) s.gachaPity = d.gachaPity;
       // お気に入り：実在して入手済みのIDだけ、重複なし
@@ -2964,6 +3042,23 @@
     var pi = progressInfo(state.owned, state.milestones);
     $('progTop').innerHTML = progressHTML(pi, true);
     $('progDex').innerHTML = progressHTML(pi, false);
+    renderMissions();
+  }
+  function renderMissions() {
+    var box = $('missionBox');
+    if (!box) return;
+    var dm = ensureMissions(state, todayStr());
+    var h = '<div class="prog-next">' + fg('今日', 'きょう') + 'のミッション</div>';
+    dm.items.forEach(function (it, i) {
+      var def = missionDef(it.key), done = missionDone(it);
+      h += '<div class="msn' + (it.claimed ? ' got' : '') + '"><span class="mt">' + (done ? '✅ ' : '⬜ ') + def.html() + '</span>' +
+        '<span class="mp">' + it.prog + ' / ' + def.goal + '</span>' +
+        (it.claimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="' + i + '"' + (done ? '' : ' disabled') + '>うけとる +' + MISSION_COIN + '</button>') + '</div>';
+    });
+    var all = dm.items.every(missionDone);
+    h += '<div class="msn bonus' + (dm.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (all ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
+      (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '</button>') + '</div>';
+    box.innerHTML = h;
   }
 
   // デイリーボーナス：きょう受け取れるなら {streak, coins}、受け取り済みなら null
@@ -5420,6 +5515,8 @@
     busy = true;
     setTabsLocked(true);
     state.coins -= cost;
+    missionAdd(state, 'gacha1', n, todayStr());
+    missionAdd(state, 'gacha5', n, todayStr());
     var results = [];
     for (var i = 0; i < n; i++) {
       var sure = state.gachaPity >= PITY_MAX;
@@ -6308,6 +6405,7 @@
       if (t < dashUntil || stamina < DASH_COST) return;
       stamina -= DASH_COST;
       dashUntil = t + DASH_TIME;
+      missionAdd(state, 'dash5', 1, todayStr());
       snd.dash();
       say('dash', { name: meRunner.dino.name }, true);
       dashBtn.classList.remove('pop');
@@ -6341,6 +6439,7 @@
       staMax = m.st.stamina; stamina = m.gen;
       dashUntil = 0;   // ダッシュ効果はここで終わる
       swapReadyAt = t + SWAP_CD;
+      missionAdd(state, 'swap2', 1, todayStr());
       meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power);
       var mi = runners.indexOf(meRunner);
       els[mi].innerHTML = dinoSVG(m.dino, false, true);
@@ -6527,6 +6626,10 @@
       grows.push({ name: m.dino.name, gain: gain, ups: ups, lv: mo.lv, toNext: toNextHTML(mo), maxed: mo.lv >= MAX_LV && ups === 0 });
     });
     recordRaceStats(state, myRank, team.filter(function (m) { return m.ran && state.owned[m.dino.id]; }).map(function (m) { return m.dino.id; }));
+    var mt = todayStr();
+    missionAdd(state, 'race3', 1, mt);
+    if (myRank === 1) missionAdd(state, 'win1', 1, mt);
+    if (grows.some(function (g) { return g.ups > 0; })) missionAdd(state, 'lvup1', 1, mt);   // レベルアップが起きたレースは1回
     saveState();
     raceResult = {
       myRank: myRank, prizes: prizes, grows: grows,
@@ -6572,6 +6675,17 @@
       closeModal();
     });
   }
+
+  $('missionBox').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.msn-btn') : null;
+    if (!b || b.disabled) return;
+    var k = b.getAttribute('data-m'), t = todayStr();
+    var got = k === 'bonus' ? claimMissionBonus(state, t) : claimMission(state, Number(k), t);
+    if (!got) return;
+    saveState();
+    renderCoins();
+    snd.coin();
+  });
 
   // ===== 起動 =====
   renderCoins();
