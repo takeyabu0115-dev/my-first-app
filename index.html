@@ -1628,7 +1628,7 @@
         p.path('M68 34 L78 26 L84 34 L74 44 Z', p.c, true) +
         p.path('M74 20 Q78 16 88 17 L117 25 Q120 28 117 31 L88 35 Q75 34 74 27 Z', p.c, true) +
         p.teeth('100,30 102,33 105,30.5 108,33 111,30.5 114,32') +
-        p.line('72,42 80,48 86,47', p.dk, 2.4) + p.line('86,47 91,45 M86,47 91,48 M86,47 90,51', p.ivory, 1.6) +
+        p.line('72,42 80,48 86,47', p.dk, 2.4) + p.line('86,47 91,45', p.ivory, 1.6) + p.line('86,47 91,48', p.ivory, 1.6) + p.line('86,47 90,51', p.ivory, 1.6) +
         p.leg2(51, 46, 7.5, p.c, 'lgA', 9) +
         p.eye(84, 22, 1.9);
     },
@@ -2194,7 +2194,7 @@
   // ===== タブ =====
   var currentPage = 'gacha';
   function showPage(name) {
-    if (racing) return;
+    if (racing || busy) return;
     currentPage = name;
     Array.prototype.forEach.call(document.querySelectorAll('.page'), function (p) {
       p.classList.toggle('active', p.id === 'page-' + name);
@@ -2238,6 +2238,7 @@
     var cost = n * 100;
     if (busy || racing || state.coins < cost) return;
     busy = true;
+    setTabsLocked(true);
     state.coins -= cost;
     var results = [];
     for (var i = 0; i < n; i++) {
@@ -2276,6 +2277,7 @@
           showResults(results);
           resetEgg();
           busy = false;
+          setTabsLocked(false);
           renderCoins();
         }, n === 1 ? 1300 : 800);
       }, 450);
@@ -2403,7 +2405,7 @@
     { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike'], family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
     { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura'], family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
     { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki'], family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', segs: ['ike', 'numa', 'shibafu', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike'], family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
   var TERRAINS = {
@@ -2711,7 +2713,7 @@
     var body = $('raceBody');
     body.innerHTML =
       segMapHTML(course, false, 'segMap') +
-      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(TERRAINS[course.segs[0]].scene) + '</div>' +
+      '<div class="' + trackClass(course.segs[0]) + '" id="track"><div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -2817,7 +2819,7 @@
         var fam = course.segs[si];
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
         trackEl.className = trackClass(fam);
-        sceneEl.innerHTML = sceneryHTML(TERRAINS[fam].scene);
+        sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
         var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power);
