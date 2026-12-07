@@ -3048,7 +3048,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0, rank: 0, trophies: 0, tour: null }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3304,6 +3304,13 @@
           if (typeof k === 'string' && TB_KEYS.hasOwnProperty(k) && s.typeBadges.indexOf(k) < 0) s.typeBadges.push(k);
         });
       }
+      // 図鑑完成の報酬の受け取り済み（'main'＝通常種すべて／'all'＝ドラゴン込み）。変な値は無視、重複なし
+      s.dexDone = [];
+      if (d && Array.isArray(d.dexDone)) {
+        d.dexDone.forEach(function (k) {
+          if ((k === 'main' || k === 'all') && s.dexDone.indexOf(k) < 0) s.dexDone.push(k);
+        });
+      }
       // デイリーボーナス：最終受け取り日（実在する YYYY-MM-DD だけ）と連続日数。変な値は初期化
       if (d && typeof d.lastDaily === 'string' && dateStrOk(d.lastDaily)) {
         s.lastDaily = d.lastDaily;
@@ -3338,6 +3345,45 @@
       if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; addSnacks(state, 1); got.push(m); }
     });
     return got;
+  }
+
+  // ===== 図鑑かんせいの報酬 =====
+  // 通常種（SEC以外）を全部登録で 10000コイン＋色違い確率アップ、ドラゴン込みで全部登録でさらに 5000コイン。各1回だけ（registered ベース）
+  var DEX_MAIN_COIN = 10000, DEX_ALL_COIN = 5000;
+  var dexQueue = [];   // 受け取ったがまだモーダルで知らせていない報酬（画面だけのもの。セーブしない）
+  function dexDoneHas(k) { return !!(state && Array.isArray(state.dexDone) && state.dexDone.indexOf(k) >= 0); }
+  function claimDexComplete() {
+    if (!Array.isArray(state.dexDone)) state.dexDone = [];
+    var main = true, all = true, got = [];
+    DINOS.forEach(function (d) {
+      if (state.registered[d.id] !== true) { all = false; if (d.rarity !== 'SEC') main = false; }
+    });
+    if (main && state.dexDone.indexOf('main') < 0) { state.dexDone.push('main'); state.coins += DEX_MAIN_COIN; got.push('main'); }
+    if (all && state.dexDone.indexOf('all') < 0) { state.dexDone.push('all'); state.coins += DEX_ALL_COIN; got.push('all'); }
+    got.forEach(function (k) { dexQueue.push(k); });
+    return got;
+  }
+  // 知らせていない報酬があればモーダルで出す（出したら true）
+  function flushDexQueue() {
+    if (!dexQueue.length) return false;
+    var q = dexQueue; dexQueue = [];
+    var h = '';
+    q.forEach(function (k) {
+      if (k === 'main') {
+        h += '<div style="font-size:46px">🎊🏆🎊</div><h3>ずかん かんせい！</h3>' +
+          '<p class="note">' + fg('全', 'ぜん') + fg('種', 'しゅ') + fg('類', 'るい') + 'の ' + fg('恐竜', 'きょうりゅう') + 'を ずかんに ' + fg('登録', 'とうろく') + 'したよ！<br>' +
+          '<b>' + DEX_MAIN_COIN + 'コイン</b> をもらった！<br>✨ いろちがいが でる ' + fg('確率', 'かくりつ') + 'が 3% から 8% に ずっと アップ！</p>';
+      } else {
+        h += '<div style="font-size:46px">🐉🎊🐉</div><h3>ドラゴンも ぜんぶ！</h3>' +
+          '<p class="note">ひみつの ドラゴンまで ぜんぶ ' + fg('登録', 'とうろく') + 'したよ！ すごい！<br><b>' + DEX_ALL_COIN + 'コイン</b> をもらった！</p>';
+      }
+    });
+    $('modal').innerHTML = h + '<button class="bigbtn green" id="dexDoneOk">やったね！</button>';
+    $('modalBg').classList.add('show');
+    $('dexDoneOk').addEventListener('click', closeModal);
+    snd.fanfare(1); snd.coin();
+    renderCoins();
+    return true;
   }
 
   // ===== タイプ別ミニバッジ =====
@@ -5944,7 +5990,8 @@
   });
 
   // ===== ガチャ =====
-  var SHINY_RATE = 0.03;
+  var SHINY_RATE = 0.03, SHINY_RATE_DEX = 0.08;   // ずかんかんせい後は 8%
+  function shinyRate() { return dexDoneHas('main') ? SHINY_RATE_DEX : SHINY_RATE; }
   function isShiny(id) { return !!(state.owned[id] && state.owned[id].shiny === true); }
   function shinyMark() { return '<span class="shiny-mark" title="いろちがい">✨</span>'; }
   function shinyLabel(id) { return isShiny(id) ? '<div class="sub shiny-tag">✨ いろちがい ✨</div>' : ''; }
@@ -5983,7 +6030,7 @@
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
       res.isNew = true;
-      if (Math.random() < SHINY_RATE) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
+      if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
     } else {
       o.count += 1;
       var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
@@ -6040,8 +6087,9 @@
         setTimeout(function () {
           var gotMs = claimMilestones();
           var gotTb = claimTypeBadges();
+          var gotDex = claimDexComplete();
           var newT = claimTitles(state);
-          if (gotMs.length || gotTb.length || newT.length) { saveState(); renderCoins(); }
+          if (gotMs.length || gotTb.length || newT.length || gotDex.length) { saveState(); renderCoins(); }
           showResults(results, gotMs, newT, gotTb);
           renderPity();
           if (gotMs.length || gotTb.length) snd.coin();
@@ -6050,6 +6098,7 @@
           busy = false;
           setTabsLocked(false);
           renderCoins();
+          flushDexQueue();
         }, n === 1 ? 1300 : 800);
       }, 450);
     }, 1400);
@@ -6291,7 +6340,7 @@
   function signed(n) { return (n >= 0 ? '＋' : '−') + Math.abs(n); }
   var FAM_RUBY = { grass: fg('草', 'くさ'), stone: fg('石', 'いし'), water: fg('水', 'みず'), ice: fg('氷', 'こおり'), fire: fg('火', 'ひ') };
   function famListHTML(list) { return list.map(function (f) { return FAM_RUBY[f]; }).join('・'); }
-  function closeModal() { $('modalBg').classList.remove('show'); }
+  function closeModal() { if (flushDexQueue()) return; $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg') && !busy) closeModal(); });
 
   // ===== 進化・合体 =====
@@ -6321,7 +6370,7 @@
   }
   // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
   function afterAcquire() {
-    var gotMs = claimMilestones(), gotTb = claimTypeBadges(), newT = claimTitles(state);
+    var gotMs = claimMilestones(), gotTb = claimTypeBadges(), gotDex = claimDexComplete(), newT = claimTitles(state);
     saveState(); renderCoins();
     return { gotMs: gotMs, gotTb: gotTb, newT: newT };
   }
@@ -6409,7 +6458,7 @@
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity) };
       res.isNew = true;
-      if (Math.random() < SHINY_RATE) { state.owned[d.id].shiny = true; res.shiny = true; }
+      if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
     } else {
       var dup = applyDup(o, d);
       res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp;
@@ -7398,6 +7447,7 @@
       res = grantDino(d);
       c.outcome = { ok: true, name: d.name };
       gotTb = claimTypeBadges();
+      claimDexComplete();
       newT = claimTitles(state);
       saveState();
       renderCoins();
@@ -8006,7 +8056,7 @@
     if (racing || busy) return;
     $('modal').innerHTML =
       '<h3>でる きょうりゅう</h3>' +
-      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）</p>' +
+      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）<br>✨ いろちがいは ' + (dexDoneHas('main') ? '8%（ずかんかんせいで アップ中！）' : '3%（ずかんを ぜんぶ うめると 8%に アップ！）') + '</p>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
