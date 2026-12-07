@@ -231,6 +231,8 @@
   }
   .runner.dashing::after { content: "💨"; position: absolute; left: -30px; bottom: 30px; font-size: 18px; }
   @keyframes zoom { from { opacity: .9; transform: translateX(6px) scaleX(.7); } to { opacity: .3; transform: translateX(-6px) scaleX(1.1); } }
+  .ff-btn { background: #3949ab; box-shadow: 0 5px 0 #1a237e; }
+  .ff-btn:active:not(:disabled) { box-shadow: 0 1px 0 #1a237e; }
   .dash-btn.pop { animation: btnpop .25s ease-out; }
   @keyframes btnpop { 0% { transform: scale(1); } 40% { transform: scale(1.06); background: #ff9800; } 100% { transform: scale(1); } }
 </style>
@@ -1112,6 +1114,7 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
+        '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
       '</div>' +
       '<p class="note" id="raceMsg">レース中…</p>';
 
@@ -1120,6 +1123,13 @@
     var meEl = els[runners.indexOf(meRunner)];
     var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill');
     var t = 0, last = null, finishedCount = 0;
+    var ffBtn = $('ffBtn'), fastForward = false, FF_MULT = 4;
+    ffBtn.addEventListener('click', function () {
+      if (!racing || fastForward) return;
+      fastForward = true;
+      ffBtn.disabled = true;
+      ffBtn.textContent = '▶▶ はやおくり中…';
+    });
 
     dashHandler = function (e) {
       if (e) e.preventDefault();
@@ -1139,6 +1149,10 @@
       gaugeFill.classList.toggle('low', stamina < DASH_COST);
       var done = meRunner.finishTime !== null;
       dashBtn.disabled = done || stamina < DASH_COST;
+      if (done && ffBtn.style.display === 'none') {
+        dashBtn.style.display = 'none';
+        ffBtn.style.display = 'block';
+      }
       meEl.classList.toggle('dashing', dashing && !done);
     }
 
@@ -1146,6 +1160,11 @@
       if (last === null) last = now;
       var dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      var steps = fastForward ? FF_MULT : 1;
+      for (var si = 0; si < steps && finishedCount < runners.length - 1; si++) step(dt);
+      render();
+    }
+    function step(dt) {
       var prevT = t;
       t += dt;
       stamina = Math.min(STAMINA_MAX, stamina + STAMINA_REGEN * dt);
@@ -1169,6 +1188,8 @@
           r.pos = np;
         }
       });
+    }
+    function render() {
       var width = track.clientWidth - 70 - 16;
       runners.forEach(function (r, i) {
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
@@ -1181,6 +1202,7 @@
       updateDashUI();
       if (finishedCount >= runners.length - 1) {
         dashBtn.disabled = true;
+        ffBtn.disabled = true;
         meEl.classList.remove('dashing');
         finishRace(runners);
       } else {
