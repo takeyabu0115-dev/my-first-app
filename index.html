@@ -5306,18 +5306,22 @@
   // --- 剣竜 ---
   TPL.stego = function (o) { return function (p) {
     var arch = o.arch || 24, s = '', ll = o.ll || 50, tl = o.tail == null ? 5 : o.tail;
-    var n = o.plates || 6, ph = o.ph || 14, shape = o.shape || 'kite', pw = o.pw || 5.5;
-    for (var i = 0; i < n; i++) {
-      var t = i / (n - 1), x = 28 + t * 44, y = 50 - Math.sin(t * Math.PI) * (50 - arch - 4) - 4 + (t > 0.5 ? (t - 0.5) * 12 : (0.5 - t) * 14);
-      var h = ph * 1.35 * (0.6 + 0.4 * Math.sin(t * Math.PI)) * (o.hs ? (1 + (i % 2) * 0.3) : 1);
+    var n = o.plates || 6, ph = o.ph || 14, shape = o.plateShape || o.shape || 'kite', pw = o.pw || 5.5;
+    function plate(i, nn, off, hmul, fill) {
+      var t = (i + off) / (nn - 1), x = 28 + t * 44, y = 50 - Math.sin(t * Math.PI) * (50 - arch - 4) - 4 + (t > 0.5 ? (t - 0.5) * 12 : (0.5 - t) * 14);
+      var h = ph * 1.35 * (0.6 + 0.4 * Math.sin(t * Math.PI)) * (o.hs ? (1 + (i % 2) * 0.3) : 1) * hmul;
       var d;
       if (shape === 'tri') d = dd('M', x - pw * 0.7, y + 3, 'L', x, y - h, 'L', x + pw * 0.7, y + 3, 'Z');
       else if (shape === 'round') d = dd('M', x - pw, y + 3, 'Q', x - pw - 1, y - h, x, y - h, 'Q', x + pw + 1, y - h, x + pw, y + 3, 'Z');
       else if (shape === 'spike') d = dd('M', x - 1.5, y + 3, 'L', x + 1, y - h * 1.2, 'L', x + 2.5, y + 3, 'Z');
       else if (shape === 'leaf') d = dd('M', x - pw, y + 3, 'Q', x - pw * 1.3, y - h * 0.7, x + 1, y - h, 'Q', x + pw * 1.3, y - h * 0.5, x + pw, y + 3, 'Z');
+      else if (shape === 'tall') d = dd('M', x - pw * 0.7, y + 3, 'L', x - pw * 0.7 + 0.5, y - h * 0.8, 'L', x, y - h * 1.3, 'L', x + pw * 0.7 - 0.5, y - h * 0.8, 'L', x + pw * 0.7, y + 3, 'Z');
       else d = dd('M', x - pw, y + 3, 'L', x - pw + 1, y - h * 0.6, 'L', x, y - h, 'L', x + pw - 1, y - h * 0.6, 'L', x + pw, y + 3, 'Z');
-      s += p.path(d, p.lt, true);
+      return p.path(d, fill, true);
     }
+    // 2列：奥の列は手前の板の間に半歩ずらして、少し小さく描く
+    if (o.plateRows === 2) for (var j = 0; j < n - 1; j++) s += plate(j, n, 0.5, 0.82, p.c);
+    for (var i = 0; i < n; i++) s += plate(i, n, 0, 1, p.lt);
     s += p.leg4(42, ll, 6, p.dk, 'lgB') + p.leg4(70, ll + 2, 5, p.dk, 'lgA');
     s += p.path(dd('M', 28, 46, 'Q', 14, 46 + (o.tt || 0), tl, 42 + (o.tt || 0), 'Q', 12, 52 + (o.tt || 0), 28, 54, 'Z'), p.c, true);
     var ts = o.tailSp == null ? 4 : o.tailSp;
