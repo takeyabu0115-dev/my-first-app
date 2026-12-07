@@ -186,6 +186,15 @@
   .pick .ord { flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; font-weight: bold; font-size: 14px; border: 2px dashed #ccc; color: #fff; }
   .pick.sel .ord { background: #e67e22; border: 2px solid #e67e22; }
   .pick:disabled { opacity: .5; }
+  .swap-area { display: flex; gap: 8px; margin-bottom: 10px; }
+  .swap-btn { flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: stretch; padding: 6px 8px; min-height: 52px; background: #fff; border: 3px solid #3498db; border-radius: 12px; font-size: 13px; color: #2b2b2b; }
+  .swap-btn:disabled { opacity: .5; border-color: #bbb; }
+  .swap-btn .sn { font-weight: bold; text-align: center; }
+  .swap-btn .sbar { display: block; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+  .swap-btn .sfill { display: block; height: 100%; background: #2ecc71; }
+  .swap-btn .sfill.mid { background: #f1c40f; }
+  .swap-btn .sfill.empty { background: #e74c3c; }
+  .swap-btn .spct { font-size: 11px; text-align: center; color: #555; }
   .track { background: #8bc34a; border-radius: 12px; padding: 6px 0; margin-bottom: 12px; position: relative; overflow: hidden; }
   .lane {
     position: relative; height: 62px; margin: 4px 0;
@@ -2704,6 +2713,11 @@
       '</div></div>';
   }
 
+  var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
+  function labelHTML(r, mk) {
+    return (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + (mk || '') + '</span>';
+  }
+
   function startRace() {
     if (racing || !state.party.length || !state.owned[state.party[0]]) return;
     racing = true;
@@ -2718,8 +2732,15 @@
       exclude[d.id] = true;
       cpus.push(d);
     }
-    var me = DINO_BY_ID[state.party[0]];
-    var runners = [{ dino: me, st: effStats(me, state.owned[me.id]), me: true }].concat(
+    // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
+    var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
+      var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
+      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false };
+    });
+    team[0].ran = true;
+    var cur = 0;   // いま走っているメンバー
+    var me = team[0].dino;
+    var runners = [{ dino: me, st: team[0].st, me: true }].concat(
       cpus.map(function (d) { var st = effStats(d, null); st.speed += curDiff().bonus; return { dino: d, st: st, me: false }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
@@ -2740,6 +2761,7 @@
     });
     // 自分の恐竜のダッシュ状態
     var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
+    var swapReadyAt = 0;   // この時刻（レース内の秒）になるまで交代できない
 
     var body = $('raceBody');
     body.innerHTML =
@@ -2749,7 +2771,7 @@
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
-          '<span class="label" id="lbl' + i + '">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）<span class="mk">' + mk + '</span></span>' +
+          '<span class="label" id="lbl' + i + '">' + labelHTML(r, mk) + '</span>' +
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
@@ -2758,6 +2780,7 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
+        (team.length > 1 ? '<div class="gauge-label">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-area" id="swapArea"></div>' : '') +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
       '</div>' +
       '<p class="note" id="raceMsg">レース中…</p>';
@@ -2787,6 +2810,55 @@
     };
     dashBtn.addEventListener('pointerdown', dashHandler);
 
+    // 控えメンバーのボタン（いま走っている以外）。スタミナの残りは交代したときの値のまま
+    var swapArea = $('swapArea');
+    function renderSwapBtns() {
+      if (!swapArea) return;
+      swapArea.innerHTML = team.map(function (m, i) {
+        if (i === cur) return '';
+        var pct = Math.round(Math.max(0, m.sta / m.st.stamina) * 100);
+        return '<button class="swap-btn" data-i="' + i + '"><span class="sn">' + esc(m.dino.name) + '</span>' +
+          '<span class="sbar"><span class="sfill' + (pct <= 25 ? ' empty' : (pct <= 50 ? ' mid' : '')) + '" style="width:' + pct + '%"></span></span>' +
+          '<span class="spct">' + pct + '%</span></button>';
+      }).join('');
+      swapLocked = null;
+    }
+    var swapLocked = null;
+    function swapTo(idx) {
+      if (!racing || idx === cur || !team[idx] || meRunner.finishTime !== null || t < swapReadyAt) return false;
+      team[cur].sta = meRunner.sta; team[cur].gen = stamina;   // 出るメンバーは いまの残りのまま保持
+      cur = idx;
+      var m = team[idx];
+      m.ran = true;
+      meRunner.dino = m.dino; meRunner.st = m.st; meRunner.speed = m.st.speed;   // 位置(pos)はそのまま引き継ぐ
+      meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
+      staMax = m.st.stamina; stamina = m.gen;
+      dashUntil = 0;   // ダッシュ効果はここで終わる
+      swapReadyAt = t + SWAP_CD;
+      meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power);
+      var mi = runners.indexOf(meRunner);
+      els[mi].innerHTML = dinoSVG(m.dino, false, true);
+      $('lbl' + mi).innerHTML = labelHTML(meRunner, '');
+      renderSwapBtns();
+      return true;
+    }
+    if (swapArea) swapArea.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.swap-btn') : null;
+      if (b && !b.disabled) swapTo(Number(b.getAttribute('data-i')));
+    });
+    function updateSwapUI() {
+      if (!swapArea) return;
+      var lock = meRunner.finishTime !== null || t < swapReadyAt;
+      var txt = lock && meRunner.finishTime === null ? Math.ceil(swapReadyAt - t) : 0;
+      var key = lock + ':' + txt;
+      if (key === swapLocked) return;
+      swapLocked = key;
+      Array.prototype.forEach.call(swapArea.querySelectorAll('.swap-btn'), function (b) {
+        b.disabled = lock;
+        b.classList.toggle('cd', lock);
+      });
+    }
+
     function updateDashUI() {
       var dashing = t < dashUntil;
       gaugeFill.style.width = (stamina / staMax * 100) + '%';
@@ -2803,6 +2875,7 @@
         ffBtn.style.display = 'block';
       }
       meEl.classList.toggle('dashing', dashing && !done);
+      updateSwapUI();
     }
 
     function frame(now) {
@@ -2874,17 +2947,18 @@
         dashBtn.disabled = true;
         ffBtn.disabled = true;
         meEl.classList.remove('dashing');
-        finishRace(runners);
+        finishRace(runners, team);
       } else {
         requestAnimationFrame(frame);
       }
     }
+    renderSwapBtns();
     updateDashUI();
     updateSeg();
     requestAnimationFrame(frame);
   }
 
-  function finishRace(runners) {
+  function finishRace(runners, team) {
     var order = runners.slice().sort(function (a, b) {
       var fa = a.finishTime === null ? Infinity : a.finishTime;
       var fb = b.finishTime === null ? Infinity : b.finishTime;
