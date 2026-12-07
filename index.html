@@ -266,7 +266,7 @@
     </div>
     <div class="row">
       <button class="bigbtn" id="pull1">1回<br>100コイン</button>
-      <button class="bigbtn" id="pull5">5回<br>500コイン</button>
+      <button class="bigbtn" id="pull10">10回<br>1000コイン</button>
     </div>
     <p class="note">SSR 3% ／ SR 12% ／ R 30% ／ N 55%<br>同じ恐竜がかぶると速さ+2（最大+10）</p>
     <div class="results" id="results"></div>
@@ -366,12 +366,13 @@
   var MAX_LV = 10;
   var EXP_BY_RANK = [30, 20, 15, 10];
   function expNeed(lv) { return lv * 20; }
-  var PRIZES = [150, 80, 50, 30];
-  var START_COINS = 1000;
+  var PRIZES = [300, 200, 120, 80];
+  var START_COINS = 2000;
+  var MIGRATE_BONUS = 1000;   // 旧セーブに1回だけ付与
   var SAVE_KEY = 'dinoDash_save_v1';
 
   // ===== セーブ =====
-  function defaultState() { return { coins: START_COINS, owned: {} }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true }; }
 
   function loadState() {
     var raw = null;
@@ -380,6 +381,7 @@
     try {
       var d = JSON.parse(raw);
       var s = defaultState();
+      s.mig2000 = false;
       if (d && typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0) s.coins = Math.floor(d.coins);
       if (d && d.owned && typeof d.owned === 'object') {
         Object.keys(d.owned).forEach(function (id) {
@@ -401,6 +403,8 @@
           s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex };
         });
       }
+      if (d && d.mig2000 === true) s.mig2000 = true;
+      else { s.coins += MIGRATE_BONUS; s.mig2000 = true; s.migrated = true; }
       return s;
     } catch (e) {
       return defaultState();
@@ -414,6 +418,7 @@
   }
 
   var state = loadState();
+  if (state.migrated) { delete state.migrated; saveState(); }
 
   // ===== 恐竜イラスト（SVG） =====
   function shade(hex, amt) {
@@ -1207,7 +1212,7 @@
   function renderCoins() {
     $('coins').textContent = state.coins;
     $('pull1').disabled = busy || racing || state.coins < 100;
-    $('pull5').disabled = busy || racing || state.coins < 500;
+    $('pull10').disabled = busy || racing || state.coins < 1000;
   }
 
   // ===== タブ =====
@@ -1311,7 +1316,7 @@
   }
 
   $('pull1').addEventListener('click', function () { doPull(1); });
-  $('pull5').addEventListener('click', function () { doPull(5); });
+  $('pull10').addEventListener('click', function () { doPull(10); });
 
   // ===== ずかん =====
   function renderDex() {
