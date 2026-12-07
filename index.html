@@ -212,6 +212,50 @@
   .xfer-btns { display: flex; gap: 8px; margin-bottom: 8px; }
   .xfer-btns .bigbtn { flex: 1; margin: 0; }
 
+  /* ガチャ上部（進捗1行・ミッション/確率ボタン） */
+  .prog.prog-compact { padding: 6px 12px 8px; margin-bottom: 8px; }
+  .pc-line { text-align: center; font-weight: bold; font-size: 15px; }
+  .pc-line .big { font-size: 22px; color: #d4741a; margin: 0 4px; }
+  .prog-compact .prog-bar { height: 8px; margin: 4px 0 2px; }
+  .pc-next { text-align: center; font-size: 13px; font-weight: bold; color: #5a4a1d; margin-top: 4px; }
+  .tool-row { display: flex; gap: 8px; margin: 0 0 4px; }
+  .tool-btn { position: relative; flex: 1; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 15px; font-weight: bold; }
+  .tool-btn .badge { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #e53935; color: #fff; font-size: 13px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+  #pityLine { margin: 2px 0 6px; line-height: 1.6; }
+
+  /* パーティー画面 */
+  .pslots { display: flex; gap: 6px; }
+  .pslot { flex: 1 1 0; min-width: 0; position: relative; background: #fff; border: 3px solid #ddd; border-radius: 12px; padding: 4px 4px 6px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pslot.sel { border-color: #f1c40f; background: #fff9db; }
+  .pslot.empty { display: flex; align-items: center; justify-content: center; min-height: 200px; color: #888; font-weight: bold; font-size: 14px; background: #f4f1e6; border-style: dashed; }
+  .pslot .pno { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: #e67e22; color: #fff; font-size: 13px; font-weight: bold; z-index: 1; }
+  .pslot svg { width: 100%; height: auto; display: block; }
+  .pslot .pn { font-size: 12px; font-weight: bold; line-height: 1.3; min-height: 32px; word-break: break-all; }
+  .pslot .pl { font-size: 12px; font-weight: bold; color: #c97a10; }
+  .pslot .pst { font-size: 10px; line-height: 1.5; color: #444; margin-top: 2px; }
+  .pslot .pst div { display: flex; justify-content: space-between; padding: 0 2px; }
+  .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
+  .pslot .pxp .prog-bar { height: 6px; }
+  .pslot-off { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #bdb59a; border-radius: 8px; background: #fff; color: #5a4a1d; font-size: 12px; font-weight: bold; }
+  .pslot-off:disabled { opacity: .45; }
+  .party-picker { margin-top: 10px; background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px; }
+  .party-picker .dex { max-height: 340px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .party-item:disabled { opacity: .5; }
+  .party-item .pin { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: #e67e22; color: #fff; font-size: 12px; font-weight: bold; }
+  .party-item .pstar { position: absolute; top: 0; right: 4px; color: #f5a623; font-size: 20px; }
+  .party-item .plv { font-size: 11px; color: #c97a10; font-weight: bold; }
+  .party-sec { margin-top: 16px; background: #fff; border: 3px solid #e0c870; border-radius: 14px; padding: 10px 12px; }
+  .party-sec h3 { margin: 0 0 6px; font-size: 17px; }
+  .train-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tchip { min-height: 44px; padding: 2px 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 13px; font-weight: bold; }
+  .tchip.on { background: #f5a623; border-color: #c97a10; color: #fff; }
+  .train-target { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .train-target svg { width: 72px; height: auto; flex: none; }
+  .train-target .tt { flex: 1; font-size: 14px; font-weight: bold; line-height: 1.6; }
+  .train-target .prog-bar { height: 8px; margin-top: 2px; }
+  .train-msg { min-height: 1.5em; font-size: 15px; font-weight: bold; color: #2e7d32; text-align: center; }
+  .train-msg .lvup { color: #e65100; font-size: 17px; }
+
   /* モーダル */
   .modal-bg {
     display: none; position: fixed; inset: 0; z-index: 50;
@@ -422,8 +466,12 @@
   <section class="page active" id="page-gacha">
     <h2>ガチャ</h2>
     <div class="title-line" id="titleLine"></div>
-    <div class="prog" id="progTop"></div>
-    <div class="prog" id="missionBox"></div>
+    <div class="prog prog-compact" id="progTop"></div>
+    <div class="tool-row">
+      <button class="tool-btn" id="missionOpen">ミッション<span class="badge" id="missionBadge" hidden></span></button>
+      <button class="tool-btn" id="ratesOpen">でる きょうりゅう</button>
+    </div>
+    <p class="note" id="pityLine"></p>
     <div class="egg-area" id="eggArea">
       <svg class="egg" id="egg" viewBox="0 0 120 150">
         <defs>
@@ -457,8 +505,6 @@
       <button class="bigbtn" id="pull1">1回<br>100コイン</button>
       <button class="bigbtn" id="pull10">10回<br>1000コイン</button>
     </div>
-    <p class="note" id="pityLine"></p>
-    <p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）</p>
     <div class="results" id="results"></div>
     <button class="save-open" id="saveOpen">セーブデータ</button>
   </section>
@@ -494,6 +540,32 @@
     </div>
   </section>
 
+  <!-- パーティー -->
+  <section class="page" id="page-party">
+    <h2>パーティー</h2>
+    <div class="pslots" id="partySlots"></div>
+    <p class="note" id="partyMsg" role="status"></p>
+    <div class="party-picker" id="partyPicker" hidden>
+      <p class="note" id="partyPickTitle"></p>
+      <div class="dex-filter" id="partyFilter">
+        <input type="search" class="dex-search" id="partySearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
+        <div class="dex-row" data-key="rarity">
+          <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
+          <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
+        </div>
+        <div class="dex-row" data-key="fav">
+          <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
+          <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="fav">★ お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>りだけ</button>
+        </div>
+      </div>
+      <div class="dex-found" id="partyFound"></div>
+      <div class="dex" id="partyList"></div>
+      <button class="bigbtn green" id="partyPickClose" style="margin-top:10px">とじる</button>
+    </div>
+    <div class="party-sec" id="partyRecord"></div>
+    <div class="party-sec" id="trainBox"></div>
+  </section>
+
   <!-- レース -->
   <section class="page" id="page-race">
     <h2>レース</h2>
@@ -503,8 +575,9 @@
 
 <nav id="tabs">
   <button data-page="gacha" class="active">ガチャ</button>
-  <button data-page="dex">ずかん</button>
   <button data-page="race">レース</button>
+  <button data-page="party">パーティー</button>
+  <button data-page="dex">ずかん</button>
 </nav>
 
 <div class="modal-bg" id="modalBg">
@@ -2820,7 +2893,7 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, snacks: 0 }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -2833,6 +2906,18 @@
     { key: 'lvup1',  goal: 1, html: function () { return 'レベルアップを 1' + fg('回', 'かい') + 'する'; } }
   ];
   var MISSION_COIN = 100, MISSION_BONUS = 200;
+  // ===== 育成：おやつ・とっくん =====
+  var SNACK_EXP = 30, TRAIN_COST = 150, TRAIN_EXP = 20;
+  function addSnacks(st, n) { st.snacks = Math.min(999999, (st.snacks | 0) + n); }
+  // 経験値を足してレベルを上げる（必要経験値＝Lv×20、上限Lv10）。上がったレベル数を返す
+  function gainExp(o, amt) {
+    var ups = 0;
+    if (o.lv >= MAX_LV) return 0;
+    o.exp += amt;
+    while (o.lv < MAX_LV && o.exp >= expNeed(o.lv)) { o.exp -= expNeed(o.lv); o.lv++; ups++; }
+    if (o.lv >= MAX_LV) o.exp = 0;
+    return ups;
+  }
   function missionDef(key) {
     for (var i = 0; i < MISSION_POOL.length; i++) if (MISSION_POOL[i].key === key) return MISSION_POOL[i];
     return null;
@@ -2880,7 +2965,7 @@
   function claimMission(st, i, t) {
     var dm = ensureMissions(st, t), it = dm.items[i];
     if (!it || it.claimed || !missionDone(it)) return 0;
-    it.claimed = true; st.coins += MISSION_COIN;
+    it.claimed = true; st.coins += MISSION_COIN; addSnacks(st, 1);   // 個別報酬：コイン100＋おやつ1個
     return MISSION_COIN;
   }
   function claimMissionBonus(st, t) {
@@ -3019,6 +3104,8 @@
       }
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.owned);
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
+      // おやつ：0以上の整数だけ。それ以外（無い・小数・負・文字）は0
+      s.snacks = (d && typeof d.snacks === 'number' && Number.isInteger(d.snacks) && d.snacks >= 0 && d.snacks <= STAT_MAX) ? d.snacks : 0;
       // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
       if (d && typeof d.gachaPity === 'number' && Number.isInteger(d.gachaPity) && d.gachaPity >= 0 && d.gachaPity <= PITY_MAX) s.gachaPity = d.gachaPity;
       // お気に入り：実在して入手済みのIDだけ、重複なし
@@ -3067,7 +3154,7 @@
     var have = Object.keys(state.owned).length;
     var got = [];
     MILESTONES.forEach(function (m) {
-      if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; got.push(m); }
+      if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; addSnacks(state, 1); got.push(m); }
     });
     return got;
   }
@@ -3090,21 +3177,27 @@
     var allClaimed = MILESTONES.every(function (m) { return claimed.indexOf(m) >= 0; });
     return { have: haveDisp, goal: goal, rarities: rar, per: per, next: next, remain: next === null ? 0 : next - have, allClaimed: allClaimed };
   }
-  function progressHTML(pi, withRows) {
-    function bar(h, t) { return '<div class="prog-bar"><i style="width:' + (t ? Math.min(100, h / t * 100) : 0) + '%"></i></div>'; }
+  function progBar(h, t) { return '<div class="prog-bar"><i style="width:' + (t ? Math.min(100, h / t * 100) : 0) + '%"></i></div>'; }
+  function nextMsgHTML(pi) {
     var hiki = fg('匹', 'ひき');
-    var h = '<div class="prog-total">' + fg('集', 'あつ') + 'めた ' + fg('数', 'かず') + '<span class="big">' + pi.have + '</span>/ ' + pi.goal + hiki + bar(pi.have, pi.goal) + '</div>';
+    if (pi.next !== null) return 'つぎの ボーナスまで あと ' + pi.remain + hiki;
+    if (pi.allClaimed) return 'ぜんぶの ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'ったよ！';
+    return 'ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'れるよ！';
+  }
+  // ガチャ画面：細いバー1本＋次のボーナスまで
+  function progressCompactHTML(pi) {
+    return '<div class="pc-line">' + fg('集', 'あつ') + 'めた ' + fg('数', 'かず') + '<span class="big">' + pi.have + '</span>/ ' + pi.goal + '</div>' +
+      progBar(pi.have, pi.goal) + '<div class="pc-next">' + nextMsgHTML(pi) + '</div>';
+  }
+  // ずかん画面：全体のバー＋レア度別のバー
+  function progressHTML(pi, withRows) {
+    var hiki = fg('匹', 'ひき');
+    var h = '<div class="prog-total">' + fg('集', 'あつ') + 'めた ' + fg('数', 'かず') + '<span class="big">' + pi.have + '</span>/ ' + pi.goal + hiki + progBar(pi.have, pi.goal) + '</div>';
     if (withRows) {
       pi.rarities.forEach(function (r) {
         var p = pi.per[r];
-        h += '<div class="prog-row"><span class="lbl">' + r + '</span>' + bar(p.have, p.total) + '<span class="num">' + p.have + ' / ' + p.total + hiki + '</span></div>';
+        h += '<div class="prog-row"><span class="lbl">' + r + '</span>' + progBar(p.have, p.total) + '<span class="num">' + p.have + ' / ' + p.total + hiki + '</span></div>';
       });
-      var msg;
-      if (pi.next !== null) msg = 'つぎの ボーナスまで あと ' + pi.remain + hiki;
-      else if (pi.allClaimed) msg = 'ぜんぶの ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'ったよ！';
-      else msg = 'ボーナスを ' + fg('受', 'う') + 'け' + fg('取', 'と') + 'れるよ！';
-      h += '<div class="prog-next">' + msg + '</div>';
-      h += '<div class="prog-next">' + statLineHTML(state.raceStats) + '</div>';
     }
     return h;
   }
@@ -3113,26 +3206,39 @@
   }
   function renderProgress() {
     var pi = progressInfo(state.owned, state.milestones);
-    $('progTop').innerHTML = progressHTML(pi, true);
-    $('progDex').innerHTML = progressHTML(pi, false);
+    $('progTop').innerHTML = progressCompactHTML(pi);
+    $('progDex').innerHTML = progressHTML(pi, true);
     renderTitleLine();
-    renderMissions();
+    renderMissionBadge();
+    if (currentPage === 'party') renderPartyRecord();
   }
-  function renderMissions() {
-    var box = $('missionBox');
-    if (!box) return;
+  // 受け取れる報酬の数（個別＋全部達成ボーナス）
+  function claimableMissions() {
+    var dm = ensureMissions(state, todayStr()), n = 0;
+    dm.items.forEach(function (it) { if (missionDone(it) && !it.claimed) n++; });
+    if (!dm.bonusClaimed && dm.items.every(missionDone)) n++;
+    return n;
+  }
+  function renderMissionBadge() {
+    var b = $('missionBadge');
+    if (!b) return;
+    var n = claimableMissions();
+    b.hidden = n <= 0;
+    b.textContent = n > 0 ? String(n) : '';
+  }
+  function missionListHTML() {
     var dm = ensureMissions(state, todayStr());
-    var h = '<div class="prog-next">' + fg('今日', 'きょう') + 'のミッション</div>';
+    var h = '<h3>🎯 ' + fg('今日', 'きょう') + 'のミッション</h3>';
     dm.items.forEach(function (it, i) {
       var def = missionDef(it.key), done = missionDone(it);
       h += '<div class="msn' + (it.claimed ? ' got' : '') + '"><span class="mt">' + (done ? '✅ ' : '⬜ ') + def.html() + '</span>' +
         '<span class="mp">' + it.prog + ' / ' + def.goal + '</span>' +
-        (it.claimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="' + i + '"' + (done ? '' : ' disabled') + '>うけとる +' + MISSION_COIN + '</button>') + '</div>';
+        (it.claimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="' + i + '"' + (done ? '' : ' disabled') + '>うけとる +' + MISSION_COIN + '<br>🍪おやつ +1</button>') + '</div>';
     });
     var all = dm.items.every(missionDone);
     h += '<div class="msn bonus' + (dm.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (all ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
       (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '</button>') + '</div>';
-    box.innerHTML = h;
+    return h + '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
   }
 
   // デイリーボーナス：きょう受け取れるなら {streak, coins}、受け取り済みなら null
@@ -5568,6 +5674,7 @@
     });
     if (name === 'dex') { resetDexFilter(); renderDex(); }
     if (name === 'race') { pickCourse(); renderRaceSetup(); }
+    if (name === 'party') { resetPartyUI(); renderParty(); }
     disarmReset();
     window.scrollTo(0, 0);
   }
@@ -5688,7 +5795,7 @@
     box.className = 'results' + (results.length === 1 ? ' single' : '');
     var banner = (gotMs || []).map(function (m) {
       return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
-        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン</div>';
+        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ</div>';
     }).join('');
     banner += titleBannerHTML(newT);
     box.innerHTML = banner + results.map(function (r, i) {
@@ -5878,6 +5985,188 @@
   function closeModal() { $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg')) closeModal(); });
 
+  // ===== パーティー画面 =====
+  // 保存は state.party（レース設定・図鑑詳細と共通）。選択状態や絞り込みは画面だけのもの（セーブしない）
+  var partyMode = null;     // null | {t:'slot', i:枠の番号（人数と同じなら「追加」）} | {t:'train'}
+  var partyF = { q: '', rarity: 'all', fav: 'all' };
+  var trainId = null;       // そだてる対象（所持している恐竜。なければ先頭のメンバー）
+  var partyMsgHTML = '', trainMsgHTML = '';
+  function cleanParty() {
+    state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
+  }
+  function resetPartyUI() {
+    partyMode = null; partyMsgHTML = ''; trainMsgHTML = ''; trainId = null;
+    partyF = { q: '', rarity: 'all', fav: 'all' };
+    $('partySearch').value = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#partyFilter .dex-row'), function (row) {
+      var key = row.getAttribute('data-key');
+      Array.prototype.forEach.call(row.querySelectorAll('.dex-fbtn'), function (b) { b.classList.toggle('on', b.getAttribute('data-val') === partyF[key]); });
+    });
+  }
+  function curTrainId() {
+    if (trainId && state.owned[trainId]) return trainId;
+    return state.party.length ? state.party[0] : null;
+  }
+  function expBarHTML(o) {
+    var pct = o.lv >= MAX_LV ? 100 : Math.min(100, o.exp / expNeed(o.lv) * 100);
+    return '<div class="prog-bar"><i style="width:' + pct + '%"></i></div>';
+  }
+  function renderParty() {
+    cleanParty();
+    var have = Object.keys(state.owned).length;
+    var sl = $('partySlots');
+    if (!have) {
+      sl.innerHTML = '<div class="empty" style="width:100%">ガチャで恐竜を手に入れよう！</div>';
+    } else {
+      var h = '';
+      for (var i = 0; i < PARTY_MAX; i++) {
+        var id = state.party[i];
+        if (!id) {
+          h += '<div class="pslot empty' + (partyMode && partyMode.t === 'slot' && partyMode.i === state.party.length && i === state.party.length ? ' sel' : '') + '" role="button" tabindex="0" data-slot="' + i + '">＋ いれる</div>';
+          continue;
+        }
+        var d = DINO_BY_ID[id], o = state.owned[id], st = effStats(d, o);
+        h += '<div class="pslot' + (partyMode && partyMode.t === 'slot' && partyMode.i === i ? ' sel' : '') + '" role="button" tabindex="0" data-slot="' + i + '">' +
+          '<span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id)) +
+          '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ★</span>' : '') + '</div>' +
+          '<div class="pl">レベル' + o.lv + '</div>' +
+          '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
+          '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
+          '<button class="pslot-off" data-off="' + i + '"' + (state.party.length <= 1 ? ' disabled' : '') + '>はずす</button></div>';
+      }
+      sl.innerHTML = h;
+    }
+    $('partyMsg').innerHTML = partyMsgHTML || (have && state.party.length <= 1 ? 'さいごの 1ぴきは はずせないよ' : '');
+    renderPartyPicker();
+    renderPartyRecord();
+    renderTrain();
+  }
+  function renderPartyRecord() {
+    $('partyRecord').innerHTML =
+      '<h3>' + fg('自分', 'じぶん') + 'の' + fg('記録', 'きろく') + '</h3>' +
+      '<div class="note" style="margin:2px 0">' + fg('戦績', 'せんせき') + '：' + statLineHTML(state.raceStats) + '</div>' +
+      '<div class="title-line" id="partyTitle">' + titleSpanHTML() + '<button id="partyTitleOpen">しょうごう いちらん</button></div>';
+    $('partyTitleOpen').addEventListener('click', openTitles);
+  }
+  function renderPartyPicker() {
+    var box = $('partyPicker');
+    if (!partyMode) { box.hidden = true; return; }
+    box.hidden = false;
+    var add = partyMode.t === 'slot' && partyMode.i >= state.party.length;
+    $('partyPickTitle').innerHTML = (partyMode.t === 'train' ? 'そだてる ' : (add ? 'パーティーに いれる ' : (partyMode.i + 1) + 'ばんめに いれる ')) + fg('恐竜', 'きょうりゅう') + 'を えらんでね';
+    var list = dexList(DINOS, state.owned, { q: partyF.q, rarity: partyF.rarity, own: 'have', fav: partyF.fav, sort: 'dex' }, state.favorites);
+    $('partyFound').innerHTML = list.length + fg('匹', 'ひき');
+    $('partyList').innerHTML = list.length ? list.map(function (d) {
+      var o = state.owned[d.id], at = state.party.indexOf(d.id);
+      var dis = add && at >= 0;
+      return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' +
+        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">★</span>' : '') +
+        dinoSVG(d, false, false, o.shiny === true) +
+        '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + '</div><div class="plv">レベル' + o.lv + '</div></button>';
+    }).join('') : '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>';
+  }
+  function renderTrain() {
+    var box = $('trainBox'), id = curTrainId();
+    if (!id) { box.innerHTML = '<h3>' + fg('育成', 'いくせい') + 'コーナー</h3><div class="empty">ガチャで恐竜を手に入れよう！</div>'; return; }
+    var d = DINO_BY_ID[id], o = state.owned[id], maxed = o.lv >= MAX_LV;
+    var chips = state.party.map(function (pid) {
+      return '<button class="tchip' + (pid === id ? ' on' : '') + '" data-tid="' + pid + '">' + esc(DINO_BY_ID[pid].name) + '</button>';
+    }).join('') + '<button class="tchip' + (state.party.indexOf(id) < 0 ? ' on' : '') + '" data-other="1">ほかの ' + fg('恐竜', 'きょうりゅう') + '</button>';
+    box.innerHTML = '<h3>' + fg('育成', 'いくせい') + 'コーナー</h3>' +
+      '<div class="train-chips">' + chips + '</div>' +
+      '<div class="train-target">' + dinoSVG(d, false, false, isShiny(id)) +
+      '<div class="tt">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + '<br>レベル' + o.lv + (maxed ? '（さいだい）' : '') + '<br>' + expBarHTML(o) + '<span style="font-weight:normal;font-size:13px">' + (maxed ? 'さいだい！' : fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeed(o.lv) + '　' + toNextHTML(o)) + '</span></div></div>' +
+      '<div class="row">' +
+      '<button class="bigbtn" id="snackBtn"' + (maxed || state.snacks < 1 ? ' disabled' : '') + '>🍪 おやつ ×' + state.snacks + '<br><span style="font-size:13px">' + fg('経験値', 'けいけんち') + ' ＋' + SNACK_EXP + '</span></button>' +
+      '<button class="bigbtn green" id="trainBtn"' + (maxed || state.coins < TRAIN_COST ? ' disabled' : '') + '>とっくん<br><span style="font-size:13px">' + TRAIN_COST + 'コイン　' + fg('経験値', 'けいけんち') + ' ＋' + TRAIN_EXP + '</span></button></div>' +
+      '<div class="train-msg" id="trainMsg" role="status">' + trainMsgHTML + '</div>';
+  }
+  // 育成の実行：成功したら結果の文を返す。使えないとき null
+  function trainResultHTML(o, gain, ups) {
+    return fg('経験値', 'けいけんち') + ' ＋' + gain + (ups ? '<div class="lvup">⭐ レベルアップ！ レベル' + o.lv + 'になった！ ぜんぶのステータス ＋' + ups + '</div>' : '');
+  }
+  function giveSnack(id) {
+    var o = state.owned[id];
+    if (racing || busy || !o || o.lv >= MAX_LV || state.snacks < 1) return null;
+    state.snacks--;
+    var ups = gainExp(o, SNACK_EXP);
+    saveState();
+    return { o: o, ups: ups };
+  }
+  function doTraining(id) {
+    var o = state.owned[id];
+    if (racing || busy || !o || o.lv >= MAX_LV || state.coins < TRAIN_COST) return null;
+    state.coins -= TRAIN_COST;
+    var ups = gainExp(o, TRAIN_EXP);
+    saveState();
+    renderCoins();
+    return { o: o, ups: ups };
+  }
+  function afterTrain(r, gain) {
+    if (!r) return;
+    trainMsgHTML = trainResultHTML(r.o, gain, r.ups);
+    if (r.ups) snd.fanfare(1); else snd.coin();
+    renderParty();
+  }
+  $('partySlots').addEventListener('click', function (e) {
+    var off = e.target.closest ? e.target.closest('.pslot-off') : null;
+    if (off) {
+      if (off.disabled) return;
+      var at = Number(off.getAttribute('data-off'));
+      if (state.party.length <= 1) { partyMsgHTML = 'さいごの 1ぴきは はずせないよ'; renderParty(); return; }
+      if (at >= 0 && at < state.party.length) { state.party.splice(at, 1); saveState(); }
+      partyMode = null; partyMsgHTML = '';
+      renderParty();
+      return;
+    }
+    var sl = e.target.closest ? e.target.closest('.pslot') : null;
+    if (!sl) return;
+    var i = Math.min(Number(sl.getAttribute('data-slot')), state.party.length);
+    partyMsgHTML = '';
+    if (partyMode && partyMode.t === 'slot' && partyMode.i === i) partyMode = null;
+    else partyMode = { t: 'slot', i: i };
+    renderParty();
+  });
+  $('partyList').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.party-item') : null;
+    if (!t || t.disabled || !partyMode) return;
+    var id = t.getAttribute('data-pid');
+    if (!state.owned[id]) return;
+    if (partyMode.t === 'train') { trainId = id; trainMsgHTML = ''; partyMode = null; renderParty(); return; }
+    var i = partyMode.i, at = state.party.indexOf(id);
+    if (i >= state.party.length) {
+      if (at >= 0 || state.party.length >= PARTY_MAX) return;
+      state.party.push(id);
+    } else {
+      if (at === i) { partyMode = null; renderParty(); return; }
+      if (at >= 0) { var tmp = state.party[i]; state.party[i] = id; state.party[at] = tmp; }   // すでにいるメンバーなら入れかえ
+      else state.party[i] = id;
+    }
+    saveState();
+    partyMode = null; partyMsgHTML = '';
+    renderParty();
+  });
+  $('partySearch').addEventListener('input', function () { partyF.q = this.value; renderPartyPicker(); });
+  $('partyFilter').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.dex-fbtn') : null;
+    if (!b) return;
+    var row = b.parentNode, key = row.getAttribute('data-key');
+    partyF[key] = b.getAttribute('data-val');
+    Array.prototype.forEach.call(row.querySelectorAll('.dex-fbtn'), function (x) { x.classList.toggle('on', x === b); });
+    renderPartyPicker();
+  });
+  $('partyPickClose').addEventListener('click', function () { partyMode = null; renderParty(); });
+  $('trainBox').addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('button') : null;
+    if (!c || c.disabled) return;
+    if (c.hasAttribute('data-tid')) { trainId = c.getAttribute('data-tid'); trainMsgHTML = ''; renderParty(); return; }
+    if (c.hasAttribute('data-other')) { partyMode = { t: 'train' }; renderParty(); $('partyPicker').scrollIntoView && $('partyPicker').scrollIntoView({ block: 'nearest' }); return; }
+    var id = curTrainId();
+    if (!id) return;
+    if (c.id === 'snackBtn') afterTrain(giveSnack(id), SNACK_EXP);
+    else if (c.id === 'trainBtn') afterTrain(doTraining(id), TRAIN_EXP);
+  });
+
   // ===== セーブデータの書き出し・読み込み =====
   // 戻り値：{ok:true, text} か {ok:false, msg}。msg は子ども向け（ふりがな付きHTML）
   function checkSaveText(text) {
@@ -5974,12 +6263,15 @@
   $('saveOpen').addEventListener('click', openTransfer);
 
   // ===== 称号（トップの1行と一覧画面） =====
+  function titleSpanHTML() {
+    var t = TITLE_BY_ID[state.title];
+    if (t && state.titlesGot.indexOf(t.id) < 0) t = null;
+    return '<span class="tname' + (t ? '' : ' none') + '">' + (t ? '🏅 ' + esc(t.name) : 'しょうごう なし') + '</span>';
+  }
   function renderTitleLine() {
     var el = $('titleLine');
     if (!el) return;
-    var t = TITLE_BY_ID[state.title];
-    if (t && state.titlesGot.indexOf(t.id) < 0) t = null;
-    el.innerHTML = '<span class="tname' + (t ? '' : ' none') + '">' + (t ? '🏅 ' + esc(t.name) : 'しょうごう なし') + '</span>' +
+    el.innerHTML = titleSpanHTML() +
       '<button id="titleOpen">しょうごう いちらん</button>';
     $('titleOpen').addEventListener('click', openTitles);
   }
@@ -6390,7 +6682,7 @@
 
   function resultHTML(res) {
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + res.myRank + '位！ +' + res.prizes[res.myRank - 1] + 'コイン</h3>' +
-      titleBannerHTML(res.newTitles) + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
+      titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span><span>+' + res.prizes[i] + '</span></li>';
       }).join('') + '</ol>' +
@@ -6807,6 +7099,8 @@
     order.forEach(function (r, i) { if (r.me) myRank = i + 1; });
     var prizes = curDiff().prizes;
     state.coins += prizes[myRank - 1];
+    var snackGot = 0;
+    if (myRank === 1) { addSnacks(state, 1); snackGot = 1; }   // 1位：おやつ1個
     // 経験値とレベル：実際に走ったメンバー全員に、順位に応じた同じ量を配る
     var gain = curDiff().exps[myRank - 1];
     var grows = [];
@@ -6814,11 +7108,7 @@
       if (!m.ran) return;
       var mo = state.owned[m.dino.id], ups = 0;
       if (!mo) return;
-      if (mo.lv < MAX_LV) {
-        mo.exp += gain;
-        while (mo.lv < MAX_LV && mo.exp >= expNeed(mo.lv)) { mo.exp -= expNeed(mo.lv); mo.lv++; ups++; }
-        if (mo.lv >= MAX_LV) mo.exp = 0;
-      }
+      if (mo.lv < MAX_LV) ups = gainExp(mo, gain);
       grows.push({ name: m.dino.name, gain: gain, ups: ups, lv: mo.lv, toNext: toNextHTML(mo), maxed: mo.lv >= MAX_LV && ups === 0 });
     });
     recordRaceStats(state, myRank, team.filter(function (m) { return m.ran && state.owned[m.dino.id]; }).map(function (m) { return m.dino.id; }));
@@ -6829,7 +7119,7 @@
     var newTitles = claimTitles(state);
     saveState();
     raceResult = {
-      myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles,
+      myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
     };
@@ -6880,7 +7170,14 @@
     });
   }
 
-  $('missionBox').addEventListener('click', function (e) {
+  // ===== ミッション一覧（モーダル）と確率パネル =====
+  function openMissions() {
+    if (racing || busy) return;
+    $('modal').innerHTML = missionListHTML();
+    $('modalBg').classList.add('show');
+    $('closeModal').addEventListener('click', closeModal);
+  }
+  $('modal').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.msn-btn') : null;
     if (!b || b.disabled) return;
     var k = b.getAttribute('data-m'), t = todayStr();
@@ -6889,7 +7186,20 @@
     saveState();
     renderCoins();
     snd.coin();
+    $('modal').innerHTML = missionListHTML();
+    $('closeModal').addEventListener('click', closeModal);
   });
+  function openRates() {
+    if (racing || busy) return;
+    $('modal').innerHTML =
+      '<h3>でる きょうりゅう</h3>' +
+      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+20（最大+100）</p>' +
+      '<button class="bigbtn green" id="closeModal">とじる</button>';
+    $('modalBg').classList.add('show');
+    $('closeModal').addEventListener('click', closeModal);
+  }
+  $('missionOpen').addEventListener('click', openMissions);
+  $('ratesOpen').addEventListener('click', openRates);
 
   // ===== 起動 =====
   renderCoins();
