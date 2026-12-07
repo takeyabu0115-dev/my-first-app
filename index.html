@@ -190,11 +190,18 @@
   .c-mountain { background: #8d6e52; }
   .c-water { background: #3a8fc4; }
   .t-grass { background: #8bc34a; }
-  .t-grass .lane { background: #a5d46a; }
+  .t-grass .lane { background-color: #a5d46a; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 24px, transparent 24px 48px); }
   .t-mountain { background: #a1887f; }
-  .t-mountain .lane { background: #c2a894; }
+  .t-mountain .lane { background-color: #c2a894; background-image: radial-gradient(circle at 20% 35%, rgba(90,60,40,.35) 2px, transparent 3px), radial-gradient(circle at 65% 80%, rgba(90,60,40,.3) 3px, transparent 4px), radial-gradient(circle at 85% 30%, rgba(255,255,255,.3) 2px, transparent 3px); background-size: 70px 40px; }
   .t-water { background: #4fa3d1; }
-  .t-water .lane { background: #8fcbe8; }
+  .t-water .lane { background-color: #8fcbe8; background-image: repeating-linear-gradient(172deg, rgba(255,255,255,.28) 0 2px, transparent 2px 16px); }
+  .track { padding-top: 0; }
+  .scenery { display: block; width: 100%; height: 40px; }
+  .track .finish { top: 40px; }
+  .course-tag {
+    position: absolute; left: 8px; top: 8px; z-index: 3; color: #fff; font-weight: bold;
+    font-size: 15px; border-radius: 8px; padding: 6px 10px 2px; line-height: 1.5;
+  }
   .track .lane.me { background: #ffe082; }
   .note { line-height: 1.7; }
   .mark { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: bold; padding: 1px 6px; border-radius: 6px; }
@@ -215,7 +222,17 @@
   }
   .dash-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #a93226; }
   .dash-btn:disabled { background: #bbb; box-shadow: 0 5px 0 #999; }
-  .runner.dashing::before { content: "💨"; position: absolute; left: -26px; bottom: 8px; font-size: 22px; }
+  .runner svg { overflow: visible; }
+  .runner.dashing svg { filter: drop-shadow(0 0 5px #fff59d) drop-shadow(0 0 3px #ffb300); }
+  .runner.dashing::before {
+    content: ""; position: absolute; left: -46px; bottom: 12px; width: 46px; height: 26px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,.95) 0 3px, transparent 3px 8px);
+    border-radius: 4px; animation: zoom .2s linear infinite;
+  }
+  .runner.dashing::after { content: "💨"; position: absolute; left: -30px; bottom: 30px; font-size: 18px; }
+  @keyframes zoom { from { opacity: .9; transform: translateX(6px) scaleX(.7); } to { opacity: .3; transform: translateX(-6px) scaleX(1.1); } }
+  .dash-btn.pop { animation: btnpop .25s ease-out; }
+  @keyframes btnpop { 0% { transform: scale(1); } 40% { transform: scale(1.06); background: #ff9800; } 100% { transform: scale(1); } }
 </style>
 </head>
 <body>
@@ -359,157 +376,391 @@
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
-  // 右向き。viewBox 0 0 120 80、地面 y=76
-  function dinoSVG(dino, silhouette) {
-    var c = silhouette ? '#1a1a1a' : dino.color;
-    var dk = silhouette ? '#1a1a1a' : shade(dino.color, -45);
-    var lt = silhouette ? '#1a1a1a' : shade(dino.color, 45);
-    var parts = '';
-    var eyeAt = function (x, y) {
-      return silhouette ? '' : '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="#fff"/><circle cx="' + (x + 0.6) + '" cy="' + y + '" r="1.1" fill="#111"/>';
-    };
-    var st = ' stroke="' + dk + '" stroke-width="1.5" stroke-linejoin="round"';
+  // 右向き。基本の座標は 120x80、地面 y=76。大きさに応じて viewBox を広げて小さく見せる。
+  function sizeScale(dino) {
+    var m = parseFloat(String(dino.size).replace(/[^0-9.]/g, '')) || 5;
+    var s = 0.62 + 0.38 * Math.log(Math.max(1, m)) / Math.log(26);
+    return Math.max(0.62, Math.min(1, s));
+  }
 
-    switch (dino.type) {
-      case 'bigCarn':
-        parts =
-          // 尾
-          '<path d="M44 38 Q20 36 4 30 Q18 44 46 50 Z" fill="' + c + '"' + st + '/>' +
-          // 後ろ脚
-          '<path d="M50 50 L46 74 L56 74 L60 52 Z" fill="' + dk + '"/>' +
-          // 体
-          '<ellipse cx="60" cy="44" rx="20" ry="14" fill="' + c + '"' + st + '/>' +
-          '<ellipse cx="62" cy="50" rx="13" ry="6" fill="' + lt + '"/>' +
-          // 前脚（太もも）
-          '<path d="M62 50 L60 74 L72 74 L72 50 Z" fill="' + c + '"' + st + '/>' +
-          // 首と頭
-          '<path d="M72 36 Q80 26 86 24 L88 36 Q80 42 76 46 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M82 16 L108 20 Q112 26 108 30 L96 32 L108 34 Q104 40 92 40 L82 36 Z" fill="' + c + '"' + st + '/>' +
-          // 小さな腕
-          '<path d="M76 44 L84 50 L82 52 L74 48 Z" fill="' + dk + '"/>' +
-          eyeAt(92, 23);
-        if (dino.id === 'spino') {
-          parts = '<path d="M46 34 Q52 6 62 8 Q72 8 76 32 Z" fill="' + dk + '"' + st + '/>' + parts;
-        } else if (dino.id === 'dilo') {
-          parts += '<path d="M84 16 Q88 4 96 10 Q98 14 94 18 Z" fill="' + lt + '"' + st + '/>';
-        } else if (dino.id === 'carno') {
-          parts += '<path d="M88 17 L86 8 L92 15 Z" fill="' + dk + '"/>';
-        }
-        break;
-
-      case 'smallCarn':
-        parts =
-          '<path d="M46 40 Q22 34 2 26 Q20 42 48 46 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M52 46 L48 62 L54 74 L58 74 L54 62 L58 48 Z" fill="' + dk + '"/>' +
-          '<ellipse cx="58" cy="42" rx="14" ry="9" fill="' + c + '"' + st + '/>' +
-          '<path d="M60 46 L62 62 L58 74 L64 74 L68 62 L66 46 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M66 38 Q74 26 78 20 L84 24 Q78 34 72 44 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M76 16 L96 20 Q98 24 96 26 L78 28 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M70 42 L78 46 L80 50" stroke="' + dk + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
-          eyeAt(84, 20);
-        if (dino.id === 'velo') {
-          parts += '<path d="M46 38 L40 32 M50 36 L46 28 M54 34 L52 26" stroke="' + lt + '" stroke-width="2" stroke-linecap="round"/>';
-        }
-        break;
-
-      case 'sauropod':
-        parts =
-          '<path d="M30 42 Q14 44 2 54 Q18 52 34 52 Z" fill="' + c + '"' + st + '/>' +
-          '<rect x="34" y="50" width="9" height="24" rx="3" fill="' + dk + '"/>' +
-          '<rect x="62" y="50" width="9" height="24" rx="3" fill="' + dk + '"/>' +
-          '<ellipse cx="52" cy="44" rx="24" ry="14" fill="' + c + '"' + st + '/>' +
-          '<ellipse cx="52" cy="50" rx="16" ry="5" fill="' + lt + '"/>' +
-          '<rect x="44" y="50" width="9" height="24" rx="3" fill="' + c + '"' + st + '/>' +
-          '<rect x="68" y="48" width="9" height="26" rx="3" fill="' + c + '"' + st + '/>' +
-          '<path d="M68 38 Q84 20 92 8 L100 12 Q90 28 78 48 Z" fill="' + c + '"' + st + '/>' +
-          '<ellipse cx="100" cy="9" rx="10" ry="5.5" fill="' + c + '"' + st + '/>' +
-          eyeAt(102, 7);
-        if (dino.id === 'brachio') {
-          parts += '<path d="M94 5 Q98 0 104 4" fill="none" stroke="' + dk + '" stroke-width="2"/>';
-        }
-        break;
-
-      case 'ceratops':
-        parts =
-          '<path d="M30 42 Q14 42 6 48 Q18 54 34 52 Z" fill="' + c + '"' + st + '/>' +
-          '<rect x="32" y="52" width="9" height="22" rx="3" fill="' + dk + '"/>' +
-          '<rect x="60" y="52" width="9" height="22" rx="3" fill="' + dk + '"/>' +
-          '<ellipse cx="50" cy="44" rx="24" ry="15" fill="' + c + '"' + st + '/>' +
-          '<rect x="40" y="52" width="10" height="22" rx="3" fill="' + c + '"' + st + '/>' +
-          '<rect x="66" y="52" width="10" height="22" rx="3" fill="' + c + '"' + st + '/>' +
-          // フリル
-          '<path d="M66 22 Q80 12 86 28 Q84 48 70 52 Z" fill="' + lt + '"' + st + '/>' +
-          // 頭
-          '<path d="M74 30 L100 36 L104 44 L96 50 L76 50 Z" fill="' + c + '"' + st + '/>' +
-          eyeAt(84, 36);
-        if (dino.id === 'tricera') {
-          parts += '<path d="M82 32 L100 18 L88 34 Z" fill="#f5f0dc"' + st + '/>' +
-                   '<path d="M98 38 L106 30 L102 40 Z" fill="#f5f0dc"' + st + '/>';
-        } else {
-          parts += '<path d="M96 36 L100 32 L100 38 Z" fill="' + dk + '"/>';
-        }
-        break;
-
-      case 'stego':
-        var plates = dino.id === 'kentro'
-          ? '<path d="M34 34 L36 20 L42 32 Z M46 30 L50 16 L54 30 Z M58 30 L62 18 L64 30 Z" fill="' + dk + '"' + st + '/>' +
-            '<path d="M24 40 L16 32 M20 44 L10 40 M30 38 L26 28" stroke="' + dk + '" stroke-width="3" stroke-linecap="round"/>'
-          : '<path d="M30 36 L32 22 L40 33 Z M40 32 L44 12 L52 30 Z M52 30 L58 12 L64 30 Z M64 32 L70 18 L74 34 Z" fill="' + lt + '"' + st + '/>' +
-            '<path d="M8 44 L2 36 M10 46 L4 46" stroke="' + dk + '" stroke-width="3" stroke-linecap="round"/>';
-        parts =
-          plates +
-          '<path d="M30 42 Q16 40 6 46 Q18 54 34 52 Z" fill="' + c + '"' + st + '/>' +
-          '<rect x="32" y="50" width="9" height="24" rx="3" fill="' + dk + '"/>' +
-          '<rect x="62" y="52" width="8" height="22" rx="3" fill="' + dk + '"/>' +
-          '<ellipse cx="52" cy="44" rx="24" ry="14" fill="' + c + '"' + st + '/>' +
-          '<rect x="40" y="50" width="10" height="24" rx="3" fill="' + c + '"' + st + '/>' +
-          '<rect x="68" y="52" width="8" height="22" rx="3" fill="' + c + '"' + st + '/>' +
-          '<path d="M72 42 Q84 46 90 50 L94 56 L86 58 L74 52 Z" fill="' + c + '"' + st + '/>' +
-          eyeAt(88, 52);
-        break;
-
-      case 'ankylo':
-        parts =
-          '<path d="M28 50 Q16 50 10 50 L10 54 Q18 56 30 56 Z" fill="' + c + '"' + st + '/>' +
-          (dino.id === 'ankylo' ? '<ellipse cx="8" cy="52" rx="7" ry="6" fill="' + dk + '"' + st + '/>' : '') +
-          '<rect x="32" y="56" width="9" height="18" rx="3" fill="' + dk + '"/>' +
-          '<rect x="66" y="56" width="9" height="18" rx="3" fill="' + dk + '"/>' +
-          '<path d="M26 56 Q28 32 52 30 Q78 32 82 56 Z" fill="' + c + '"' + st + '/>' +
-          '<circle cx="40" cy="42" r="3" fill="' + lt + '"/><circle cx="52" cy="38" r="3" fill="' + lt + '"/>' +
-          '<circle cx="64" cy="42" r="3" fill="' + lt + '"/><circle cx="46" cy="50" r="3" fill="' + lt + '"/>' +
-          '<circle cx="58" cy="50" r="3" fill="' + lt + '"/><circle cx="70" cy="50" r="3" fill="' + lt + '"/>' +
-          '<rect x="40" y="56" width="10" height="18" rx="3" fill="' + c + '"' + st + '/>' +
-          '<rect x="72" y="56" width="10" height="18" rx="3" fill="' + c + '"' + st + '/>' +
-          '<path d="M80 44 L96 46 L100 54 L94 58 L80 56 Z" fill="' + c + '"' + st + '/>' +
-          eyeAt(92, 49);
-        if (dino.id === 'edmonto') {
-          parts += '<path d="M76 42 L80 34 L82 44 Z M30 48 L22 44 L28 52 Z" fill="' + dk + '"/>';
-        }
-        break;
-
-      case 'ornitho':
-      default:
-        parts =
-          '<path d="M44 40 Q22 38 6 34 Q20 48 46 50 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M48 50 L44 74 L54 74 L56 52 Z" fill="' + dk + '"/>' +
-          '<ellipse cx="58" cy="44" rx="18" ry="13" fill="' + c + '"' + st + '/>' +
-          '<ellipse cx="60" cy="50" rx="11" ry="5" fill="' + lt + '"/>' +
-          '<path d="M60 50 L58 74 L70 74 L70 50 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M70 44 L78 56 L76 58 L68 48 Z" fill="' + dk + '"/>' +
-          '<path d="M70 36 Q78 26 82 22 L88 28 Q82 36 76 44 Z" fill="' + c + '"' + st + '/>' +
-          '<path d="M80 18 L98 22 L102 28 L96 30 L82 30 Z" fill="' + c + '"' + st + '/>' +
-          eyeAt(88, 22);
-        if (dino.id === 'parasau') {
-          parts += '<path d="M82 20 Q72 10 62 10 Q70 16 80 24 Z" fill="' + lt + '"' + st + '/>';
-        } else if (dino.id === 'pachy') {
-          parts += '<ellipse cx="86" cy="18" rx="8" ry="6" fill="' + lt + '"' + st + '/>' + eyeAt(90, 22);
-        } else if (dino.id === 'iguano') {
-          parts += '<path d="M76 52 L80 46 L78 54 Z" fill="#f5f0dc"/>';
-        }
-        break;
+  // 描画用の小さな部品
+  function Pen(dino, silhouette, run) {
+    var sil = !!silhouette;
+    this.run = !!run;
+    var base = dino.color;
+    this.sil = sil;
+    this.c = sil ? '#1a1a1a' : base;
+    this.dk = sil ? '#1a1a1a' : shade(base, -45);
+    this.lt = sil ? '#1a1a1a' : shade(base, 50);
+    this.ivory = sil ? '#1a1a1a' : '#f3ecd2';
+    this.st = ' stroke="' + this.dk + '" stroke-width="1.4" stroke-linejoin="round"';
+  }
+  Pen.prototype.path = function (d, fill, outline, extra) {
+    return '<path d="' + d + '" fill="' + fill + '"' + (outline ? this.st : '') + (extra || '') + '/>';
+  };
+  Pen.prototype.ell = function (cx, cy, rx, ry, fill, rot, outline, extra) {
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' +
+      (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + (outline ? this.st : '') + (extra || '') + '/>';
+  };
+  Pen.prototype.line = function (pts, color, w, op) {
+    return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="' + w +
+      '" stroke-linecap="round" stroke-linejoin="round"' + (op ? ' opacity="' + op + '"' : '') + '/>';
+  };
+  // トゲ（濃いふち＋明るい色）
+  Pen.prototype.spike = function (pts, w) {
+    w = w || 2.2;
+    return this.line(pts, this.dk, w + 1.6) + this.line(pts, this.ivory, w);
+  };
+  Pen.prototype.eye = function (x, y, r) {
+    if (this.sil) return '';
+    r = r || 2.2;
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"/>' +
+      '<circle cx="' + (x + r * 0.25) + '" cy="' + y + '" r="' + (r * 0.5) + '" fill="#111"/>';
+  };
+  // 2本足の脚（付け根 hx,hy から地面へ）。cls で走るときの振り子の向きを分ける
+  Pen.prototype.swing = function (x, y, cls) {
+    if (!this.run) return '';
+    var a = cls === 'lgA' ? -18 : 18;
+    return '<animateTransform attributeName="transform" type="rotate" values="' + a + ' ' + x + ' ' + y + ';' + (-a) + ' ' + x + ' ' + y + ';' + a + ' ' + x + ' ' + y +
+      '" dur="0.6s" repeatCount="indefinite"/>';
+  };
+  Pen.prototype.leg2 = function (hx, hy, w, color, cls, thigh) {
+    var ky = hy + (76 - hy) * 0.48;
+    var g = '<g class="' + cls + '">' + this.swing(hx, hy, cls);
+    if (thigh) g += this.ell(hx + 1, hy + 3, thigh * 0.8, thigh, color, -10);
+    g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', color, w);
+    g += this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', color, Math.max(2.5, w * 0.6));
+    return g + '</g>';
+  };
+  // 4本足の脚（柱のような脚）
+  Pen.prototype.leg4 = function (x, top, w, color, cls) {
+    var g = '<g class="' + cls + '">' + this.swing(x, top, cls);
+    g += this.line(x + ',' + top + ' ' + x + ',73', color, w);
+    g += this.ell(x + 1, 74.5, w * 0.62, 1.8, this.sil ? color : this.dk);
+    return g + '</g>';
+  };
+  // 影と明るいおなか（体の楕円に合わせる）
+  Pen.prototype.shadeBody = function (cx, cy, rx, ry, rot) {
+    if (this.sil) return '';
+    return this.ell(cx - 1, cy - ry * 0.42, rx * 0.82, ry * 0.42, this.dk, rot, false, ' opacity="0.28"') +
+      this.ell(cx + 2, cy + ry * 0.45, rx * 0.68, ry * 0.38, this.lt, rot, false, ' opacity="0.9"');
+  };
+  Pen.prototype.stripes = function (cx, cy, rx, ry, n, rot) {
+    if (this.sil) return '';
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var x = cx - rx * 0.6 + i * (rx * 1.2 / Math.max(1, n - 1));
+      s += '<path d="M' + x + ' ' + (cy - ry * 0.9) + ' Q' + (x + 3) + ' ' + (cy - ry * 0.35) + ' ' + (x - 1) + ' ' + (cy + ry * 0.05) +
+        '" fill="none" stroke="' + this.dk + '" stroke-width="2.4" stroke-linecap="round" opacity="0.55"' +
+        (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
     }
-    return '<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<ellipse cx="56" cy="76" rx="38" ry="3" fill="rgba(0,0,0,.15)"/>' + parts + '</svg>';
+    return s;
+  };
+  Pen.prototype.spots = function (cx, cy, rx, ry, rot) {
+    if (this.sil) return '';
+    var pts = [[-0.5, -0.4, 2.4], [-0.15, -0.55, 1.8], [0.2, -0.35, 2.6], [0.5, -0.5, 1.7], [-0.3, 0, 1.6], [0.1, -0.05, 2], [0.45, -0.1, 1.5], [-0.65, -0.1, 1.5]];
+    var s = '<g' + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '>';
+    pts.forEach(function (p) {
+      s += '<circle cx="' + (cx + p[0] * rx) + '" cy="' + (cy + p[1] * ry) + '" r="' + p[2] + '" fill="' + this.dk + '" opacity="0.45"/>';
+    }, this);
+    return s + '</g>';
+  };
+
+  // 恐竜ごとの絵
+  var DRAW = {
+    tyranno: function (p) {
+      return p.leg2(58, 46, 6, p.dk, 'lgB', 7) +
+        p.path('M40 32 Q20 30 3 31 Q20 41 42 49 Z', p.c, true) +
+        p.ell(57, 40, 21, 14, p.c, -8, true) + p.shadeBody(57, 40, 21, 14, -8) + p.stripes(54, 38, 16, 13, 5, -8) +
+        p.path('M66 30 L77 21 L84 33 L73 45 Z', p.c, true) +
+        p.path('M74 18 Q78 11 92 12 L108 15 Q112 18 111 23 L100 24 L110 26 Q109 33 98 34 L84 36 Q75 36 74 29 Z', p.c, true) +
+        (p.sil ? '' : p.line('100,24.5 102,26.5 104,24.5 106,26.5 108,24.5', '#fff', 1.2)) +
+        p.path('M84 15 Q90 12 95 15', 'none', false, ' stroke="' + p.dk + '" stroke-width="2.2" stroke-linecap="round"') +
+        p.line('76,43 80,47 83,46', p.dk, 2.2) +
+        p.leg2(52, 46, 8, p.c, 'lgA', 10) +
+        p.eye(91, 18.5, 2.3);
+    },
+    velo: function (p) {
+      return p.leg2(58, 48, 3.5, p.dk, 'lgB') +
+        p.path('M46 41 L4 37 L4 39.5 L46 48 Z', p.c, true) + p.stripes(26, 40, 18, 4, 5) +
+        p.ell(56, 44, 13, 7.5, p.c, -5, true) + p.shadeBody(56, 44, 13, 7.5, -5) +
+        p.path('M64 41 Q71 36 73 29 L79 30 Q77 38 70 47 Z', p.c, true) +
+        p.path('M72 27 Q76 23 84 24 L98 27.5 Q99 30.5 96 31 L80 33 Q73 33 72 30 Z', p.c, true) +
+        p.path('M66 45 L76 49 L73 54 L64 50 Z', p.lt, true) +
+        p.path('M44 38 L40 31 L46 36 Z M49 37 L46 29 L52 36 Z M54 37 L52 30 L57 37 Z', p.lt, false) +
+        p.leg2(53, 48, 4.5, p.c, 'lgA', 5) +
+        p.path('M53 72 Q56 66 59 70', 'none', false, ' stroke="' + p.ivory + '" stroke-width="2" stroke-linecap="round"') +
+        p.eye(82, 27, 1.9);
+    },
+    spino: function (p) {
+      var spines = '';
+      if (!p.sil) [44, 49, 54, 59, 64, 69].forEach(function (x, i) {
+        spines += p.line(x + ',' + 38 + ' ' + (x + 1) + ',' + [22, 14, 10, 10, 16, 28][i], p.lt, 1.3, 0.8);
+      });
+      return p.path('M40 38 Q41 14 54 9 Q68 6 75 34 Z', p.dk, true) + spines +
+        p.leg2(58, 50, 5, p.dk, 'lgB') +
+        p.path('M38 40 Q18 37 2 40 Q14 51 40 51 Z', p.c, true) +
+        p.ell(56, 44, 22, 11, p.c, 0, true) + p.shadeBody(56, 44, 22, 11) +
+        p.path('M72 38 L82 31 L87 39 L77 49 Z', p.c, true) +
+        p.path('M80 29 Q84 25 92 26 L115 30 Q117 33 114 34.5 L92 37.5 Q83 37.5 80 34 Z', p.c, true) +
+        p.line('74,48 80,54 85,54', p.dk, 2.6) +
+        p.leg2(51, 50, 7, p.c, 'lgA', 7) +
+        p.eye(89, 29, 1.9);
+    },
+    allo: function (p) {
+      return p.leg2(58, 46, 5, p.dk, 'lgB', 6) +
+        p.path('M42 34 Q20 30 2 26 Q20 41 44 48 Z', p.c, true) + p.stripes(22, 36, 12, 6, 4, -12) +
+        p.ell(58, 40, 19, 12, p.c, -8, true) + p.shadeBody(58, 40, 19, 12, -8) + p.stripes(56, 38, 14, 11, 4, -8) +
+        p.path('M68 30 L78 23 L84 32 L74 43 Z', p.c, true) +
+        p.path('M76 18 Q80 13 90 14 L106 18 Q108 21 106 24 L96 25 L105 27 Q102 31 94 31 L82 31 Q76 30 76 25 Z', p.c, true) +
+        p.path('M85 14.5 L87.5 9.5 L91 14.5 Z', p.dk, true) +
+        p.line('74,42 80,48 86,47', p.dk, 2.6) + p.line('86,47 88,49', p.ivory, 1.2) + p.line('86,47 89,46', p.ivory, 1.2) +
+        p.leg2(52, 46, 7, p.c, 'lgA', 8) +
+        p.eye(89, 18.5, 2.1);
+    },
+    carno: function (p) {
+      var bumps = '';
+      if (!p.sil) [[46, 34], [52, 31], [58, 30], [64, 31], [50, 38], [57, 36], [63, 37]].forEach(function (b) {
+        bumps += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="1.6" fill="' + p.lt + '"/>';
+      });
+      return p.leg2(60, 46, 5, p.dk, 'lgB', 5) +
+        p.path('M42 36 Q20 34 4 32 Q20 43 44 46 Z', p.c, true) +
+        p.ell(58, 40, 18, 11, p.c, -6, true) + p.shadeBody(58, 40, 18, 11, -6) + bumps +
+        p.path('M68 32 L76 25 L82 33 L74 43 Z', p.c, true) +
+        p.path('M76 20 Q80 15 90 17 L98 21 Q100 27 96 30 L84 32 Q77 32 76 26 Z', p.c, true) +
+        p.path('M80 18 L75 8 L84 16 Z', p.dk, true) + p.path('M86 17 L87 8 L90 17 Z', p.dk, true) +
+        p.ell(75, 44, 1.6, 1.2, p.dk) +
+        p.leg2(54, 46, 6, p.c, 'lgA', 6) +
+        p.eye(88, 22, 2);
+    },
+    dilo: function (p) {
+      return p.leg2(60, 48, 4, p.dk, 'lgB', 4) +
+        p.path('M44 38 Q22 34 4 32 Q22 45 46 48 Z', p.c, true) +
+        p.ell(58, 42, 16, 10, p.c, -5, true) + p.shadeBody(58, 42, 16, 10, -5) + p.spots(57, 41, 14, 9, -5) +
+        p.path('M68 36 Q74 28 78 24 L83 27 Q78 34 72 44 Z', p.c, true) +
+        p.path('M80 19 Q82 6 92 12 Q90 15 84 20 Z', p.dk, true) +
+        p.path('M77 20 Q79 5 89 11 Q87 14 80 21 Z', p.lt, true) +
+        p.path('M76 20 Q80 17 88 18 L100 22 Q101 25 98 26 L84 28 Q77 28 76 24 Z', p.c, true) +
+        p.line('72,40 77,45 80,44', p.dk, 2) +
+        p.leg2(54, 48, 5, p.c, 'lgA', 5) +
+        p.eye(87, 21, 1.8);
+    },
+    parasau: function (p) {
+      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
+        p.path('M40 38 Q22 36 4 36 Q20 47 42 50 Z', p.c, true) +
+        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.stripes(54, 41, 13, 11, 5, -6) +
+        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
+        p.path('M80 20 Q70 11 56 7 Q53 9 56 12 Q70 16 82 24 Z', p.lt, true) +
+        p.path('M78 20 Q82 17 88 18 L98 23 Q102 26 99 29 L86 30 Q79 30 78 25 Z', p.c, true) +
+        p.line('72,44 75,53 78,55', p.dk, 2.6) +
+        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
+        p.eye(87, 22, 1.9);
+    },
+    pachy: function (p) {
+      var knobs = '';
+      if (!p.sil) [[74, 25], [75, 30], [78, 33], [86, 17], [80, 19]].forEach(function (b) {
+        knobs += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="1.5" fill="' + p.dk + '"/>';
+      });
+      return p.leg2(58, 48, 4.5, p.dk, 'lgB', 5) +
+        p.path('M42 42 Q24 40 6 40 Q22 51 44 50 Z', p.c, true) +
+        p.ell(56, 44, 16, 11, p.c, -4, true) + p.shadeBody(56, 44, 16, 11, -4) + p.spots(55, 43, 13, 9, -4) +
+        p.path('M66 38 L74 32 L80 38 L72 47 Z', p.c, true) +
+        p.path('M76 31 L94 29 Q97 33 92 35 L80 37 Z', p.c, true) +
+        p.ell(83, 26, 9, 8, p.lt, 0, true) + knobs +
+        p.line('70,45 74,50 77,49', p.dk, 2) +
+        p.leg2(52, 48, 6, p.c, 'lgA', 6) +
+        p.eye(88, 31, 1.8);
+    },
+    iguano: function (p) {
+      return p.leg2(58, 46, 6, p.dk, 'lgB', 7) +
+        p.path('M40 40 Q22 40 4 43 Q20 51 42 52 Z', p.c, true) +
+        p.ell(56, 42, 20, 13, p.c, -10, true) + p.shadeBody(56, 42, 20, 13, -10) +
+        p.path('M70 32 Q76 26 80 22 L86 26 Q80 34 74 42 Z', p.c, true) +
+        p.path('M78 16 Q84 13 92 15 L102 21 Q104 25 100 27 L84 28 Q78 27 78 22 Z', p.c, true) +
+        p.line('70,44 74,56 77,66', p.dk, 3.2) +
+        p.path('M75 56 L82 51 L78 58 Z', p.ivory, false) +
+        p.leg2(51, 46, 8, p.c, 'lgA', 9) +
+        p.eye(88, 19, 2);
+    },
+    galli: function (p) {
+      return p.leg2(55, 44, 3.5, p.dk, 'lgB', 4) +
+        p.path('M44 38 Q22 36 4 34 Q22 45 46 46 Z', p.c, true) +
+        p.ell(52, 40, 12, 9, p.c, -5, true) + p.shadeBody(52, 40, 12, 9, -5) +
+        p.path('M59 36 Q69 22 75 11 L80 13 Q74 26 64 43 Z', p.c, true) +
+        p.path('M74 9 Q78 6 84 8 L95 11.5 Q95 13.5 93 14 L80 15.5 Q75 15 74 12 Z', p.c, true) +
+        p.path('M86 10 L95 11.5 L93 14 L86 13.5 Z', p.ivory, false) +
+        p.line('60,43 64,47 67,46', p.dk, 1.8) +
+        (p.sil ? '' : p.path('M40 34 L36 30 L42 33 Z M46 32 L44 27 L48 32 Z', p.lt, false)) +
+        p.leg2(50, 44, 4.5, p.c, 'lgA', 5) +
+        p.eye(80, 10.5, 1.6);
+    },
+    compso: function (p) {
+      return p.leg2(58, 52, 3, p.dk, 'lgB') +
+        p.path('M46 48 L6 42 L6 44.5 L46 53.5 Z', p.c, true) + p.stripes(24, 46, 14, 3.5, 4) +
+        p.ell(56, 50, 11, 6, p.c, -5, true) + p.shadeBody(56, 50, 11, 6, -5) +
+        p.path('M63 47 Q69 42 71 37 L76 39 Q73 46 67 52 Z', p.c, true) +
+        p.path('M70 35 Q74 32 80 33 L90 36 Q90 38.5 88 38.5 L76 40 Q71 39.5 70 37 Z', p.c, true) +
+        p.line('63,52 67,55', p.dk, 1.6) +
+        p.leg2(54, 52, 3.8, p.c, 'lgA', 4) +
+        p.eye(78, 35.5, 1.6);
+    },
+    fukui: function (p) {
+      return p.leg2(58, 48, 6, p.dk, 'lgB', 7) +
+        p.path('M40 42 Q22 42 6 45 Q20 53 42 54 Z', p.c, true) +
+        p.ell(56, 44, 19, 13, p.c, -4, true) + p.shadeBody(56, 44, 19, 13, -4) + p.spots(55, 43, 15, 11, -4) +
+        p.path('M68 36 L78 28 L84 34 L74 46 Z', p.c, true) +
+        p.path('M78 24 Q84 20 92 22 L100 27 Q102 32 97 33 L84 34 Q78 33 78 28 Z', p.c, true) +
+        p.path('M95 25 L101 28 Q102 32 97 33 L95 32 Z', p.dk, false) +
+        p.line('72,46 76,54 79,55', p.dk, 3) +
+        p.leg2(51, 48, 8, p.c, 'lgA', 9) +
+        p.eye(87, 26, 2);
+    },
+    maia: function (p) {
+      return p.leg4(62, 50, 4, p.dk, 'lgB') + p.leg2(54, 48, 6, p.dk, 'lgB', 7) +
+        p.path('M38 42 Q20 42 4 40 Q20 53 40 54 Z', p.c, true) +
+        p.ell(56, 44, 20, 13, p.c, 6, true) + p.shadeBody(56, 44, 20, 13, 6) + p.stripes(55, 43, 15, 12, 5, 6) +
+        p.path('M70 40 Q78 32 82 28 L88 32 Q82 40 76 50 Z', p.c, true) +
+        p.path('M80 24 Q86 21 92 23 L102 30 Q104 34 100 35 L88 35 Q81 34 80 29 Z', p.c, true) +
+        p.path('M85 22.5 L87.5 17 L90.5 22.5 Z', p.dk, true) +
+        p.leg4(68, 50, 5, p.c, 'lgA') +
+        p.leg2(48, 48, 7, p.c, 'lgA', 9) +
+        p.eye(89, 27, 2);
+    },
+    tricera: function (p) {
+      var dots = '';
+      if (!p.sil) [[68, 20], [75, 14], [83, 15], [88, 24], [88, 34]].forEach(function (b) {
+        dots += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="1.6" fill="' + p.dk + '"/>';
+      });
+      return p.leg4(42, 52, 8, p.dk, 'lgB') + p.leg4(72, 52, 7, p.dk, 'lgA') +
+        p.path('M28 42 Q16 44 6 50 Q18 55 30 52 Z', p.c, true) +
+        p.ell(50, 44, 24, 15, p.c, 0, true) + p.shadeBody(50, 44, 24, 15) +
+        p.path('M64 22 Q72 8 84 14 Q92 28 84 48 Q72 53 66 46 Z', p.lt, true) + dots +
+        p.path('M76 32 L100 38 Q104 42 102 46 L92 50 L78 50 Z', p.c, true) +
+        p.path('M100 38 L106 44 L101 47 Z', p.dk, true) +
+        p.path('M82 32 L105 15 L86 35 Z', p.ivory, true) +
+        p.path('M96 38 L100 30 L100 40 Z', p.ivory, true) +
+        p.leg4(34, 52, 9, p.c, 'lgA') + p.leg4(64, 52, 8, p.c, 'lgB') +
+        p.eye(87, 37, 2);
+    },
+    proto: function (p) {
+      return p.leg4(42, 54, 6, p.dk, 'lgB') + p.leg4(70, 54, 5, p.dk, 'lgA') +
+        p.path('M32 44 Q18 44 8 52 Q20 57 34 56 Z', p.c, true) +
+        p.ell(50, 48, 20, 12, p.c, 0, true) + p.shadeBody(50, 48, 20, 12) + p.spots(49, 47, 16, 10) +
+        p.path('M64 36 Q70 25 80 29 Q83 39 77 50 Q70 53 66 48 Z', p.lt, true) +
+        p.path('M72 38 L91 42 Q95 46 92 50 L84 54 L74 54 Z', p.c, true) +
+        p.path('M89 41 Q98 43 95 52 L90 50 Z', p.dk, true) +
+        p.leg4(35, 54, 7, p.c, 'lgA') + p.leg4(64, 54, 6, p.c, 'lgB') +
+        p.eye(81, 42, 1.9);
+    },
+    brachio: function (p) {
+      return p.leg4(40, 46, 7, p.dk, 'lgB') + p.leg4(70, 40, 7, p.dk, 'lgA') +
+        p.path('M30 44 Q18 49 6 56 Q18 55 32 52 Z', p.c, true) +
+        p.ell(51, 40, 23, 13, p.c, -15, true) + p.shadeBody(51, 40, 23, 13, -15) + p.spots(50, 39, 18, 11, -15) +
+        p.path('M60 33 Q70 18 80 10 L88 13 Q78 24 72 42 Z', p.c, true) +
+        p.path('M80 8 Q84 3 90 5 L102 9 Q103 12 100 13 L88 14 Q81 13 80 10 Z', p.c, true) +
+        p.path('M84 7 Q87 1 92 5.5 Z', p.c, true) +
+        p.leg4(34, 46, 9, p.c, 'lgA') + p.leg4(64, 40, 9, p.c, 'lgB') +
+        p.eye(91, 8, 1.7);
+    },
+    diplo: function (p) {
+      return p.leg4(44, 46, 5, p.dk, 'lgB') + p.leg4(64, 46, 5, p.dk, 'lgA') +
+        p.path('M34 37 Q16 37 0 47 Q2 48.5 4 47.5 Q18 44 34 47 Z', p.c, true) +
+        p.ell(50, 40, 18, 10, p.c, 0, true) + p.shadeBody(50, 40, 18, 10) + p.stripes(49, 39, 13, 9, 5) +
+        p.path('M63 35 Q84 23 103 18 L105 23.5 Q86 30 66 45 Z', p.c, true) +
+        p.path('M101 17 Q105 14 111 16 L118 19 Q118 22 115 22.5 L105 24 Z', p.c, true) +
+        p.leg4(38, 46, 7, p.c, 'lgA') + p.leg4(58, 46, 7, p.c, 'lgB') +
+        p.eye(109, 17.8, 1.5);
+    },
+    camara: function (p) {
+      return p.leg4(42, 46, 7, p.dk, 'lgB') + p.leg4(70, 46, 7, p.dk, 'lgA') +
+        p.path('M30 40 Q14 42 4 52 Q16 52 32 50 Z', p.c, true) +
+        p.ell(50, 40, 22, 13, p.c, -6, true) + p.shadeBody(50, 40, 22, 13, -6) + p.spots(49, 39, 17, 11, -6) +
+        p.path('M65 33 Q77 22 85 16 L91 20 Q83 28 72 44 Z', p.c, true) +
+        p.path('M85 12 L97 11 Q101 13 100 18 L98 22 L88 22 Q84 18 85 12 Z', p.c, true) +
+        p.path('M90 11 Q93 7 96 11 Z', p.dk, true) +
+        p.leg4(34, 46, 9, p.c, 'lgA') + p.leg4(63, 46, 9, p.c, 'lgB') +
+        p.eye(91, 15, 1.8);
+    },
+    stego: function (p) {
+      var plates = '';
+      [[30, 40, 8], [37, 33, 11], [45, 28, 14], [54, 27, 14], [62, 30, 12], [69, 36, 9]].forEach(function (q) {
+        var x = q[0], y = q[1], h = q[2];
+        plates += p.path('M' + (x - 5) + ' ' + (y + 3) + ' L' + (x - 4) + ' ' + (y - h * 0.6) + ' L' + x + ' ' + (y - h) +
+          ' L' + (x + 4) + ' ' + (y - h * 0.6) + ' L' + (x + 5) + ' ' + (y + 3) + ' Z', p.lt, true);
+      });
+      return plates +
+        p.leg4(42, 50, 6, p.dk, 'lgB') + p.leg4(70, 52, 5, p.dk, 'lgA') +
+        p.path('M28 46 Q14 46 5 41 Q12 51 28 54 Z', p.c, true) +
+        p.spike('8,42 3,34') + p.spike('10,43 8,34') + p.spike('7,44 0,40') + p.spike('9,46 2,46') +
+        p.path('M24 52 Q28 26 52 24 Q72 26 78 48 Q66 57 48 57 Q30 57 24 52 Z', p.c, true) +
+        (p.sil ? '' : p.ell(52, 48, 18, 6, p.lt, 0, false, ' opacity="0.9"')) +
+        p.path('M72 44 L82 49 L80 56 L70 53 Z', p.c, true) +
+        p.path('M80 47 Q86 45 92 49 L94 53 L84 56 Q80 55 80 52 Z', p.c, true) +
+        p.leg4(34, 50, 9, p.c, 'lgA') + p.leg4(64, 52, 7, p.c, 'lgB') +
+        p.eye(87, 49.5, 1.6);
+    },
+    kentro: function (p) {
+      var plates = '';
+      [[58, 31, 8], [65, 34, 7], [71, 39, 6]].forEach(function (q) {
+        var x = q[0], y = q[1], h = q[2];
+        plates += p.path('M' + (x - 3.5) + ' ' + (y + 3) + ' L' + x + ' ' + (y - h) + ' L' + (x + 3.5) + ' ' + (y + 3) + ' Z', p.lt, true);
+      });
+      var spikes = p.spike('50,31 49,17') + p.spike('43,33 39,20') + p.spike('36,37 29,26') + p.spike('29,43 20,35') +
+        p.spike('20,46 11,40') + p.spike('13,48 4,45') + p.spike('38,50 26,58', 2.6);
+      return plates + spikes +
+        p.leg4(42, 50, 6, p.dk, 'lgB') + p.leg4(68, 52, 5, p.dk, 'lgA') +
+        p.path('M28 46 Q14 46 4 46 Q12 52 28 54 Z', p.c, true) +
+        p.path('M26 52 Q32 30 52 29 Q70 31 76 48 Q64 57 48 57 Q32 57 26 52 Z', p.c, true) +
+        (p.sil ? '' : p.ell(52, 49, 17, 5.5, p.lt, 0, false, ' opacity="0.9"')) +
+        p.path('M70 44 L80 49 L78 55 L69 52 Z', p.c, true) +
+        p.path('M78 47 Q84 45 90 49 L92 53 L82 55 Q78 54 78 51 Z', p.c, true) +
+        p.leg4(35, 50, 8, p.c, 'lgA') + p.leg4(62, 52, 7, p.c, 'lgB') +
+        p.eye(85, 49.5, 1.5);
+    },
+    ankylo: function (p) {
+      var arm = '';
+      [[36, 44, 2.6], [46, 40, 2.8], [56, 39, 2.8], [66, 42, 2.6], [41, 50, 2.4], [51, 48, 2.6], [61, 48, 2.6], [71, 50, 2.3], [31, 50, 2.2]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
+      });
+      var side = p.path('M28 56 L25 52 L31 55 Z M40 57 L38 52 L43 56 Z M54 57 L53 52 L57 57 Z M68 57 L69 52 L71 57 Z', p.ivory, false);
+      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(74, 56, 6, p.dk, 'lgA') +
+        p.path('M26 52 Q16 52 10 52 L10 56 Q18 58 28 58 Z', p.c, true) +
+        p.ell(8, 54, 7, 5.5, p.dk, 0, true) +
+        p.path('M24 57 Q26 34 50 32 Q76 32 82 57 Z', p.c, true) + arm + side +
+        p.path('M78 46 L94 46 L98 52 L94 58 L80 58 Z', p.c, true) +
+        p.path('M90 46 L95 41 L94 48 Z M92 57 L97 60 L94 55 Z', p.dk, false) +
+        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(68, 56, 7, p.c, 'lgB') +
+        p.eye(90, 50, 1.7);
+    },
+    edmonto: function (p) {
+      var arm = '';
+      [[38, 44, 2], [47, 41, 2.2], [56, 41, 2.2], [65, 43, 2], [43, 50, 2], [52, 49, 2.1], [61, 49, 2]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"/>';
+      });
+      return p.leg4(42, 56, 6, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
+        p.path('M28 50 Q14 52 3 56 Q14 59 30 58 Z', p.c, true) +
+        p.path('M26 57 Q28 37 50 35 Q72 35 78 57 Z', p.c, true) + arm +
+        p.path('M68 44 L90 36 L74 50 Z', p.ivory, true) +
+        p.path('M70 51 L88 48 L72 55 Z', p.ivory, true) +
+        p.path('M30 50 L22 47 L29 54 Z M40 56 L36 60 L43 57 Z', p.ivory, false) +
+        p.path('M76 47 L92 48 L95 53 L90 58 L78 58 Z', p.c, true) +
+        p.leg4(34, 56, 7, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
+        p.eye(88, 51, 1.6);
+    }
+  };
+
+  function dinoSVG(dino, silhouette, run) {
+    var p = new Pen(dino, silhouette, run);
+    var draw = DRAW[dino.id];
+    var body = draw ? draw(p) : '';
+    var s = sizeScale(dino);
+    var w = 120 / s, h = 80 / s;
+    var vx = 60 - w / 2, vy = 76 + 4 / s - h;
+    var vb = vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
+    return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/><g class="dbody">' +
+      (run ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="0.3s" repeatCount="indefinite"/>' : '') +
+      body + '</g></svg>';
   }
 
   // ===== 共通 =====
@@ -725,6 +976,32 @@
   var STAMINA_MAX = 100, STAMINA_REGEN = 6;
   var dashHandler = null;
 
+  function sceneryHTML(id) {
+    var svg = '<svg class="scenery" viewBox="0 0 360 40" preserveAspectRatio="xMidYMax slice" aria-hidden="true">';
+    if (id === 'grass') {
+      svg += '<rect width="360" height="40" fill="#bfe6ff"/><circle cx="320" cy="12" r="8" fill="#ffe066"/>' +
+        '<ellipse cx="70" cy="10" rx="16" ry="5" fill="#fff"/><ellipse cx="200" cy="8" rx="12" ry="4" fill="#fff"/>' +
+        '<path d="M0 40 Q50 18 110 32 Q170 14 240 30 Q300 18 360 28 L360 40 Z" fill="#7cb342"/>' +
+        '<path d="M0 40 Q80 30 160 38 Q260 28 360 36 L360 40 Z" fill="#689f38"/>' +
+        '<rect x="134" y="20" width="3" height="10" fill="#6d4c41"/><circle cx="135.5" cy="18" r="7" fill="#558b2f"/>' +
+        '<rect x="270" y="18" width="3" height="10" fill="#6d4c41"/><circle cx="271.5" cy="16" r="6" fill="#558b2f"/>';
+    } else if (id === 'mountain') {
+      svg += '<rect width="360" height="40" fill="#d7e7f3"/>' +
+        '<path d="M0 40 L50 8 L100 40 Z" fill="#8d8d8d"/><path d="M38 16 L50 8 L62 16 L56 14 L50 18 L44 14 Z" fill="#fff"/>' +
+        '<path d="M70 40 L140 2 L210 40 Z" fill="#7b6f63"/><path d="M124 11 L140 2 L156 11 L148 9 L140 14 L132 9 Z" fill="#fff"/>' +
+        '<path d="M180 40 L250 12 L320 40 Z" fill="#9e8e7e"/><path d="M290 40 L340 18 L390 40 Z" fill="#857565"/>' +
+        '<ellipse cx="40" cy="38" rx="10" ry="4" fill="#6d5c4d"/><ellipse cx="230" cy="38" rx="8" ry="3" fill="#6d5c4d"/>';
+    } else {
+      svg += '<rect width="360" height="40" fill="#cdeefe"/>' +
+        '<path d="M0 26 Q40 14 80 24 Q130 12 180 24 Q240 14 290 24 Q330 16 360 22 L360 30 L0 30 Z" fill="#6aa86f"/>' +
+        '<rect y="28" width="360" height="12" fill="#3a8fc4"/>' +
+        '<path d="M10 33 q6 -3 12 0 M70 36 q6 -3 12 0 M150 33 q6 -3 12 0 M230 36 q6 -3 12 0 M310 33 q6 -3 12 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>' +
+        '<path d="M100 40 L102 22 M104 40 L107 25 M108 40 L108 20 M250 40 L252 24 M255 40 L257 21" stroke="#4e7d3a" stroke-width="2" stroke-linecap="round"/>' +
+        '<ellipse cx="107" cy="21" rx="1.6" ry="4" fill="#795548"/><ellipse cx="256" cy="21" rx="1.6" ry="4" fill="#795548"/>';
+    }
+    return svg + '</svg>';
+  }
+
   function pickCourse() { course = COURSES[Math.floor(Math.random() * COURSES.length)]; }
   function courseMult(dino) {
     var a = AFFINITY[dino.type];
@@ -823,13 +1100,13 @@
 
     var body = $('raceBody');
     body.innerHTML =
-      '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
-      '<div class="track t-' + course.id + '" id="track"><div class="finish"></div>' +
+      '<div class="track t-' + course.id + '" id="track">' + sceneryHTML(course.id) +
+      '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
           '<span class="label">' + (r.me ? 'あなた：' : 'CPU：') + esc(r.dino.name) + '（' + r.speed + '）' + mk + '</span>' +
-          '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false) + '</div></div>';
+          '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
         '<div class="gauge-label">げんきゲージ</div>' +
@@ -850,6 +1127,9 @@
       if (t < dashUntil || stamina < DASH_COST) return;
       stamina -= DASH_COST;
       dashUntil = t + DASH_TIME;
+      dashBtn.classList.remove('pop');
+      void dashBtn.offsetWidth;
+      dashBtn.classList.add('pop');
     };
     dashBtn.addEventListener('pointerdown', dashHandler);
 
@@ -892,6 +1172,11 @@
       var width = track.clientWidth - 70 - 16;
       runners.forEach(function (r, i) {
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
+        if (r.finishTime !== null && !r.stopped) {
+          r.stopped = true;
+          var sv = els[i].querySelector('svg');
+          if (sv && sv.pauseAnimations) { try { sv.pauseAnimations(); } catch (e) {} }
+        }
       });
       updateDashUI();
       if (finishedCount >= runners.length - 1) {
