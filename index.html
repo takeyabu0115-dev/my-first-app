@@ -514,59 +514,85 @@
     return s + '</g>';
   };
 
-  // 恐竜ごとの絵
+  // 羽（つばさ・尾羽）：明るい色で、羽の筋を入れる
+  Pen.prototype.feather = function (d, lines) {
+    var s = this.path(d, this.lt, true);
+    if (!this.sil && lines) s += '<path d="' + lines + '" fill="none" stroke="' + this.dk + '" stroke-width="0.9" opacity="0.6"/>';
+    return s;
+  };
+  // 歯（白いギザギザ）
+  Pen.prototype.teeth = function (pts) {
+    return this.sil ? '' : this.line(pts, '#fff', 1.3);
+  };
+
+  // 恐竜ごとの絵（特徴を大げさに描く）
   var DRAW = {
-    tyranno: function (p) {
-      return p.leg2(58, 46, 6, p.dk, 'lgB', 7) +
-        p.path('M40 32 Q20 30 3 31 Q20 41 42 49 Z', p.c, true) +
-        p.ell(57, 40, 21, 14, p.c, -8, true) + p.shadeBody(57, 40, 21, 14, -8) + p.stripes(54, 38, 16, 13, 5, -8) +
-        p.path('M66 30 L77 21 L84 33 L73 45 Z', p.c, true) +
-        p.path('M74 18 Q78 11 92 12 L108 15 Q112 18 111 23 L100 24 L110 26 Q109 33 98 34 L84 36 Q75 36 74 29 Z', p.c, true) +
-        (p.sil ? '' : p.line('100,24.5 102,26.5 104,24.5 106,26.5 108,24.5', '#fff', 1.2)) +
-        p.path('M84 15 Q90 12 95 15', 'none', false, ' stroke="' + p.dk + '" stroke-width="2.2" stroke-linecap="round"') +
-        p.line('76,43 80,47 83,46', p.dk, 2.2) +
-        p.leg2(52, 46, 8, p.c, 'lgA', 10) +
-        p.eye(91, 18.5, 2.3);
+    // ===== 大型肉食 =====
+    tyranno: function (p) { // 特大の四角い頭・太い首・ごく小さい腕
+      return p.leg2(56, 48, 6, p.dk, 'lgB', 7) +
+        p.path('M38 34 Q18 32 3 34 Q18 44 40 50 Z', p.c, true) +
+        p.ell(54, 42, 19, 13, p.c, -10, true) + p.shadeBody(54, 42, 19, 13, -10) + p.stripes(51, 40, 14, 12, 4, -10) +
+        p.path('M62 30 L74 16 L84 32 L70 48 Z', p.c, true) +
+        p.path('M70 13 Q74 4 92 5 L112 9 Q118 13 117 21 L103 22 L116 24 Q115 34 100 36 L82 38 Q70 37 70 27 Z', p.c, true) +
+        p.teeth('103,22.5 105.5,25 108,22.5 110.5,25 113,22.5') + p.teeth('101,35 103,32.5 106,35 108.5,32.5') +
+        p.path('M84 10 Q92 6 99 10', 'none', false, ' stroke="' + p.dk + '" stroke-width="2.6" stroke-linecap="round"') +
+        p.line('74,44 77,46.5', p.dk, 2) +
+        p.leg2(50, 48, 9, p.c, 'lgA', 11) +
+        p.eye(92, 14, 2.4);
     },
-    velo: function (p) {
-      return p.leg2(58, 48, 3.5, p.dk, 'lgB') +
-        p.path('M46 41 L4 37 L4 39.5 L46 48 Z', p.c, true) + p.stripes(26, 40, 18, 4, 5) +
-        p.ell(56, 44, 13, 7.5, p.c, -5, true) + p.shadeBody(56, 44, 13, 7.5, -5) +
-        p.path('M64 41 Q71 36 73 29 L79 30 Q77 38 70 47 Z', p.c, true) +
-        p.path('M72 27 Q76 23 84 24 L98 27.5 Q99 30.5 96 31 L80 33 Q73 33 72 30 Z', p.c, true) +
-        p.path('M66 45 L76 49 L73 54 L64 50 Z', p.lt, true) +
-        p.path('M44 38 L40 31 L46 36 Z M49 37 L46 29 L52 36 Z M54 37 L52 30 L57 37 Z', p.lt, false) +
-        p.leg2(53, 48, 4.5, p.c, 'lgA', 5) +
-        p.path('M53 72 Q56 66 59 70', 'none', false, ' stroke="' + p.ivory + '" stroke-width="2" stroke-linecap="round"') +
-        p.eye(82, 27, 1.9);
+    giga: function (p) { // 長く低い頭・目の上の出っ張り・細長い体
+      return p.leg2(58, 46, 5.5, p.dk, 'lgB', 6) +
+        p.path('M36 36 Q16 34 0 34 Q16 42 38 47 Z', p.c, true) + p.stripes(18, 37, 12, 5, 4) +
+        p.ell(54, 40, 24, 10, p.c, -3, true) + p.shadeBody(54, 40, 24, 10, -3) + p.stripes(52, 38, 18, 9, 6, -3) +
+        p.path('M70 32 L80 25 L86 34 L76 44 Z', p.c, true) +
+        p.path('M76 23 Q80 19 90 20 L117 24 Q120 27 118 30 L104 30.5 L117 32 Q115 37 100 37 L86 38 Q76 37 76 31 Z', p.c, true) +
+        p.teeth('105,31 107,33 109,31 111,33 113,31 115,33') +
+        p.path('M84 21 L87 15 L91 21 Z M92 21 L94 17 L97 21 Z', p.dk, true) +
+        p.line('74,42 81,49 88,49', p.dk, 2.6) +
+        p.leg2(51, 46, 7, p.c, 'lgA', 8) +
+        p.eye(89, 24.5, 2);
     },
-    spino: function (p) {
-      var spines = '';
-      if (!p.sil) [44, 49, 54, 59, 64, 69].forEach(function (x, i) {
-        spines += p.line(x + ',' + 38 + ' ' + (x + 1) + ',' + [22, 14, 10, 10, 16, 28][i], p.lt, 1.3, 0.8);
-      });
-      return p.path('M40 38 Q41 14 54 9 Q68 6 75 34 Z', p.dk, true) + spines +
-        p.leg2(58, 50, 5, p.dk, 'lgB') +
-        p.path('M38 40 Q18 37 2 40 Q14 51 40 51 Z', p.c, true) +
-        p.ell(56, 44, 22, 11, p.c, 0, true) + p.shadeBody(56, 44, 22, 11) +
-        p.path('M72 38 L82 31 L87 39 L77 49 Z', p.c, true) +
-        p.path('M80 29 Q84 25 92 26 L115 30 Q117 33 114 34.5 L92 37.5 Q83 37.5 80 34 Z', p.c, true) +
-        p.line('74,48 80,54 85,54', p.dk, 2.6) +
-        p.leg2(51, 50, 7, p.c, 'lgA', 7) +
-        p.eye(89, 29, 1.9);
-    },
-    allo: function (p) {
+    allo: function (p) { // 目の上のとがった角・3本指の長い腕
       return p.leg2(58, 46, 5, p.dk, 'lgB', 6) +
         p.path('M42 34 Q20 30 2 26 Q20 41 44 48 Z', p.c, true) + p.stripes(22, 36, 12, 6, 4, -12) +
         p.ell(58, 40, 19, 12, p.c, -8, true) + p.shadeBody(58, 40, 19, 12, -8) + p.stripes(56, 38, 14, 11, 4, -8) +
         p.path('M68 30 L78 23 L84 32 L74 43 Z', p.c, true) +
         p.path('M76 18 Q80 13 90 14 L106 18 Q108 21 106 24 L96 25 L105 27 Q102 31 94 31 L82 31 Q76 30 76 25 Z', p.c, true) +
-        p.path('M85 14.5 L87.5 9.5 L91 14.5 Z', p.dk, true) +
-        p.line('74,42 80,48 86,47', p.dk, 2.6) + p.line('86,47 88,49', p.ivory, 1.2) + p.line('86,47 89,46', p.ivory, 1.2) +
+        p.path('M83 15.5 L86 3 L92 15 Z', p.dk, true) +
+        p.path('M94 17 L97 12 L100 18 Z M100 18.5 L102 14.5 L104 19 Z', p.dk, true) +
+        p.teeth('97,25.5 99,27.5 101,25.5 103,27.5') +
+        p.line('72,40 80,49 89,49', p.dk, 3) + p.spike('88,49 95,47', 1.4) + p.spike('88,49 95,51', 1.4) + p.spike('88,49 92,54', 1.4) +
         p.leg2(52, 46, 7, p.c, 'lgA', 8) +
-        p.eye(89, 18.5, 2.1);
+        p.eye(89, 19, 2.1);
     },
-    carno: function (p) {
+    carcharo: function (p) { // 縦に高い頭と大きな歯・背中の低いこぶ
+      return p.leg2(58, 48, 6, p.dk, 'lgB', 7) +
+        p.path('M40 34 Q20 32 3 34 Q20 44 42 50 Z', p.c, true) +
+        p.path('M42 34 Q52 20 66 30 Z', p.c, true) +
+        p.ell(56, 42, 20, 12, p.c, -6, true) + p.shadeBody(56, 42, 20, 12, -6) + p.spots(55, 40, 16, 10, -6) +
+        p.path('M68 32 L76 22 L84 34 L73 46 Z', p.c, true) +
+        p.path('M72 12 Q78 4 92 7 L108 15 Q113 21 109 26 L97 27 L108 30 Q103 41 90 41 L80 41 Q72 38 72 28 Z', p.c, true) +
+        p.teeth('97,27.5 99.5,31 102,27.5 104.5,31 107,27.5') + p.teeth('92,39 94,35.5 97,39 99.5,35.5 102,38') +
+        p.line('74,44 79,49 84,48', p.dk, 2.4) +
+        p.leg2(51, 48, 8, p.c, 'lgA', 10) +
+        p.eye(87, 15, 2.2);
+    },
+    spino: function (p) { // 大きな帆・ワニのような口
+      var spines = '';
+      if (!p.sil) [40, 46, 52, 58, 64, 70].forEach(function (x, i) {
+        spines += p.line(x + ',' + 38 + ' ' + (x + 1) + ',' + [20, 8, 3, 3, 10, 24][i], p.lt, 1.3, 0.8);
+      });
+      return p.path('M34 40 Q34 4 54 1 Q74 0 80 36 Z', p.dk, true) + spines +
+        p.leg2(58, 52, 5, p.dk, 'lgB') +
+        p.path('M36 42 Q18 38 1 42 Q14 52 38 52 Z', p.c, true) +
+        p.ell(56, 46, 22, 10, p.c, 0, true) + p.shadeBody(56, 46, 22, 10) +
+        p.path('M72 40 L82 33 L87 41 L77 50 Z', p.c, true) +
+        p.path('M80 31 Q84 27 92 28 L118 32 Q120 35 117 36 L92 39 Q83 39 80 36 Z', p.c, true) +
+        p.line('74,49 80,55 85,55', p.dk, 2.6) +
+        p.leg2(51, 52, 6.5, p.c, 'lgA', 7) +
+        p.eye(89, 31, 1.9);
+    },
+    carno: function (p) { // 牛のような太い2本角・腕はほぼなし
       var bumps = '';
       if (!p.sil) [[46, 34], [52, 31], [58, 30], [64, 31], [50, 38], [57, 36], [63, 37]].forEach(function (b) {
         bumps += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="1.6" fill="' + p.lt + '"/>';
@@ -576,105 +602,156 @@
         p.ell(58, 40, 18, 11, p.c, -6, true) + p.shadeBody(58, 40, 18, 11, -6) + bumps +
         p.path('M68 32 L76 25 L82 33 L74 43 Z', p.c, true) +
         p.path('M76 20 Q80 15 90 17 L98 21 Q100 27 96 30 L84 32 Q77 32 76 26 Z', p.c, true) +
-        p.path('M80 18 L75 8 L84 16 Z', p.dk, true) + p.path('M86 17 L87 8 L90 17 Z', p.dk, true) +
-        p.ell(75, 44, 1.6, 1.2, p.dk) +
+        p.path('M78 20 Q70 14 70 4 Q76 8 85 17 Z', p.dk, true) +
+        p.path('M86 18 Q88 8 96 4 Q94 12 91 19 Z', p.dk, true) +
         p.leg2(54, 46, 6, p.c, 'lgA', 6) +
-        p.eye(88, 22, 2);
+        p.eye(89, 22, 2);
     },
-    dilo: function (p) {
+    dilo: function (p) { // 大きな2枚のとさか
       return p.leg2(60, 48, 4, p.dk, 'lgB', 4) +
         p.path('M44 38 Q22 34 4 32 Q22 45 46 48 Z', p.c, true) +
         p.ell(58, 42, 16, 10, p.c, -5, true) + p.shadeBody(58, 42, 16, 10, -5) + p.spots(57, 41, 14, 9, -5) +
         p.path('M68 36 Q74 28 78 24 L83 27 Q78 34 72 44 Z', p.c, true) +
-        p.path('M80 19 Q82 6 92 12 Q90 15 84 20 Z', p.dk, true) +
-        p.path('M77 20 Q79 5 89 11 Q87 14 80 21 Z', p.lt, true) +
+        p.path('M82 19 Q84 0 100 8 Q96 14 86 20 Z', p.dk, true) +
+        p.path('M77 20 Q76 -1 93 6 Q90 13 81 21 Z', p.lt, true) +
         p.path('M76 20 Q80 17 88 18 L100 22 Q101 25 98 26 L84 28 Q77 28 76 24 Z', p.c, true) +
         p.line('72,40 77,45 80,44', p.dk, 2) +
         p.leg2(54, 48, 5, p.c, 'lgA', 5) +
         p.eye(87, 21, 1.8);
     },
-    parasau: function (p) {
+    baryonyx: function (p) { // ワニのように細長い口・大きな親指の爪
+      return p.leg2(60, 50, 5, p.dk, 'lgB', 6) +
+        p.path('M38 40 Q18 38 2 42 Q16 50 40 50 Z', p.c, true) +
+        p.ell(56, 44, 19, 11, p.c, 0, true) + p.shadeBody(56, 44, 19, 11) + p.spots(55, 43, 15, 9) +
+        p.path('M70 38 L80 32 L85 40 L76 48 Z', p.c, true) +
+        p.path('M78 30 Q82 26 90 27 L112 33 Q118 36 116 39 L110 37 L92 38 Q82 38 78 35 Z', p.c, true) +
+        p.path('M86 27 Q89 22.5 93 27 Z', p.dk, true) +
+        p.line('72,46 79,54 84,55', p.dk, 3) + p.spike('83,55 94,55 96,64', 2.8) +
+        p.leg2(52, 50, 7, p.c, 'lgA', 8) +
+        p.eye(89, 30, 1.8);
+    },
+    therizino: function (p) { // とても長い3本の爪・太ったおなか・長い首
+      var claws = p.spike('76,47 92,52 98,66', 2.6) + p.spike('75,48 86,58 88,72', 2.6) + p.spike('74,49 78,62 76,74', 2.6);
+      var fluff = p.sil ? '' : p.path('M44 30 L40 24 L47 28 Z M48 26 L46 19 L51 25 Z M53 24 L53 17 L56 24 Z', p.lt, false);
+      return p.leg2(58, 58, 7, p.dk, 'lgB', 7) +
+        p.path('M42 50 Q26 52 14 56 Q26 60 44 58 Z', p.c, true) +
+        p.ell(53, 44, 17, 19, p.c, -18, true) + p.shadeBody(53, 44, 17, 19, -18) + fluff +
+        p.path('M58 30 Q64 16 70 8 L77 11 Q70 22 66 36 Z', p.c, true) +
+        p.path('M68 6 Q72 2 80 4 L88 8 Q88 11 84 11 L72 12 Q68 11 68 8 Z', p.c, true) +
+        p.path('M82 6 L88 8 Q88 11 84 11 L82 11 Z', p.ivory, false) +
+        p.line('62,34 70,44 76,48', p.c, 4.5) + claws +
+        p.leg2(50, 58, 9, p.c, 'lgA', 8) +
+        p.eye(76, 6.5, 1.6);
+    },
+
+    // ===== 小型肉食 =====
+    velo: function (p) { // 後ろ足の大きなかぎ爪・細長い頭
+      return p.leg2(58, 48, 3.5, p.dk, 'lgB') +
+        p.path('M46 41 L4 37 L4 39.5 L46 48 Z', p.c, true) + p.stripes(26, 40, 18, 4, 5) +
+        p.ell(56, 44, 13, 7.5, p.c, -5, true) + p.shadeBody(56, 44, 13, 7.5, -5) +
+        p.path('M64 41 Q71 36 73 29 L79 30 Q77 38 70 47 Z', p.c, true) +
+        p.path('M72 27 Q76 23 84 24 L102 26 Q104 29.5 100 30 L80 33 Q73 33 72 30 Z', p.c, true) +
+        p.feather('M66 45 L78 48 L75 54 L64 50 Z', 'M68 47 L74 51 M71 47 L76 51') +
+        p.path('M44 38 L40 31 L46 36 Z M49 37 L46 29 L52 36 Z M54 37 L52 30 L57 37 Z', p.sil ? p.c : p.lt, false) +
+        p.leg2(53, 48, 4.5, p.c, 'lgA', 5) +
+        p.path('M51 73 Q51 60 62 62', 'none', false, ' stroke="' + p.dk + '" stroke-width="4.6" stroke-linecap="round"') +
+        p.path('M51 73 Q51 60 62 62', 'none', false, ' stroke="' + p.ivory + '" stroke-width="2.6" stroke-linecap="round"') +
+        p.eye(82, 27, 1.9);
+    },
+    deinonychus: function (p) { // 大きな頭・羽を広げた腕
+      return p.feather('M62 42 L88 30 L86 40 L84 44 L64 50 Z', 'M66 44 L84 34 M66 46 L85 39 M66 48 L84 43') +
+        p.leg2(58, 48, 3.8, p.dk, 'lgB', 4) +
+        p.path('M46 41 L6 36 L6 38.5 L46 48 Z', p.c, true) +
+        p.ell(56, 44, 12, 7.5, p.c, -5, true) + p.shadeBody(56, 44, 12, 7.5, -5) +
+        p.path('M64 41 Q70 35 72 29 L78 30 Q76 38 69 47 Z', p.c, true) +
+        p.path('M69 24 Q75 18 86 20 L100 25 Q102 30 98 31 L82 35 Q70 35 69 29 Z', p.c, true) +
+        p.teeth('86,33 88,31 90,33 92,31') +
+        p.leg2(53, 48, 4.8, p.c, 'lgA', 5) +
+        p.spike('53,72 55,64 60,68', 1.8) +
+        p.eye(82, 25, 2.1);
+    },
+    utah: function (p) { // 太い体・頭の羽のとさか
       return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
-        p.path('M40 38 Q22 36 4 36 Q20 47 42 50 Z', p.c, true) +
-        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.stripes(54, 41, 13, 11, 5, -6) +
-        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
-        p.path('M80 20 Q70 11 56 7 Q53 9 56 12 Q70 16 82 24 Z', p.lt, true) +
-        p.path('M78 20 Q82 17 88 18 L98 23 Q102 26 99 29 L86 30 Q79 30 78 25 Z', p.c, true) +
-        p.line('72,44 75,53 78,55', p.dk, 2.6) +
-        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
-        p.eye(87, 22, 1.9);
+        p.path('M42 38 L6 33 L6 36 L42 48 Z', p.c, true) + p.stripes(24, 37, 16, 4, 5, -8) +
+        p.ell(55, 42, 17, 11, p.c, -5, true) + p.shadeBody(55, 42, 17, 11, -5) +
+        p.path('M66 37 Q72 31 74 25 L80 26 Q78 36 70 45 Z', p.c, true) +
+        p.path('M72 23 Q78 19 86 20 L100 24 Q101 27 98 28 L82 30 Q74 30 72 26 Z', p.c, true) +
+        p.feather('M74 22 L62 6 L72 14 L68 4 L78 16 L78 5 L82 20 Z') +
+        p.feather('M64 42 L80 46 L76 56 L62 49 Z', 'M66 45 L76 50 M66 47 L74 53') +
+        p.leg2(51, 48, 6.5, p.c, 'lgA', 7) +
+        p.spike('51,72 54,63 60,67', 2) +
+        p.eye(84, 23.5, 2);
     },
-    pachy: function (p) {
-      var knobs = '';
-      if (!p.sil) [[74, 25], [75, 30], [78, 33], [86, 17], [80, 19]].forEach(function (b) {
-        knobs += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="1.5" fill="' + p.dk + '"/>';
-      });
-      return p.leg2(58, 48, 4.5, p.dk, 'lgB', 5) +
-        p.path('M42 42 Q24 40 6 40 Q22 51 44 50 Z', p.c, true) +
-        p.ell(56, 44, 16, 11, p.c, -4, true) + p.shadeBody(56, 44, 16, 11, -4) + p.spots(55, 43, 13, 9, -4) +
-        p.path('M66 38 L74 32 L80 38 L72 47 Z', p.c, true) +
-        p.path('M76 31 L94 29 Q97 33 92 35 L80 37 Z', p.c, true) +
-        p.ell(83, 26, 9, 8, p.lt, 0, true) + knobs +
-        p.line('70,45 74,50 77,49', p.dk, 2) +
-        p.leg2(52, 48, 6, p.c, 'lgA', 6) +
-        p.eye(88, 31, 1.8);
+    troodon: function (p) { // 大きな目・細い長い脚
+      return p.leg2(58, 40, 2.8, p.dk, 'lgB', 3) +
+        p.path('M46 35 L10 33 L10 35.5 L46 41 Z', p.c, true) + p.stripes(28, 35, 14, 3, 4) +
+        p.ell(56, 37, 10, 6, p.c, -10, true) + p.shadeBody(56, 37, 10, 6, -10) +
+        p.path('M63 33 Q66 24 68 17 L73 18 Q72 27 67 38 Z', p.c, true) +
+        p.path('M66 12 Q70 7 80 9 L92 14 Q92 16.5 90 17 L76 19 Q67 19 66 15 Z', p.c, true) +
+        (p.sil ? '' : '<circle cx="76" cy="12.5" r="4" fill="#fff"/><circle cx="77.2" cy="12.5" r="2.2" fill="#111"/>') +
+        p.line('63,38 68,42 71,41', p.dk, 1.8) +
+        p.leg2(53, 40, 3.6, p.c, 'lgA', 4);
     },
-    iguano: function (p) {
-      return p.leg2(58, 46, 6, p.dk, 'lgB', 7) +
-        p.path('M40 40 Q22 40 4 43 Q20 51 42 52 Z', p.c, true) +
-        p.ell(56, 42, 20, 13, p.c, -10, true) + p.shadeBody(56, 42, 20, 13, -10) +
-        p.path('M70 32 Q76 26 80 22 L86 26 Q80 34 74 42 Z', p.c, true) +
-        p.path('M78 16 Q84 13 92 15 L102 21 Q104 25 100 27 L84 28 Q78 27 78 22 Z', p.c, true) +
-        p.line('70,44 74,56 77,66', p.dk, 3.2) +
-        p.path('M75 56 L82 51 L78 58 Z', p.ivory, false) +
-        p.leg2(51, 46, 8, p.c, 'lgA', 9) +
-        p.eye(88, 19, 2);
+    galli: function (p) { // ダチョウのような長い首と脚
+      return p.leg2(55, 40, 3.4, p.dk, 'lgB', 4) +
+        p.path('M44 34 Q22 32 4 30 Q22 41 46 41 Z', p.c, true) +
+        p.ell(52, 36, 12, 9, p.c, -5, true) + p.shadeBody(52, 36, 12, 9, -5) +
+        p.path('M59 31 Q66 16 70 4 L75 5 Q72 18 64 37 Z', p.c, true) +
+        p.path('M69 2 Q72 0 78 1 L88 3.5 Q88 5.5 86 6 L74 8 Q70 7 69 5 Z', p.c, true) +
+        p.path('M80 2 L88 3.5 L86 6 L80 6 Z', p.ivory, false) +
+        p.line('60,38 64,43 67,42', p.dk, 1.8) +
+        p.leg2(50, 40, 4.4, p.c, 'lgA', 5) +
+        p.eye(75, 3.5, 1.5);
     },
-    galli: function (p) {
-      return p.leg2(55, 44, 3.5, p.dk, 'lgB', 4) +
-        p.path('M44 38 Q22 36 4 34 Q22 45 46 46 Z', p.c, true) +
-        p.ell(52, 40, 12, 9, p.c, -5, true) + p.shadeBody(52, 40, 12, 9, -5) +
-        p.path('M59 36 Q69 22 75 11 L80 13 Q74 26 64 43 Z', p.c, true) +
-        p.path('M74 9 Q78 6 84 8 L95 11.5 Q95 13.5 93 14 L80 15.5 Q75 15 74 12 Z', p.c, true) +
-        p.path('M86 10 L95 11.5 L93 14 L86 13.5 Z', p.ivory, false) +
-        p.line('60,43 64,47 67,46', p.dk, 1.8) +
-        (p.sil ? '' : p.path('M40 34 L36 30 L42 33 Z M46 32 L44 27 L48 32 Z', p.lt, false)) +
-        p.leg2(50, 44, 4.5, p.c, 'lgA', 5) +
-        p.eye(80, 10.5, 1.6);
+    ornithomimus: function (p) { // 首は短め・腕に羽のつばさ
+      return p.leg2(55, 46, 3.4, p.dk, 'lgB', 4) +
+        p.path('M44 40 Q24 38 6 36 Q24 46 46 48 Z', p.c, true) + p.stripes(26, 40, 14, 4, 4) +
+        p.ell(52, 42, 11, 8, p.c, -5, true) + p.shadeBody(52, 42, 11, 8, -5) +
+        p.path('M58 38 Q64 32 68 24 L73 25 Q70 34 62 44 Z', p.c, true) +
+        p.path('M67 21 Q71 18 77 19 L86 22 Q86 24 84 24 L72 26 Q68 25 67 23 Z', p.c, true) +
+        p.path('M79 20 L86 22 L84 24 L79 24 Z', p.ivory, false) +
+        p.feather('M56 40 L78 40 L80 48 L72 56 L56 48 Z', 'M60 44 L76 44 M60 46 L76 50 M60 48 L72 54') +
+        p.leg2(50, 46, 4.4, p.c, 'lgA', 5) +
+        p.eye(73, 21, 1.5);
     },
-    compso: function (p) {
-      return p.leg2(58, 52, 3, p.dk, 'lgB') +
-        p.path('M46 48 L6 42 L6 44.5 L46 53.5 Z', p.c, true) + p.stripes(24, 46, 14, 3.5, 4) +
-        p.ell(56, 50, 11, 6, p.c, -5, true) + p.shadeBody(56, 50, 11, 6, -5) +
-        p.path('M63 47 Q69 42 71 37 L76 39 Q73 46 67 52 Z', p.c, true) +
-        p.path('M70 35 Q74 32 80 33 L90 36 Q90 38.5 88 38.5 L76 40 Q71 39.5 70 37 Z', p.c, true) +
-        p.line('63,52 67,55', p.dk, 1.6) +
-        p.leg2(54, 52, 3.8, p.c, 'lgA', 4) +
-        p.eye(78, 35.5, 1.6);
+    compso: function (p) { // とても小さく細く、長い尾
+      return p.leg2(60, 52, 2.6, p.dk, 'lgB') +
+        p.path('M50 49 Q30 45 2 40 L2 42 Q30 49 50 54 Z', p.c, true) + p.stripes(24, 45, 14, 3, 5) +
+        p.ell(58, 50, 9, 5, p.c, -5, true) + p.shadeBody(58, 50, 9, 5, -5) +
+        p.path('M64 47 Q70 42 72 36 L77 38 Q74 45 68 52 Z', p.c, true) +
+        p.path('M70 34 Q74 31 80 32 L92 35 Q92 37.5 90 37.5 L76 39 Q71 38.5 70 36 Z', p.c, true) +
+        p.line('64,52 68,55', p.dk, 1.6) +
+        p.leg2(56, 52, 3.4, p.c, 'lgA', 3.5) +
+        p.eye(79, 34.5, 1.6);
     },
-    fukui: function (p) {
-      return p.leg2(58, 48, 6, p.dk, 'lgB', 7) +
-        p.path('M40 42 Q22 42 6 45 Q20 53 42 54 Z', p.c, true) +
-        p.ell(56, 44, 19, 13, p.c, -4, true) + p.shadeBody(56, 44, 19, 13, -4) + p.spots(55, 43, 15, 11, -4) +
-        p.path('M68 36 L78 28 L84 34 L74 46 Z', p.c, true) +
-        p.path('M78 24 Q84 20 92 22 L100 27 Q102 32 97 33 L84 34 Q78 33 78 28 Z', p.c, true) +
-        p.path('M95 25 L101 28 Q102 32 97 33 L95 32 Z', p.dk, false) +
-        p.line('72,46 76,54 79,55', p.dk, 3) +
-        p.leg2(51, 48, 8, p.c, 'lgA', 9) +
-        p.eye(87, 26, 2);
+    ovirap: function (p) { // 高いとさか・オウムのくちばし・扇の尾羽
+      return p.leg2(58, 50, 3.6, p.dk, 'lgB', 4) +
+        p.path('M44 44 Q28 42 16 44 Q28 50 46 50 Z', p.c, true) +
+        p.feather('M18 43 L2 32 L4 40 L0 46 L4 52 L18 49 Z', 'M17 45 L4 36 M17 46 L2 46 M17 47 L5 51') +
+        p.ell(54, 46, 11, 8, p.c, -5, true) + p.shadeBody(54, 46, 11, 8, -5) +
+        p.path('M62 42 Q68 34 70 28 L75 30 Q72 38 66 48 Z', p.c, true) +
+        p.path('M68 26 Q66 8 78 6 Q84 12 80 24 Z', p.lt, true) +
+        p.path('M68 26 Q72 20 80 22 L84 28 Q84 32 80 33 L72 33 Q68 31 68 28 Z', p.c, true) +
+        p.path('M80 22 Q88 24 87 30 L81 33 Z', p.dk, true) +
+        p.feather('M62 46 L76 50 L72 57 L60 51 Z', 'M64 48 L72 53') +
+        p.leg2(52, 50, 4.6, p.c, 'lgA', 5) +
+        p.eye(76, 26, 1.8);
     },
-    maia: function (p) {
-      return p.leg4(62, 50, 4, p.dk, 'lgB') + p.leg2(54, 48, 6, p.dk, 'lgB', 7) +
-        p.path('M38 42 Q20 42 4 40 Q20 53 40 54 Z', p.c, true) +
-        p.ell(56, 44, 20, 13, p.c, 6, true) + p.shadeBody(56, 44, 20, 13, 6) + p.stripes(55, 43, 15, 12, 5, 6) +
-        p.path('M70 40 Q78 32 82 28 L88 32 Q82 40 76 50 Z', p.c, true) +
-        p.path('M80 24 Q86 21 92 23 L102 30 Q104 34 100 35 L88 35 Q81 34 80 29 Z', p.c, true) +
-        p.path('M85 22.5 L87.5 17 L90.5 22.5 Z', p.dk, true) +
-        p.leg4(68, 50, 5, p.c, 'lgA') +
-        p.leg2(48, 48, 7, p.c, 'lgA', 9) +
-        p.eye(89, 27, 2);
+    microrap: function (p) { // 腕と脚の4枚のつばさを広げた姿
+      return p.feather('M60 46 L92 30 L90 38 L86 44 L80 50 L60 50 Z', 'M64 48 L88 34 M64 49 L86 41 M64 50 L80 48') +
+        p.leg2(58, 52, 3, p.dk, 'lgB') +
+        p.path('M48 47 L18 44 L18 46.5 L48 50 Z', p.c, true) +
+        p.feather('M20 43 L2 36 L4 44 L2 52 L20 48 Z', 'M18 45 L5 40 M18 46 L4 46 M18 47 L5 50') +
+        p.ell(56, 48, 9, 5, p.c, -5, true) + p.shadeBody(56, 48, 9, 5, -5) +
+        p.path('M62 45 Q67 40 69 36 L73 38 Q71 43 66 49 Z', p.c, true) +
+        p.path('M67 34 Q71 31 77 32 L86 35 Q86 37.5 84 38 L73 39 Q68 38 67 36 Z', p.c, true) +
+        p.leg2(54, 52, 3.4, p.c, 'lgA') +
+        p.feather('M52 56 L30 66 L36 70 L54 62 Z', 'M50 58 L34 67 M51 60 L37 68') +
+        p.eye(76, 34, 1.6);
     },
-    tricera: function (p) {
+
+    // ===== 角竜 =====
+    tricera: function (p) { // 長い角2本と鼻の角・大きなえりかざり
       var dots = '';
       if (!p.sil) [[68, 20], [75, 14], [83, 15], [88, 24], [88, 34]].forEach(function (b) {
         dots += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="1.6" fill="' + p.dk + '"/>';
@@ -682,64 +759,76 @@
       return p.leg4(42, 52, 8, p.dk, 'lgB') + p.leg4(72, 52, 7, p.dk, 'lgA') +
         p.path('M28 42 Q16 44 6 50 Q18 55 30 52 Z', p.c, true) +
         p.ell(50, 44, 24, 15, p.c, 0, true) + p.shadeBody(50, 44, 24, 15) +
-        p.path('M64 22 Q72 8 84 14 Q92 28 84 48 Q72 53 66 46 Z', p.lt, true) + dots +
+        p.path('M62 22 Q70 4 86 10 Q96 28 86 50 Q72 54 66 46 Z', p.lt, true) + dots +
         p.path('M76 32 L100 38 Q104 42 102 46 L92 50 L78 50 Z', p.c, true) +
         p.path('M100 38 L106 44 L101 47 Z', p.dk, true) +
-        p.path('M82 32 L105 15 L86 35 Z', p.ivory, true) +
-        p.path('M96 38 L100 30 L100 40 Z', p.ivory, true) +
+        p.path('M82 32 L114 8 L87 36 Z', p.ivory, true) +
+        p.path('M95 38 L101 26 L100 40 Z', p.ivory, true) +
         p.leg4(34, 52, 9, p.c, 'lgA') + p.leg4(64, 52, 8, p.c, 'lgB') +
-        p.eye(87, 37, 2);
+        p.eye(87, 38, 2);
     },
-    proto: function (p) {
+    styraco: function (p) { // 長い鼻の角1本・えりかざりのトゲ6本
+      var sp = p.spike('66,26 56,8', 2.8) + p.spike('70,21 64,2', 2.8) + p.spike('76,18 76,0', 2.8) +
+        p.spike('82,19 90,1', 2.8) + p.spike('86,24 100,10', 2.8) + p.spike('88,31 104,24', 2.8);
+      return p.leg4(42, 54, 7, p.dk, 'lgB') + p.leg4(70, 54, 6, p.dk, 'lgA') +
+        p.path('M30 44 Q16 46 6 52 Q18 57 32 54 Z', p.c, true) +
+        sp + p.path('M64 26 Q72 14 84 20 Q90 32 84 48 Q72 52 66 46 Z', p.lt, true) +
+        p.ell(50, 46, 22, 13, p.c, 0, true) + p.shadeBody(50, 46, 22, 13) +
+        p.path('M76 34 L98 40 Q102 44 100 48 L90 52 L78 52 Z', p.c, true) +
+        p.path('M98 40 L104 46 L99 49 Z', p.dk, true) +
+        p.path('M89 40 L100 12 L97 42 Z', p.ivory, true) +
+        p.leg4(35, 54, 8, p.c, 'lgA') + p.leg4(63, 54, 7, p.c, 'lgB') +
+        p.eye(84, 40, 1.9);
+    },
+    pachyrhino: function (p) { // 鼻の上の大きなこぶ
+      return p.leg4(42, 54, 7, p.dk, 'lgB') + p.leg4(70, 54, 6, p.dk, 'lgA') +
+        p.path('M30 44 Q16 46 6 52 Q18 57 32 54 Z', p.c, true) +
+        p.path('M74 20 Q74 8 84 8 Q80 12 79 21 Z', p.ivory, true) + p.path('M80 22 Q86 12 94 16 Q88 17 84 24 Z', p.ivory, true) +
+        p.path('M64 26 Q72 14 82 20 Q88 32 82 48 Q72 52 66 46 Z', p.lt, true) +
+        p.ell(50, 46, 23, 14, p.c, 0, true) + p.shadeBody(50, 46, 23, 14) + p.spots(49, 45, 18, 12) +
+        p.path('M76 34 L98 40 Q102 44 100 48 L90 52 L78 52 Z', p.c, true) +
+        p.path('M98 40 L104 46 L99 49 Z', p.dk, true) +
+        p.ell(91, 34, 9, 6.5, p.lt, -10, true) +
+        p.leg4(35, 54, 9, p.c, 'lgA') + p.leg4(63, 54, 8, p.c, 'lgB') +
+        p.eye(83, 41, 1.9);
+    },
+    proto: function (p) { // 角がなく、えりかざりだけ
       return p.leg4(42, 54, 6, p.dk, 'lgB') + p.leg4(70, 54, 5, p.dk, 'lgA') +
-        p.path('M32 44 Q18 44 8 52 Q20 57 34 56 Z', p.c, true) +
+        p.path('M32 44 Q18 42 8 50 Q20 57 34 56 Z', p.c, true) +
         p.ell(50, 48, 20, 12, p.c, 0, true) + p.shadeBody(50, 48, 20, 12) + p.spots(49, 47, 16, 10) +
-        p.path('M64 36 Q70 25 80 29 Q83 39 77 50 Q70 53 66 48 Z', p.lt, true) +
-        p.path('M72 38 L91 42 Q95 46 92 50 L84 54 L74 54 Z', p.c, true) +
-        p.path('M89 41 Q98 43 95 52 L90 50 Z', p.dk, true) +
+        p.path('M62 38 Q64 18 82 20 Q90 32 78 50 Q70 53 66 48 Z', p.lt, true) +
+        p.path('M72 38 L91 41 Q96 46 92 50 L84 55 L74 55 Z', p.c, true) +
+        p.path('M89 40 Q99 42 96 52 L90 50 Z', p.dk, true) +
         p.leg4(35, 54, 7, p.c, 'lgA') + p.leg4(64, 54, 6, p.c, 'lgB') +
-        p.eye(81, 42, 1.9);
+        p.eye(81, 43, 1.9);
     },
-    brachio: function (p) {
-      return p.leg4(40, 46, 7, p.dk, 'lgB') + p.leg4(70, 40, 7, p.dk, 'lgA') +
-        p.path('M30 44 Q18 49 6 56 Q18 55 32 52 Z', p.c, true) +
-        p.ell(51, 40, 23, 13, p.c, -15, true) + p.shadeBody(51, 40, 23, 13, -15) + p.spots(50, 39, 18, 11, -15) +
-        p.path('M60 33 Q70 18 80 10 L88 13 Q78 24 72 42 Z', p.c, true) +
-        p.path('M80 8 Q84 3 90 5 L102 9 Q103 12 100 13 L88 14 Q81 13 80 10 Z', p.c, true) +
-        p.path('M84 7 Q87 1 92 5.5 Z', p.c, true) +
-        p.leg4(34, 46, 9, p.c, 'lgA') + p.leg4(64, 40, 9, p.c, 'lgB') +
-        p.eye(91, 8, 1.7);
+    psittaco: function (p) { // 2本足・オウムのくちばし・尾の毛
+      var bristles = p.line('18,43 15,30', p.dk, 1.6) + p.line('22,43 20,28', p.dk, 1.6) + p.line('26,42 25,27', p.dk, 1.6) +
+        p.line('30,42 30,28', p.dk, 1.6) + p.line('34,42 35,30', p.dk, 1.6) + p.line('38,42 40,32', p.dk, 1.6);
+      return p.leg2(58, 50, 4.2, p.dk, 'lgB', 5) +
+        bristles + p.path('M42 44 Q26 42 10 44 Q26 52 44 52 Z', p.c, true) +
+        p.ell(54, 46, 13, 9, p.c, -5, true) + p.shadeBody(54, 46, 13, 9, -5) + p.spots(53, 45, 10, 8, -5) +
+        p.path('M64 40 L70 34 L76 40 L68 48 Z', p.c, true) +
+        p.path('M70 26 Q76 23 84 25 L88 31 Q88 37 84 38 L74 39 Q70 37 70 31 Z', p.c, true) +
+        p.path('M84 24 Q94 26 92 34 L85 38 Z', p.dk, true) +
+        p.path('M74 34 L66 38 L75 38 Z', p.dk, true) +
+        p.line('64,46 68,51 71,50', p.dk, 2) +
+        p.leg2(52, 50, 5.4, p.c, 'lgA', 6) +
+        p.eye(79, 30, 1.8);
     },
-    diplo: function (p) {
-      return p.leg4(44, 46, 5, p.dk, 'lgB') + p.leg4(64, 46, 5, p.dk, 'lgA') +
-        p.path('M34 37 Q16 37 0 47 Q2 48.5 4 47.5 Q18 44 34 47 Z', p.c, true) +
-        p.ell(50, 40, 18, 10, p.c, 0, true) + p.shadeBody(50, 40, 18, 10) + p.stripes(49, 39, 13, 9, 5) +
-        p.path('M63 35 Q84 23 103 18 L105 23.5 Q86 30 66 45 Z', p.c, true) +
-        p.path('M101 17 Q105 14 111 16 L118 19 Q118 22 115 22.5 L105 24 Z', p.c, true) +
-        p.leg4(38, 46, 7, p.c, 'lgA') + p.leg4(58, 46, 7, p.c, 'lgB') +
-        p.eye(109, 17.8, 1.5);
-    },
-    camara: function (p) {
-      return p.leg4(42, 46, 7, p.dk, 'lgB') + p.leg4(70, 46, 7, p.dk, 'lgA') +
-        p.path('M30 40 Q14 42 4 52 Q16 52 32 50 Z', p.c, true) +
-        p.ell(50, 40, 22, 13, p.c, -6, true) + p.shadeBody(50, 40, 22, 13, -6) + p.spots(49, 39, 17, 11, -6) +
-        p.path('M65 33 Q77 22 85 16 L91 20 Q83 28 72 44 Z', p.c, true) +
-        p.path('M85 12 L97 11 Q101 13 100 18 L98 22 L88 22 Q84 18 85 12 Z', p.c, true) +
-        p.path('M90 11 Q93 7 96 11 Z', p.dk, true) +
-        p.leg4(34, 46, 9, p.c, 'lgA') + p.leg4(63, 46, 9, p.c, 'lgB') +
-        p.eye(91, 15, 1.8);
-    },
-    stego: function (p) {
+
+    // ===== 剣竜 =====
+    stego: function (p) { // 大きな板2列・尾のトゲ4本
       var plates = '';
-      [[30, 40, 8], [37, 33, 11], [45, 28, 14], [54, 27, 14], [62, 30, 12], [69, 36, 9]].forEach(function (q) {
+      [[30, 40, 11], [37, 33, 15], [45, 28, 19], [54, 27, 19], [62, 30, 16], [69, 36, 11]].forEach(function (q) {
         var x = q[0], y = q[1], h = q[2];
-        plates += p.path('M' + (x - 5) + ' ' + (y + 3) + ' L' + (x - 4) + ' ' + (y - h * 0.6) + ' L' + x + ' ' + (y - h) +
-          ' L' + (x + 4) + ' ' + (y - h * 0.6) + ' L' + (x + 5) + ' ' + (y + 3) + ' Z', p.lt, true);
+        plates += p.path('M' + (x - 6) + ' ' + (y + 3) + ' L' + (x - 5) + ' ' + (y - h * 0.6) + ' L' + x + ' ' + (y - h) +
+          ' L' + (x + 5) + ' ' + (y - h * 0.6) + ' L' + (x + 6) + ' ' + (y + 3) + ' Z', p.lt, true);
       });
       return plates +
         p.leg4(42, 50, 6, p.dk, 'lgB') + p.leg4(70, 52, 5, p.dk, 'lgA') +
         p.path('M28 46 Q14 46 5 41 Q12 51 28 54 Z', p.c, true) +
-        p.spike('8,42 3,34') + p.spike('10,43 8,34') + p.spike('7,44 0,40') + p.spike('9,46 2,46') +
+        p.spike('8,42 2,30', 2.6) + p.spike('11,43 9,30', 2.6) + p.spike('7,44 -2,38', 2.6) + p.spike('9,46 0,47', 2.6) +
         p.path('M24 52 Q28 26 52 24 Q72 26 78 48 Q66 57 48 57 Q30 57 24 52 Z', p.c, true) +
         (p.sil ? '' : p.ell(52, 48, 18, 6, p.lt, 0, false, ' opacity="0.9"')) +
         p.path('M72 44 L82 49 L80 56 L70 53 Z', p.c, true) +
@@ -747,14 +836,14 @@
         p.leg4(34, 50, 9, p.c, 'lgA') + p.leg4(64, 52, 7, p.c, 'lgB') +
         p.eye(87, 49.5, 1.6);
     },
-    kentro: function (p) {
+    kentro: function (p) { // 後ろ半分から尾まで長いトゲ・肩のトゲ
       var plates = '';
-      [[58, 31, 8], [65, 34, 7], [71, 39, 6]].forEach(function (q) {
+      [[58, 31, 9], [65, 34, 8], [71, 39, 7]].forEach(function (q) {
         var x = q[0], y = q[1], h = q[2];
         plates += p.path('M' + (x - 3.5) + ' ' + (y + 3) + ' L' + x + ' ' + (y - h) + ' L' + (x + 3.5) + ' ' + (y + 3) + ' Z', p.lt, true);
       });
-      var spikes = p.spike('50,31 49,17') + p.spike('43,33 39,20') + p.spike('36,37 29,26') + p.spike('29,43 20,35') +
-        p.spike('20,46 11,40') + p.spike('13,48 4,45') + p.spike('38,50 26,58', 2.6);
+      var spikes = p.spike('50,31 48,12', 2.6) + p.spike('43,33 37,14', 2.6) + p.spike('36,37 26,20', 2.6) + p.spike('29,43 16,30', 2.6) +
+        p.spike('20,46 7,37', 2.6) + p.spike('13,48 0,43', 2.6) + p.spike('40,50 24,62', 3);
       return plates + spikes +
         p.leg4(42, 50, 6, p.dk, 'lgB') + p.leg4(68, 52, 5, p.dk, 'lgA') +
         p.path('M28 46 Q14 46 4 46 Q12 52 28 54 Z', p.c, true) +
@@ -765,325 +854,7 @@
         p.leg4(35, 50, 8, p.c, 'lgA') + p.leg4(62, 52, 7, p.c, 'lgB') +
         p.eye(85, 49.5, 1.5);
     },
-    ankylo: function (p) {
-      var arm = '';
-      [[36, 44, 2.6], [46, 40, 2.8], [56, 39, 2.8], [66, 42, 2.6], [41, 50, 2.4], [51, 48, 2.6], [61, 48, 2.6], [71, 50, 2.3], [31, 50, 2.2]].forEach(function (b) {
-        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
-      });
-      var side = p.path('M28 56 L25 52 L31 55 Z M40 57 L38 52 L43 56 Z M54 57 L53 52 L57 57 Z M68 57 L69 52 L71 57 Z', p.ivory, false);
-      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(74, 56, 6, p.dk, 'lgA') +
-        p.path('M26 52 Q16 52 10 52 L10 56 Q18 58 28 58 Z', p.c, true) +
-        p.ell(8, 54, 7, 5.5, p.dk, 0, true) +
-        p.path('M24 57 Q26 34 50 32 Q76 32 82 57 Z', p.c, true) + arm + side +
-        p.path('M78 46 L94 46 L98 52 L94 58 L80 58 Z', p.c, true) +
-        p.path('M90 46 L95 41 L94 48 Z M92 57 L97 60 L94 55 Z', p.dk, false) +
-        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(68, 56, 7, p.c, 'lgB') +
-        p.eye(90, 50, 1.7);
-    },
-    edmonto: function (p) {
-      var arm = '';
-      [[38, 44, 2], [47, 41, 2.2], [56, 41, 2.2], [65, 43, 2], [43, 50, 2], [52, 49, 2.1], [61, 49, 2]].forEach(function (b) {
-        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"/>';
-      });
-      return p.leg4(42, 56, 6, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
-        p.path('M28 50 Q14 52 3 56 Q14 59 30 58 Z', p.c, true) +
-        p.path('M26 57 Q28 37 50 35 Q72 35 78 57 Z', p.c, true) + arm +
-        p.path('M68 44 L90 36 L74 50 Z', p.ivory, true) +
-        p.path('M70 51 L88 48 L72 55 Z', p.ivory, true) +
-        p.path('M30 50 L22 47 L29 54 Z M40 56 L36 60 L43 57 Z', p.ivory, false) +
-        p.path('M76 47 L92 48 L95 53 L90 58 L78 58 Z', p.c, true) +
-        p.leg4(34, 56, 7, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
-        p.eye(88, 51, 1.6);
-    },
-    giga: function (p) {
-      return p.leg2(58, 46, 6, p.dk, 'lgB', 7) +
-        p.path('M38 33 Q18 30 2 28 Q18 42 40 49 Z', p.c, true) + p.stripes(22, 36, 12, 6, 4, -10) +
-        p.ell(57, 40, 22, 13, p.c, -6, true) + p.shadeBody(57, 40, 22, 13, -6) + p.stripes(54, 38, 17, 12, 6, -6) +
-        p.path('M68 30 L78 22 L84 33 L74 44 Z', p.c, true) +
-        p.path('M76 18 Q80 12 92 13 L112 18 Q115 21 113 25 L102 26 L112 28 Q110 33 98 33 L84 34 Q76 34 76 28 Z', p.c, true) +
-        (p.sil ? '' : p.line('102,26.5 104,28.5 106,26.5 108,28.5 110,26.5', '#fff', 1.2)) +
-        p.path('M84 14 L87 9.5 L90 14 Z', p.dk, true) +
-        p.line('76,42 82,48 88,47', p.dk, 2.6) +
-        p.leg2(52, 46, 8, p.c, 'lgA', 10) +
-        p.eye(91, 18, 2.1);
-    },
-    therizino: function (p) {
-      var claws = p.spike('76,47 86,52 90,62') + p.spike('75,48 82,57 82,67') + p.spike('74,49 77,59 74,68');
-      var fluff = p.sil ? '' : p.path('M44 30 L40 24 L47 28 Z M48 26 L46 19 L51 25 Z M53 24 L53 17 L56 24 Z', p.lt, false);
-      return p.leg2(58, 56, 7, p.dk, 'lgB', 7) +
-        p.path('M42 48 Q26 50 14 54 Q26 58 44 56 Z', p.c, true) +
-        p.ell(54, 42, 16, 18, p.c, -20, true) + p.shadeBody(54, 42, 16, 18, -20) + fluff +
-        p.path('M60 28 Q66 16 72 10 L78 13 Q72 22 66 34 Z', p.c, true) +
-        p.path('M70 8 Q74 4 82 6 L90 10 Q90 13 86 13 L74 14 Q70 13 70 10 Z', p.c, true) +
-        p.path('M84 8 L90 10 Q90 13 86 13 L84 13 Z', p.ivory, false) +
-        p.line('62,34 70,44 76,48', p.c, 4) + claws +
-        p.leg2(51, 56, 9, p.c, 'lgA', 8) +
-        p.eye(78, 8.5, 1.6);
-    },
-    argentino: function (p) {
-      var bumps = '';
-      if (!p.sil) [[34, 30], [42, 27], [50, 26], [58, 27], [66, 30]].forEach(function (b) {
-        bumps += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="2" fill="' + p.lt + '"/>';
-      });
-      return p.leg4(40, 48, 9, p.dk, 'lgB') + p.leg4(70, 48, 9, p.dk, 'lgA') +
-        p.path('M24 38 Q8 40 0 52 Q10 52 26 50 Z', p.c, true) +
-        p.ell(48, 40, 26, 15, p.c, -4, true) + p.shadeBody(48, 40, 26, 15, -4) + p.spots(47, 39, 21, 13, -4) + bumps +
-        p.path('M66 32 Q82 18 98 12 L101 17 Q86 26 72 44 Z', p.c, true) +
-        p.path('M96 9 Q100 6 106 8 L113 12 Q113 15 110 15 L100 17 Z', p.c, true) +
-        p.leg4(32, 48, 11, p.c, 'lgA') + p.leg4(62, 48, 11, p.c, 'lgB') +
-        p.eye(105, 10.5, 1.5);
-    },
-    carcharo: function (p) {
-      return p.leg2(58, 46, 6, p.dk, 'lgB', 7) +
-        p.path('M40 32 Q20 28 3 30 Q20 42 42 49 Z', p.c, true) +
-        p.ell(57, 40, 20, 13, p.c, -12, true) + p.shadeBody(57, 40, 20, 13, -12) + p.spots(55, 38, 16, 11, -12) +
-        p.path('M66 28 L76 20 L83 32 L72 44 Z', p.c, true) +
-        p.path('M74 16 Q80 10 94 12 L110 18 Q112 22 109 26 L98 27 L108 30 Q104 36 94 36 L82 36 Q74 34 74 28 Z', p.c, true) +
-        (p.sil ? '' : p.line('98,27.5 100,30.5 102,27.5 104,30.5 106,27.5 108,30', '#fff', 1.4)) +
-        p.path('M92 12 Q100 12 108 17', 'none', false, ' stroke="' + p.dk + '" stroke-width="2" stroke-linecap="round"') +
-        p.line('74,42 79,48 84,47', p.dk, 2.4) +
-        p.leg2(52, 46, 8, p.c, 'lgA', 10) +
-        p.eye(87, 18, 2.1);
-    },
-    utah: function (p) {
-      return p.leg2(58, 48, 4.5, p.dk, 'lgB', 5) +
-        p.path('M44 38 L6 32 L6 35 L44 46 Z', p.c, true) + p.stripes(24, 37, 16, 4, 5, -8) +
-        p.ell(56, 42, 16, 9, p.c, -5, true) + p.shadeBody(56, 42, 16, 9, -5) +
-        p.path('M66 38 Q72 32 74 26 L80 27 Q78 36 70 45 Z', p.c, true) +
-        p.path('M72 24 Q78 20 86 21 L100 25 Q101 28 98 29 L82 31 Q74 31 72 27 Z', p.c, true) +
-        p.path('M74 22 L68 15 L76 20 Z M77 21 L74 13 L80 20 Z', p.lt, true) +
-        p.path('M64 42 L80 46 L76 55 L62 49 Z', p.lt, true) +
-        p.leg2(52, 48, 6, p.c, 'lgA', 6) +
-        p.path('M52 72 Q56 64 60 69', 'none', false, ' stroke="' + p.ivory + '" stroke-width="2.4" stroke-linecap="round"') +
-        p.eye(84, 24.5, 2);
-    },
-    edmontosaurus: function (p) {
-      return p.leg4(64, 50, 4, p.dk, 'lgB') + p.leg2(58, 48, 6, p.dk, 'lgB', 7) +
-        p.path('M36 38 Q18 38 2 40 Q16 50 38 52 Z', p.c, true) +
-        p.ell(54, 42, 21, 13, p.c, -4, true) + p.shadeBody(54, 42, 21, 13, -4) + p.stripes(52, 41, 16, 12, 6, -4) +
-        p.path('M70 36 Q78 30 82 26 L88 30 Q82 38 76 46 Z', p.c, true) +
-        p.path('M80 22 Q86 19 94 21 L108 28 Q110 32 106 33 L92 34 Q82 33 80 28 Z', p.c, true) +
-        p.path('M102 26 L109 29.5 Q110 32 106 33 L101 32.5 Z', p.dk, false) +
-        p.leg4(70, 50, 5, p.c, 'lgA') +
-        p.leg2(50, 48, 8, p.c, 'lgA', 10) +
-        p.eye(90, 25, 2);
-    },
-    styraco: function (p) {
-      var sp = p.spike('68,24 62,8', 2.6) + p.spike('74,19 72,3', 2.6) + p.spike('80,18 84,3', 2.6) + p.spike('85,23 95,11', 2.6);
-      return p.leg4(42, 54, 7, p.dk, 'lgB') + p.leg4(70, 54, 6, p.dk, 'lgA') +
-        p.path('M30 44 Q16 46 6 52 Q18 57 32 54 Z', p.c, true) +
-        sp + p.path('M64 26 Q72 14 84 20 Q90 32 84 48 Q72 52 66 46 Z', p.lt, true) +
-        p.ell(50, 46, 22, 13, p.c, 0, true) + p.shadeBody(50, 46, 22, 13) +
-        p.path('M76 34 L98 40 Q102 44 100 48 L90 52 L78 52 Z', p.c, true) +
-        p.path('M98 40 L104 46 L99 49 Z', p.dk, true) +
-        p.path('M90 40 L97 20 L97 42 Z', p.ivory, true) +
-        p.leg4(35, 54, 8, p.c, 'lgA') + p.leg4(63, 54, 7, p.c, 'lgB') +
-        p.eye(85, 40, 1.9);
-    },
-    mamenchi: function (p) {
-      return p.leg4(36, 48, 6, p.dk, 'lgB') + p.leg4(54, 48, 6, p.dk, 'lgA') +
-        p.path('M26 40 Q12 42 2 50 Q12 50 28 48 Z', p.c, true) +
-        p.ell(40, 42, 16, 11, p.c, 0, true) + p.shadeBody(40, 42, 16, 11) + p.stripes(39, 41, 11, 10, 4) +
-        p.path('M52 36 Q78 20 108 8 L110 13 Q82 26 56 46 Z', p.c, true) +
-        p.path('M106 5 Q110 3 115 5 L119 8 Q118 11 115 11 L108 13 Z', p.c, true) +
-        p.leg4(30, 48, 8, p.c, 'lgA') + p.leg4(48, 48, 8, p.c, 'lgB') +
-        p.eye(113, 6.5, 1.4);
-    },
-    baryonyx: function (p) {
-      return p.leg2(60, 50, 5, p.dk, 'lgB', 6) +
-        p.path('M38 40 Q18 38 2 42 Q16 50 40 50 Z', p.c, true) +
-        p.ell(56, 44, 20, 11, p.c, 0, true) + p.shadeBody(56, 44, 20, 11) + p.spots(55, 43, 16, 9) +
-        p.path('M70 38 L80 32 L85 40 L76 48 Z', p.c, true) +
-        p.path('M78 30 Q82 26 90 27 L110 31 Q113 33 111 35 L92 38 Q82 38 78 35 Z', p.c, true) +
-        p.path('M86 27 Q89 22.5 93 27 Z', p.dk, true) +
-        p.line('74,46 80,52 84,52', p.dk, 2.8) + p.spike('83,51 89,53 88,58', 2) +
-        p.leg2(52, 50, 7, p.c, 'lgA', 8) +
-        p.eye(89, 30, 1.8);
-    },
-    deinonychus: function (p) {
-      return p.leg2(58, 48, 3.8, p.dk, 'lgB', 4) +
-        p.path('M46 41 L6 36 L6 38.5 L46 48 Z', p.c, true) +
-        p.ell(56, 44, 12, 7.5, p.c, -5, true) + p.shadeBody(56, 44, 12, 7.5, -5) +
-        p.path('M64 41 Q70 35 72 29 L78 30 Q76 38 69 47 Z', p.c, true) +
-        p.path('M71 26 Q76 22 84 23 L96 27 Q97 30.5 94 31 L80 33 Q72 33 71 29 Z', p.c, true) +
-        p.path('M74 24 L70 18 L77 23 Z', p.lt, true) +
-        p.path('M64 45 L76 49 L72 55 L62 50 Z', p.lt, true) +
-        p.leg2(53, 48, 4.8, p.c, 'lgA', 5) +
-        p.path('M53 72 Q56 65 60 70', 'none', false, ' stroke="' + p.ivory + '" stroke-width="2.2" stroke-linecap="round"') +
-        p.eye(82, 26, 1.9);
-    },
-    ornithomimus: function (p) {
-      return p.leg2(55, 46, 3.4, p.dk, 'lgB', 4) +
-        p.path('M44 40 Q24 38 6 36 Q24 46 46 48 Z', p.c, true) + p.stripes(26, 40, 14, 4, 4) +
-        p.ell(52, 42, 11, 8, p.c, -5, true) + p.shadeBody(52, 42, 11, 8, -5) +
-        p.path('M58 38 Q66 30 70 18 L75 19 Q72 32 62 44 Z', p.c, true) +
-        p.path('M69 16 Q73 13 79 14 L88 17 Q88 19 86 19 L74 21 Q70 20 69 18 Z', p.c, true) +
-        p.path('M81 15 L88 17 L86 19 L81 19 Z', p.ivory, false) +
-        p.path('M57 42 L70 48 L66 55 L55 48 Z', p.lt, true) +
-        p.leg2(50, 46, 4.4, p.c, 'lgA', 5) +
-        p.eye(75, 16, 1.5);
-    },
-    lambeo: function (p) {
-      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
-        p.path('M40 38 Q22 36 4 38 Q20 48 42 50 Z', p.c, true) +
-        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.spots(55, 41, 14, 10, -6) +
-        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
-        p.path('M80 21 L79 9 Q86 5 91 10 L88 20 Z', p.lt, true) +
-        p.path('M80 14 L72 10 L80 18 Z', p.lt, true) +
-        p.path('M78 22 Q82 19 88 20 L98 25 Q102 28 99 31 L86 32 Q79 32 78 27 Z', p.c, true) +
-        p.line('72,44 75,53 78,55', p.dk, 2.6) +
-        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
-        p.eye(86, 24, 1.9);
-    },
-    corytho: function (p) {
-      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
-        p.path('M40 38 Q22 36 4 37 Q20 48 42 50 Z', p.c, true) +
-        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.stripes(54, 41, 13, 11, 4, -6) +
-        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
-        p.path('M77 22 Q76 7 87 8 Q95 11 91 22 Z', p.lt, true) +
-        p.path('M78 22 Q82 19 88 20 L98 25 Q102 28 99 31 L86 32 Q79 32 78 27 Z', p.c, true) +
-        p.line('72,44 75,53 78,55', p.dk, 2.6) +
-        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
-        p.eye(86, 24, 1.9);
-    },
-    pachyrhino: function (p) {
-      return p.leg4(42, 54, 7, p.dk, 'lgB') + p.leg4(70, 54, 6, p.dk, 'lgA') +
-        p.path('M30 44 Q16 46 6 52 Q18 57 32 54 Z', p.c, true) +
-        p.spike('74,19 78,8', 2.4) + p.spike('80,21 89,13', 2.4) +
-        p.path('M64 26 Q72 14 82 20 Q88 32 82 48 Q72 52 66 46 Z', p.lt, true) +
-        p.ell(50, 46, 23, 14, p.c, 0, true) + p.shadeBody(50, 46, 23, 14) + p.spots(49, 45, 18, 12) +
-        p.path('M76 34 L98 40 Q102 44 100 48 L90 52 L78 52 Z', p.c, true) +
-        p.path('M98 40 L104 46 L99 49 Z', p.dk, true) +
-        p.ell(92, 37, 6, 4, p.lt, -10, true) +
-        p.leg4(35, 54, 9, p.c, 'lgA') + p.leg4(63, 54, 8, p.c, 'lgB') +
-        p.eye(84, 41, 1.9);
-    },
-    amarga: function (p) {
-      var sp = '';
-      [[66, 32, 62, 14], [70, 29, 68, 10], [74, 26, 74, 8], [78, 23, 80, 9], [58, 31, 56, 20], [50, 30, 48, 20], [42, 32, 40, 24]].forEach(function (q) {
-        sp += p.line(q[0] + ',' + q[1] + ' ' + q[2] + ',' + q[3], p.dk, 1.8);
-      });
-      return sp +
-        p.leg4(42, 48, 6, p.dk, 'lgB') + p.leg4(64, 48, 6, p.dk, 'lgA') +
-        p.path('M30 40 Q14 42 2 50 Q14 50 32 49 Z', p.c, true) +
-        p.ell(48, 42, 18, 11, p.c, 0, true) + p.shadeBody(48, 42, 18, 11) +
-        p.path('M62 36 Q74 28 82 22 L88 26 Q78 32 68 46 Z', p.c, true) +
-        p.path('M82 19 Q86 16 92 18 L98 21 Q98 24 95 24 L86 25 Z', p.c, true) +
-        p.leg4(35, 48, 8, p.c, 'lgA') + p.leg4(58, 48, 8, p.c, 'lgB') +
-        p.eye(91, 19.5, 1.5);
-    },
-    nodo: function (p) {
-      var bands = '';
-      if (!p.sil) [32, 40, 48, 56, 64, 72].forEach(function (x, i) {
-        var top = [44, 39, 36, 36, 39, 45][i];
-        for (var y = top; y < 56; y += 5) bands += '<circle cx="' + x + '" cy="' + y + '" r="1.8" fill="' + p.lt + '"/>';
-      });
-      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
-        p.path('M26 52 Q14 54 6 58 Q14 59 28 58 Z', p.c, true) +
-        p.path('M24 57 Q26 36 50 34 Q74 34 80 57 Z', p.c, true) + bands +
-        p.path('M28 52 L22 50 L27 55 Z M78 50 L84 47 L80 54 Z', p.ivory, false) +
-        p.path('M76 46 L92 47 L96 53 L90 58 L78 58 Z', p.c, true) +
-        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
-        p.eye(88, 51, 1.6);
-    },
-    ovirap: function (p) {
-      return p.leg2(58, 50, 3.6, p.dk, 'lgB', 4) +
-        p.path('M44 44 Q26 40 10 44 Q26 52 46 50 Z', p.c, true) +
-        p.path('M14 42 L4 38 L6 46 L12 47 Z', p.lt, true) +
-        p.ell(54, 46, 11, 8, p.c, -5, true) + p.shadeBody(54, 46, 11, 8, -5) +
-        p.path('M62 42 Q68 34 70 28 L75 30 Q72 38 66 48 Z', p.c, true) +
-        p.path('M70 24 Q72 12 80 18 Q78 22 74 24 Z', p.lt, true) +
-        p.path('M68 26 Q72 20 80 22 L84 28 Q84 32 80 33 L72 33 Q68 31 68 28 Z', p.c, true) +
-        p.path('M80 23 L86 29 L81 33 Z', p.dk, true) +
-        p.path('M62 46 L74 50 L70 56 L60 51 Z', p.lt, true) +
-        p.leg2(52, 50, 4.6, p.c, 'lgA', 5) +
-        p.eye(76, 26, 1.8);
-    },
-    troodon: function (p) {
-      return p.leg2(58, 47, 3.2, p.dk, 'lgB', 3.5) +
-        p.path('M46 42 L8 38 L8 40.5 L46 48 Z', p.c, true) + p.stripes(26, 41, 14, 3, 4) +
-        p.ell(56, 44, 11, 6.5, p.c, -5, true) + p.shadeBody(56, 44, 11, 6.5, -5) +
-        p.path('M64 41 Q70 34 72 28 L77 30 Q75 37 68 46 Z', p.c, true) +
-        p.path('M70 26 Q74 22 82 23 L94 27 Q94 29.5 92 30 L78 31 Q71 31 70 28 Z', p.c, true) +
-        p.line('64,45 69,49 72,48', p.dk, 1.8) +
-        p.leg2(53, 47, 4, p.c, 'lgA', 4.5) +
-        p.eye(79, 25.5, 3);
-    },
-    microrap: function (p) {
-      return p.path('M60 46 L82 36 L78 50 L60 50 Z', p.dk, true) +
-        p.leg2(58, 52, 3, p.dk, 'lgB') +
-        p.path('M48 47 L14 44 L14 46.5 L48 50 Z', p.c, true) +
-        p.path('M16 43 L3 38 L5 49 L16 47.5 Z', p.lt, true) +
-        p.ell(56, 48, 9, 5, p.c, -5, true) + p.shadeBody(56, 48, 9, 5, -5) +
-        p.path('M62 45 Q67 40 69 36 L73 38 Q71 43 66 49 Z', p.c, true) +
-        p.path('M67 34 Q71 31 77 32 L86 35 Q86 37.5 84 38 L73 39 Q68 38 67 36 Z', p.c, true) +
-        p.path('M60 48 L80 42 L76 52 L60 52 Z', p.lt, true) +
-        p.leg2(54, 52, 3.4, p.c, 'lgA') +
-        p.path('M52 58 L42 64 L53 63 Z', p.lt, true) +
-        p.eye(76, 34, 1.6);
-    },
-    hetero: function (p) {
-      var quills = p.sil ? '' : p.line('50,43 48,37', p.lt, 1.4) + p.line('54,42 53,36', p.lt, 1.4) + p.line('58,42 58,36', p.lt, 1.4) + p.line('46,44 43,39', p.lt, 1.4);
-      return p.leg2(58, 52, 3.4, p.dk, 'lgB', 4) +
-        p.path('M46 46 Q26 42 8 44 Q26 50 48 52 Z', p.c, true) +
-        quills + p.ell(56, 48, 10, 6.5, p.c, -5, true) + p.shadeBody(56, 48, 10, 6.5, -5) +
-        p.path('M62 44 L68 38 L72 42 L66 50 Z', p.c, true) +
-        p.path('M68 34 Q72 31 80 32 L88 36 Q88 39 85 39 L72 40 Q68 39 68 36 Z', p.c, true) +
-        p.path('M80 38.5 L81.5 43 L83.5 38.5 Z', p.ivory, true) +
-        p.line('64,48 68,52 71,51', p.dk, 1.8) +
-        p.leg2(53, 52, 4.2, p.c, 'lgA', 5) +
-        p.eye(77, 34.5, 1.6);
-    },
-    lesotho: function (p) {
-      return p.leg2(58, 53, 3, p.dk, 'lgB', 3.5) +
-        p.path('M47 48 Q28 46 10 46 Q28 52 48 53 Z', p.c, true) +
-        p.ell(56, 50, 9, 5.5, p.c, -5, true) + p.shadeBody(56, 50, 9, 5.5, -5) + p.spots(55, 49, 7, 5, -5) +
-        p.path('M62 47 Q66 43 68 39 L72 41 Q70 46 66 52 Z', p.c, true) +
-        p.path('M66 36 Q70 33 76 34 L84 37 Q84 39.5 82 40 L70 41 Q66 40 66 38 Z', p.c, true) +
-        p.line('62,51 65,54', p.dk, 1.6) +
-        p.leg2(53, 53, 3.6, p.c, 'lgA', 4) +
-        p.eye(74, 36, 1.5);
-    },
-    psittaco: function (p) {
-      var bristles = p.sil ? '' : p.line('22,43 20,36', p.dk, 1.2) + p.line('26,42 25,35', p.dk, 1.2) + p.line('30,42 30,35', p.dk, 1.2) + p.line('34,42 35,35', p.dk, 1.2);
-      return p.leg2(58, 50, 4.2, p.dk, 'lgB', 5) +
-        bristles + p.path('M42 44 Q26 42 10 44 Q26 52 44 52 Z', p.c, true) +
-        p.ell(54, 46, 13, 9, p.c, -5, true) + p.shadeBody(54, 46, 13, 9, -5) + p.spots(53, 45, 10, 8, -5) +
-        p.path('M64 40 L70 34 L76 40 L68 48 Z', p.c, true) +
-        p.path('M70 28 Q76 25 84 27 L88 32 Q88 37 84 38 L74 39 Q70 37 70 32 Z', p.c, true) +
-        p.path('M84 27.5 L90 32 L85 38 Z', p.dk, true) +
-        p.path('M73 35 L68 39 L75 38 Z', p.dk, false) +
-        p.line('64,46 68,51 71,50', p.dk, 2) +
-        p.leg2(52, 50, 5.4, p.c, 'lgA', 6) +
-        p.eye(79, 31, 1.8);
-    },
-    minmi: function (p) {
-      var arm = '';
-      [[38, 46, 1.8], [46, 43, 2], [54, 43, 2], [62, 46, 1.8], [42, 51, 1.7], [50, 50, 1.8], [58, 51, 1.7]].forEach(function (b) {
-        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
-      });
-      return p.leg4(42, 54, 5, p.dk, 'lgB') + p.leg4(68, 54, 5, p.dk, 'lgA') +
-        p.path('M30 52 Q18 54 10 56 Q18 58 32 58 Z', p.c, true) +
-        p.path('M28 56 Q30 40 50 38 Q70 40 74 56 Z', p.c, true) + arm +
-        p.path('M72 48 L86 49 L89 54 L84 58 L74 58 Z', p.c, true) +
-        p.leg4(35, 54, 6, p.c, 'lgA') + p.leg4(62, 54, 6, p.c, 'lgB') +
-        p.eye(82, 52, 1.5);
-    },
-    scelido: function (p) {
-      var sc = '';
-      [28, 34, 40, 46, 52, 58, 64].forEach(function (x, i) {
-        var y = [44, 39, 37, 36, 36, 37, 40][i];
-        sc += p.path('M' + (x - 2.5) + ' ' + (y + 1) + ' L' + x + ' ' + (y - 4) + ' L' + (x + 2.5) + ' ' + (y + 1) + ' Z', p.lt, true);
-      });
-      return p.leg4(42, 52, 5, p.dk, 'lgB') + p.leg4(66, 52, 5, p.dk, 'lgA') +
-        p.path('M32 44 Q16 44 2 48 Q16 54 34 54 Z', p.c, true) +
-        sc + p.ell(50, 46, 20, 10, p.c, 0, true) + p.shadeBody(50, 46, 20, 10) +
-        p.path('M68 42 L78 43 L80 49 L70 52 Z', p.c, true) +
-        p.path('M76 41 L88 44 L90 48 L80 50 Z', p.c, true) +
-        p.leg4(35, 52, 7, p.c, 'lgA') + p.leg4(60, 52, 6, p.c, 'lgB') +
-        p.eye(84, 44.5, 1.5);
-    },
-    huayang: function (p) {
+    huayang: function (p) { // 小さな板・肩の長いトゲ
       var plates = '';
       [[36, 38, 6], [43, 35, 7], [50, 34, 7], [57, 35, 6], [64, 38, 5]].forEach(function (q) {
         plates += p.path('M' + (q[0] - 3) + ' ' + (q[1] + 3) + ' L' + q[0] + ' ' + (q[1] - q[2]) + ' L' + (q[0] + 3) + ' ' + (q[1] + 3) + ' Z', p.lt, true);
@@ -1094,42 +865,303 @@
         p.spike('9,47 4,40') + p.spike('11,48 8,40') + p.spike('9,49 2,48') +
         p.path('M28 54 Q32 36 50 34 Q66 36 72 52 Q62 58 48 58 Q32 58 28 54 Z', p.c, true) +
         (p.sil ? '' : p.ell(50, 51, 15, 5, p.lt, 0, false, ' opacity="0.9"')) +
-        p.spike('60,48 52,58', 2.4) +
+        p.spike('62,46 46,62', 3.2) +
         p.path('M70 46 L78 50 L76 56 L68 53 Z', p.c, true) +
         p.path('M76 48 Q82 46 88 50 L90 53 L80 56 Q76 55 76 52 Z', p.c, true) +
         p.leg4(35, 52, 7, p.c, 'lgA') + p.leg4(60, 54, 6, p.c, 'lgB') +
         p.eye(84, 50, 1.5);
     },
-    hypsilo: function (p) {
-      return p.leg2(58, 50, 3.2, p.dk, 'lgB', 4) +
-        p.path('M46 44 L8 38 L8 41 L46 50 Z', p.c, true) + p.stripes(26, 42, 14, 4, 4, -8) +
-        p.ell(56, 46, 11, 7, p.c, -5, true) + p.shadeBody(56, 46, 11, 7, -5) + p.stripes(55, 45, 8, 6, 3, -5) +
-        p.path('M64 42 Q69 36 72 32 L76 34 Q74 40 68 48 Z', p.c, true) +
-        p.path('M70 29 Q74 26 80 27 L88 31 Q88 33.5 86 34 L74 35 Q70 34 70 31 Z', p.c, true) +
-        p.line('64,47 68,51 71,50', p.dk, 1.8) +
-        p.leg2(53, 50, 4.2, p.c, 'lgA', 5) +
-        p.eye(78, 29.5, 1.7);
+
+    // ===== 鎧竜 =====
+    ankylo: function (p) { // 尾の先のハンマー
+      var arm = '';
+      [[36, 44, 2.6], [46, 40, 2.8], [56, 39, 2.8], [66, 42, 2.6], [41, 50, 2.4], [51, 48, 2.6], [61, 48, 2.6], [71, 50, 2.3], [31, 50, 2.2]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
+      });
+      var side = p.path('M28 56 L25 52 L31 55 Z M40 57 L38 52 L43 56 Z M54 57 L53 52 L57 57 Z M68 57 L69 52 L71 57 Z', p.ivory, false);
+      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(74, 56, 6, p.dk, 'lgA') +
+        p.path('M26 52 Q16 52 12 52 L12 56 Q18 58 28 58 Z', p.c, true) +
+        p.ell(8, 54, 9, 7, p.dk, 0, true) + p.ell(4, 54, 3, 4, p.dk, 0, true) +
+        p.path('M24 57 Q26 34 50 32 Q76 32 82 57 Z', p.c, true) + arm + side +
+        p.path('M78 46 L94 46 L98 52 L94 58 L80 58 Z', p.c, true) +
+        p.path('M90 46 L95 41 L94 48 Z M92 57 L97 60 L94 55 Z', p.dk, false) +
+        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(68, 56, 7, p.c, 'lgB') +
+        p.eye(90, 50, 1.7);
     },
-    kamui: function (p) {
+    edmonto: function (p) { // 肩から前に突き出た大きなトゲ
+      var arm = '';
+      [[38, 44, 2], [47, 41, 2.2], [56, 41, 2.2], [65, 43, 2], [43, 50, 2], [52, 49, 2.1], [61, 49, 2]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"/>';
+      });
+      return p.leg4(42, 56, 6, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
+        p.path('M28 50 Q14 52 3 56 Q14 59 30 58 Z', p.c, true) +
+        p.path('M26 57 Q28 37 50 35 Q72 35 78 57 Z', p.c, true) + arm +
+        p.path('M66 42 L98 28 L72 50 Z', p.ivory, true) +
+        p.path('M68 50 L98 44 L72 55 Z', p.ivory, true) +
+        p.path('M30 50 L20 45 L29 54 Z M40 56 L34 61 L43 57 Z M52 57 L48 62 L55 58 Z', p.ivory, false) +
+        p.path('M76 47 L92 48 L95 53 L90 58 L78 58 Z', p.c, true) +
+        p.leg4(34, 56, 7, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
+        p.eye(88, 51, 1.6);
+    },
+    nodo: function (p) { // 帯のようなよろい・トゲなし・細長い頭
+      var bands = '';
+      if (!p.sil) [32, 40, 48, 56, 64, 72].forEach(function (x, i) {
+        var top = [42, 36, 32, 32, 36, 43][i];
+        bands += p.line(x + ',' + top + ' ' + x + ',57', p.lt, 3.2);
+      });
+      return p.leg4(42, 56, 7, p.dk, 'lgB') + p.leg4(72, 56, 6, p.dk, 'lgA') +
+        p.path('M26 52 Q14 54 4 58 Q14 59 28 58 Z', p.c, true) +
+        p.path('M24 57 Q24 30 50 30 Q76 30 80 57 Z', p.c, true) + bands +
+        p.path('M76 46 L100 48 L103 53 L98 57 L78 58 Z', p.c, true) +
+        p.leg4(34, 56, 8, p.c, 'lgA') + p.leg4(66, 56, 7, p.c, 'lgB') +
+        p.eye(92, 50.5, 1.6);
+    },
+    minmi: function (p) { // 小さく、脚が長め
+      var arm = '';
+      [[38, 40, 1.8], [46, 37, 2], [54, 37, 2], [62, 40, 1.8], [42, 45, 1.7], [50, 44, 1.8], [58, 45, 1.7]].forEach(function (b) {
+        arm += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + p.lt + '"' + p.st + '/>';
+      });
+      return p.leg4(42, 48, 5, p.dk, 'lgB') + p.leg4(66, 48, 5, p.dk, 'lgA') +
+        p.path('M30 46 Q18 48 8 50 Q18 52 32 52 Z', p.c, true) +
+        p.path('M28 50 Q30 32 50 32 Q70 32 74 50 Z', p.c, true) + arm +
+        p.path('M72 40 L86 41 L89 46 L84 50 L74 50 Z', p.c, true) +
+        p.leg4(35, 48, 6, p.c, 'lgA') + p.leg4(60, 48, 6, p.c, 'lgB') +
+        p.eye(82, 44, 1.5);
+    },
+    scelido: function (p) { // 背中のとがったうろこの列・長い尾
+      var sc = '';
+      [14, 20, 26, 32, 38, 44, 50, 56, 62, 68].forEach(function (x, i) {
+        var y = [48, 46, 44, 40, 37, 36, 36, 37, 39, 42][i];
+        var h = i < 3 ? 4 : 7;
+        sc += p.path('M' + (x - 2.5) + ' ' + (y + 1) + ' L' + x + ' ' + (y - h) + ' L' + (x + 2.5) + ' ' + (y + 1) + ' Z', p.lt, true);
+      });
+      return p.leg4(42, 52, 5, p.dk, 'lgB') + p.leg4(66, 52, 5, p.dk, 'lgA') +
+        sc + p.path('M32 44 Q16 46 0 52 Q16 56 34 54 Z', p.c, true) +
+        p.ell(50, 46, 20, 10, p.c, 0, true) + p.shadeBody(50, 46, 20, 10) +
+        p.path('M68 42 L78 43 L80 49 L70 52 Z', p.c, true) +
+        p.path('M76 41 L88 44 L90 48 L80 50 Z', p.c, true) +
+        p.leg4(35, 52, 7, p.c, 'lgA') + p.leg4(60, 52, 6, p.c, 'lgB') +
+        p.eye(84, 44.5, 1.5);
+    },
+
+    // ===== 竜脚類 =====
+    brachio: function (p) { // 首をほぼ真上に・背中が後ろへ下がる
+      return p.leg4(40, 48, 7, p.dk, 'lgB') + p.leg4(70, 40, 7, p.dk, 'lgA') +
+        p.path('M30 46 Q18 51 6 58 Q18 57 32 54 Z', p.c, true) +
+        p.ell(51, 41, 23, 12, p.c, -20, true) + p.shadeBody(51, 41, 23, 12, -20) + p.spots(50, 40, 18, 10, -20) +
+        p.path('M62 32 Q68 16 72 6 L80 7 Q77 20 72 40 Z', p.c, true) +
+        p.path('M70 5 Q74 0 82 2 L92 5 Q93 8 90 9 L78 10 Q71 10 70 7 Z', p.c, true) +
+        p.path('M73 4 Q76 -2 81 2 Z', p.c, true) +
+        p.leg4(34, 48, 9, p.c, 'lgA') + p.leg4(64, 40, 9, p.c, 'lgB') +
+        p.eye(81, 5, 1.6);
+    },
+    diplo: function (p) { // 水平の長い首と、とても長いムチの尾
+      return p.leg4(48, 48, 5, p.dk, 'lgB') + p.leg4(66, 48, 5, p.dk, 'lgA') +
+        p.path('M40 39 Q24 40 10 46 Q4 49 0 47 Q3 52 12 50 Q26 46 40 49 Z', p.c, true) +
+        p.ell(54, 42, 15, 9, p.c, 0, true) + p.shadeBody(54, 42, 15, 9) + p.stripes(53, 41, 11, 8, 4) +
+        p.path('M66 37 Q86 28 106 26 L107 31 Q88 33 68 47 Z', p.c, true) +
+        p.path('M104 24 Q108 22 114 23 L121 26 Q121 29 118 29.5 L106 31 Z', p.c, true) +
+        p.leg4(43, 48, 7, p.c, 'lgA') + p.leg4(61, 48, 7, p.c, 'lgB') +
+        p.eye(112, 25.5, 1.4);
+    },
+    mamenchi: function (p) { // 体の3倍ほどの長い首
+      return p.leg4(30, 52, 6, p.dk, 'lgB') + p.leg4(46, 52, 6, p.dk, 'lgA') +
+        p.path('M22 46 Q10 48 0 56 Q10 56 24 52 Z', p.c, true) +
+        p.ell(35, 46, 14, 10, p.c, 0, true) + p.shadeBody(35, 46, 14, 10) + p.stripes(34, 45, 10, 9, 4) +
+        p.path('M44 40 Q74 18 112 4 L114 9 Q78 26 48 50 Z', p.c, true) +
+        p.path('M110 1 Q114 -1 118 1 L122 4 Q121 7 118 7 L112 9 Z', p.c, true) +
+        p.leg4(25, 52, 8, p.c, 'lgA') + p.leg4(41, 52, 8, p.c, 'lgB') +
+        p.eye(117, 2.5, 1.3);
+    },
+    amarga: function (p) { // 首の2列の長いトゲ
+      var sp = '';
+      [[64, 34, 58, 8], [68, 31, 64, 4], [72, 28, 71, 2], [76, 25, 78, 2], [80, 23, 85, 4], [58, 33, 54, 18], [51, 32, 48, 22]].forEach(function (q) {
+        sp += p.line(q[0] + ',' + q[1] + ' ' + q[2] + ',' + q[3], p.dk, 2.2);
+      });
+      [[66, 33, 62, 12], [70, 30, 68, 8], [74, 27, 75, 7], [78, 24, 82, 8]].forEach(function (q) {
+        sp += p.line(q[0] + ',' + q[1] + ' ' + q[2] + ',' + q[3], p.dk, 1.4);
+      });
+      return sp +
+        p.leg4(42, 48, 6, p.dk, 'lgB') + p.leg4(64, 48, 6, p.dk, 'lgA') +
+        p.path('M30 40 Q14 42 2 50 Q14 50 32 49 Z', p.c, true) +
+        p.ell(48, 42, 18, 11, p.c, 0, true) + p.shadeBody(48, 42, 18, 11) +
+        p.path('M62 36 Q74 28 82 22 L88 26 Q78 32 68 46 Z', p.c, true) +
+        p.path('M82 19 Q86 16 92 18 L98 21 Q98 24 95 24 L86 25 Z', p.c, true) +
+        p.leg4(35, 48, 8, p.c, 'lgA') + p.leg4(58, 48, 8, p.c, 'lgB') +
+        p.eye(91, 19.5, 1.5);
+    },
+    camara: function (p) { // 箱のような頭・斜め上の短めの首
+      return p.leg4(42, 46, 7, p.dk, 'lgB') + p.leg4(70, 46, 7, p.dk, 'lgA') +
+        p.path('M30 40 Q14 42 4 52 Q16 52 32 50 Z', p.c, true) +
+        p.ell(50, 40, 22, 13, p.c, -6, true) + p.shadeBody(50, 40, 22, 13, -6) + p.spots(49, 39, 17, 11, -6) +
+        p.path('M65 33 Q75 24 80 16 L87 19 Q82 28 72 44 Z', p.c, true) +
+        p.path('M78 6 L94 6 Q99 8 98 14 L97 20 L82 21 Q77 16 78 6 Z', p.c, true) +
+        p.path('M84 6 Q88 0 93 6 Z', p.c, true) +
+        p.leg4(34, 46, 9, p.c, 'lgA') + p.leg4(63, 46, 9, p.c, 'lgB') +
+        p.eye(87, 11, 1.9);
+    },
+    argentino: function (p) { // とにかく太く大きな体と脚・背中のこぶ
+      var bumps = '';
+      [[30, 28], [38, 24], [46, 22], [54, 22], [62, 24], [70, 28]].forEach(function (b) {
+        bumps += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="3" fill="' + p.lt + '"' + p.st + '/>';
+      });
+      return p.leg4(40, 48, 11, p.dk, 'lgB') + p.leg4(72, 48, 11, p.dk, 'lgA') +
+        p.path('M20 38 Q6 42 0 54 Q10 54 22 50 Z', p.c, true) +
+        bumps + p.ell(48, 40, 30, 17, p.c, -3, true) + p.shadeBody(48, 40, 30, 17, -3) + p.spots(47, 39, 24, 14, -3) +
+        p.path('M68 32 Q84 18 100 12 L103 18 Q88 26 74 46 Z', p.c, true) +
+        p.path('M98 9 Q102 6 108 8 L115 12 Q115 15 112 15 L102 18 Z', p.c, true) +
+        p.leg4(30, 48, 13, p.c, 'lgA') + p.leg4(62, 48, 13, p.c, 'lgB') +
+        p.eye(107, 10.5, 1.5);
+    },
+    tamba: function (p) { // 首を水平前に・丸い背中に小さなこぶの列
+      var bumps = '';
+      [[34, 30], [41, 27.5], [48, 26.5], [55, 27.5], [62, 30]].forEach(function (b) {
+        bumps += p.ell(b[0], b[1], 2.4, 2.4, p.lt, 0, true);
+      });
+      return p.leg4(40, 50, 7, p.dk, 'lgB') + p.leg4(66, 50, 7, p.dk, 'lgA') +
+        p.path('M28 42 Q12 44 2 52 Q14 52 30 52 Z', p.c, true) +
+        bumps + p.ell(48, 42, 20, 14, p.c, 0, true) + p.shadeBody(48, 42, 20, 14) + p.spots(47, 41, 15, 12) +
+        p.path('M64 38 Q82 34 98 34 L98 40 Q82 40 68 48 Z', p.c, true) +
+        p.path('M96 31 Q101 29 107 31 L112 35 Q111 38 108 38 L98 40 Z', p.c, true) +
+        p.leg4(33, 50, 9, p.c, 'lgA') + p.leg4(59, 50, 9, p.c, 'lgB') +
+        p.eye(105, 33, 1.6);
+    },
+
+    // ===== 鳥脚類 =====
+    parasau: function (p) { // 後ろへ長く伸びる管のとさか
+      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
+        p.path('M40 38 Q22 36 4 36 Q20 47 42 50 Z', p.c, true) +
+        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.stripes(54, 41, 13, 11, 5, -6) +
+        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
+        p.path('M80 21 Q66 8 48 2 Q44 4 47 8 Q64 14 82 25 Z', p.lt, true) +
+        p.path('M78 20 Q82 17 88 18 L98 23 Q102 26 99 29 L86 30 Q79 30 78 25 Z', p.c, true) +
+        p.line('72,44 75,53 78,55', p.dk, 2.6) +
+        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
+        p.eye(87, 22, 1.9);
+    },
+    lambeo: function (p) { // 斧のような形のとさか
+      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
+        p.path('M40 38 Q22 36 4 38 Q20 48 42 50 Z', p.c, true) +
+        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.spots(55, 41, 14, 10, -6) +
+        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
+        p.path('M80 21 L78 4 Q88 -1 95 5 L92 21 Z', p.lt, true) +
+        p.path('M80 12 L66 8 L80 18 Z', p.lt, true) +
+        p.path('M78 22 Q82 19 88 20 L98 25 Q102 28 99 31 L86 32 Q79 32 78 27 Z', p.c, true) +
+        p.line('72,44 75,53 78,55', p.dk, 2.6) +
+        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
+        p.eye(86, 24, 1.9);
+    },
+    corytho: function (p) { // 半円のヘルメットのとさか
+      return p.leg2(58, 48, 5, p.dk, 'lgB', 6) +
+        p.path('M40 38 Q22 36 4 37 Q20 48 42 50 Z', p.c, true) +
+        p.ell(56, 42, 18, 12, p.c, -6, true) + p.shadeBody(56, 42, 18, 12, -6) + p.stripes(54, 41, 13, 11, 4, -6) +
+        p.path('M68 36 Q74 28 78 24 L84 28 Q80 34 74 44 Z', p.c, true) +
+        p.path('M74 23 Q72 2 88 3 Q100 6 94 23 Z', p.lt, true) +
+        p.path('M78 22 Q82 19 88 20 L98 25 Q102 28 99 31 L86 32 Q79 32 78 27 Z', p.c, true) +
+        p.line('72,44 75,53 78,55', p.dk, 2.6) +
+        p.leg2(52, 48, 7, p.c, 'lgA', 8) +
+        p.eye(86, 25, 1.9);
+    },
+    pachy: function (p) { // ドーム頭とまわりのトゲ
+      var knobs = p.spike('73,25 67,22', 1.6) + p.spike('73,30 66,30', 1.6) + p.spike('76,34 71,38', 1.6) +
+        p.spike('78,18 74,13', 1.6) + p.spike('86,15 86,9', 1.6);
+      return p.leg2(58, 48, 4.5, p.dk, 'lgB', 5) +
+        p.path('M42 42 Q24 40 6 40 Q22 51 44 50 Z', p.c, true) +
+        p.ell(56, 44, 16, 11, p.c, -4, true) + p.shadeBody(56, 44, 16, 11, -4) + p.spots(55, 43, 13, 9, -4) +
+        p.path('M66 38 L74 32 L80 38 L72 47 Z', p.c, true) +
+        knobs + p.path('M76 31 L96 29 Q99 33 94 35 L80 37 Z', p.c, true) +
+        p.ell(84, 25, 11, 10, p.lt, 0, true) +
+        p.line('70,45 74,50 77,49', p.dk, 2) +
+        p.leg2(52, 48, 6, p.c, 'lgA', 6) +
+        p.eye(90, 31, 1.8);
+    },
+    iguano: function (p) { // 親指の大きなトゲ・4本足に近い姿勢
+      return p.leg4(70, 50, 5, p.dk, 'lgB') + p.leg2(56, 46, 6, p.dk, 'lgB', 7) +
+        p.path('M38 38 Q20 38 2 42 Q18 50 40 50 Z', p.c, true) +
+        p.ell(56, 42, 21, 12, p.c, 4, true) + p.shadeBody(56, 42, 21, 12, 4) +
+        p.path('M72 38 Q80 34 84 30 L90 34 Q84 40 78 48 Z', p.c, true) +
+        p.path('M82 24 Q88 21 96 23 L108 30 Q110 34 106 35 L90 36 Q83 35 82 30 Z', p.c, true) +
+        p.leg4(76, 50, 6, p.c, 'lgA') +
+        p.spike('78,62 88,52', 3.2) +
+        p.leg2(49, 46, 8, p.c, 'lgA', 9) +
+        p.eye(94, 27, 2);
+    },
+    edmontosaurus: function (p) { // 平たく長いカモのくちばし・低い姿勢
+      return p.leg4(70, 50, 4, p.dk, 'lgB') + p.leg2(56, 48, 6, p.dk, 'lgB', 7) +
+        p.path('M34 40 Q18 40 2 44 Q16 52 36 52 Z', p.c, true) +
+        p.ell(52, 44, 21, 12, p.c, 6, true) + p.shadeBody(52, 44, 21, 12, 6) + p.stripes(50, 43, 16, 11, 6, 6) +
+        p.path('M68 42 Q78 40 84 38 L86 44 Q80 46 74 52 Z', p.c, true) +
+        p.path('M82 34 Q88 31 96 33 L114 38 Q118 42 114 44 L96 45 Q84 44 82 40 Z', p.c, true) +
+        p.path('M106 36 L116 39.5 Q118 42 114 44 L105 44 Z', p.dk, false) +
+        p.leg4(76, 50, 5, p.c, 'lgA') +
+        p.leg2(48, 48, 8, p.c, 'lgA', 10) +
+        p.eye(92, 37, 2);
+    },
+    maia: function (p) { // 目の上の小さなとさか・4本足で歩き、頭を下げて草を食べる
+      return p.leg4(66, 50, 5, p.dk, 'lgB') + p.leg4(46, 48, 6, p.dk, 'lgB') +
+        p.path('M34 40 Q18 38 2 34 Q16 48 36 50 Z', p.c, true) +
+        p.ell(52, 42, 20, 12, p.c, 8, true) + p.shadeBody(52, 42, 20, 12, 8) + p.stripes(50, 41, 15, 11, 5, 8) +
+        p.path('M66 44 Q76 48 82 54 L78 60 Q72 54 66 52 Z', p.c, true) +
+        p.path('M78 52 Q84 50 90 54 L100 64 Q102 68 98 69 L88 66 Q80 62 78 58 Z', p.c, true) +
+        p.path('M84 52 L86 45 L90 53 Z', p.dk, true) +
+        (p.sil ? '' : p.path('M92 70 L96 64 M96 71 L99 66', 'none', false, ' stroke="#5a8f3a" stroke-width="1.8" stroke-linecap="round"')) +
+        p.leg4(72, 50, 6, p.c, 'lgA') + p.leg4(40, 48, 8, p.c, 'lgA') +
+        p.eye(89, 57, 1.9);
+    },
+    fukui: function (p) { // 短い頭と、太い親指のトゲ・ずんぐり
+      return p.leg2(58, 50, 7, p.dk, 'lgB', 8) +
+        p.path('M38 42 Q22 44 8 50 Q20 56 40 56 Z', p.c, true) +
+        p.ell(55, 44, 18, 15, p.c, -8, true) + p.shadeBody(55, 44, 18, 15, -8) + p.spots(54, 43, 14, 12, -8) +
+        p.path('M66 34 L74 27 L80 33 L72 44 Z', p.c, true) +
+        p.path('M74 22 Q80 18 88 20 L94 25 Q95 30 91 31 L80 32 Q74 31 74 26 Z', p.c, true) +
+        p.line('70,44 76,52 80,52', p.dk, 3.4) + p.spike('80,51 86,44', 3) +
+        p.leg2(50, 50, 9.5, p.c, 'lgA', 10) +
+        p.eye(84, 24, 2);
+    },
+    kamui: function (p) { // 頭の後ろの平たいとさか・カモのくちばし
       return p.leg2(58, 48, 5.5, p.dk, 'lgB', 6) +
         p.path('M38 40 Q20 40 4 40 Q18 50 40 52 Z', p.c, true) +
         p.ell(56, 43, 19, 12, p.c, -4, true) + p.shadeBody(56, 43, 19, 12, -4) + p.spots(55, 42, 15, 10, -4) +
         p.path('M69 37 Q76 30 80 26 L86 30 Q81 37 75 45 Z', p.c, true) +
-        p.path('M81 22 L75 15 L85 20 Z', p.lt, true) +
-        p.path('M78 22 Q84 19 90 21 L102 27 Q104 31 100 32 L88 33 Q80 32 78 27 Z', p.c, true) +
-        p.path('M97 25 L103 28 Q104 31 100 32 L96 32 Z', p.dk, false) +
+        p.path('M82 22 L68 14 L72 20 L84 25 Z', p.lt, true) +
+        p.path('M78 22 Q84 19 90 21 L104 26 Q108 30 104 32 L88 33 Q80 32 78 27 Z', p.c, true) +
+        p.path('M98 24 L106 27 Q108 30 104 32 L97 32 Z', p.dk, false) +
         p.line('72,45 75,54 78,56', p.dk, 2.8) +
         p.leg2(51, 48, 7.5, p.c, 'lgA', 9) +
-        p.eye(87, 25, 1.9);
+        p.eye(88, 25, 1.9);
     },
-    tamba: function (p) {
-      return p.leg4(40, 48, 7, p.dk, 'lgB') + p.leg4(68, 48, 7, p.dk, 'lgA') +
-        p.path('M28 40 Q12 42 2 50 Q14 50 30 50 Z', p.c, true) +
-        p.ell(48, 42, 22, 13, p.c, -3, true) + p.shadeBody(48, 42, 22, 13, -3) + p.spots(47, 41, 17, 11, -3) +
-        p.path('M64 34 Q76 24 88 18 L92 22 Q80 30 70 44 Z', p.c, true) +
-        p.path('M88 14 Q93 11 99 13 L104 17 Q103 20 100 20 L91 22 Q87 20 88 17 Z', p.c, true) +
-        p.leg4(33, 48, 9, p.c, 'lgA') + p.leg4(61, 48, 9, p.c, 'lgB') +
-        p.eye(97, 15, 1.6);
+    hetero: function (p) { // 大きな牙と、背中の細い毛
+      var quills = p.line('42,45 38,34', p.dk, 1.3) + p.line('46,44 43,32', p.dk, 1.3) + p.line('50,43 48,31', p.dk, 1.3) +
+        p.line('54,42 53,30', p.dk, 1.3) + p.line('58,42 58,31', p.dk, 1.3) + p.line('62,43 63,33', p.dk, 1.3);
+      return p.leg2(58, 52, 3.4, p.dk, 'lgB', 4) +
+        quills + p.path('M46 46 Q26 42 8 44 Q26 50 48 52 Z', p.c, true) +
+        p.ell(56, 48, 10, 6.5, p.c, -5, true) + p.shadeBody(56, 48, 10, 6.5, -5) +
+        p.path('M62 44 L68 38 L72 42 L66 50 Z', p.c, true) +
+        p.path('M68 33 Q72 30 80 31 L88 35 Q88 38 85 38 L72 39 Q68 38 68 35 Z', p.c, true) +
+        p.path('M79 37 L81 45 L84 37 Z', p.ivory, true) +
+        p.line('64,48 68,52 71,51', p.dk, 1.8) +
+        p.leg2(53, 52, 4.2, p.c, 'lgA', 5) +
+        p.eye(76, 33.5, 1.6);
+    },
+    lesotho: function (p) { // とても小さく細い体と、大きな目
+      return p.leg2(58, 46, 2.6, p.dk, 'lgB', 3) +
+        p.path('M48 42 Q28 40 10 40 Q28 45 48 47 Z', p.c, true) +
+        p.ell(56, 44, 9, 5, p.c, -5, true) + p.shadeBody(56, 44, 9, 5, -5) + p.spots(55, 43, 7, 4, -5) +
+        p.path('M62 41 Q66 34 68 28 L72 30 Q70 37 66 46 Z', p.c, true) +
+        p.path('M65 24 Q69 20 76 21 L84 25 Q84 27.5 82 28 L71 29 Q65 28 65 26 Z', p.c, true) +
+        (p.sil ? '' : '<circle cx="73" cy="24" r="3.2" fill="#fff"/><circle cx="74" cy="24" r="1.7" fill="#111"/>') +
+        p.line('62,45 65,48', p.dk, 1.6) +
+        p.leg2(53, 46, 3.2, p.c, 'lgA', 3.5);
+    },
+    hypsilo: function (p) { // 細長い脚と、ピンと伸びた尾
+      return p.leg2(58, 44, 3, p.dk, 'lgB', 3.5) +
+        p.path('M46 38 L4 24 L3 27 L46 44 Z', p.c, true) + p.stripes(24, 32, 14, 4, 4, -18) +
+        p.ell(56, 41, 11, 6.5, p.c, -12, true) + p.shadeBody(56, 41, 11, 6.5, -12) + p.stripes(55, 40, 8, 6, 3, -12) +
+        p.path('M64 38 Q70 34 74 32 L77 35 Q72 39 68 44 Z', p.c, true) +
+        p.path('M72 28 Q76 25 82 26 L92 30 Q92 32.5 90 33 L76 35 Q72 34 72 31 Z', p.c, true) +
+        p.line('64,43 68,47 71,46', p.dk, 1.8) +
+        p.leg2(53, 44, 3.8, p.c, 'lgA', 4.5) +
+        p.eye(80, 28.5, 1.7);
     }
   };
 
