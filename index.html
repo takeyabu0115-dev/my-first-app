@@ -5008,6 +5008,23 @@
     return p.spike(pl(x, y, x + 7, y - 2), 1.4) + p.spike(pl(x, y, x + 7, y + 2), 1.4) + p.spike(pl(x, y, x + 4, y + 6), 1.4);
   }
 
+  // 肉食（大型・小型）共通の新しい頭まわり部品（パーツパック第1弾）
+  // 頭の後ろ・上に出るもの（頭より先に描く）：crest の mohawk / fan / horn2
+  function carnCrestExt(p, crest, x0, y0, hl, hh) {
+    if (crest === 'mohawk') return p.spike(pl(x0 + hl * 0.24, y0 + 2, x0 + hl * 0.2, y0 - 7), 1.6) + p.spike(pl(x0 + hl * 0.4, y0 + 1, x0 + hl * 0.38, y0 - 9), 1.6) + p.spike(pl(x0 + hl * 0.56, y0 + 1, x0 + hl * 0.57, y0 - 7), 1.6);
+    if (crest === 'fan') return p.finRow(x0 - 5, y0 + hh * 0.45, 3, 6);
+    if (crest === 'horn2') return p.path(dd('M', x0 + hl * 0.28, y0 + hh * 0.2, 'L', x0 + hl * 0.27, y0 - 7, 'L', x0 + hl * 0.38, y0 + hh * 0.2, 'Z'), p.ivory, true) +
+      p.path(dd('M', x0 + hl * 0.42, y0 + hh * 0.2, 'L', x0 + hl * 0.44, y0 - 7, 'L', x0 + hl * 0.54, y0 + hh * 0.2, 'Z'), p.ivory, true);
+    return '';
+  }
+  // 頭より手前に出るもの：spike1（鼻先の小角）／jawSpike（下あごの小トゲ2つ）
+  function carnFaceExt(p, o, x0, y0, hl, hh) {
+    var s = '';
+    if (o.crest === 'spike1') s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.15, 'L', x0 + hl * 0.88, y0 - 6, 'L', x0 + hl * 0.95, y0 + hh * 0.2, 'Z'), p.ivory, true);
+    if (o.jawSpike) s += p.spike(pl(x0 + hl * 0.5, y0 + hh * 0.95, x0 + hl * 0.46, y0 + hh + 4.5), 1.4) + p.spike(pl(x0 + hl * 0.7, y0 + hh * 0.9, x0 + hl * 0.68, y0 + hh + 4), 1.4);
+    return s;
+  }
+
   var TPL = {};
 
   // --- 肉食（大型）---
@@ -5017,6 +5034,7 @@
     var nx = cx + rx - 2, x0 = nx + 2, y0 = cy - 25 - nl, s = '';
     s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1);
     if (o.sail) s += sailShape(p, cx - rx * 0.7, cx + rx * 0.5, cy - ry * 0.4, o.sail, 6);
+    else if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 5, Math.max(3.5, rx * 0.22));   // sail があるときは描かない
     if (o.ridge) s += zig(p, cx - rx * 0.75, cx + rx * 0.55, cy - ry * 0.7, o.ridge[0], o.ridge[1]);
     if (o.hump) s += p.path(dd('M', cx - rx * 0.4, cy - ry * 0.5, 'Q', cx, cy - ry - o.hump, cx + rx * 0.5, cy - ry * 0.4, 'Z'), p.c, true);
     var mx = (tl + cx - 16) / 2;
@@ -5026,7 +5044,9 @@
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 2, rx, ry, rot);
     if (o.fluff) s += tufts(p, cx - 12, nx - 8, cy - ry * 0.9, 4, 6);
     s += p.path(dd('M', nx - 7, cy - 10, 'L', nx + 3, cy - 17 - nl, 'L', nx + 9, cy - 8 - nl * 0.8, 'L', nx - 1, cy + 3, 'Z'), p.c, true);
+    if (o.neckRuff) s += p.finRow(nx - 5, cy - 13 - nl * 0.6, 3, 4.5);
     if (o.bump) for (var b = 0; b < o.bump; b++) s += p.ell(x0 + hl * (0.35 + b * 0.14), y0 + hh * 0.1, 1.6, 1.6, p.lt, 0, true);
+    s += carnCrestExt(p, o.crest, x0, y0, hl, hh);
     if (o.crest === 'twin') s += p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'Q', x0 + hl * 0.25, y0 - 10, x0 + hl * 0.55, y0 - 4, 'Q', x0 + hl * 0.5, y0 + 2, x0 + hl * 0.45, y0 + hh * 0.2, 'Z'), p.lt, true) +
       p.path(dd('M', x0 + hl * 0.25, y0 + hh * 0.2, 'Q', x0 + hl * 0.15, y0 - 8, x0 + hl * 0.4, y0 - 3, 'Q', x0 + hl * 0.38, y0 + 3, x0 + hl * 0.34, y0 + hh * 0.2, 'Z'), p.dk, true);
     if (o.crest === 'fin') s += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'Q', x0 + hl * 0.3, y0 - 9, x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
@@ -5035,6 +5055,7 @@
     if (o.crest === 'comb') s += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.28, y0 - 12, x0 + hl * 0.62, y0 - 11, 'Q', x0 + hl * 0.78, y0 - 4, x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
     if (o.crest === 'tuft') s += p.feather(dd('M', x0 + 2, y0 + hh * 0.3, 'L', x0 - 8, y0 - 6, 'L', x0 - 2, y0 - 2, 'L', x0 - 4, y0 - 10, 'L', x0 + 4, y0 - 2, 'L', x0 + 8, y0 - 8, 'L', x0 + 8, y0 + hh * 0.2, 'Z'));
     s += skull(p, x0, y0, hl, hh);
+    s += carnFaceExt(p, o, x0, y0, hl, hh);
     if (o.nose) s += p.path(dd('M', x0 + hl * 0.7, y0 + hh * 0.15, 'L', x0 + hl * 0.78, y0 - o.nose, 'L', x0 + hl * 0.86, y0 + hh * 0.18, 'Z'), p.ivory, true);
     if (o.brow) for (var e = 0; e < o.brow; e++) s += p.path(dd('M', x0 + hl * (0.28 + e * 0.17), y0 + hh * 0.18, 'L', x0 + hl * (0.33 + e * 0.17), y0 - 3 - e, 'L', x0 + hl * (0.4 + e * 0.17), y0 + hh * 0.2, 'Z'), p.dk, true);
     if (o.hook) s += p.path(dd('M', x0 + hl * 0.85, y0 + hh * 0.45, 'L', x0 + hl + 1, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.7, 'Z'), p.dk, true);
@@ -5055,6 +5076,7 @@
     var hl = o.hl || 18, hh = o.hh || 8, lw = o.lw || 3.8, tt = o.tt || 0, s = '';
     var x0 = cx + 16, y0 = cy - 20 - nl;
     s += p.leg2(cx + 2, cy + 4, lw * 0.9, p.dk, 'lgB', lw);
+    if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 4, Math.max(3, rx * 0.22));
     if (o.hindwing) s += p.feather(dd('M', cx + 2, cy + 8, 'L', cx - 22, cy + 18, 'L', cx - 16, cy + 22, 'L', cx + 4, cy + 14, 'Z'), dd('M', cx, cy + 10, 'L', cx - 18, cy + 18));
     if (o.wingBack) s += p.feather(dd('M', cx, cy, 'L', cx + 28, cy - 12, 'L', cx + 26, cy - 3, 'L', cx + 22, cy + 3, 'L', cx + 16, cy + 8, 'L', cx, cy + 6, 'Z'), dd('M', cx + 4, cy + 1, 'L', cx + 26, cy - 9, 'M', cx + 4, cy + 3, 'L', cx + 24, cy - 3, 'M', cx + 4, cy + 5, 'L', cx + 18, cy + 4));
     var tw = o.tw || 2.5;
@@ -5065,11 +5087,14 @@
     s += p.ell(cx, cy, rx, ry, p.c, -5, true) + p.shadeBody(cx, cy, rx, ry, -5) + stripeSet(p, o.pat, cx, cy - 1, rx, ry, -5);
     if (o.fluff) s += tufts(p, cx - 8, cx + 8, cy - ry * 0.8, o.fluff, 5);
     s += p.path(dd('M', cx + 8, cy - 3, 'Q', cx + 15, cy - 8, cx + 17, cy - 15 - nl, 'L', cx + 23, cy - 14 - nl, 'Q', cx + 21, cy - 6, cx + 14, cy + 3, 'Z'), p.c, true);
+    if (o.neckRuff) s += p.finRow(cx + 9, cy - 8 - nl * 0.4, 2, 3.8);
+    s += carnCrestExt(p, o.crest, x0, y0, hl, hh);
     if (o.crest === 'tuft') s += p.feather(dd('M', x0 + 6, y0 + 2, 'L', x0 - 6, y0 - 12, 'L', x0 + 2, y0 - 6, 'L', x0, y0 - 15, 'L', x0 + 8, y0 - 5, 'L', x0 + 12, y0 - 11, 'L', x0 + 12, y0 + 2, 'Z'));
     if (o.crest === 'bone') s += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
     if (o.crest === 'horn') s += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
     if (o.crest === 'high') s += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
     s += skull(p, x0, y0, hl, hh);
+    s += carnFaceExt(p, o, x0, y0, hl, hh);
     if (o.beak) s += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
     s += mouth(p, x0, y0, hl, hh, o.teeth);
     if (o.bigEye) s += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
@@ -5095,6 +5120,7 @@
     if (o.armor) { for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.1 / Math.max(1, o.armor - 1)), cy - ry * 0.85, 2, 2, p.lt, 0, true); }
     var mx = (tl + cx - 16) / 2;
     s += p.path(dd('M', cx - 16, cy - 5, 'Q', mx, cy - 7 + (o.tt || 0) * 0.5, tl, cy - 4 + (o.tt || 0), 'Q', mx, cy + 5, cx - 14, cy + 8, 'Z'), p.c, true);
+    if (o.tailFeather) s += '<g transform="matrix(-1 0 0 1 ' + nr(2 * (tl + 1)) + ' 0)">' + p.tailFin(nr(tl + 1), nr(cy - 4 + (o.tt || 0)), 9, 'fan') + '</g>';   // 尾の先で左向きに開く扇
     if (o.tendon) s += p.line(pl(cx - 14, cy - 3, tl + 4, cy - 4 + (o.tt || 0)), p.dk, 1, 0.7);
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
     if (o.graze) {
@@ -5113,7 +5139,11 @@
     if (c === 'fan') s += p.path(dd('M', x0 + 2, y0 + 5, 'L', x0 - 8, y0 - 8, 'Q', x0 + 2, y0 - 14, x0 + 12, y0 - 8, 'L', x0 + 12, y0 + 4, 'Z'), p.lt, true);
     if (c === 'unicorn') s += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'L', x0 + hl * 0.2, y0 - 24, 'L', x0 + hl * 0.5, y0 + 2, 'Z'), p.ivory, true);
     if (c === 'spikes') s += p.spike(pl(x0 + 4, y0 + 2, x0 - 4, y0 - 5), 1.8) + p.spike(pl(x0 + 8, y0 + 1, x0 + 4, y0 - 8), 1.8) + p.spike(pl(x0 + 12, y0 + 1, x0 + 12, y0 - 9), 1.8);
+    if (c === 'long') s += p.path(dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
+    if (c === 'round') s += p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
     s += skull(p, x0, y0, hl, hh);
+    if (o.beakShape === 'point') s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.12, 'L', x0 + hl + 7, y0 + hh * 0.55, 'L', x0 + hl * 0.8, y0 + hh * 0.82, 'Z'), p.dk, true);
+    if (o.beakShape === 'flat') s += p.path(dd('M', x0 + hl * 0.76, y0 + hh * 0.36, 'L', x0 + hl + 6, y0 + hh * 0.4, 'Q', x0 + hl + 8, y0 + hh * 0.58, x0 + hl + 6, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.8, 'Z'), p.dk, true);
     if (o.duck) s += p.path(dd('M', x0 + hl * 0.78, y0 + hh * 0.2, 'L', x0 + hl + 3, y0 + hh * 0.42, 'L', x0 + hl + 1, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.72, 'Z'), p.dk, false);
     if (o.beak) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.3, x0 + hl + 2, y0 + hh * 0.95, 'L', x0 + hl * 0.78, y0 + hh * 0.8, 'Z'), p.dk, true);
     if (o.dome) s += p.ell(x0 + hl * 0.42, y0 + 1, hl * 0.4, 7, p.lt, 0, true);
@@ -5141,9 +5171,11 @@
     if (o.sail) s += sailShape(p, cx - rx * 0.5, cx + rx * 0.4, cy - ry * 0.5, o.sail, 6);
     if (o.spines) { for (var i = 0; i < o.spines; i++) { var sx = cx - rx * 0.4 + i * (rx * 1.3 / o.spines); s += p.line(pl(sx, cy - ry * 0.8, sx - 1, cy - ry - o.spineH), p.dk, 2.1); } }
     if (o.plates) s += zig(p, cx - rx * 0.6, cx + rx * 0.6, cy - ry * 0.7, o.plates, 6);
+    if (o.backLine) s += p.backPlates(cx - rx * 0.5, cy - ry * 0.9, Math.max(3, Math.round(rx / 3.4)), 3.6, 0);
     // 尾
     var tm = (tl + cx - rx) / 2;
     s += p.path(dd('M', cx - rx + 3, cy - 4, 'Q', tm, cy - 2 + tdy * 0.3, tl, cy + tdy + 3, 'Q', tm, cy + 4 + tdy * 0.4, cx - rx + 4, cy + 10, 'Z'), p.c, true);
+    if (o.tailTip) s += p.ell(tl + 1, cy + tdy + 3, 3, 2.5, p.dk, 0, true);
     if (o.clubTail) s += p.ell(tl + 2, cy + tdy + 3, 4.5, 3.5, p.dk, 0, true) + p.spike(pl(tl + 2, cy + tdy, tl, cy + tdy - 8), 1.8) + p.spike(pl(tl + 2, cy + tdy + 3, tl - 4, cy + tdy + 9), 1.8);
     if (o.tailStripe) s += p.stripes(tm, cy + tdy * 0.3, (cx - tl) * 0.25, 4, 3);
     if (o.bumps) for (var b = 0; b < o.bumps; b++) s += p.ell(cx - rx * 0.6 + b * (rx * 1.3 / Math.max(1, o.bumps - 1)), cy - ry * 0.85, 2.3, 2.3, p.lt, 0, true);
@@ -5153,6 +5185,7 @@
     // 首
     var nsx = cx + rx * 0.5, nsy = cy - ry * 0.95;
     s += p.path(dd('M', nsx, nsy, 'Q', (nsx + hxp) / 2 + bend, (nsy + hyp) / 2 - bend, hxp, hyp, 'L', hxp + nt * 0.8, hyp + nt * 1.1, 'Q', (nsx + hxp) / 2 + nt + bend * 0.5, (nsy + hyp) / 2 + nt * 1.2 - bend, cx + rx * 0.95, cy + ry * 0.1, 'Z'), p.c, true);
+    if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5 + (nt * 0.8 + 1) * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
     if (o.neckSpines) for (var k = 0; k < o.neckSpines; k++) { var t = (k + 0.7) / (o.neckSpines + 0.4); var nx2 = nsx + (hxp - nsx) * t, ny2 = nsy + (hyp - nsy) * t - bend * 0.2 - 2; s += p.line(pl(nx2, ny2, nx2 - 2, ny2 - 8 - (o.neckSpineH || 0)), p.dk, 1.8); }
     s += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
     if (o.boxHead) s += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
@@ -5165,7 +5198,7 @@
   // --- 角竜 ---
   TPL.ceratops = function (o) { return function (p) {
     var cx = o.cx || 50, cy = o.cy || 45, rx = o.rx || 21, ry = o.ry || 13, lw = o.lw || 8, s = '';
-    var fw = o.fw || 26, fh = o.fh || 34, fx = cx + 8, fy = cy - ry - fh * 0.55 + (o.fdy || 0);
+    var fsh = o.frillShape, fw = (o.fw || 26) * (fsh === 'wide' ? 1.25 : fsh === 'tall' ? 0.85 : 1), fh = (o.fh || 34) * (fsh === 'tall' ? 1.25 : fsh === 'wide' ? 0.85 : 1), fx = cx + 8, fy = cy - ry - fh * 0.55 + (o.fdy || 0);
     var topY = cy + 8;
     if (o.bip) {
       s += p.leg2(cx + 4, cy + 4, 4, p.dk, 'lgB', 5);
@@ -5188,6 +5221,7 @@
     var kind = o.frill || 'round';
     var fp;
     fp = dd('M', fx, fy + fh * 0.65, 'Q', fx - 2, fy + fh * 0.05, fx + fw * 0.45, fy, 'Q', fx + fw * 1.05, fy + fh * 0.12, fx + fw, fy + fh * 0.55, 'Q', fx + fw * 0.95, fy + fh * 0.98, fx + fw * 0.4, fy + fh, 'Z');
+    if (fsh === 'heart') fp = dd('M', fx, fy + fh * 0.65, 'Q', fx - 2, fy, fx + fw * 0.28, fy, 'Q', fx + fw * 0.45, fy + fh * 0.02, fx + fw * 0.5, fy + fh * 0.2, 'Q', fx + fw * 0.55, fy + fh * 0.02, fx + fw * 0.72, fy, 'Q', fx + fw * 1.05, fy + fh * 0.05, fx + fw, fy + fh * 0.55, 'Q', fx + fw * 0.95, fy + fh * 0.98, fx + fw * 0.4, fy + fh, 'Z');
     var holes = '';
     if (kind === 'holes') holes = ' M' + nr(fx + fw * 0.3) + ' ' + nr(fy + fh * 0.22) + ' a5 7 0 1 0 0.01 0 Z M' + nr(fx + fw * 0.68) + ' ' + nr(fy + fh * 0.3) + ' a4 8 0 1 0 0.01 0 Z';
     s += p.ell(cx, cy, rx, ry, p.c, 0, true) + p.shadeBody(cx, cy, rx, ry) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, 0);
@@ -5195,6 +5229,12 @@
       s += p.path(dd('M', fx + fw * 0.15, fy + fh * 0.2, 'L', fx - 12, fy - 14, 'L', fx + fw * 0.5, fy + fh * 0.08, 'Z'), p.ivory, true) + p.path(dd('M', fx + fw * 0.55, fy + fh * 0.1, 'L', fx + fw * 0.8, fy - 16, 'L', fx + fw * 0.95, fy + fh * 0.35, 'Z'), p.ivory, true);
     }
     s += p.path(fp + holes, p.lt, true, kind === 'holes' ? ' fill-rule="evenodd"' : '');
+    if (o.frillPat && !p.sil) {
+      var fcx = fx + fw * 0.5, fcy = fy + fh * 0.5;
+      if (o.frillPat === 'dots') [[0.38, 0.3], [0.62, 0.34], [0.5, 0.52], [0.34, 0.55], [0.66, 0.6], [0.5, 0.75]].forEach(function (q) { s += '<circle cx="' + nr(fx + fw * q[0]) + '" cy="' + nr(fy + fh * q[1]) + '" r="1.8" fill="' + p.dk + '" opacity="0.5"/>'; });
+      if (o.frillPat === 'ring') s += p.ell(nr(fcx), nr(fcy), nr(fw * 0.36), nr(fh * 0.38), 'none', 0, false, ' stroke="' + p.dk + '" stroke-width="1.2" opacity="0.65"');
+      if (o.frillPat === 'stripe') for (var vi = 0; vi < 3; vi++) s += p.line(pl(fx + fw * (0.3 + vi * 0.2), fy + fh * 0.18, fx + fw * (0.3 + vi * 0.2) + 1, fy + fh * 0.82), p.dk, 1.8, 0.5);
+    }
     if (o.fspikes) for (var i = 0; i < o.fspikes; i++) {
       var t = (i + 0.5) / o.fspikes, ang = Math.PI * (0.95 - t * 0.95);
       var ex = fx + fw * 0.5 + Math.cos(ang) * fw * 0.5, ey = fy + fh * 0.5 - Math.sin(ang) * fh * 0.5;
@@ -5220,6 +5260,7 @@
     if (bh === 'curve') s += p.path(dd('M', hx0 + 3, hy0 + 3, 'Q', hx0 - 2, hy0 - 12, hx0 + 8, hy0 - 22, 'Q', hx0 + 10, hy0 - 10, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 + 14, hy0 - 8, hx0 + 28, hy0 - 8, 'Q', hx0 + 16, hy0 - 2, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
     if (bh === 'bumps') s += p.ell(hx0 + 5, hy0 + 2, 3.4, 3.4, p.lt, 0, true);
     if (o.cheek) s += p.spike(pl(hx0 + 4, hy0 + 15, hx0 + 1, hy0 + 22), 2) + p.spike(pl(hx0 + 8, hy0 + 15, hx0 + 6, hy0 + 22), 2);
+    if (o.cheekSpike) s += p.path(dd('M', hx0 + 6, hy0 + 11, 'L', hx0 - 5, hy0 + 14, 'L', hx0 + 7, hy0 + 16, 'Z'), p.ivory, true);
     s += p.eye(hx0 + 8, hy0 + 8, 2);
     s += p.leg4(cx - 14, topY, lw, p.c, 'lgA') + p.leg4(cx + 14, topY, lw * 0.95, p.c, 'lgB');
     return s;
@@ -5234,7 +5275,8 @@
       var n = (o.cols || 4) + (r % 2 ? 0 : 1);
       for (var c = 0; c < n; c++) {
         var x = 32 + c * (36 / Math.max(1, n - 1)) + (r % 2 ? 0 : 0), y = top + 8 + r * 7 + Math.sin(c / (n - 1) * Math.PI) * -3;
-        arm += '<circle cx="' + nr(x) + '" cy="' + nr(y) + '" r="' + nr(o.knob || 2.4) + '" fill="' + p.lt + '"' + p.st + '/>';
+        if (o.plateShape === 'spike') { var kr = o.knob || 2.4; arm += p.path(dd('M', x - kr * 1.1, y + kr, 'L', x, y - kr * 2.4, 'L', x + kr * 1.1, y + kr, 'Z'), p.lt, true); }
+        else arm += '<circle cx="' + nr(x) + '" cy="' + nr(y) + '" r="' + nr(o.knob || 2.4) + '" fill="' + p.lt + '"' + p.st + '/>';
       }
     }
     if (o.bands && !p.sil) for (var b = 0; b < o.bands; b++) { var bx = 30 + b * (42 / Math.max(1, o.bands - 1)); arm += p.line(pl(bx, top + 6 + Math.abs(b - o.bands / 2) * 2, bx, base), p.lt, 3); }
@@ -5250,6 +5292,7 @@
     if (o.tailBlade) s += p.path(dd('M', tl + 3, 53, 'L', tl - 4, 46, 'L', tl - 2, 54, 'L', tl - 5, 62, 'Z'), p.dk, true);
     s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
     if (o.ridge) s += zig(p, 34, 70, top + 2, o.ridge, 7);
+    if (o.sideSpikes) s += p.neckSpikes(32, base - 4, 5, 6, -1);   // 腹の下へ向けて体の側面に出す
     var hx = 77 + bw, hlen = o.hl || 18;
     s += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
     if (o.headHorn) s += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
@@ -5263,18 +5306,22 @@
   // --- 剣竜 ---
   TPL.stego = function (o) { return function (p) {
     var arch = o.arch || 24, s = '', ll = o.ll || 50, tl = o.tail == null ? 5 : o.tail;
-    var n = o.plates || 6, ph = o.ph || 14, shape = o.shape || 'kite', pw = o.pw || 5.5;
-    for (var i = 0; i < n; i++) {
-      var t = i / (n - 1), x = 28 + t * 44, y = 50 - Math.sin(t * Math.PI) * (50 - arch - 4) - 4 + (t > 0.5 ? (t - 0.5) * 12 : (0.5 - t) * 14);
-      var h = ph * 1.35 * (0.6 + 0.4 * Math.sin(t * Math.PI)) * (o.hs ? (1 + (i % 2) * 0.3) : 1);
+    var n = o.plates || 6, ph = o.ph || 14, shape = o.plateShape || o.shape || 'kite', pw = o.pw || 5.5;
+    function plate(i, nn, off, hmul, fill) {
+      var t = (i + off) / (nn - 1), x = 28 + t * 44, y = 50 - Math.sin(t * Math.PI) * (50 - arch - 4) - 4 + (t > 0.5 ? (t - 0.5) * 12 : (0.5 - t) * 14);
+      var h = ph * 1.35 * (0.6 + 0.4 * Math.sin(t * Math.PI)) * (o.hs ? (1 + (i % 2) * 0.3) : 1) * hmul;
       var d;
       if (shape === 'tri') d = dd('M', x - pw * 0.7, y + 3, 'L', x, y - h, 'L', x + pw * 0.7, y + 3, 'Z');
       else if (shape === 'round') d = dd('M', x - pw, y + 3, 'Q', x - pw - 1, y - h, x, y - h, 'Q', x + pw + 1, y - h, x + pw, y + 3, 'Z');
       else if (shape === 'spike') d = dd('M', x - 1.5, y + 3, 'L', x + 1, y - h * 1.2, 'L', x + 2.5, y + 3, 'Z');
       else if (shape === 'leaf') d = dd('M', x - pw, y + 3, 'Q', x - pw * 1.3, y - h * 0.7, x + 1, y - h, 'Q', x + pw * 1.3, y - h * 0.5, x + pw, y + 3, 'Z');
+      else if (shape === 'tall') d = dd('M', x - pw * 0.7, y + 3, 'L', x - pw * 0.7 + 0.5, y - h * 0.8, 'L', x, y - h * 1.3, 'L', x + pw * 0.7 - 0.5, y - h * 0.8, 'L', x + pw * 0.7, y + 3, 'Z');
       else d = dd('M', x - pw, y + 3, 'L', x - pw + 1, y - h * 0.6, 'L', x, y - h, 'L', x + pw - 1, y - h * 0.6, 'L', x + pw, y + 3, 'Z');
-      s += p.path(d, p.lt, true);
+      return p.path(d, fill, true);
     }
+    // 2列：奥の列は手前の板の間に半歩ずらして、少し小さく描く
+    if (o.plateRows === 2) for (var j = 0; j < n - 1; j++) s += plate(j, n, 0.5, 0.82, p.c);
+    for (var i = 0; i < n; i++) s += plate(i, n, 0, 1, p.lt);
     s += p.leg4(42, ll, 6, p.dk, 'lgB') + p.leg4(70, ll + 2, 5, p.dk, 'lgA');
     s += p.path(dd('M', 28, 46, 'Q', 14, 46 + (o.tt || 0), tl, 42 + (o.tt || 0), 'Q', 12, 52 + (o.tt || 0), 28, 54, 'Z'), p.c, true);
     var ts = o.tailSp == null ? 4 : o.tailSp;
@@ -5326,11 +5373,21 @@
       s += p.line(pl(sx, sy, wx, wy, tx, ty), p.dk, 1.6, 0.8);
       for (var k = 1; k <= 3; k++) s += p.line(pl(wx - 1, wy + 2, tx + (bx - tx) * (k / 4), ty + (by - ty) * (k / 4) + 3), p.dk, 0.8, 0.5);
       if (o.wpat === 'p') [[0.3, 0.5], [0.5, 0.35], [0.6, 0.62], [0.4, 0.72]].forEach(function (q) { s += '<circle cx="' + nr(sx + (tx - sx) * q[0] * 0.8) + '" cy="' + nr(sy + (wy - sy) * 0.6 * (1 - q[1] * 0.2) + 6 * q[1]) + '" r="1.8" fill="' + p.dk + '" opacity="0.45"/>'; });
+      if (o.wingPat === 'edge') s += p.path(dd('M', tx, ty, 'Q', tx + (bx - tx) * 0.3, ty + (by - ty) * 0.45 + 7, tx + (bx - tx) * 0.55, ty + (by - ty) * 0.6 + 2, 'Q', tx + (bx - tx) * 0.8, ty + (by - ty) * 0.85 + 6, bx, by), 'none', false, ' stroke="' + p.dk + '" stroke-width="3" opacity="0.5" transform="translate(3.5 -1.5)"');
+      if (o.wingPat === 'spots') {
+        var wcx = (sx + wx + tx + bx) / 4, wcy = (sy + wy + ty + by) / 4;
+        [[0.2, 0.45, 2.4], [0.45, 0.4, 2], [0.7, 0.45, 2.4], [0.35, 0.8, 1.8], [0.6, 0.75, 1.8]].forEach(function (q) {
+          s += '<circle cx="' + nr(tx + (bx - tx) * q[0] + (wcx - tx - (bx - tx) * q[0]) * q[1]) + '" cy="' + nr(ty + (by - ty) * q[0] + (wcy - ty - (by - ty) * q[0]) * q[1] + 3) + '" r="' + q[2] + '" fill="' + p.dk + '" opacity="0.55"/>'; });
+      }
       if (o.wpat === 's') for (var m = 0; m < 3; m++) s += p.line(pl(wx - 6 - m * 7 * ws, wy + 5 + m, wx - 8 - m * 7 * ws, wy + 17 + m * 2), p.dk, 1.8, 0.4);
     }
     // 頭：とさか → あたま → くちばし
     var x0 = hx - 3, y0 = hy - hh * 0.5, dr = o.droop == null ? 2 : o.droop, up = o.up || 0;
     var tipx = x0 + hl, tipy = y0 + hh * 0.55 + dr - up, cr = o.crest, cl = o.cl || 14;
+    var cs = o.crestShape;
+    if (cs === 'back') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
+    if (cs === 'tall') s += p.path(dd('M', x0 + hl * 0.3, y0 + 1, 'L', x0 + hl * 0.12, y0 - cl, 'L', x0 + 3, y0 - cl * 0.9, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.c, true);
+    if (cs === 'fork') s += p.path(dd('M', x0 + 5, y0 + 1, 'L', x0 - cl, y0 - 8, 'L', x0 - cl * 0.55, y0 - 1, 'L', x0 - cl * 0.9, y0 + 5, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
     if (cr === 'blade') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
     if (cr === 'sail') s += p.path(dd('M', x0 + hl * 0.5, y0 + 1, 'Q', x0 + hl * 0.45, y0 - cl, x0 + 2, y0 - cl * 0.7, 'L', x0 - 3, y0 + 2, 'L', x0 + 3, y0 + hh * 0.7, 'Z'), p.lt, true) +
       (p.sil ? '' : p.line(pl(x0 + hl * 0.4, y0, x0 + 4, y0 - cl * 0.5), p.dk, 0.9, 0.6));
@@ -5344,6 +5401,7 @@
     s += p.path(dd('M', jx, y0 + hh * 0.58, 'L', tipx - 2.5, tipy + 1.2, 'L', tipx - 3.5, tipy + 2.6, 'L', jx - 1, y0 + hh * 0.95, 'Z'), p.dk, true);
     if (cr === 'keel') s += p.path(dd('M', tipx - 8, tipy - 0.6, 'Q', tipx - 3, tipy - 6, tipx + 0.5, tipy - 1, 'Z'), p.lt, true) + p.path(dd('M', tipx - 8, tipy + 3, 'Q', tipx - 4, tipy + 8, tipx - 1.5, tipy + 3, 'Z'), p.lt, true);
     if (cr === 'ridge') s += p.path(dd('M', jx + 2, y0 + hh * 0.08, 'Q', (jx + tipx) / 2, y0 - 4, tipx - 3, tipy - 0.8, 'Z'), p.lt, true);
+    if (o.beakTip) s += p.path(dd('M', tipx - 3, tipy - 0.8, 'L', tipx + 0.5, tipy - 4.5, 'L', tipx + 1.5, tipy - 0.4, 'Z'), p.ivory, true);
     if (o.teeth) { var tp = []; for (var i = 0; i < o.teeth; i++) tp.push(jx + 4 + i * ((tipx - jx - 12) / Math.max(1, o.teeth - 1)), tipy + 1 + (i % 2 ? 2.2 : 0)); s += p.teeth(pl.apply(null, tp)); }
     s += p.eye(x0 + hl * 0.2, y0 + hh * 0.38, o.bigEye ? 2.4 : 1.7);
     s += p.leg2(cx - 3, cy + ry * 0.6, lw, p.c, 'lgA', lw * 1.1);
@@ -5357,7 +5415,11 @@
     var wl = cy + ry * 0.45;   // 水面
     // 水面のうしろがわ（ひれの奥）
     var fl = o.flip == null ? 11 : o.flip, fl2 = o.flip2 == null ? fl * 0.85 : o.flip2;
+    var fsh = o.finShape;
     function paddle(x, y, len, w, cls, fill, rt) {
+      if (fsh === 'round') { len *= 0.8; w *= 1.3; }
+      if (fsh === 'long') { len *= 1.35; w *= 0.8; }
+      if (fsh === 'tri') return '<g class="' + cls + '">' + p.swing(x, y, cls) + p.path(dd('M', x - w, y, 'L', x + w, y, 'L', x, y + len * 0.95, 'Z'), fill, true, ' transform="rotate(' + rt + ' ' + nr(x) + ' ' + nr(y + len * 0.45) + ')"') + '</g>';
       return '<g class="' + cls + '">' + p.swing(x, y, cls) + p.ell(x, y + len * 0.45, w, len * 0.5, fill, rt, true) + '</g>';
     }
     if (fl) s += paddle(cx + rx * 0.4, cy + ry * 0.4, fl, 3.2, 'lgB', p.dk, -30);
@@ -5367,7 +5429,13 @@
     if (tk === 'fluke') s += p.path(dd('M', tx + 2, ty, 'L', tx - 8, ty - 11, 'Q', tx - 3, ty - 2, tx - 5, ty + 1, 'Q', tx - 3, ty + 7, tx - 9, ty + 14, 'L', tx + 2, ty + 2, 'Z'), p.lt, true);
     if (tk === 'eel') s += p.path(dd('M', tx + 4, ty - 1, 'Q', tx - 4, ty - 12, tx - 7, ty - 5, 'Q', tx - 3, ty + 1, tx - 8, ty + 8, 'Q', tx - 1, ty + 8, tx + 4, ty + 3, 'Z'), p.lt, true);
     if (tk === 'diamond') s += p.path(dd('M', tx + 2, ty, 'L', tx - 4, ty - 5, 'L', tx - 11, ty + 0.5, 'L', tx - 4, ty + 6, 'Z'), p.lt, true);
-    if (o.dfin) s += p.path(dd('M', cx - rx * 0.25, cy - ry * 0.85, 'Q', cx - rx * 0.1, cy - ry - o.dfin, cx + rx * 0.35, cy - ry * 0.7, 'Q', cx + rx * 0.1, cy - ry * 0.85 - 1, cx - rx * 0.25, cy - ry * 0.85, 'Z'), p.lt, true);
+    var df = o.dorsal === false ? 0 : (o.dfin || (o.dorsal ? 4 : 0));
+    if (df && (fsh === 'tri' || fsh === 'round' || fsh === 'long')) {
+      var dh = fsh === 'long' ? df * 1.6 : df;
+      s += p.path(fsh === 'tri' ? dd('M', cx - rx * 0.25, cy - ry * 0.85, 'L', cx + rx * 0.05, cy - ry - dh, 'L', cx + rx * 0.35, cy - ry * 0.7, 'Z')
+        : fsh === 'round' ? dd('M', cx - rx * 0.25, cy - ry * 0.85, 'Q', cx - rx * 0.3, cy - ry - dh * 1.2, cx + rx * 0.05, cy - ry - dh * 1.2, 'Q', cx + rx * 0.4, cy - ry - dh * 1.2, cx + rx * 0.35, cy - ry * 0.7, 'Z')
+        : dd('M', cx - rx * 0.3, cy - ry * 0.85, 'Q', cx - rx * 0.2, cy - ry - dh, cx - rx * 0.55, cy - ry - dh * 1.1, 'Q', cx + rx * 0.05, cy - ry - dh * 0.5, cx + rx * 0.4, cy - ry * 0.7, 'Z'), p.lt, true);
+    } else if (df) s += p.path(dd('M', cx - rx * 0.25, cy - ry * 0.85, 'Q', cx - rx * 0.1, cy - ry - df, cx + rx * 0.35, cy - ry * 0.7, 'Q', cx + rx * 0.1, cy - ry * 0.85 - 1, cx - rx * 0.25, cy - ry * 0.85, 'Z'), p.lt, true);
     if (o.spineRow) s += zig(p, cx - rx * 0.7, cx + rx * 0.6, cy - ry * 0.85, o.spineRow, 5);
     // 首
     var hx = cx + rx - 2, hy = cy - ry * 0.3;
@@ -5385,6 +5453,11 @@
       if (!p.sil) for (var q = 0; q < 5; q++) s += p.line(pl(cx - rx * 0.6 + q * rx * 0.3, cy - ry * 0.95 + Math.abs(q - 2) * 1.5, cx - rx * 0.6 + q * rx * 0.3 + 1, cy + ry * 0.25), p.dk, 1, 0.5);
     } else s += p.shadeBody(cx, cy, rx, ry, rot);
     s += stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
+    if (o.bodyPat === 'counter' && !p.sil && !o.shell) {   // 背が濃色・腹が淡色の二色分け
+      var cr0 = rx - 0.8, cr1 = ry - 0.8, ctf = ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"';
+      s += p.path(dd('M', cx - cr0, cy, 'A', cr0, cr1, 0, 0, 1, cx + cr0, cy, 'Z'), p.dk, false, ' opacity="0.5"' + ctf) +
+        p.path(dd('M', cx - cr0, cy, 'A', cr0, cr1, 0, 0, 0, cx + cr0, cy, 'Z'), p.lt, false, ' opacity="0.95"' + ctf);
+    }
     if (o.armor) for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.2 / Math.max(1, o.armor - 1)), cy - ry * 0.75, 2.1, 1.8, p.lt, 0, true);
     // 頭
     var x0 = hx - 2, y0 = hy - hh * 0.5;
