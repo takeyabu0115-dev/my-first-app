@@ -5606,42 +5606,61 @@
     return s;
   }
 
+  // ===== パーツパック第2弾B：比率パラメータ（bodyLen/bodyTall/headScale/neckLen/legLen/tailLen。未指定＝1.0＝従来どおり） =====
+  function rt(o, k) { return o[k] == null ? 1 : o[k]; }
+  function fx3(v) { return String(Math.round(v * 1000) / 1000); }
+  // 内側を (ax,ay) を基準に sx,sy 倍に拡大縮小する（両方 1 のときは何も足さない）
+  function sg(sx, sy, ax, ay, inner) {
+    if (sx === 1 && sy === 1) return inner;
+    return '<g transform="translate(' + fx3(ax) + ' ' + fx3(ay) + ') scale(' + fx3(sx) + ' ' + fx3(sy) + ') translate(' + fx3(-ax) + ' ' + fx3(-ay) + ')">' + inner + '</g>';
+  }
+  // 内側を縦にずらす（0 のときは何も足さない）
+  function sdy(dy, inner) { return dy === 0 ? inner : '<g transform="translate(0 ' + fx3(dy) + ')">' + inner + '</g>'; }
+
   var TPL = {};
 
   // --- 肉食（大型）---
   TPL.bigCarn = function (o) { return function (p) {
     var cx = o.cx || 56, cy = o.cy || 42, rx = o.rx || 19, ry = o.ry || 12, rot = o.rot == null ? -6 : o.rot;
     var tl = o.tail == null ? 3 : o.tail, tt = o.tt || 0, nl = o.nl || 0, hl = o.hl || 28, hh = o.hh || 13, lw = o.lw || 6;
-    var nx = cx + rx - 2, x0 = nx + 2, y0 = cy - 25 - nl, s = '';
+    // 比率パラメータ：胴＝rx,ry に掛ける／脚＝体の高さ cy を逆補正／尾＝つけ根から先までの長さに掛ける／頭＝首のつなぎ目を基準に拡大
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, rootX = cx - 16, tl0 = tl;
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= (70 - cy) * (lg - 1);       // 脚（付け根 cy+6 から地面 76）の伸びた分だけ体を持ち上げる
+    if (rx !== rx0) rootX -= rx - rx0;               // 胴が伸びた分、尾のつけ根は左へ
+    if (rx !== rx0 || tn !== 1) tl = rootX - (cx - 16 - tl0) * tn;
+    var nx = cx + rx - 2, x0 = nx + 2, y0 = cy - 25 - nl, s = '', hd = '';
     s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1);
     if (o.sail) s += sailShape(p, cx - rx * 0.7, cx + rx * 0.5, cy - ry * 0.4, o.sail, 6);
     else if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 5, Math.max(3.5, rx * 0.22));   // sail があるときは描かない
     if (o.ridge) s += zig(p, cx - rx * 0.75, cx + rx * 0.55, cy - ry * 0.7, o.ridge[0], o.ridge[1]);
     if (o.hump) s += p.path(dd('M', cx - rx * 0.4, cy - ry * 0.5, 'Q', cx, cy - ry - o.hump, cx + rx * 0.5, cy - ry * 0.4, 'Z'), p.c, true);
-    var mx = (tl + cx - 16) / 2;
-    s += p.path(dd('M', cx - 16, cy - 8, 'Q', mx, cy - 12 + tt * 0.5, tl, cy - 8 + tt, 'Q', mx, cy - 1 + tt * 0.5, cx - 14, cy + 8, 'Z'), p.c, true);
+    var mx = (tl + rootX) / 2;
+    s += p.path(dd('M', rootX, cy - 8, 'Q', mx, cy - 12 + tt * 0.5, tl, cy - 8 + tt, 'Q', mx, cy - 1 + tt * 0.5, rootX + 2, cy + 8, 'Z'), p.c, true);
     if (o.tailPat) s += p.stripes(mx, cy - 5 + tt * 0.4, (cx - tl) * 0.3, 5, 4);
     if (o.fluff) s += tufts(p, tl + 8, cx + 4, cy - ry * 0.8, o.fluff, 7);
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 2, rx, ry, rot);
     if (o.fluff) s += tufts(p, cx - 12, nx - 8, cy - ry * 0.9, 4, 6);
     s += p.path(dd('M', nx - 7, cy - 10, 'L', nx + 3, cy - 17 - nl, 'L', nx + 9, cy - 8 - nl * 0.8, 'L', nx - 1, cy + 3, 'Z'), p.c, true);
     if (o.neckRuff) s += p.finRow(nx - 5, cy - 13 - nl * 0.6, 3, 4.5);
-    if (o.bump) for (var b = 0; b < o.bump; b++) s += p.ell(x0 + hl * (0.35 + b * 0.14), y0 + hh * 0.1, 1.6, 1.6, p.lt, 0, true);
-    s += carnCrestExt(p, o.crest, x0, y0, hl, hh);
-    if (o.crest === 'twin') s += p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'Q', x0 + hl * 0.25, y0 - 10, x0 + hl * 0.55, y0 - 4, 'Q', x0 + hl * 0.5, y0 + 2, x0 + hl * 0.45, y0 + hh * 0.2, 'Z'), p.lt, true) +
+    if (o.bump) for (var b = 0; b < o.bump; b++) hd += p.ell(x0 + hl * (0.35 + b * 0.14), y0 + hh * 0.1, 1.6, 1.6, p.lt, 0, true);
+    hd += carnCrestExt(p, o.crest, x0, y0, hl, hh);
+    if (o.crest === 'twin') hd += p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'Q', x0 + hl * 0.25, y0 - 10, x0 + hl * 0.55, y0 - 4, 'Q', x0 + hl * 0.5, y0 + 2, x0 + hl * 0.45, y0 + hh * 0.2, 'Z'), p.lt, true) +
       p.path(dd('M', x0 + hl * 0.25, y0 + hh * 0.2, 'Q', x0 + hl * 0.15, y0 - 8, x0 + hl * 0.4, y0 - 3, 'Q', x0 + hl * 0.38, y0 + 3, x0 + hl * 0.34, y0 + hh * 0.2, 'Z'), p.dk, true);
-    if (o.crest === 'fin') s += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'Q', x0 + hl * 0.3, y0 - 9, x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
-    if (o.crest === 'tall') s += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'L', x0 + hl * 0.28, y0 - 7, 'L', x0 + hl * 0.58, y0 - 7, 'L', x0 + hl * 0.62, y0 + hh * 0.2, 'Z'), p.lt, true);
-    if (o.crest === 'dome') s += p.ell(x0 + hl * 0.45, y0 + hh * 0.08, hl * 0.2, 5, p.lt, 0, true);
-    if (o.crest === 'comb') s += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.28, y0 - 12, x0 + hl * 0.62, y0 - 11, 'Q', x0 + hl * 0.78, y0 - 4, x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
-    if (o.crest === 'tuft') s += p.feather(dd('M', x0 + 2, y0 + hh * 0.3, 'L', x0 - 8, y0 - 6, 'L', x0 - 2, y0 - 2, 'L', x0 - 4, y0 - 10, 'L', x0 + 4, y0 - 2, 'L', x0 + 8, y0 - 8, 'L', x0 + 8, y0 + hh * 0.2, 'Z'));
-    s += skull(p, x0, y0, hl, hh);
-    s += carnFaceExt(p, o, x0, y0, hl, hh);
-    if (o.nose) s += p.path(dd('M', x0 + hl * 0.7, y0 + hh * 0.15, 'L', x0 + hl * 0.78, y0 - o.nose, 'L', x0 + hl * 0.86, y0 + hh * 0.18, 'Z'), p.ivory, true);
-    if (o.brow) for (var e = 0; e < o.brow; e++) s += p.path(dd('M', x0 + hl * (0.28 + e * 0.17), y0 + hh * 0.18, 'L', x0 + hl * (0.33 + e * 0.17), y0 - 3 - e, 'L', x0 + hl * (0.4 + e * 0.17), y0 + hh * 0.2, 'Z'), p.dk, true);
-    if (o.hook) s += p.path(dd('M', x0 + hl * 0.85, y0 + hh * 0.45, 'L', x0 + hl + 1, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.7, 'Z'), p.dk, true);
-    s += mouth(p, x0, y0, hl, hh, o.teeth === 0 ? 0 : (o.teeth || 4)) + p.eye(x0 + hl * 0.38, y0 + hh * 0.3, 2);
-    if (o.nostril) s += p.ell(x0 + hl * 0.88, y0 + hh * 0.27, 1.6, 1.2, p.dk, 0);
+    if (o.crest === 'fin') hd += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'Q', x0 + hl * 0.3, y0 - 9, x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
+    if (o.crest === 'tall') hd += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'L', x0 + hl * 0.28, y0 - 7, 'L', x0 + hl * 0.58, y0 - 7, 'L', x0 + hl * 0.62, y0 + hh * 0.2, 'Z'), p.lt, true);
+    if (o.crest === 'dome') hd += p.ell(x0 + hl * 0.45, y0 + hh * 0.08, hl * 0.2, 5, p.lt, 0, true);
+    if (o.crest === 'comb') hd += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.28, y0 - 12, x0 + hl * 0.62, y0 - 11, 'Q', x0 + hl * 0.78, y0 - 4, x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
+    if (o.crest === 'tuft') hd += p.feather(dd('M', x0 + 2, y0 + hh * 0.3, 'L', x0 - 8, y0 - 6, 'L', x0 - 2, y0 - 2, 'L', x0 - 4, y0 - 10, 'L', x0 + 4, y0 - 2, 'L', x0 + 8, y0 - 8, 'L', x0 + 8, y0 + hh * 0.2, 'Z'));
+    hd += skull(p, x0, y0, hl, hh);
+    hd += carnFaceExt(p, o, x0, y0, hl, hh);
+    if (o.nose) hd += p.path(dd('M', x0 + hl * 0.7, y0 + hh * 0.15, 'L', x0 + hl * 0.78, y0 - o.nose, 'L', x0 + hl * 0.86, y0 + hh * 0.18, 'Z'), p.ivory, true);
+    if (o.brow) for (var e = 0; e < o.brow; e++) hd += p.path(dd('M', x0 + hl * (0.28 + e * 0.17), y0 + hh * 0.18, 'L', x0 + hl * (0.33 + e * 0.17), y0 - 3 - e, 'L', x0 + hl * (0.4 + e * 0.17), y0 + hh * 0.2, 'Z'), p.dk, true);
+    if (o.hook) hd += p.path(dd('M', x0 + hl * 0.85, y0 + hh * 0.45, 'L', x0 + hl + 1, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.7, 'Z'), p.dk, true);
+    hd += mouth(p, x0, y0, hl, hh, o.teeth === 0 ? 0 : (o.teeth || 4)) + p.eye(x0 + hl * 0.38, y0 + hh * 0.3, 2);
+    if (o.nostril) hd += p.ell(x0 + hl * 0.88, y0 + hh * 0.27, 1.6, 1.2, p.dk, 0);
+    s += sg(hs, hs, x0 + 4, y0 + hh * 0.75, hd);   // 頭ぜんたい（角・とさか・目・歯もいっしょ）
     var ax = nx - 4, ay = cy + 3;
     if (o.arm === 'long') s += p.line(pl(ax - 2, ay - 2, ax + 6, ay + 6, ax + 14, ay + 5), p.dk, 3) + claws3(p, ax + 14, ay + 5);
     else if (o.arm === 'claw') s += p.line(pl(ax - 2, ay - 2, ax + 5, ay + 7, ax + 10, ay + 8), p.dk, 3.2) + p.spike(pl(ax + 9, ay + 8, ax + 20, ay + 8, ax + 22, ay + 16), 2.6);
@@ -5655,34 +5674,43 @@
   TPL.smallCarn = function (o) { return function (p) {
     var cx = o.cx || 56, cy = o.cy || 44, rx = o.rx || 12, ry = o.ry || 7.5, tl = o.tail == null ? 5 : o.tail, nl = o.nl || 0;
     var hl = o.hl || 18, hh = o.hh || 8, lw = o.lw || 3.8, tt = o.tt || 0, s = '';
-    var x0 = cx + 16, y0 = cy - 20 - nl;
+    // 比率パラメータ：胴＝rx,ry／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大。首・頭・腕は胴の伸びた分（bdx）だけ前へ
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, tl0 = tl, rootX = cx - 8, tmid = 0, hd = '';
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= (72 - cy) * (lg - 1);       // 脚（付け根 cy+4 から地面 76）の伸びた分だけ体を持ち上げる
+    var bdx = rx - rx0, fx = cx + bdx;
+    if (bdx !== 0) rootX -= bdx;
+    if (bdx !== 0 || tn !== 1) { tl = rootX - (cx - 8 - tl0) * tn; tmid = ((tl - tl0) - bdx) / 2; }
+    var x0 = fx + 16, y0 = cy - 20 - nl;
     s += p.leg2(cx + 2, cy + 4, lw * 0.9, p.dk, 'lgB', lw);
     if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 4, Math.max(3, rx * 0.22));
     if (o.hindwing) s += p.feather(dd('M', cx + 2, cy + 8, 'L', cx - 22, cy + 18, 'L', cx - 16, cy + 22, 'L', cx + 4, cy + 14, 'Z'), dd('M', cx, cy + 10, 'L', cx - 18, cy + 18));
     if (o.wingBack) s += p.feather(dd('M', cx, cy, 'L', cx + 28, cy - 12, 'L', cx + 26, cy - 3, 'L', cx + 22, cy + 3, 'L', cx + 16, cy + 8, 'L', cx, cy + 6, 'Z'), dd('M', cx + 4, cy + 1, 'L', cx + 26, cy - 9, 'M', cx + 4, cy + 3, 'L', cx + 24, cy - 3, 'M', cx + 4, cy + 5, 'L', cx + 18, cy + 4));
     var tw = o.tw || 2.5;
-    s += p.path(dd('M', cx - 8, cy - 3, 'L', tl, cy - 5 + tt - tw / 2, 'L', tl, cy - 5 + tt + tw / 2, 'L', cx - 8, cy + 4, 'Z'), p.c, true);
+    s += p.path(dd('M', rootX, cy - 3, 'L', tl, cy - 5 + tt - tw / 2, 'L', tl, cy - 5 + tt + tw / 2, 'L', rootX, cy + 4, 'Z'), p.c, true);
     if (o.tailFan) s += p.feather(dd('M', tl + 2, cy - 5 + tt, 'L', tl - 6, cy - 13 + tt, 'L', tl - 5, cy - 5 + tt, 'L', tl - 6, cy + 3 + tt, 'Z'), dd('M', tl, cy - 5 + tt, 'L', tl - 5, cy - 11 + tt, 'M', tl, cy - 5 + tt, 'L', tl - 5, cy - 5 + tt, 'M', tl, cy - 5 + tt, 'L', tl - 5, cy + 1 + tt));
     if (o.ribbon) s += p.line(pl(tl + 10, cy - 5 + tt, tl + 2, cy - 12 + tt, tl - 3, cy - 20 + tt), p.lt, 2.2) + p.line(pl(tl + 12, cy - 5 + tt, tl + 3, cy - 2 + tt, tl - 2, cy + 8 + tt), p.lt, 2.2);
-    if (o.stripe) s += p.stripes(cx - 24, cy - 4, 14, 3.5, o.stripe);
+    if (o.stripe) s += p.stripes(cx - 24 + tmid, cy - 4, 14, 3.5, o.stripe);
     s += p.ell(cx, cy, rx, ry, p.c, -5, true) + p.shadeBody(cx, cy, rx, ry, -5) + stripeSet(p, o.pat, cx, cy - 1, rx, ry, -5);
     if (o.fluff) s += tufts(p, cx - 8, cx + 8, cy - ry * 0.8, o.fluff, 5);
-    s += p.path(dd('M', cx + 8, cy - 3, 'Q', cx + 15, cy - 8, cx + 17, cy - 15 - nl, 'L', cx + 23, cy - 14 - nl, 'Q', cx + 21, cy - 6, cx + 14, cy + 3, 'Z'), p.c, true);
-    if (o.neckRuff) s += p.finRow(cx + 9, cy - 8 - nl * 0.4, 2, 3.8);
-    s += carnCrestExt(p, o.crest, x0, y0, hl, hh);
-    if (o.crest === 'tuft') s += p.feather(dd('M', x0 + 6, y0 + 2, 'L', x0 - 6, y0 - 12, 'L', x0 + 2, y0 - 6, 'L', x0, y0 - 15, 'L', x0 + 8, y0 - 5, 'L', x0 + 12, y0 - 11, 'L', x0 + 12, y0 + 2, 'Z'));
-    if (o.crest === 'bone') s += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
-    if (o.crest === 'horn') s += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
-    if (o.crest === 'high') s += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
-    s += skull(p, x0, y0, hl, hh);
-    s += carnFaceExt(p, o, x0, y0, hl, hh);
-    if (o.beak) s += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
-    s += mouth(p, x0, y0, hl, hh, o.teeth);
-    if (o.bigEye) s += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
-    else s += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
-    if (o.arm === 'wing') s += p.feather(dd('M', cx + 6, cy - 2, 'L', cx + 30, cy - 16, 'L', cx + 28, cy - 5, 'L', cx + 24, cy + 1, 'L', cx + 8, cy + 6, 'Z'), dd('M', cx + 10, cy - 2, 'L', cx + 28, cy - 12, 'M', cx + 10, cy, 'L', cx + 27, cy - 6, 'M', cx + 10, cy + 2, 'L', cx + 24, cy));
-    else if (o.arm === 'claw') s += p.line(pl(cx + 8, cy, cx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(cx + 15, cy + 7, cx + 23, cy + 9), 1.6);
-    else if (o.arm === 'stub') s += p.line(pl(cx + 9, cy + 1, cx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(cx + 13, cy + 6, cx + 17, cy + 8), 2.2);
+    s += p.path(dd('M', fx + 8, cy - 3, 'Q', fx + 15, cy - 8, fx + 17, cy - 15 - nl, 'L', fx + 23, cy - 14 - nl, 'Q', fx + 21, cy - 6, fx + 14, cy + 3, 'Z'), p.c, true);
+    if (o.neckRuff) s += p.finRow(fx + 9, cy - 8 - nl * 0.4, 2, 3.8);
+    hd += carnCrestExt(p, o.crest, x0, y0, hl, hh);
+    if (o.crest === 'tuft') hd += p.feather(dd('M', x0 + 6, y0 + 2, 'L', x0 - 6, y0 - 12, 'L', x0 + 2, y0 - 6, 'L', x0, y0 - 15, 'L', x0 + 8, y0 - 5, 'L', x0 + 12, y0 - 11, 'L', x0 + 12, y0 + 2, 'Z'));
+    if (o.crest === 'bone') hd += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
+    if (o.crest === 'horn') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
+    if (o.crest === 'high') hd += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
+    hd += skull(p, x0, y0, hl, hh);
+    hd += carnFaceExt(p, o, x0, y0, hl, hh);
+    if (o.beak) hd += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
+    hd += mouth(p, x0, y0, hl, hh, o.teeth);
+    if (o.bigEye) hd += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
+    else hd += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
+    s += sg(hs, hs, x0 + 4, y0 + hh * 0.8, hd);   // 頭ぜんたい
+    if (o.arm === 'wing') s += p.feather(dd('M', fx + 6, cy - 2, 'L', fx + 30, cy - 16, 'L', fx + 28, cy - 5, 'L', fx + 24, cy + 1, 'L', fx + 8, cy + 6, 'Z'), dd('M', fx + 10, cy - 2, 'L', fx + 28, cy - 12, 'M', fx + 10, cy, 'L', fx + 27, cy - 6, 'M', fx + 10, cy + 2, 'L', fx + 24, cy));
+    else if (o.arm === 'claw') s += p.line(pl(fx + 8, cy, fx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(fx + 15, cy + 7, fx + 23, cy + 9), 1.6);
+    else if (o.arm === 'stub') s += p.line(pl(fx + 9, cy + 1, fx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(fx + 13, cy + 6, fx + 17, cy + 8), 2.2);
     s += p.leg2(cx - 3, cy + 4, lw, p.c, 'lgA', lw + 0.8);
     if (o.sickle) s += p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 60, cx + 6, 62), 'none', false, ' stroke="' + p.dk + '" stroke-width="4.2" stroke-linecap="round"') + p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 60, cx + 6, 62), 'none', false, ' stroke="' + p.ivory + '" stroke-width="2.4" stroke-linecap="round"');
     return s;
@@ -5692,17 +5720,26 @@
   TPL.ornitho = function (o) { return function (p) {
     var cx = o.cx || 56, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 12, rot = o.rot == null ? -6 : o.rot;
     var tl = o.tail == null ? 4 : o.tail, nl = o.nl || 0, hl = o.hl || 20, hh = o.hh || 10, lw = o.lw || 5, s = '';
+    // 比率パラメータ：胴＝rx,ry／首＝頭の高さ(20+nl)に掛ける（かがみ首は対象外）／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), nk = rt(o, 'neckLen'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, tl0 = tl, rootX = cx - 16, hd = '';
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= ((o.quad ? 66 : 70) - cy) * (lg - 1);   // 脚（付け根から地面 76／四足は73）の伸びた分だけ体を持ち上げる
+    if (nk !== 1 && !o.graze) nl = (nl + 20) * nk - 20;
+    var bdx = rx - rx0;
+    if (bdx !== 0) rootX -= bdx;
+    if (bdx !== 0 || tn !== 1) tl = rootX - (cx - 16 - tl0) * tn;
     var nx = cx + rx - 2, x0 = nx + 2, y0 = cy - 20 - nl;
     if (o.graze) { y0 = cy + 8; }
     s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1);
-    if (o.quad) s += p.leg4(cx + 10, cy + 7, 4.5, p.dk, 'lgB');
+    if (o.quad) s += p.leg4(cx + 10 + bdx, cy + 7, 4.5, p.dk, 'lgB');
     if (o.sail) s += sailShape(p, cx - rx * 0.6, cx + rx * 0.5, cy - ry * 0.5, o.sail, 7);
     if (o.hump) s += p.path(dd('M', cx - rx * 0.5, cy - ry * 0.5, 'Q', cx - 2, cy - ry - o.hump, cx + rx * 0.5, cy - ry * 0.4, 'Z'), p.c, true);
     if (o.armor) { for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.1 / Math.max(1, o.armor - 1)), cy - ry * 0.85, 2, 2, p.lt, 0, true); }
-    var mx = (tl + cx - 16) / 2;
-    s += p.path(dd('M', cx - 16, cy - 5, 'Q', mx, cy - 7 + (o.tt || 0) * 0.5, tl, cy - 4 + (o.tt || 0), 'Q', mx, cy + 5, cx - 14, cy + 8, 'Z'), p.c, true);
+    var mx = (tl + rootX) / 2;
+    s += p.path(dd('M', rootX, cy - 5, 'Q', mx, cy - 7 + (o.tt || 0) * 0.5, tl, cy - 4 + (o.tt || 0), 'Q', mx, cy + 5, rootX + 2, cy + 8, 'Z'), p.c, true);
     if (o.tailFeather) s += '<g transform="matrix(-1 0 0 1 ' + nr(2 * (tl + 1)) + ' 0)">' + p.tailFin(nr(tl + 1), nr(cy - 4 + (o.tt || 0)), p.sz <= 0.665 ? 6.3 : 9, 'fan') + '</g>';   // 尾の先で左向きに開く扇
-    if (o.tendon) s += p.line(pl(cx - 14, cy - 3, tl + 4, cy - 4 + (o.tt || 0)), p.dk, 1, 0.7);
+    if (o.tendon) s += p.line(pl(rootX + 2, cy - 3, tl + 4, cy - 4 + (o.tt || 0)), p.dk, 1, 0.7);
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
     if (o.graze) {
       s += p.path(dd('M', nx - 8, cy - 4, 'Q', nx + 6, cy + 2, nx + 10, cy + 10, 'L', nx + 6, cy + 18, 'Q', nx, cy + 8, nx - 6, cy + 6, 'Z'), p.c, true);
@@ -5712,29 +5749,30 @@
     }
     // とさか（頭の後ろ）
     var c = o.crest;
-    if (c === 'tube') s += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'Q', x0 - 8, y0 - 12, x0 - 26, y0 - 14, 'Q', x0 - 28, y0 - 11, x0 - 24, y0 - 9, 'Q', x0 - 6, y0 - 4, x0 + hl * 0.2, y0 + hh * 0.7, 'Z'), p.lt, true);
-    if (c === 'helmet') s += p.path(dd('M', x0 + 2, y0 + 3, 'Q', x0 - 2, y0 - 16, x0 + hl * 0.5, y0 - 14, 'Q', x0 + hl * 0.7, y0 - 4, x0 + hl * 0.5, y0 + 3, 'Z'), p.lt, true);
-    if (c === 'axe') s += p.path(dd('M', x0 + 2, y0 + 3, 'L', x0, y0 - 14, 'Q', x0 + 10, y0 - 18, x0 + 16, y0 - 12, 'L', x0 + 14, y0 + 3, 'Z'), p.lt, true) + p.path(dd('M', x0 + 2, y0 - 6, 'L', x0 - 12, y0 - 10, 'L', x0 + 2, y0 - 1, 'Z'), p.lt, true);
-    if (c === 'horn') s += p.path(dd('M', x0 + 8, y0 + 3, 'L', x0 - 22, y0 - 20, 'L', x0 - 20, y0 - 12, 'L', x0 + 4, y0 + 10, 'Z'), p.ivory, true);
-    if (c === 'flat') s += p.path(dd('M', x0 + 6, y0 + 3, 'L', x0 - 8, y0 - 6, 'L', x0 - 4, y0, 'L', x0 + 8, y0 + 8, 'Z'), p.lt, true);
-    if (c === 'fan') s += p.path(dd('M', x0 + 2, y0 + 5, 'L', x0 - 8, y0 - 8, 'Q', x0 + 2, y0 - 14, x0 + 12, y0 - 8, 'L', x0 + 12, y0 + 4, 'Z'), p.lt, true);
-    if (c === 'unicorn') s += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'L', x0 + hl * 0.2, y0 - 24, 'L', x0 + hl * 0.5, y0 + 2, 'Z'), p.ivory, true);
-    if (c === 'spikes') s += p.spike(pl(x0 + 4, y0 + 2, x0 - 4, y0 - 5), 1.8) + p.spike(pl(x0 + 8, y0 + 1, x0 + 4, y0 - 8), 1.8) + p.spike(pl(x0 + 12, y0 + 1, x0 + 12, y0 - 9), 1.8);
-    if (c === 'long') s += p.path(dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
-    if (c === 'round') s += p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
-    s += skull(p, x0, y0, hl, hh);
-    if (o.beakShape === 'point') s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.12, 'L', x0 + hl + 7, y0 + hh * 0.55, 'L', x0 + hl * 0.8, y0 + hh * 0.82, 'Z'), p.dk, true);
-    if (o.beakShape === 'flat') s += p.path(dd('M', x0 + hl * 0.76, y0 + hh * 0.36, 'L', x0 + hl + 6, y0 + hh * 0.4, 'Q', x0 + hl + 8, y0 + hh * 0.58, x0 + hl + 6, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.8, 'Z'), p.dk, true);
-    if (o.duck) s += p.path(dd('M', x0 + hl * 0.78, y0 + hh * 0.2, 'L', x0 + hl + 3, y0 + hh * 0.42, 'L', x0 + hl + 1, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.72, 'Z'), p.dk, false);
-    if (o.beak) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.3, x0 + hl + 2, y0 + hh * 0.95, 'L', x0 + hl * 0.78, y0 + hh * 0.8, 'Z'), p.dk, true);
-    if (o.dome) s += p.ell(x0 + hl * 0.42, y0 + 1, hl * 0.4, 7, p.lt, 0, true);
-    if (o.knobs) s += p.spike(pl(x0 + 2, y0 + 3, x0 - 3, y0 + 1), 1.5) + p.spike(pl(x0 + 4, y0 - 2, x0 - 1, y0 - 5), 1.5) + p.spike(pl(x0 + 10, y0 - 5, x0 + 10, y0 - 10), 1.5) + p.spike(pl(x0 + hl * 0.8, y0 + hh * 0.2, x0 + hl * 0.9, y0 - 3), 1.5);
-    if (o.nasal === 'arch') s += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.6, y0 - 7, x0 + hl * 0.85, y0 + hh * 0.2, 'Z'), p.lt, true);
-    if (o.nasal === 'bump') s += p.ell(x0 + hl * 0.78, y0 + hh * 0.12, 4, 3.5, p.lt, 0, true);
-    if (o.fang) s += p.path(dd('M', x0 + hl * 0.5, y0 + hh * 0.72, 'L', x0 + hl * 0.5 + 1.5, y0 + hh * 1.1 + 3, 'L', x0 + hl * 0.5 + 3.5, y0 + hh * 0.72, 'Z'), p.ivory, true);
-    s += p.line(pl(x0 + hl * 0.95, y0 + hh * 0.58, x0 + hl * 0.45, y0 + hh * 0.64), p.dk, 1, 0.7);
-    s += o.bigEye && !p.sil ? '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.2" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 0.8) + '" cy="' + nr(y0 + hh * 0.35) + '" r="1.7" fill="#111"/>' : p.eye(x0 + hl * 0.4, y0 + hh * 0.34, 1.9);
-    if (o.quad) s += p.leg4(cx + 16, cy + 7, 5, p.c, 'lgA');
+    if (c === 'tube') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'Q', x0 - 8, y0 - 12, x0 - 26, y0 - 14, 'Q', x0 - 28, y0 - 11, x0 - 24, y0 - 9, 'Q', x0 - 6, y0 - 4, x0 + hl * 0.2, y0 + hh * 0.7, 'Z'), p.lt, true);
+    if (c === 'helmet') hd += p.path(dd('M', x0 + 2, y0 + 3, 'Q', x0 - 2, y0 - 16, x0 + hl * 0.5, y0 - 14, 'Q', x0 + hl * 0.7, y0 - 4, x0 + hl * 0.5, y0 + 3, 'Z'), p.lt, true);
+    if (c === 'axe') hd += p.path(dd('M', x0 + 2, y0 + 3, 'L', x0, y0 - 14, 'Q', x0 + 10, y0 - 18, x0 + 16, y0 - 12, 'L', x0 + 14, y0 + 3, 'Z'), p.lt, true) + p.path(dd('M', x0 + 2, y0 - 6, 'L', x0 - 12, y0 - 10, 'L', x0 + 2, y0 - 1, 'Z'), p.lt, true);
+    if (c === 'horn') hd += p.path(dd('M', x0 + 8, y0 + 3, 'L', x0 - 22, y0 - 20, 'L', x0 - 20, y0 - 12, 'L', x0 + 4, y0 + 10, 'Z'), p.ivory, true);
+    if (c === 'flat') hd += p.path(dd('M', x0 + 6, y0 + 3, 'L', x0 - 8, y0 - 6, 'L', x0 - 4, y0, 'L', x0 + 8, y0 + 8, 'Z'), p.lt, true);
+    if (c === 'fan') hd += p.path(dd('M', x0 + 2, y0 + 5, 'L', x0 - 8, y0 - 8, 'Q', x0 + 2, y0 - 14, x0 + 12, y0 - 8, 'L', x0 + 12, y0 + 4, 'Z'), p.lt, true);
+    if (c === 'unicorn') hd += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'L', x0 + hl * 0.2, y0 - 24, 'L', x0 + hl * 0.5, y0 + 2, 'Z'), p.ivory, true);
+    if (c === 'spikes') hd += p.spike(pl(x0 + 4, y0 + 2, x0 - 4, y0 - 5), 1.8) + p.spike(pl(x0 + 8, y0 + 1, x0 + 4, y0 - 8), 1.8) + p.spike(pl(x0 + 12, y0 + 1, x0 + 12, y0 - 9), 1.8);
+    if (c === 'long') hd += p.path(dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
+    if (c === 'round') hd += p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
+    hd += skull(p, x0, y0, hl, hh);
+    if (o.beakShape === 'point') hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.12, 'L', x0 + hl + 7, y0 + hh * 0.55, 'L', x0 + hl * 0.8, y0 + hh * 0.82, 'Z'), p.dk, true);
+    if (o.beakShape === 'flat') hd += p.path(dd('M', x0 + hl * 0.76, y0 + hh * 0.36, 'L', x0 + hl + 6, y0 + hh * 0.4, 'Q', x0 + hl + 8, y0 + hh * 0.58, x0 + hl + 6, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.8, 'Z'), p.dk, true);
+    if (o.duck) hd += p.path(dd('M', x0 + hl * 0.78, y0 + hh * 0.2, 'L', x0 + hl + 3, y0 + hh * 0.42, 'L', x0 + hl + 1, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.72, 'Z'), p.dk, false);
+    if (o.beak) hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.3, x0 + hl + 2, y0 + hh * 0.95, 'L', x0 + hl * 0.78, y0 + hh * 0.8, 'Z'), p.dk, true);
+    if (o.dome) hd += p.ell(x0 + hl * 0.42, y0 + 1, hl * 0.4, 7, p.lt, 0, true);
+    if (o.knobs) hd += p.spike(pl(x0 + 2, y0 + 3, x0 - 3, y0 + 1), 1.5) + p.spike(pl(x0 + 4, y0 - 2, x0 - 1, y0 - 5), 1.5) + p.spike(pl(x0 + 10, y0 - 5, x0 + 10, y0 - 10), 1.5) + p.spike(pl(x0 + hl * 0.8, y0 + hh * 0.2, x0 + hl * 0.9, y0 - 3), 1.5);
+    if (o.nasal === 'arch') hd += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.6, y0 - 7, x0 + hl * 0.85, y0 + hh * 0.2, 'Z'), p.lt, true);
+    if (o.nasal === 'bump') hd += p.ell(x0 + hl * 0.78, y0 + hh * 0.12, 4, 3.5, p.lt, 0, true);
+    if (o.fang) hd += p.path(dd('M', x0 + hl * 0.5, y0 + hh * 0.72, 'L', x0 + hl * 0.5 + 1.5, y0 + hh * 1.1 + 3, 'L', x0 + hl * 0.5 + 3.5, y0 + hh * 0.72, 'Z'), p.ivory, true);
+    hd += p.line(pl(x0 + hl * 0.95, y0 + hh * 0.58, x0 + hl * 0.45, y0 + hh * 0.64), p.dk, 1, 0.7);
+    hd += o.bigEye && !p.sil ? '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.2" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 0.8) + '" cy="' + nr(y0 + hh * 0.35) + '" r="1.7" fill="#111"/>' : p.eye(x0 + hl * 0.4, y0 + hh * 0.34, 1.9);
+    s += sg(hs, hs, x0 + (o.graze ? 1 : 4), y0 + hh * (o.graze ? 0.4 : 0.7), hd);   // 頭ぜんたい
+    if (o.quad) s += p.leg4(cx + 16 + bdx, cy + 7, 5, p.c, 'lgA');
     if (o.wing) s += p.feather(dd('M', nx - 6, cy - 2, 'L', nx + 12, cy - 6, 'L', nx + 14, cy + 4, 'L', nx + 4, cy + 12, 'L', nx - 6, cy + 6, 'Z'), dd('M', nx - 2, cy, 'L', nx + 12, cy - 3, 'M', nx - 2, cy + 3, 'L', nx + 12, cy + 3, 'M', nx - 2, cy + 6, 'L', nx + 6, cy + 9)) + p.feather(dd('M', tl + 4, cy - 4, 'L', tl - 6, cy - 12, 'L', tl - 6, cy - 3, 'L', tl - 6, cy + 5, 'Z'));
     if (o.claws) s += p.spike(pl(nx + 2, cy + 2, nx + 18, cy + 8, nx + 22, cy + 22), 2.4) + p.spike(pl(nx + 1, cy + 4, nx + 12, cy + 14, nx + 14, cy + 28), 2.4) + p.spike(pl(nx, cy + 6, nx + 4, cy + 20, nx + 3, cy + 31), 2.4);
     if (o.thumb) s += p.spike(pl(nx + 4, cy + (o.graze ? 4 : 8), nx + 12, cy + (o.graze ? 0 : 2)), 2.6);
@@ -5747,15 +5785,25 @@
     var cx = o.cx || 48, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 11, rot = o.rot || 0;
     var tl = o.tail == null ? 3 : o.tail, tdy = o.tdy == null ? 8 : o.tdy, lw = o.lw || 7, s = '';
     var hxp = o.hx || (cx + rx + 26), hyp = o.hy == null ? 20 : o.hy, nt = o.nt || 6, bend = o.bend || 0;
-    var hl = o.hl || 11, hh = o.hh || 7, top = cy + ry * 0.45;
-    s += p.leg4(cx - 10, top, lw * 0.8, p.dk, 'lgB') + p.leg4(cx + rx - 2, top, lw * 0.8, p.dk, 'lgA');
+    var hl = o.hl || 11, hh = o.hh || 7, top = cy + ry * 0.45, hd = '';
+    // 比率パラメータ：胴＝rx,ry／首＝首のつけ根から頭までのベクトルに掛ける／脚＝cy を逆補正（脚は top から地面73）／尾＝つけ根から先までの長さ（たれ下がり tdy も同じ倍率）／頭＝首の先を基準に拡大
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), nk = rt(o, 'neckLen'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, ry0 = ry, tl0 = tl, tdy0 = tdy, nsx0 = cx + rx * 0.5, nsy0 = cy - ry * 0.95, rootX = cx - rx + 3, legL0 = 73 - top;
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= legL0 * (lg - 1);
+    var bdx = rx - rx0;
+    if (bdx !== 0) rootX -= bdx;
+    if (bdx !== 0 || tn !== 1) { tl = rootX - (cx - rx0 + 3 - tl0) * tn; tdy = tdy0 * tn; }
+    if (bl !== 1 || bt !== 1 || lg !== 1 || nk !== 1) { hxp = cx + rx * 0.5 + (hxp - nsx0) * nk; hyp = cy - ry * 0.95 + (hyp - nsy0) * nk; }
+    top = cy + ry * 0.45;
+    s += p.leg4(cx - 10 - bdx, top, lw * 0.8, p.dk, 'lgB') + p.leg4(cx + rx - 2, top, lw * 0.8, p.dk, 'lgA');
     if (o.sail) s += sailShape(p, cx - rx * 0.5, cx + rx * 0.4, cy - ry * 0.5, o.sail, 6);
     if (o.spines) { for (var i = 0; i < o.spines; i++) { var sx = cx - rx * 0.4 + i * (rx * 1.3 / o.spines); s += p.line(pl(sx, cy - ry * 0.8, sx - 1, cy - ry - o.spineH), p.dk, 2.1); } }
     if (o.plates) s += zig(p, cx - rx * 0.6, cx + rx * 0.6, cy - ry * 0.7, o.plates, 6);
     if (o.backLine) s += p.backPlates(cx - rx * 0.5, cy - ry * 0.9, Math.max(3, Math.round(rx / 3.4)), 3.6, 0);
     // 尾
     var tm = (tl + cx - rx) / 2;
-    s += p.path(dd('M', cx - rx + 3, cy - 4, 'Q', tm, cy - 2 + tdy * 0.3, tl, cy + tdy + 3, 'Q', tm, cy + 4 + tdy * 0.4, cx - rx + 4, cy + 10, 'Z'), p.c, true);
+    s += p.path(dd('M', rootX, cy - 4, 'Q', tm, cy - 2 + tdy * 0.3, tl, cy + tdy + 3, 'Q', tm, cy + 4 + tdy * 0.4, rootX + 1, cy + 10, 'Z'), p.c, true);
     if (o.tailTip) s += p.ell(tl + 1, cy + tdy + 3, 3, 2.5, p.dk, 0, true);
     if (o.clubTail) s += p.ell(tl + 2, cy + tdy + 3, 4.5, 3.5, p.dk, 0, true) + p.spike(pl(tl + 2, cy + tdy, tl, cy + tdy - 8), 1.8) + p.spike(pl(tl + 2, cy + tdy + 3, tl - 4, cy + tdy + 9), 1.8);
     if (o.tailStripe) s += p.stripes(tm, cy + tdy * 0.3, (cx - tl) * 0.25, 4, 3);
@@ -5768,36 +5816,46 @@
     s += p.path(dd('M', nsx, nsy, 'Q', (nsx + hxp) / 2 + bend, (nsy + hyp) / 2 - bend, hxp, hyp, 'L', hxp + nt * 0.8, hyp + nt * 1.1, 'Q', (nsx + hxp) / 2 + nt + bend * 0.5, (nsy + hyp) / 2 + nt * 1.2 - bend, cx + rx * 0.95, cy + ry * 0.1, 'Z'), p.c, true);
     if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5 + (nt * 0.8 + 1) * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
     if (o.neckSpines) for (var k = 0; k < o.neckSpines; k++) { var t = (k + 0.7) / (o.neckSpines + 0.4); var nx2 = nsx + (hxp - nsx) * t, ny2 = nsy + (hyp - nsy) * t - bend * 0.2 - 2; s += p.line(pl(nx2, ny2, nx2 - 2, ny2 - 8 - (o.neckSpineH || 0)), p.dk, 1.8); }
-    s += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
-    if (o.boxHead) s += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
-    s += p.eye(hxp + hl * 0.4, hyp - hh * 0.25, 1.4);
-    if (o.nostrilHigh) s += p.ell(hxp + hl * 0.55, hyp - hh * 0.8, 1.2, 1.2, p.dk, 0);
-    s += p.leg4(cx - 16, top, lw, p.c, 'lgA') + p.leg4(cx + rx - 8, top, lw, p.c, 'lgB');
+    hd += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
+    if (o.boxHead) hd += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
+    hd += p.eye(hxp + hl * 0.4, hyp - hh * 0.25, 1.4);
+    if (o.nostrilHigh) hd += p.ell(hxp + hl * 0.55, hyp - hh * 0.8, 1.2, 1.2, p.dk, 0);
+    s += sg(hs, hs, hxp, hyp + 2, hd);   // 頭ぜんたい
+    s += p.leg4(cx - 16 - bdx, top, lw, p.c, 'lgA') + p.leg4(cx + rx - 8, top, lw, p.c, 'lgB');
     return s;
   }; };
 
   // --- 角竜 ---
   TPL.ceratops = function (o) { return function (p) {
     var cx = o.cx || 50, cy = o.cy || 45, rx = o.rx || 21, ry = o.ry || 13, lw = o.lw || 8, s = '';
-    var fsh = o.frillShape, fw = (o.fw || 26) * (fsh === 'wide' ? 1.25 : fsh === 'tall' ? 0.85 : 1), fh = (o.fh || 34) * (fsh === 'tall' ? 1.25 : fsh === 'wide' ? 0.85 : 1), fx = cx + 8, fy = cy - ry - fh * 0.55 + (o.fdy || 0);
+    // 比率パラメータ：胴＝rx,ry（二足は胴の楕円が rx*0.7 なので前後の移動も0.7倍）／脚＝cy を逆補正（四足は付け根 cy+8 から地面73、二足は cy+4 から76）／尾＝つけ根から先までの長さ／頭＝頭の後ろ中央を基準に拡大（フリルは頭に含めず fw/fh のまま）
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, hd = '';
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= ((o.bip ? 72 : 65) - cy) * (lg - 1);
+    var bdx = rx - rx0, fb = o.bip ? bdx * 0.7 : bdx;
+    var fsh = o.frillShape, fw = (o.fw || 26) * (fsh === 'wide' ? 1.25 : fsh === 'tall' ? 0.85 : 1), fh = (o.fh || 34) * (fsh === 'tall' ? 1.25 : fsh === 'wide' ? 0.85 : 1), fx = cx + 8 + fb, fy = cy - ry - fh * 0.55 + (o.fdy || 0);
     var topY = cy + 8;
     if (o.bip) {
       s += p.leg2(cx + 4, cy + 4, 4, p.dk, 'lgB', 5);
-      s += p.path(dd('M', cx - 12, cy - 4, 'Q', 22, cy - 5, 8, cy - 2, 'Q', 22, cy + 6, cx - 10, cy + 8, 'Z'), p.c, true);
+      var bRoot = cx - 12 - fb, bTip = fb !== 0 || tn !== 1 ? bRoot - (cx - 12 - 8) * tn : 8, bCtl = 22 + ((bTip - 8) + (bRoot - (cx - 12))) / 2;
+      s += p.path(dd('M', bRoot, cy - 4, 'Q', bCtl, cy - 5, bTip, cy - 2, 'Q', bCtl, cy + 6, bRoot + 2, cy + 8, 'Z'), p.c, true);
       s += p.ell(cx, cy, rx * 0.7, ry * 0.7, p.c, -4, true) + p.shadeBody(cx, cy, rx * 0.7, ry * 0.7, -4) + stripeSet(p, o.pat, cx, cy, rx * 0.7, ry * 0.7, -4);
-      var hx = cx + 10, hy = cy - 20;
-      s += p.path(dd('M', cx + 6, cy - 6, 'L', cx + 14, cy - 13, 'L', cx + 20, cy - 6, 'L', cx + 12, cy + 4, 'Z'), p.c, true);
+      var hx = cx + 10 + fb, hy = cy - 20;
+      s += p.path(dd('M', cx + 6 + fb, cy - 6, 'L', cx + 14 + fb, cy - 13, 'L', cx + 20 + fb, cy - 6, 'L', cx + 12 + fb, cy + 4, 'Z'), p.c, true);
       var fr = fw * 0.55;
-      s += p.path(dd('M', hx + 2, hy + 10, 'Q', hx - 2, hy - 6, hx + 8, hy - 6, 'Q', hx + 16, hy - 2, hx + 14, hy + 10, 'Z'), p.lt, true);
-      if (o.fspikes) for (var f = 0; f < o.fspikes; f++) s += p.spike(pl(hx + 2 + f * 3, hy - 1 - f, hx - 1 + f * 3, hy - 7 - f - (o.fspikeLen || 0)), 1.3);
-      s += skull(p, hx + 8, hy + 1, 20, 11);
-      s += p.path(dd('M', hx + 24, hy + 1, 'Q', hx + 32, hy + 4, hx + 29, hy + 11, 'L', hx + 22, hy + 9, 'Z'), p.dk, true);
-      if (o.horn) s += p.path(dd('M', hx + 22, hy + 1, 'L', hx + 25, hy - o.horn, 'L', hx + 27, hy + 3, 'Z'), p.ivory, true);
-      s += p.eye(hx + 18, hy + 5, 1.7) + p.leg2(cx - 4, cy + 4, 4.5, p.c, 'lgA', 5.5);
+      hd += p.path(dd('M', hx + 2, hy + 10, 'Q', hx - 2, hy - 6, hx + 8, hy - 6, 'Q', hx + 16, hy - 2, hx + 14, hy + 10, 'Z'), p.lt, true);
+      if (o.fspikes) for (var f = 0; f < o.fspikes; f++) hd += p.spike(pl(hx + 2 + f * 3, hy - 1 - f, hx - 1 + f * 3, hy - 7 - f - (o.fspikeLen || 0)), 1.3);
+      hd += skull(p, hx + 8, hy + 1, 20, 11);
+      hd += p.path(dd('M', hx + 24, hy + 1, 'Q', hx + 32, hy + 4, hx + 29, hy + 11, 'L', hx + 22, hy + 9, 'Z'), p.dk, true);
+      if (o.horn) hd += p.path(dd('M', hx + 22, hy + 1, 'L', hx + 25, hy - o.horn, 'L', hx + 27, hy + 3, 'Z'), p.ivory, true);
+      hd += p.eye(hx + 18, hy + 5, 1.7);
+      s += sg(hs, hs, hx + 8, hy + 9, hd) + p.leg2(cx - 4, cy + 4, 4.5, p.c, 'lgA', 5.5);
       return s;
     }
-    s += p.leg4(cx - 8, topY, lw * 0.85, p.dk, 'lgB') + p.leg4(cx + 20, topY, lw * 0.8, p.dk, 'lgA');
-    s += p.path(dd('M', cx - 20, cy - 3, 'Q', cx - 34, cy - 1, 6, cy + 6, 'Q', cx - 32, cy + 11, cx - 20, cy + 9, 'Z'), p.c, true);
+    s += p.leg4(cx - 8 * bl, topY, lw * 0.85, p.dk, 'lgB') + p.leg4(cx + 20 * bl, topY, lw * 0.8, p.dk, 'lgA');
+    var qRoot = cx - 20 - fb, qTip = fb !== 0 || tn !== 1 ? qRoot - (cx - 20 - 6) * tn : 6;
+    s += p.path(dd('M', qRoot, cy - 3, 'Q', qRoot - 14, cy - 1, qTip, cy + 6, 'Q', qRoot - 12, cy + 11, qRoot, cy + 9, 'Z'), p.c, true);
     // フリル
     var kind = o.frill || 'round';
     var fp;
@@ -5824,26 +5882,27 @@
     if (o.scallops) for (var j = 0; j < o.scallops; j++) { var u = (j + 0.5) / o.scallops, an = Math.PI * (0.9 - u * 0.8); s += p.ell(fx + fw * 0.5 + Math.cos(an) * fw * 0.5, fy + fh * 0.5 - Math.sin(an) * fh * 0.52, 2.4, 2.4, p.dk, 0, false, ' opacity="0.85"'); }
     if (o.fdots && !p.sil) [[0.4, 0.3], [0.65, 0.35], [0.5, 0.55], [0.3, 0.55]].forEach(function (q) { s += '<circle cx="' + nr(fx + fw * q[0]) + '" cy="' + nr(fy + fh * q[1]) + '" r="1.6" fill="' + p.dk + '"/>'; });
     // 頭
-    var hx0 = cx + 24, hy0 = cy - 14;
-    s += p.path(dd('M', hx0 - 2, hy0 - 1, 'L', hx0 + 22, hy0 + 5, 'Q', hx0 + 26, hy0 + 9, hx0 + 24, hy0 + 13 + (o.hdeep || 0), 'L', hx0 + 14, hy0 + 17 + (o.hdeep || 0), 'L', hx0, hy0 + 17, 'Z'), p.c, true);
-    s += p.path(dd('M', hx0 + 22, hy0 + 5, 'L', hx0 + 28, hy0 + 11, 'L', hx0 + 23, hy0 + 14, 'Z'), p.dk, true);
+    var hx0 = cx + 24 + fb, hy0 = cy - 14;
+    hd += p.path(dd('M', hx0 - 2, hy0 - 1, 'L', hx0 + 22, hy0 + 5, 'Q', hx0 + 26, hy0 + 9, hx0 + 24, hy0 + 13 + (o.hdeep || 0), 'L', hx0 + 14, hy0 + 17 + (o.hdeep || 0), 'L', hx0, hy0 + 17, 'Z'), p.c, true);
+    hd += p.path(dd('M', hx0 + 22, hy0 + 5, 'L', hx0 + 28, hy0 + 11, 'L', hx0 + 23, hy0 + 14, 'Z'), p.dk, true);
     var nh = o.nose;
-    if (nh === 'long') s += p.path(dd('M', hx0 + 13, hy0 + 3, 'L', hx0 + 22, hy0 - 24, 'L', hx0 + 17, hy0 + 5, 'Z'), p.ivory, true);
-    if (nh === 'short') s += p.path(dd('M', hx0 + 14, hy0 + 3, 'L', hx0 + 19, hy0 - 8, 'L', hx0 + 20, hy0 + 5, 'Z'), p.ivory, true);
-    if (nh === 'curve') s += p.path(dd('M', hx0 + 12, hy0 + 3, 'Q', hx0 + 14, hy0 - 12, hx0 + 28, hy0 - 16, 'Q', hx0 + 20, hy0 - 8, hx0 + 19, hy0 + 5, 'Z'), p.ivory, true);
-    if (nh === 'bump') s += p.ell(hx0 + 15, hy0 + 1, 8, 6, p.lt, -8, true);
-    if (nh === 'twin') s += p.path(dd('M', hx0 + 10, hy0 + 3, 'L', hx0 + 11, hy0 - 10, 'L', hx0 + 15, hy0 + 4, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 15, hy0 + 4, 'L', hx0 + 19, hy0 - 10, 'L', hx0 + 20, hy0 + 5, 'Z'), p.ivory, true);
-    if (nh === 'hook') s += p.path(dd('M', hx0 + 12, hy0 + 3, 'Q', hx0 + 12, hy0 - 10, hx0 + 22, hy0 - 12, 'Q', hx0 + 17, hy0 - 6, hx0 + 19, hy0 + 5, 'Z'), p.ivory, true);
+    if (nh === 'long') hd += p.path(dd('M', hx0 + 13, hy0 + 3, 'L', hx0 + 22, hy0 - 24, 'L', hx0 + 17, hy0 + 5, 'Z'), p.ivory, true);
+    if (nh === 'short') hd += p.path(dd('M', hx0 + 14, hy0 + 3, 'L', hx0 + 19, hy0 - 8, 'L', hx0 + 20, hy0 + 5, 'Z'), p.ivory, true);
+    if (nh === 'curve') hd += p.path(dd('M', hx0 + 12, hy0 + 3, 'Q', hx0 + 14, hy0 - 12, hx0 + 28, hy0 - 16, 'Q', hx0 + 20, hy0 - 8, hx0 + 19, hy0 + 5, 'Z'), p.ivory, true);
+    if (nh === 'bump') hd += p.ell(hx0 + 15, hy0 + 1, 8, 6, p.lt, -8, true);
+    if (nh === 'twin') hd += p.path(dd('M', hx0 + 10, hy0 + 3, 'L', hx0 + 11, hy0 - 10, 'L', hx0 + 15, hy0 + 4, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 15, hy0 + 4, 'L', hx0 + 19, hy0 - 10, 'L', hx0 + 20, hy0 + 5, 'Z'), p.ivory, true);
+    if (nh === 'hook') hd += p.path(dd('M', hx0 + 12, hy0 + 3, 'Q', hx0 + 12, hy0 - 10, hx0 + 22, hy0 - 12, 'Q', hx0 + 17, hy0 - 6, hx0 + 19, hy0 + 5, 'Z'), p.ivory, true);
     var bh = o.brow;
-    if (bh === 'long') s += p.path(dd('M', hx0 + 1, hy0 + 2, 'L', hx0 + 26, hy0 - 18, 'L', hx0 + 7, hy0 + 8, 'Z'), p.ivory, true);
-    if (bh === 'short') s += p.path(dd('M', hx0 + 3, hy0 + 3, 'L', hx0 + 9, hy0 - 8, 'L', hx0 + 9, hy0 + 8, 'Z'), p.ivory, true);
-    if (bh === 'back') s += p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 - 2, hy0 - 14, hx0 - 12, hy0 - 18, 'Q', hx0 + 2, hy0 - 8, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
-    if (bh === 'curve') s += p.path(dd('M', hx0 + 3, hy0 + 3, 'Q', hx0 - 2, hy0 - 12, hx0 + 8, hy0 - 22, 'Q', hx0 + 10, hy0 - 10, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 + 14, hy0 - 8, hx0 + 28, hy0 - 8, 'Q', hx0 + 16, hy0 - 2, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
-    if (bh === 'bumps') s += p.ell(hx0 + 5, hy0 + 2, 3.4, 3.4, p.lt, 0, true);
-    if (o.cheek) s += p.spike(pl(hx0 + 4, hy0 + 15, hx0 + 1, hy0 + 22), 2) + p.spike(pl(hx0 + 8, hy0 + 15, hx0 + 6, hy0 + 22), 2);
-    if (o.cheekSpike) s += p.path(dd('M', hx0 + 6, hy0 + 11, 'L', hx0 - 5, hy0 + 14, 'L', hx0 + 7, hy0 + 16, 'Z'), p.ivory, true);
-    s += p.eye(hx0 + 8, hy0 + 8, 2);
-    s += p.leg4(cx - 14, topY, lw, p.c, 'lgA') + p.leg4(cx + 14, topY, lw * 0.95, p.c, 'lgB');
+    if (bh === 'long') hd += p.path(dd('M', hx0 + 1, hy0 + 2, 'L', hx0 + 26, hy0 - 18, 'L', hx0 + 7, hy0 + 8, 'Z'), p.ivory, true);
+    if (bh === 'short') hd += p.path(dd('M', hx0 + 3, hy0 + 3, 'L', hx0 + 9, hy0 - 8, 'L', hx0 + 9, hy0 + 8, 'Z'), p.ivory, true);
+    if (bh === 'back') hd += p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 - 2, hy0 - 14, hx0 - 12, hy0 - 18, 'Q', hx0 + 2, hy0 - 8, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
+    if (bh === 'curve') hd += p.path(dd('M', hx0 + 3, hy0 + 3, 'Q', hx0 - 2, hy0 - 12, hx0 + 8, hy0 - 22, 'Q', hx0 + 10, hy0 - 10, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 + 14, hy0 - 8, hx0 + 28, hy0 - 8, 'Q', hx0 + 16, hy0 - 2, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
+    if (bh === 'bumps') hd += p.ell(hx0 + 5, hy0 + 2, 3.4, 3.4, p.lt, 0, true);
+    if (o.cheek) hd += p.spike(pl(hx0 + 4, hy0 + 15, hx0 + 1, hy0 + 22), 2) + p.spike(pl(hx0 + 8, hy0 + 15, hx0 + 6, hy0 + 22), 2);
+    if (o.cheekSpike) hd += p.path(dd('M', hx0 + 6, hy0 + 11, 'L', hx0 - 5, hy0 + 14, 'L', hx0 + 7, hy0 + 16, 'Z'), p.ivory, true);
+    hd += p.eye(hx0 + 8, hy0 + 8, 2);
+    s += sg(hs, hs, hx0, hy0 + 8, hd);   // 頭ぜんたい（角・ブロウ・ほほ・目）
+    s += p.leg4(cx - 14 * bl, topY, lw, p.c, 'lgA') + p.leg4(cx + 14 * bl, topY, lw * 0.95, p.c, 'lgB');
     return s;
   }; };
 
@@ -5851,6 +5910,13 @@
   TPL.ankylo = function (o) { return function (p) {
     var top = o.top || 32, bw = o.bw || 0, s = '', base = 57, cx = 52;
     var arm = '';
+    // 比率パラメータ（座標が固定の絵なので、胴はまとめて拡大縮小する）：
+    //  胴＝x は中心52を基準に bodyLen 倍、y は腹の線 base=57 を基準に bodyTall 倍（腹と脚のつなぎ目は動かない）。トゲ・こぶ・帯・縞も同じ変換の中
+    //  頭＝胴の前が伸びた分だけ前へ。さらに頭のうしろ中央を基準に headScale 倍／脚＝脚の付け根(base-1)から地面73までの長さに legLen を掛け、胴・尾・頭を持ち上げる
+    //  尾＝つけ根から先までの長さに tailLen（つけ根は胴の左端と一緒に動く）
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var hdx = (30 + bw) * (bl - 1), dyL = lg === 1 ? 0 : -17 * (lg - 1);
+    function lx(x) { return bl === 1 ? x : 52 + (x - 52) * bl; }
     var rows = o.rows || 2;
     for (var r = 0; r < rows; r++) {
       var n = (o.cols || 4) + (r % 2 ? 0 : 1);
@@ -5865,23 +5931,25 @@
     if (o.shoulder) spk += p.path(dd('M', 66, top + 8, 'L', 66 + (o.shoulder[0] || 22), top - (o.shoulder[1] || 12), 'L', 72, top + 14, 'Z'), p.ivory, true);
     if (o.spikes) for (var k = 0; k < o.spikes; k++) { var sx = 30 + k * (46 / Math.max(1, o.spikes - 1)); spk += p.spike(pl(sx, top + 6 + 4 * Math.abs(k - o.spikes / 2) / o.spikes * 3, sx - 1, top - (o.spikeH || 8)), 2.2); }
     if (o.side) for (var q = 0; q < o.side; q++) { var qx = 28 + q * (40 / Math.max(1, o.side - 1)); spk += p.path(dd('M', qx - 3, base - 1, 'L', qx - 5, base - 7 - (o.sideH || 0), 'L', qx + 3, base - 1, 'Z'), p.ivory, false); }
-    s += p.leg4(42, base - 1, 7, p.dk, 'lgB') + p.leg4(74, base - 1, 6, p.dk, 'lgA');
-    var tl = o.tail == null ? 8 : o.tail;
-    s += p.path(dd('M', 26, 51, 'Q', (26 + tl) / 2 + 4, 50 + (o.tt || 0), tl + 4, 52 + (o.tt || 0), 'L', tl + 4, 56 + (o.tt || 0), 'Q', 18, 58, 28, 58, 'Z'), p.c, true);
+    var legs = p.leg4(lx(42), base - 1 + dyL, 7, p.dk, 'lgB') + p.leg4(lx(74), base - 1 + dyL, 6, p.dk, 'lgA');   // 奥の脚（胴・尾・頭より先に描く）
+    var tl = o.tail == null ? 8 : o.tail, R = 26 - 26 * (bl - 1), body = '', hd = '';
+    if (bl !== 1 || tn !== 1) tl = R - (26 - tl) * tn;
+    s += p.path(dd('M', R, 51, 'Q', (R + tl) / 2 + 4, 50 + (o.tt || 0), tl + 4, 52 + (o.tt || 0), 'L', tl + 4, 56 + (o.tt || 0), 'Q', R - 8, 58, R + 2, 58, 'Z'), p.c, true);
     if (o.club) s += p.ell(tl + 2, 54 + (o.tt || 0), o.club, o.club * 0.8, p.dk, 0, true) + (o.club > 6 ? p.ell(tl - 2, 54 + (o.tt || 0), 3, 4, p.dk, 0, true) : '');
     if (o.tailSpikes) for (var t = 0; t < o.tailSpikes; t++) s += p.spike(pl(tl + 6 + t * 5, 52, tl + 4 + t * 5, 45), 1.8);
     if (o.tailBlade) s += p.path(dd('M', tl + 3, 53, 'L', tl - 4, 46, 'L', tl - 2, 54, 'L', tl - 5, 62, 'Z'), p.dk, true);
-    s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
-    if (o.ridge) s += zig(p, 34, 70, top + 2, o.ridge, 7);
-    if (o.sideSpikes) s += p.neckSpikes(32, base - 4, 5, 6, -1);   // 腹の下へ向けて体の側面に出す
-    var hx = 77 + bw, hlen = o.hl || 18;
-    s += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
-    if (o.headHorn) s += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
+    body += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
+    if (o.ridge) body += zig(p, 34, 70, top + 2, o.ridge, 7);
+    if (o.sideSpikes) body += p.neckSpikes(32, base - 4, 5, 6, -1);   // 腹の下へ向けて体の側面に出す
+    s += sg(bl, bt, 52, base, body);
+    var hx = 77 + bw + hdx, hlen = o.hl || 18;
+    hd += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
+    if (o.headHorn) hd += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
       (o.headHorn > 1 ? p.path(dd('M', hx + 1, 47, 'L', hx - 5, 40, 'L', hx + 6, 46, 'Z'), p.ivory, true) : '');
-    if (o.beak) s += p.path(dd('M', hx + hlen - 2, 47, 'L', hx + hlen + 5, 52, 'L', hx + hlen - 2, 57, 'Z'), p.dk, true);
-    s += p.eye(hx + hlen - 5, 50, 1.7);
-    s += p.leg4(34, base - 1, 8, p.c, 'lgA') + p.leg4(68, base - 1, 7, p.c, 'lgB');
-    return s;
+    if (o.beak) hd += p.path(dd('M', hx + hlen - 2, 47, 'L', hx + hlen + 5, 52, 'L', hx + hlen - 2, 57, 'Z'), p.dk, true);
+    hd += p.eye(hx + hlen - 5, 50, 1.7);
+    s += sg(hs, hs, hx, 52, hd);   // 頭ぜんたい
+    return legs + sdy(dyL, s) + p.leg4(lx(34), base - 1 + dyL, 8, p.c, 'lgA') + p.leg4(lx(68), base - 1 + dyL, 7, p.c, 'lgB');
   }; };
 
   // --- 剣竜 ---
@@ -5900,23 +5968,34 @@
       else d = dd('M', x - pw, y + 3, 'L', x - pw + 1, y - h * 0.6, 'L', x, y - h, 'L', x + pw - 1, y - h * 0.6, 'L', x + pw, y + 3, 'Z');
       return p.path(d, fill, true);
     }
+    // 比率パラメータ（座標が固定の絵なので、胴＋背板はまとめて拡大縮小する）：
+    //  胴・背板＝x は中心51を基準に bodyLen 倍、y は腹の線57を基準に bodyTall 倍（腹と脚のつなぎ目は動かない）。肩のトゲも同じ変換の中
+    //  頭＝胴の前（x=78）が伸びた分だけ前へ。さらに頭のうしろ(hx,50)を基準に headScale 倍／脚＝脚の付け根 ll から地面73までの長さに legLen を掛け、背板・胴・尾・頭を持ち上げる
+    //  尾＝つけ根から先までの長さに tailLen（つけ根は胴の左端と一緒に動き、制御点も同じ倍率）
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var hdx = 27 * (bl - 1), dyL = lg === 1 ? 0 : -(73 - ll) * (lg - 1), lt = ll + dyL, body = '', hd = '', pl0 = '';
+    function lx(x) { return bl === 1 ? x : 51 + (x - 51) * bl; }
     // 2列：奥の列は手前の板の間に半歩ずらして、少し小さく描く
-    if (o.plateRows === 2) for (var j = 0; j < n - 1; j++) s += plate(j, n, 0.5, 0.82, p.c);
-    for (var i = 0; i < n; i++) s += plate(i, n, 0, 1, p.lt);
-    s += p.leg4(42, ll, 6, p.dk, 'lgB') + p.leg4(70, ll + 2, 5, p.dk, 'lgA');
-    s += p.path(dd('M', 28, 46, 'Q', 14, 46 + (o.tt || 0), tl, 42 + (o.tt || 0), 'Q', 12, 52 + (o.tt || 0), 28, 54, 'Z'), p.c, true);
+    if (o.plateRows === 2) for (var j = 0; j < n - 1; j++) pl0 += plate(j, n, 0.5, 0.82, p.c);
+    for (var i = 0; i < n; i++) pl0 += plate(i, n, 0, 1, p.lt);
+    s += sdy(dyL, sg(bl, bt, 51, 57, pl0));   // 背板
+    s += p.leg4(lx(42), lt, 6, p.dk, 'lgB') + p.leg4(lx(70), lt + 2, 5, p.dk, 'lgA');
+    var R = bl === 1 ? 28 : 51 - 23 * bl, tl0 = tl;
+    if (bl !== 1 || tn !== 1) tl = R - (28 - tl0) * tn;
+    var tg = p.path(dd('M', R, 46, 'Q', R - 14 * tn, 46 + (o.tt || 0), tl, 42 + (o.tt || 0), 'Q', R - 16 * tn, 52 + (o.tt || 0), R, 54, 'Z'), p.c, true);
     var ts = o.tailSp == null ? 4 : o.tailSp;
     var tp = [[8, 42, 2, 30], [11, 43, 9, 30], [7, 44, -2, 38], [9, 46, 0, 47], [10, 45, 5, 52]];
-    for (var k = 0; k < ts; k++) { var q = tp[k]; s += p.spike(pl(q[0] + (tl - 5), q[1] + (o.tt || 0), q[2] + (tl - 5), q[3] + (o.tt || 0)), o.tsw || 2.6); }
-    s += p.path(dd('M', 24, 52, 'Q', 28, arch + 2, 52, arch, 'Q', 72, arch + 2, 78, 48, 'Q', 66, 57, 48, 57, 'Q', 30, 57, 24, 52, 'Z'), p.c, true) + (p.sil ? '' : p.ell(52, 48, 17, 5.5, p.lt, 0, false, ' opacity="0.9"')) + stripeSet(p, o.pat, 50, 44, 22, 10, 0);
-    if (o.shoulder) s += p.spike(pl(62, 46, 46, 62), 3.2);
-    if (o.shoulderUp) s += p.spike(pl(64, 36, 62, 18), 3);
-    var hx = 72 + (o.hx || 0);
-    s += p.path(dd('M', hx, 44, 'L', hx + 10, 49, 'L', hx + 8, 56, 'L', hx - 2, 53, 'Z'), p.c, true);
-    s += p.path(dd('M', hx + 8, 47, 'Q', hx + 14, 45, hx + 20, 49, 'L', hx + 22, 53, 'L', hx + 12, 56, 'Q', hx + 8, 55, hx + 8, 52, 'Z'), p.c, true);
-    if (o.beak) s += p.path(dd('M', hx + 18, 49, 'L', hx + 23, 53, 'L', hx + 17, 55, 'Z'), p.dk, false);
-    s += p.eye(hx + 15, 49.5, 1.6);
-    s += p.leg4(34, ll, 9, p.c, 'lgA') + p.leg4(64, ll + 2, 7, p.c, 'lgB');
+    for (var k = 0; k < ts; k++) { var q = tp[k]; tg += p.spike(pl(q[0] + (tl - 5), q[1] + (o.tt || 0), q[2] + (tl - 5), q[3] + (o.tt || 0)), o.tsw || 2.6); }
+    body += p.path(dd('M', 24, 52, 'Q', 28, arch + 2, 52, arch, 'Q', 72, arch + 2, 78, 48, 'Q', 66, 57, 48, 57, 'Q', 30, 57, 24, 52, 'Z'), p.c, true) + (p.sil ? '' : p.ell(52, 48, 17, 5.5, p.lt, 0, false, ' opacity="0.9"')) + stripeSet(p, o.pat, 50, 44, 22, 10, 0);
+    if (o.shoulder) body += p.spike(pl(62, 46, 46, 62), 3.2);
+    if (o.shoulderUp) body += p.spike(pl(64, 36, 62, 18), 3);
+    var hx = 72 + (o.hx || 0) + hdx;
+    hd += p.path(dd('M', hx, 44, 'L', hx + 10, 49, 'L', hx + 8, 56, 'L', hx - 2, 53, 'Z'), p.c, true);
+    hd += p.path(dd('M', hx + 8, 47, 'Q', hx + 14, 45, hx + 20, 49, 'L', hx + 22, 53, 'L', hx + 12, 56, 'Q', hx + 8, 55, hx + 8, 52, 'Z'), p.c, true);
+    if (o.beak) hd += p.path(dd('M', hx + 18, 49, 'L', hx + 23, 53, 'L', hx + 17, 55, 'Z'), p.dk, false);
+    hd += p.eye(hx + 15, 49.5, 1.6);
+    s += sdy(dyL, tg + sg(bl, bt, 51, 57, body) + sg(hs, hs, hx, 50, hd));   // 尾・胴・頭ぜんたい
+    s += p.leg4(lx(34), lt, 9, p.c, 'lgA') + p.leg4(lx(64), lt + 2, 7, p.c, 'lgB');
     return s;
   }; };
 
@@ -5924,6 +6003,12 @@
   TPL.pterosaur = function (o) { return function (p) {
     var cx = o.cx || 50, cy = o.cy || 50, rx = o.rx || 11, ry = o.ry || 6.5, ws = o.ws || 1, nl = o.nl == null ? 10 : o.nl;
     var hl = o.hl || 24, hh = o.hh || 6, tl = o.tl == null ? 8 : o.tl, lw = o.lw || 2.8, s = '';
+    // 比率パラメータ：胴＝rx,ry／首＝首の長さ nl に掛ける（向きは変えない）／脚＝cy を逆補正（脚の付け根 cy+ry*0.6 から地面76）／尾＝尾の長さ tl に掛ける／頭＝首の先(hx,hy)を基準に拡大（とさか・くちばし・歯・目・のどぶくろもいっしょ）
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), nk = rt(o, 'neckLen'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen'), hd = '';
+    if (lg !== 1) cy -= (76 - (cy + ry * 0.6)) * (lg - 1);
+    rx *= bl; ry *= bt;
+    if (nk !== 1) nl *= nk;
+    if (tn !== 1) tl *= tn;
     var sx = cx + 3, sy = cy - ry * 0.6;
     var wx = sx + 5, wy = sy - 21 * ws;                      // つばさの手首
     var tx = sx - 30 * ws, ty = sy - 26 * ws + (o.wdrop || 0); // つばさのさき
@@ -5947,7 +6032,7 @@
     var hx = cx + rx + nl * 0.75 + 2, hy = cy - ry - nl * 0.9 - 2;
     s += p.path(dd('M', nxs - 2, nys - 3, 'Q', (nxs + hx) / 2 + 1, (nys + hy) / 2 + 2, hx, hy - hh * 0.2, 'L', hx + 2, hy + hh * 0.6,
       'Q', (nxs + hx) / 2 + 5, (nys + hy) / 2 + 8, nxs + 4, nys + 6, 'Z'), p.c, true);
-    if (o.pouch) s += p.path(dd('M', hx + hl * 0.3, hy + hh * 0.3, 'Q', hx + hl * 0.5, hy + hh * 0.3 + o.pouch, hx + hl * 0.2, hy + hh * 0.9, 'Z'), p.lt, true);
+    if (o.pouch) s += sg(hs, hs, hx, hy, p.path(dd('M', hx + hl * 0.3, hy + hh * 0.3, 'Q', hx + hl * 0.5, hy + hh * 0.3 + o.pouch, hx + hl * 0.2, hy + hh * 0.9, 'Z'), p.lt, true));
     // 近い側のつばさ：手首からさきへ、ほねの筋
     s += wing(0, 0, p.lt);
     if (!p.sil) {
@@ -5966,25 +6051,26 @@
     var x0 = hx - 3, y0 = hy - hh * 0.5, dr = o.droop == null ? 2 : o.droop, up = o.up || 0;
     var tipx = x0 + hl, tipy = y0 + hh * 0.55 + dr - up, cr = o.crest, cl = o.cl || 14;
     var cs = o.crestShape;
-    if (cs === 'back') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
-    if (cs === 'tall') s += p.path(dd('M', x0 + hl * 0.3, y0 + 1, 'L', x0 + hl * 0.12, y0 - cl, 'L', x0 + 3, y0 - cl * 0.9, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.c, true);
-    if (cs === 'fork') s += p.path(dd('M', x0 + 5, y0 + 1, 'L', x0 - cl, y0 - 8, 'L', x0 - cl * 0.55, y0 - 1, 'L', x0 - cl * 0.9, y0 + 5, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
-    if (cr === 'blade') s += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
-    if (cr === 'sail') s += p.path(dd('M', x0 + hl * 0.5, y0 + 1, 'Q', x0 + hl * 0.45, y0 - cl, x0 + 2, y0 - cl * 0.7, 'L', x0 - 3, y0 + 2, 'L', x0 + 3, y0 + hh * 0.7, 'Z'), p.lt, true) +
+    if (cs === 'back') hd += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
+    if (cs === 'tall') hd += p.path(dd('M', x0 + hl * 0.3, y0 + 1, 'L', x0 + hl * 0.12, y0 - cl, 'L', x0 + 3, y0 - cl * 0.9, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.c, true);
+    if (cs === 'fork') hd += p.path(dd('M', x0 + 5, y0 + 1, 'L', x0 - cl, y0 - 8, 'L', x0 - cl * 0.55, y0 - 1, 'L', x0 - cl * 0.9, y0 + 5, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
+    if (cr === 'blade') hd += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
+    if (cr === 'sail') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 1, 'Q', x0 + hl * 0.45, y0 - cl, x0 + 2, y0 - cl * 0.7, 'L', x0 - 3, y0 + 2, 'L', x0 + 3, y0 + hh * 0.7, 'Z'), p.lt, true) +
       (p.sil ? '' : p.line(pl(x0 + hl * 0.4, y0, x0 + 4, y0 - cl * 0.5), p.dk, 0.9, 0.6));
-    if (cr === 'tall') s += p.path(dd('M', x0 + hl * 0.62, y0 + 1, 'Q', x0 + hl * 0.55, y0 - cl, x0 + hl * 0.2, y0 - cl * 0.8, 'L', x0 + 2, y0 + hh * 0.6, 'Z'), p.lt, true);
-    if (cr === 'antler') s += p.spike(pl(x0 + 4, y0 + 1, x0 - 2, y0 - cl * 0.6, x0 + 3, y0 - cl), 1.6) + p.spike(pl(x0 - 2, y0 - cl * 0.6, x0 - 12, y0 - cl * 0.7), 1.4) + p.spike(pl(x0 - 1, y0 - cl * 0.4, x0 - 10, y0 - cl * 0.25), 1.2);
-    if (cr === 'rod') s += p.path(dd('M', x0 + 4, y0 + 1, 'L', x0 - cl, y0 - 1, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.dk, true);
-    if (cr === 'knob') s += p.ell(x0 + hl * 0.3, y0 - 1, hl * 0.18, 4.2, p.lt, 0, true);
-    s += skull(p, x0, y0, hl * 0.36, hh);
+    if (cr === 'tall') hd += p.path(dd('M', x0 + hl * 0.62, y0 + 1, 'Q', x0 + hl * 0.55, y0 - cl, x0 + hl * 0.2, y0 - cl * 0.8, 'L', x0 + 2, y0 + hh * 0.6, 'Z'), p.lt, true);
+    if (cr === 'antler') hd += p.spike(pl(x0 + 4, y0 + 1, x0 - 2, y0 - cl * 0.6, x0 + 3, y0 - cl), 1.6) + p.spike(pl(x0 - 2, y0 - cl * 0.6, x0 - 12, y0 - cl * 0.7), 1.4) + p.spike(pl(x0 - 1, y0 - cl * 0.4, x0 - 10, y0 - cl * 0.25), 1.2);
+    if (cr === 'rod') hd += p.path(dd('M', x0 + 4, y0 + 1, 'L', x0 - cl, y0 - 1, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.dk, true);
+    if (cr === 'knob') hd += p.ell(x0 + hl * 0.3, y0 - 1, hl * 0.18, 4.2, p.lt, 0, true);
+    hd += skull(p, x0, y0, hl * 0.36, hh);
     var jx = x0 + hl * 0.3;
-    s += p.path(dd('M', jx, y0 + hh * 0.05, 'L', tipx, tipy - 0.6, 'L', tipx - 1, tipy + 1.1, 'L', jx, y0 + hh * 0.58, 'Z'), p.c, true);
-    s += p.path(dd('M', jx, y0 + hh * 0.58, 'L', tipx - 2.5, tipy + 1.2, 'L', tipx - 3.5, tipy + 2.6, 'L', jx - 1, y0 + hh * 0.95, 'Z'), p.dk, true);
-    if (cr === 'keel') s += p.path(dd('M', tipx - 8, tipy - 0.6, 'Q', tipx - 3, tipy - 6, tipx + 0.5, tipy - 1, 'Z'), p.lt, true) + p.path(dd('M', tipx - 8, tipy + 3, 'Q', tipx - 4, tipy + 8, tipx - 1.5, tipy + 3, 'Z'), p.lt, true);
-    if (cr === 'ridge') s += p.path(dd('M', jx + 2, y0 + hh * 0.08, 'Q', (jx + tipx) / 2, y0 - 4, tipx - 3, tipy - 0.8, 'Z'), p.lt, true);
-    if (o.beakTip) s += p.path(dd('M', tipx - 3, tipy - 0.8, 'L', tipx + 0.5, tipy - 4.5, 'L', tipx + 1.5, tipy - 0.4, 'Z'), p.ivory, true);
-    if (o.teeth) { var tp = []; for (var i = 0; i < o.teeth; i++) tp.push(jx + 4 + i * ((tipx - jx - 12) / Math.max(1, o.teeth - 1)), tipy + 1 + (i % 2 ? 2.2 : 0)); s += p.teeth(pl.apply(null, tp)); }
-    s += p.eye(x0 + hl * 0.2, y0 + hh * 0.38, o.bigEye ? 2.4 : 1.7);
+    hd += p.path(dd('M', jx, y0 + hh * 0.05, 'L', tipx, tipy - 0.6, 'L', tipx - 1, tipy + 1.1, 'L', jx, y0 + hh * 0.58, 'Z'), p.c, true);
+    hd += p.path(dd('M', jx, y0 + hh * 0.58, 'L', tipx - 2.5, tipy + 1.2, 'L', tipx - 3.5, tipy + 2.6, 'L', jx - 1, y0 + hh * 0.95, 'Z'), p.dk, true);
+    if (cr === 'keel') hd += p.path(dd('M', tipx - 8, tipy - 0.6, 'Q', tipx - 3, tipy - 6, tipx + 0.5, tipy - 1, 'Z'), p.lt, true) + p.path(dd('M', tipx - 8, tipy + 3, 'Q', tipx - 4, tipy + 8, tipx - 1.5, tipy + 3, 'Z'), p.lt, true);
+    if (cr === 'ridge') hd += p.path(dd('M', jx + 2, y0 + hh * 0.08, 'Q', (jx + tipx) / 2, y0 - 4, tipx - 3, tipy - 0.8, 'Z'), p.lt, true);
+    if (o.beakTip) hd += p.path(dd('M', tipx - 3, tipy - 0.8, 'L', tipx + 0.5, tipy - 4.5, 'L', tipx + 1.5, tipy - 0.4, 'Z'), p.ivory, true);
+    if (o.teeth) { var tp = []; for (var i = 0; i < o.teeth; i++) tp.push(jx + 4 + i * ((tipx - jx - 12) / Math.max(1, o.teeth - 1)), tipy + 1 + (i % 2 ? 2.2 : 0)); hd += p.teeth(pl.apply(null, tp)); }
+    hd += p.eye(x0 + hl * 0.2, y0 + hh * 0.38, o.bigEye ? 2.4 : 1.7);
+    s += sg(hs, hs, hx, hy, hd);   // 頭ぜんたい
     s += p.leg2(cx - 3, cy + ry * 0.6, lw, p.c, 'lgA', lw * 1.1);
     return s;
   }; };
@@ -5993,9 +6079,13 @@
   TPL.marine = function (o) { return function (p) {
     var cx = o.cx || 50, cy = o.cy || 42, rx = o.rx || 20, ry = o.ry || 9, rot = o.rot || 0, s = '';
     var nl = o.nl || 0, hl = o.hl || 14, hh = o.hh || 7, tl = o.tail == null ? 8 : o.tail, tt = o.tt || 0;
-    var wl = cy + ry * 0.45;   // 水面
+    var wl = cy + ry * 0.45;   // 水面（比率パラメータでは動かさない）
+    // 比率パラメータ：胴＝rx,ry／脚＝ひれ(flip,flip2)の長さに掛ける（水に浮かぶ姿で足裏の接地が無いので体の位置は動かさない）／尾＝つけ根から先までの長さ／頭＝首の先(hx,hy)を基準に拡大。首の長さ(neckLen)は対象外
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen'), rx0 = rx, hd = '';
+    rx *= bl; ry *= bt;
     // 水面のうしろがわ（ひれの奥）
     var fl = o.flip == null ? 11 : o.flip, fl2 = o.flip2 == null ? fl * 0.85 : o.flip2;
+    if (lg !== 1) { fl *= lg; fl2 *= lg; }
     var fsh = o.finShape;
     function paddle(x, y, len, w, cls, fill, rt) {
       if (fsh === 'round') { len *= 0.8; w *= 1.3; }
@@ -6005,7 +6095,9 @@
     }
     if (fl) s += paddle(cx + rx * 0.4, cy + ry * 0.4, fl, 3.2, 'lgB', p.dk, -30);
     // しっぽ
-    var tk = o.tailKind || 'point', tx = tl, ty = cy + tt, mx = (tx + cx - rx) / 2;
+    var tk = o.tailKind || 'point', tx = tl, ty = cy + tt;
+    if (rx !== rx0 || tn !== 1) tx = (cx - rx + 4) - (cx - rx0 + 4 - tl) * tn;
+    var mx = (tx + cx - rx) / 2;
     s += p.path(dd('M', cx - rx + 4, cy - ry * 0.55, 'Q', mx, cy - ry * 0.4 + tt * 0.5, tx, ty - 1, 'L', tx, ty + 1.6, 'Q', mx, cy + ry * 0.5 + tt * 0.5, cx - rx + 4, cy + ry * 0.6, 'Z'), p.c, true);
     if (tk === 'fluke') s += p.path(dd('M', tx + 2, ty, 'L', tx - 8, ty - 11, 'Q', tx - 3, ty - 2, tx - 5, ty + 1, 'Q', tx - 3, ty + 7, tx - 9, ty + 14, 'L', tx + 2, ty + 2, 'Z'), p.lt, true);
     if (tk === 'eel') s += p.path(dd('M', tx + 4, ty - 1, 'Q', tx - 4, ty - 12, tx - 7, ty - 5, 'Q', tx - 3, ty + 1, tx - 8, ty + 8, 'Q', tx - 1, ty + 8, tx + 4, ty + 3, 'Z'), p.lt, true);
@@ -6042,15 +6134,16 @@
     if (o.armor) for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.2 / Math.max(1, o.armor - 1)), cy - ry * 0.75, 2.1, 1.8, p.lt, 0, true);
     // 頭
     var x0 = hx - 2, y0 = hy - hh * 0.5;
-    if (o.crest === 'ridge') s += p.path(dd('M', x0 + hl * 0.2, y0 + 1, 'Q', x0 + hl * 0.4, y0 - 5, x0 + hl * 0.75, y0 + 1, 'Z'), p.lt, true);
-    if (o.crest === 'bump') s += p.ell(x0 + hl * 0.5, y0 + 0.5, hl * 0.2, 3, p.lt, 0, true);
-    s += skull(p, x0, y0, hl, hh);
-    if (o.beak) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 4, y0 + hh * 0.3, x0 + hl + 3, y0 + hh * 0.95, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
-    if (o.snout) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.2, 'L', x0 + hl + o.snout, y0 + hh * 0.5, 'L', x0 + hl * 0.8, y0 + hh * 0.62, 'Z'), p.c, true) +
+    if (o.crest === 'ridge') hd += p.path(dd('M', x0 + hl * 0.2, y0 + 1, 'Q', x0 + hl * 0.4, y0 - 5, x0 + hl * 0.75, y0 + 1, 'Z'), p.lt, true);
+    if (o.crest === 'bump') hd += p.ell(x0 + hl * 0.5, y0 + 0.5, hl * 0.2, 3, p.lt, 0, true);
+    hd += skull(p, x0, y0, hl, hh);
+    if (o.beak) hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 4, y0 + hh * 0.3, x0 + hl + 3, y0 + hh * 0.95, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
+    if (o.snout) hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.2, 'L', x0 + hl + o.snout, y0 + hh * 0.5, 'L', x0 + hl * 0.8, y0 + hh * 0.62, 'Z'), p.c, true) +
       p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.62, 'L', x0 + hl + o.snout - 3, y0 + hh * 0.58, 'L', x0 + hl * 0.78, y0 + hh * 0.85, 'Z'), p.dk, true);
-    s += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
-    if (o.bigEye && !p.sil) s += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
-    else s += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    hd += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
+    if (o.bigEye && !p.sil) hd += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
+    else hd += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    s += sg(hs, hs, hx, hy, hd);   // 頭ぜんたい
     // ひれ（手前）
     if (fl) s += paddle(cx + rx * 0.3, cy + ry * 0.5, fl, 3.6, 'lgA', p.c, -22);
     if (fl2 && o.flip2 !== 0) s += paddle(cx - rx * 0.45, cy + ry * 0.5, fl2, 3.2, 'lgB', p.c, -18);
