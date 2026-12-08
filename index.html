@@ -8037,6 +8037,8 @@
     snd.eggShake();
     var anyShiny = false, bestTier = 'N', TIER_ORDER = ['N', 'R', 'SR', 'SSR', 'UR', 'SEC'];
     results.forEach(function (r) { if (r.shiny) anyShiny = true; if (TIER_ORDER.indexOf(r.dino.rarity) > TIER_ORDER.indexOf(bestTier)) bestTier = r.dino.rarity; });
+    var slowFx = (bestTier === 'UR' || bestTier === 'SEC');   // UR以上だけ ゆっくり演出。それ以外は高速化
+    var tShake = slowFx ? 1400 : 500, tCrack = slowFx ? 450 : 250, tOpen = slowFx ? (n === 1 ? 1300 : 800) : (n === 1 ? 550 : 400);
     setTimeout(function () {
       egg.classList.remove('shake');
       egg.classList.add('cracked');
@@ -8060,9 +8062,9 @@
           setTabsLocked(false);
           renderCoins();
           flushDexQueue();
-        }, n === 1 ? 1300 : 800);
-      }, 450);
-    }, 1400);
+        }, tOpen);
+      }, tCrack);
+    }, tShake);
   }
   // SSR以上だけ：画面フラッシュ＋虹色の光（UR・SECはさらに派手な色）
   function gachaHiFx(tier) {
@@ -8612,6 +8614,8 @@
     void egg.getBoundingClientRect();
     egg.classList.add('shake');
     snd.eggShake();
+    var slowFx = (r.dino.rarity === 'UR' || r.dino.rarity === 'SEC');
+    var tShake = slowFx ? 1400 : 500, tCrack = slowFx ? 450 : 250, tOpen = slowFx ? 1300 : 550;
     setTimeout(function () {
       egg.classList.remove('shake'); egg.classList.add('cracked'); snd.eggCrack();
       setTimeout(function () {
@@ -8630,9 +8634,9 @@
           if (r.shiny) { snd.eggOpen('SEC'); snd.coin(); }
           busy = false; setTabsLocked(false);
           renderCoins(); refreshAfterChange();
-        }, 1300);
-      }, 450);
-    }, 1400);
+        }, tOpen);
+      }, tCrack);
+    }, tShake);
   }
 
   // ===== パーティー画面 =====
