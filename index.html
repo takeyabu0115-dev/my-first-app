@@ -4643,6 +4643,15 @@
     }
     return s;
   };
+  // 鋭い目（パーツ）：丸でなく角ばった楔形の目＋縦長の瞳孔＋斜めの眉ライン。s＝大きさ（横幅の目安）
+  Pen.prototype.sharpEye = function (x, y, s) {
+    if (this.sil) return '';
+    var g = '<path d="M' + nr(x - s) + ' ' + nr(y - s * 0.5) + ' L' + nr(x + s * 1.15) + ' ' + nr(y + s * 0.05) + ' L' + nr(x - s * 0.05) + ' ' + nr(y + s * 0.62) + ' L' + nr(x - s * 0.95) + ' ' + nr(y + s * 0.3) + ' Z" fill="#fff" stroke="' + this.dk + '" stroke-width="0.6" stroke-linejoin="round"/>';
+    g += '<ellipse cx="' + nr(x + s * 0.3) + '" cy="' + nr(y) + '" rx="' + nr(s * 0.22) + '" ry="' + nr(s * 0.42) + '" fill="#111" transform="rotate(-10 ' + nr(x + s * 0.3) + ' ' + nr(y) + ')"/>';
+    g += '<circle cx="' + nr(x + s * 0.4) + '" cy="' + nr(y - s * 0.22) + '" r="' + nr(Math.max(0.4, s * 0.11)) + '" fill="#fff"/>';
+    g += this.line(nr(x - s * 1.1) + ',' + nr(y - s * 0.85) + ' ' + nr(x + s * 1.05) + ',' + nr(y - s * 0.35), this.dk, Math.max(1, s * 0.3));
+    return g;
+  };
   // 2本足の脚（付け根 hx,hy から地面へ）。cls で走るときの振り子の向きを分ける
   Pen.prototype.swing = function (x, y, cls) {
     if (!this.run) return '';
@@ -4869,17 +4878,17 @@
       s += p.path('M86 15 Q87 6 96 5 Q102 5 105 9 L104 14 Q103 19 96 20 Q88 21 86 15 Z', p.c, true);
       // くちばし（短く鋭く、下向きの鉤）
       s += p.path('M101 8 L115 11 L104 14 L110 16 L101 16 Z', bk, true);
-      // 目と鋭いまぶた
-      s += p.eye(96, 11, 1.9);
-      if (!p.sil) s += p.path('M90 7 L101 9 L91 11 Z', p.dk, false);
-      // 翼（根元から放射する炎羽の重なり：下の羽から順に描く）
-      s += p.path('M49 40 Q32 38 21 33 Q19 32 22 30 Q36 30 53 36 Z', f1, true);
-      s += p.path('M49 39 Q28 32 15 22 Q13 20 16 19 Q34 24 54 34 Z', f1, true);
-      s += p.path('M50 38 Q30 24 18 10 Q16 8 19 8 Q36 18 55 33 Z', f1, true);
-      s += p.path('M50 38 Q38 20 30 2 Q29 0 31 1 Q42 16 56 32 Z', f1, true);
-      s += p.path('M52 37 Q38 28 28 16 Q26 14 29 14 Q40 20 54 31 Z', f2);
-      s += p.path('M53 37 Q44 24 38 10 Q37 8 39 9 Q46 18 55 30 Z', f2);
-      s += p.path('M54 37 Q48 28 45 18 Q44 16 46 17 Q50 24 56 31 Z', f3);
+      // 目（鋭い目パーツ）
+      s += p.sharpEye(96, 11.5, 3.2);
+      // 翼（肩を根元に広がる羽根の重なり＋前縁の腕。下の羽根から順に描く）
+      s += p.path('M57 39 Q40 37 29 32 Q27 31 30 29 Q44 29 61 35 Z', f1, true);
+      s += p.path('M57 38 Q36 31 23 21 Q21 19 24 18 Q42 23 62 33 Z', f1, true);
+      s += p.path('M58 37 Q38 23 26 9 Q24 7 27 7 Q44 17 63 32 Z', f1, true);
+      s += p.path('M58 37 Q46 19 38 1 Q37 -1 39 0 Q50 15 64 31 Z', f1, true);
+      s += p.path('M60 36 Q46 27 36 15 Q34 13 37 13 Q48 19 62 30 Z', f2);
+      s += p.path('M61 36 Q52 23 46 9 Q45 7 47 8 Q54 17 63 29 Z', f2);
+      s += p.path('M62 36 Q56 27 53 17 Q52 15 54 16 Q58 23 64 30 Z', f3);
+      s += p.path('M63 37 Q56 21 46 5 Q44 3 47 4 Q54 15 64 29 Z', f2, true);
       return s;
     },
     griffin: function (p) { // グリフィン：わしの頭と翼、ライオンの体としっぽ
