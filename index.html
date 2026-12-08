@@ -4553,6 +4553,11 @@
     this.gid = sil ? '' : 'sg' + (++penSeq);        // 立体感のグラデーション（SVGごとに固有のid）
     this.fierce = !sil && (dino.type === 'bigCarn' || dino.type === 'smallCarn');   // 肉食は目つきを鋭く
     this.ivory = sil ? '#1a1a1a' : '#f3ecd2';
+    this.carn = dino.type === 'bigCarn' || dino.type === 'smallCarn';   // 肉食（シルエットでも牙・ツメを描く）
+    // 鋭い版（第2段）：SSR／UR は全種、SR は半分（idから決める）、R・N は丸い版のまま。型紙（TPL）が p.edge = p.er で有効にする（手描き層は常に丸いまま）
+    var hs = 0; for (var hi = 0; hi < dino.id.length; hi++) hs = (hs * 31 + dino.id.charCodeAt(hi)) % 9973;
+    this.er = dino.rarity === 'SSR' || dino.rarity === 'UR' || dino.rarity === 'SEC' || (dino.rarity === 'SR' && hs % 2 === 0);
+    this.edge = false;
     this.st = ' stroke="' + this.dk + '" stroke-width="1.4" stroke-linejoin="round"';
   }
   // 本体色 c で塗る形には、同じ形を重ねて「背=lt のハイライト／腹=sh の影」のグラデーションを足す（影つきの面は全種ここで一括）。
@@ -4580,7 +4585,31 @@
   // トゲ（濃いふち＋明るい色）
   Pen.prototype.spike = function (pts, w) {
     w = w || 2.2;
+    if (this.edge) return this.taper(pts, w);
     return this.line(pts, this.dk, w + 1.6) + this.line(pts, this.ivory, w);
+  };
+  // 鋭い版のトゲ：根もとが太く先が尖る細い三角（点列に沿って細くなる）
+  Pen.prototype.taper = function (pts, w) {
+    var P = pts.split(' ').map(function (q) { var v = q.split(','); return [+v[0], +v[1]]; }), n = P.length, L = [], R = [];
+    var hw0 = w * 0.75 + 0.5;
+    for (var i = 0; i < n; i++) {
+      var a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy) || 1;
+      var hw = hw0 * (1 - i / (n - 1)), nx = -dy / ln * hw, ny = dx / ln * hw;
+      L.push(nr(P[i][0] + nx) + ',' + nr(P[i][1] + ny)); R.unshift(nr(P[i][0] - nx) + ',' + nr(P[i][1] - ny));
+    }
+    return '<polygon points="' + L.join(' ') + ' ' + R.join(' ') + '" fill="' + this.ivory + '" stroke="' + this.dk + '" stroke-width="0.9" stroke-linejoin="round"/>';
+  };
+  // ツメ：根もと (x,y) から先 (x+dx,y+dy) へ、すこし反った細い三角。w＝根もとの太さ
+  Pen.prototype.claw = function (x, y, dx, dy, w) {
+    var tx = x + dx, ty = y + dy, nx = -dy, ny = dx, ln = Math.sqrt(nx * nx + ny * ny) || 1;
+    nx = nx / ln * w / 2; ny = ny / ln * w / 2;
+    var cx = x + dx * 0.55 - ny * 0.35, cy = y + dy * 0.55 + nx * 0.35;   // 反り（背側へふくらむ）
+    return '<path d="M' + nr(x + nx) + ' ' + nr(y + ny) + ' Q' + nr(cx + nx * 0.5) + ' ' + nr(cy + ny * 0.5) + ' ' + nr(tx) + ' ' + nr(ty) + ' L' + nr(x - nx) + ' ' + nr(y - ny) + ' Z" fill="' + this.ivory + '" stroke="' + this.dk + '" stroke-width="0.7" stroke-linejoin="round"/>';
+  };
+  // 手描き肉食用の牙：上あごの線 (x,y) から下へ長さ l の白い三角
+  Pen.prototype.fang = function (x, y, l) {
+    var w = l * 0.55;
+    return '<path d="M' + x + ' ' + (y - 0.4) + ' L' + nr(x + w * 0.45) + ' ' + nr(y + l) + ' L' + nr(x + w) + ' ' + (y - 0.4) + ' Z" fill="' + (this.sil ? '#1a1a1a' : '#fff') + '" stroke="' + this.dk + '" stroke-width="0.6" stroke-linejoin="round"/>';
   };
   Pen.prototype.eye = function (x, y, r, fierce) {
     if (this.sil) return '';
@@ -4602,7 +4631,7 @@
     return '<animateTransform attributeName="transform" type="rotate" values="' + a + ' ' + x + ' ' + y + ';' + (-a) + ' ' + x + ' ' + y + ';' + a + ' ' + x + ' ' + y +
       '" dur="0.6s" repeatCount="indefinite"/>';
   };
-  Pen.prototype.leg2 = function (hx, hy, w, color, cls, thigh) {
+  Pen.prototype.leg2 = function (hx, hy, w, color, cls, thigh, claws) {
     var ky = hy + (76 - hy) * 0.48;
     var g = '<g class="' + cls + '">' + this.swing(hx, hy, cls), lo = !this.sil && color === this.c;   // 本体色の脚は dk の細い縁どりを下に敷く
     if (lo) g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', this.dk, w + 1.4) + this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', this.dk, Math.max(2.5, w * 0.6) + 1.4);
@@ -4612,6 +4641,10 @@
     }
     g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', color, w);
     g += this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', color, Math.max(2.5, w * 0.6));
+    if (claws && this.carn) {   // 肉食の足のツメ：つま先から前へ3本（先は接地 y=76 まで）。claws＝大きさ
+      var k = claws;
+      g += this.claw(hx + 3.5, 73.6, k * 6.2, 2.2, k * 2.4) + this.claw(hx + 4.2, 74.6, k * 6.6, 1.4, k * 2.4) + this.claw(hx + 3.2, 72.8, k * 4.4, 3.1, k * 2.2);
+    }
     return g + '</g>';
   };
   // 4本足の脚（柱のような脚）
@@ -4657,6 +4690,7 @@
     for (var i = 0; i < n; i++) {
       var px = nr(x + i * s * 0.95), py = nr(y + i * s * 0.95 * t - Math.sin((i + 0.5) / n * Math.PI) * s * 0.25);
       var l = nr(px - w / 2), r = nr(px + w / 2), b = nr(py), tp = nr(py - h + w / 2);
+      if (this.edge) { g += this.path('M' + l + ' ' + b + ' L' + l + ' ' + nr(tp + 1) + ' L' + nr(px - w * 0.15) + ' ' + nr(py - h - s * 0.3) + ' L' + r + ' ' + nr(tp + 1.5) + ' L' + r + ' ' + b + ' Z', this.c, true); continue; }   // 鋭い版：先がとがった板
       g += this.path('M' + l + ' ' + b + ' L' + l + ' ' + tp + ' A' + nr(w / 2) + ' ' + nr(w / 2) + ' 0 0 1 ' + r + ' ' + tp + ' L' + r + ' ' + b + ' Z', this.c, true);
     }
     return g;
@@ -4666,6 +4700,7 @@
     var g = '';
     for (var i = 0; i < n; i++) {
       var px = x + i * s * 0.9;
+      if (this.edge) { g += this.path('M' + nr(px) + ' ' + nr(y) + ' L' + nr(px + s * 0.1) + ' ' + nr(y - s * 1.45) + ' L' + nr(px + s * 0.9) + ' ' + nr(y) + ' Z', this.lt, true); continue; }   // 鋭い版：うしろへ反った高い刃
       g += this.path('M' + nr(px) + ' ' + nr(y) + ' L' + nr(px + s * 0.45) + ' ' + nr(y - s) + ' L' + nr(px + s * 0.9) + ' ' + nr(y) + ' Z', this.lt, true);
     }
     return g;
@@ -4996,7 +5031,7 @@
         p.ell(54, 42, 19, 13, p.c, -10, true) + p.shadeBody(54, 42, 19, 13, -10) + p.stripes(51, 40, 14, 12, 4, -10) +
         p.path('M62 30 L74 16 L84 32 L70 48 Z', p.c, true) +
         p.path('M70 13 Q74 4 92 5 L112 9 Q118 13 117 21 L103 22 L116 24 Q115 34 100 36 L82 38 Q70 37 70 27 Z', p.c, true) +
-        p.teeth('103,22.5 105.5,25 108,22.5 110.5,25 113,22.5') + p.teeth('101,35 103,32.5 106,35 108.5,32.5') +
+        p.teeth('103,22.5 105.5,25 108,22.5 110.5,25 113,22.5') + p.fang(105, 22.5, 6.5) + p.fang(110, 22.5, 5) + p.teeth('101,35 103,32.5 106,35 108.5,32.5') +
         p.path('M84 10 Q92 6 99 10', 'none', false, ' stroke="' + p.dk + '" stroke-width="2.6" stroke-linecap="round"') +
         p.line('74,44 77,46.5', p.dk, 2) +
         p.leg2(50, 48, 9, p.c, 'lgA', 11) +
@@ -5008,7 +5043,7 @@
         p.ell(54, 40, 24, 10, p.c, -3, true) + p.shadeBody(54, 40, 24, 10, -3) + p.stripes(52, 38, 18, 9, 6, -3) +
         p.path('M70 32 L80 25 L86 34 L76 44 Z', p.c, true) +
         p.path('M76 23 Q80 19 90 20 L117 24 Q120 27 118 30 L104 30.5 L117 32 Q115 37 100 37 L86 38 Q76 37 76 31 Z', p.c, true) +
-        p.teeth('105,31 107,33 109,31 111,33 113,31 115,33') +
+        p.teeth('105,31 107,33 109,31 111,33 113,31 115,33') + p.fang(107, 31, 5.5) + p.fang(112, 31, 4.5) +
         p.path('M84 21 L87 15 L91 21 Z M92 21 L94 17 L97 21 Z', p.dk, true) +
         p.line('74,42 81,49 88,49', p.dk, 2.6) +
         p.leg2(51, 46, 7, p.c, 'lgA', 8) +
@@ -5022,7 +5057,7 @@
         p.path('M76 18 Q80 13 90 14 L106 18 Q108 21 106 24 L96 25 L105 27 Q102 31 94 31 L82 31 Q76 30 76 25 Z', p.c, true) +
         p.path('M83 15.5 L86 3 L92 15 Z', p.dk, true) +
         p.path('M94 17 L97 12 L100 18 Z M100 18.5 L102 14.5 L104 19 Z', p.dk, true) +
-        p.teeth('97,25.5 99,27.5 101,25.5 103,27.5') +
+        p.teeth('97,25.5 99,27.5 101,25.5 103,27.5') + p.fang(98, 25.5, 5) + p.fang(102, 25.5, 4) +
         p.line('72,40 80,49 89,49', p.dk, 3) + p.spike('88,49 95,47', 1.4) + p.spike('88,49 95,51', 1.4) + p.spike('88,49 92,54', 1.4) +
         p.leg2(52, 46, 7, p.c, 'lgA', 8) +
         p.eye(89, 19, 2.1);
@@ -5034,7 +5069,7 @@
         p.ell(56, 42, 20, 12, p.c, -6, true) + p.shadeBody(56, 42, 20, 12, -6) + p.spots(55, 40, 16, 10, -6) +
         p.path('M68 32 L76 22 L84 34 L73 46 Z', p.c, true) +
         p.path('M72 12 Q78 4 92 7 L108 15 Q113 21 109 26 L97 27 L108 30 Q103 41 90 41 L80 41 Q72 38 72 28 Z', p.c, true) +
-        p.teeth('97,27.5 99.5,31 102,27.5 104.5,31 107,27.5') + p.teeth('92,39 94,35.5 97,39 99.5,35.5 102,38') +
+        p.teeth('97,27.5 99.5,31 102,27.5 104.5,31 107,27.5') + p.fang(98, 27.5, 6) + p.fang(103, 27.5, 5) + p.teeth('92,39 94,35.5 97,39 99.5,35.5 102,38') +
         p.line('74,44 79,49 84,48', p.dk, 2.4) +
         p.leg2(51, 48, 8, p.c, 'lgA', 10) +
         p.eye(87, 15, 2.2);
@@ -5127,7 +5162,7 @@
         p.ell(56, 44, 12, 7.5, p.c, -5, true) + p.shadeBody(56, 44, 12, 7.5, -5) +
         p.path('M64 41 Q70 35 72 29 L78 30 Q76 38 69 47 Z', p.c, true) +
         p.path('M69 24 Q75 18 86 20 L100 25 Q102 30 98 31 L82 35 Q70 35 69 29 Z', p.c, true) +
-        p.teeth('86,33 88,31 90,33 92,31') +
+        p.teeth('86,33 88,31 90,33 92,31') + p.fang(86, 33, 3.5) +
         p.leg2(53, 48, 4.8, p.c, 'lgA', 5) +
         p.spike('53,72 55,64 60,68', 1.8) +
         p.eye(82, 25, 2.1);
@@ -5642,7 +5677,7 @@
         p.ell(54, 42, 22, 12, p.c, -6, true) + p.shadeBody(54, 42, 22, 12, -6) + p.stripes(52, 40, 16, 10, 5, -6) +
         p.path('M68 36 L78 26 L86 36 L74 46 Z', p.c, true) +
         p.path('M76 22 Q80 18 90 19 L113 24 Q117 27 114 30 L102 31 L113 33 Q110 37 98 37 L86 38 Q76 37 76 30 Z', p.c, true) +
-        p.teeth('103,31 105,33.5 108,31 110.5,33.5') +
+        p.teeth('103,31 105,33.5 108,31 110.5,33.5') + p.fang(104, 31, 5) + p.fang(108.5, 31, 4) +
         p.line('72,44 76,47', p.dk, 2) +
         p.leg2(51, 48, 7.5, p.c, 'lgA', 9) +
         p.eye(86, 24, 2);
@@ -5808,10 +5843,10 @@
     return '';   // 'n'＝無地
   }
   function zig(p, x1, x2, yb, n, h, round) {
-    var st = (x2 - x1) / n, a = ['M', x1, yb + 6];
+    var st = (x2 - x1) / n, a = ['M', x1, yb + 6], ed = p.edge;
     for (var i = 0; i < n; i++) {
-      var hh = h * (0.55 + 0.45 * Math.sin((i + 0.5) / n * Math.PI));
-      a.push('L', x1 + st * (i + 0.5), yb - hh, 'L', x1 + st * (i + 1), yb + (i === n - 1 ? 6 : 2));
+      var hh = h * (0.55 + 0.45 * Math.sin((i + 0.5) / n * Math.PI)) * (ed ? 1.3 : 1);
+      a.push('L', x1 + st * (i + (ed ? 0.2 : 0.5)), yb - hh, 'L', x1 + st * (i + 1), yb + (i === n - 1 ? 6 : 2));   // 鋭い版：高く、うしろへ反ったのこぎり歯
     }
     a.push('Z');
     return p.path(dd.apply(null, a), p.lt, true);
@@ -5831,7 +5866,30 @@
     return s;
   }
   function claws3(p, x, y) {
-    return p.spike(pl(x, y, x + 7, y - 2), 1.4) + p.spike(pl(x, y, x + 7, y + 2), 1.4) + p.spike(pl(x, y, x + 4, y + 6), 1.4);
+    return p.claw(x - 1, y, 10, -2.5, 2.8) + p.claw(x - 1, y, 10, 2, 2.8) + p.claw(x - 1, y + 0.5, 6, 7, 2.8);
+  }
+  // 肉食の牙：上あごから下へ大きな牙（前の1本が一番大きい）。高レアの鋭い版は3本目つき・やや長い
+  function carnFangs(p, x0, y0, hl, hh) {
+    var fl = Math.max(3.6, Math.min(7.2, hh * 0.42)) * (p.edge ? 1.15 : 1), fw = fl * 0.58, my = y0 + hh * 0.58;
+    function fang(x, l) {
+      return '<path d="M' + nr(x) + ' ' + nr(my - 0.4) + ' L' + nr(x + fw * 0.45 * l) + ' ' + nr(my + fl * l) + ' L' + nr(x + fw * l) + ' ' + nr(my - 0.4) + ' Z" fill="' + (p.sil ? '#1a1a1a' : '#fff') + '" stroke="' + p.dk + '" stroke-width="0.6" stroke-linejoin="round"/>';
+    }
+    var s = fang(x0 + hl * 0.86 - fw, 1) + fang(x0 + hl * 0.66 - fw, 0.8);
+    if (p.edge) s += fang(x0 + hl * 0.5 - fw, 0.65);
+    return s;
+  }
+  // 肉食の頭の鋭い版のとさか（null＝この種類は丸いまま）
+  function carnCrestSharp(p, c, x0, y0, hl, hh) {
+    if (c === 'fin') return p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'L', x0 + hl * 0.14, y0 - 12, 'L', x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
+    if (c === 'tall') return p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'L', x0 + hl * 0.24, y0 - 9, 'L', x0 + hl * 0.34, y0 - 3, 'L', x0 + hl * 0.44, y0 - 11, 'L', x0 + hl * 0.54, y0 - 3, 'L', x0 + hl * 0.62, y0 - 8, 'L', x0 + hl * 0.62, y0 + hh * 0.2, 'Z'), p.lt, true);
+    if (c === 'dome') return p.path(dd('M', x0 + hl * 0.28, y0 + hh * 0.15, 'L', x0 + hl * 0.36, y0 - 9, 'L', x0 + hl * 0.64, y0 + hh * 0.12, 'Z'), p.lt, true);
+    if (c === 'comb') return p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'L', x0 + hl * 0.28, y0 - 13, 'L', x0 + hl * 0.42, y0 - 6, 'L', x0 + hl * 0.52, y0 - 14, 'L', x0 + hl * 0.64, y0 - 6, 'L', x0 + hl * 0.78, y0 - 10, 'L', x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
+    if (c === 'twin') return p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'L', x0 + hl * 0.3, y0 - 12, 'L', x0 + hl * 0.56, y0 + hh * 0.1, 'Z'), p.lt, true) +
+      p.path(dd('M', x0 + hl * 0.22, y0 + hh * 0.2, 'L', x0 + hl * 0.14, y0 - 9, 'L', x0 + hl * 0.4, y0 + hh * 0.15, 'Z'), p.dk, true);
+    if (c === 'bone') return p.path(dd('M', x0 + 3, y0 + 3, 'L', x0 + hl * 0.3, y0 - 11, 'L', x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
+    if (c === 'high') return p.path(dd('M', x0 + 2, y0 + 6, 'L', x0 - 1, y0 - 18, 'L', x0 + 6, y0 - 10, 'L', x0 + 13, y0 - 16, 'L', x0 + 12, y0 + 5, 'Z'), p.lt, true);
+    if (c === 'horn') return p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.52, y0 - 9, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
+    return null;
   }
 
   // 肉食（大型・小型）共通の新しい頭まわり部品（パーツパック第1弾）
@@ -5866,6 +5924,7 @@
 
   // --- 肉食（大型）---
   TPL.bigCarn = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 56, cy = o.cy || 42, rx = o.rx || 19, ry = o.ry || 12, rot = o.rot == null ? -6 : o.rot;
     var tl = o.tail == null ? 3 : o.tail, tt = o.tt || 0, nl = o.nl || 0, hl = o.hl || 28, hh = o.hh || 13, lw = o.lw || 6;
     // 比率パラメータ：胴＝rx,ry に掛ける／脚＝体の高さ cy を逆補正／尾＝つけ根から先までの長さに掛ける／頭＝首のつなぎ目を基準に拡大
@@ -5876,7 +5935,7 @@
     if (rx !== rx0) rootX -= rx - rx0;               // 胴が伸びた分、尾のつけ根は左へ
     if (rx !== rx0 || tn !== 1) tl = rootX - (cx - 16 - tl0) * tn;
     var nx = cx + rx - 2, x0 = nx + 2, y0 = cy - 25 - nl, s = '', hd = '';
-    s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1);
+    s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1, 1.1);
     if (o.sail) s += sailShape(p, cx - rx * 0.7, cx + rx * 0.5, cy - ry * 0.4, o.sail, 6);
     else if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 5, Math.max(3.5, rx * 0.22));   // sail があるときは描かない
     if (o.ridge) s += zig(p, cx - rx * 0.75, cx + rx * 0.55, cy - ry * 0.7, o.ridge[0], o.ridge[1]);
@@ -5891,33 +5950,36 @@
     if (o.neckRuff) s += p.finRow(nx - 5, cy - 13 - nl * 0.6, 3, 4.5);
     if (o.bump) for (var b = 0; b < o.bump; b++) hd += p.ell(x0 + hl * (0.35 + b * 0.14), y0 + hh * 0.1, 1.6, 1.6, p.lt, 0, true);
     hd += carnCrestExt(p, o.crest, x0, y0, hl, hh);
-    if (o.crest === 'twin') hd += p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'Q', x0 + hl * 0.25, y0 - 10, x0 + hl * 0.55, y0 - 4, 'Q', x0 + hl * 0.5, y0 + 2, x0 + hl * 0.45, y0 + hh * 0.2, 'Z'), p.lt, true) +
+    var ecb = p.edge ? carnCrestSharp(p, o.crest, x0, y0, hl, hh) : null;
+    if (ecb != null) hd += ecb;
+    else if (o.crest === 'twin') hd += p.path(dd('M', x0 + hl * 0.35, y0 + hh * 0.15, 'Q', x0 + hl * 0.25, y0 - 10, x0 + hl * 0.55, y0 - 4, 'Q', x0 + hl * 0.5, y0 + 2, x0 + hl * 0.45, y0 + hh * 0.2, 'Z'), p.lt, true) +
       p.path(dd('M', x0 + hl * 0.25, y0 + hh * 0.2, 'Q', x0 + hl * 0.15, y0 - 8, x0 + hl * 0.4, y0 - 3, 'Q', x0 + hl * 0.38, y0 + 3, x0 + hl * 0.34, y0 + hh * 0.2, 'Z'), p.dk, true);
-    if (o.crest === 'fin') hd += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'Q', x0 + hl * 0.3, y0 - 9, x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
-    if (o.crest === 'tall') hd += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'L', x0 + hl * 0.28, y0 - 7, 'L', x0 + hl * 0.58, y0 - 7, 'L', x0 + hl * 0.62, y0 + hh * 0.2, 'Z'), p.lt, true);
-    if (o.crest === 'dome') hd += p.ell(x0 + hl * 0.45, y0 + hh * 0.08, hl * 0.2, 5, p.lt, 0, true);
-    if (o.crest === 'comb') hd += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.28, y0 - 12, x0 + hl * 0.62, y0 - 11, 'Q', x0 + hl * 0.78, y0 - 4, x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
+    if (o.crest === 'fin' && ecb == null) hd += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'Q', x0 + hl * 0.3, y0 - 9, x0 + hl * 0.7, y0 + hh * 0.15, 'Z'), p.lt, true);
+    if (o.crest === 'tall' && ecb == null) hd += p.path(dd('M', x0 + hl * 0.2, y0 + hh * 0.2, 'L', x0 + hl * 0.28, y0 - 7, 'L', x0 + hl * 0.58, y0 - 7, 'L', x0 + hl * 0.62, y0 + hh * 0.2, 'Z'), p.lt, true);
+    if (o.crest === 'dome' && ecb == null) hd += p.ell(x0 + hl * 0.45, y0 + hh * 0.08, hl * 0.2, 5, p.lt, 0, true);
+    if (o.crest === 'comb' && ecb == null) hd += p.path(dd('M', x0 + hl * 0.3, y0 + hh * 0.15, 'Q', x0 + hl * 0.28, y0 - 12, x0 + hl * 0.62, y0 - 11, 'Q', x0 + hl * 0.78, y0 - 4, x0 + hl * 0.72, y0 + hh * 0.18, 'Z'), p.lt, true);
     if (o.crest === 'tuft') hd += p.feather(dd('M', x0 + 2, y0 + hh * 0.3, 'L', x0 - 8, y0 - 6, 'L', x0 - 2, y0 - 2, 'L', x0 - 4, y0 - 10, 'L', x0 + 4, y0 - 2, 'L', x0 + 8, y0 - 8, 'L', x0 + 8, y0 + hh * 0.2, 'Z'));
     hd += skull(p, x0, y0, hl, hh);
     hd += carnFaceExt(p, o, x0, y0, hl, hh);
     if (o.nose) hd += p.path(dd('M', x0 + hl * 0.7, y0 + hh * 0.15, 'L', x0 + hl * 0.78, y0 - o.nose, 'L', x0 + hl * 0.86, y0 + hh * 0.18, 'Z'), p.ivory, true);
     if (o.brow) for (var e = 0; e < o.brow; e++) hd += p.path(dd('M', x0 + hl * (0.28 + e * 0.17), y0 + hh * 0.18, 'L', x0 + hl * (0.33 + e * 0.17), y0 - 3 - e, 'L', x0 + hl * (0.4 + e * 0.17), y0 + hh * 0.2, 'Z'), p.dk, true);
     if (o.hook) hd += p.path(dd('M', x0 + hl * 0.85, y0 + hh * 0.45, 'L', x0 + hl + 1, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.7, 'Z'), p.dk, true);
-    hd += mouth(p, x0, y0, hl, hh, o.teeth === 0 ? 0 : (o.teeth || 4)) + p.eye(x0 + hl * 0.38, y0 + hh * 0.3, 2);
+    hd += mouth(p, x0, y0, hl, hh, o.teeth === 0 ? 0 : (o.teeth || 4)) + carnFangs(p, x0, y0, hl, hh) + p.eye(x0 + hl * 0.38, y0 + hh * 0.3, 2);
     if (o.faceMark) hd += p.faceMark(x0 + hl * 0.38, y0 + hh * 0.3, Math.max(2.2, hh * 0.17), o.faceMark);   // 第2弾C：顔まわりの模様
     if (o.nostril) hd += p.ell(x0 + hl * 0.88, y0 + hh * 0.27, 1.6, 1.2, p.dk, 0);
     s += sg(hs, hs, x0 + 4, y0 + hh * 0.75, hd);   // 頭ぜんたい（角・とさか・目・歯もいっしょ）
     var ax = nx - 4, ay = cy + 3;
     if (o.arm === 'long') s += p.line(pl(ax - 2, ay - 2, ax + 6, ay + 6, ax + 14, ay + 5), p.dk, 3) + claws3(p, ax + 14, ay + 5);
-    else if (o.arm === 'claw') s += p.line(pl(ax - 2, ay - 2, ax + 5, ay + 7, ax + 10, ay + 8), p.dk, 3.2) + p.spike(pl(ax + 9, ay + 8, ax + 20, ay + 8, ax + 22, ay + 16), 2.6);
+    else if (o.arm === 'claw') s += p.line(pl(ax - 2, ay - 2, ax + 5, ay + 7, ax + 10, ay + 8), p.dk, 3.2) + p.spike(pl(ax + 9, ay + 8, ax + 20, ay + 8, ax + 22, ay + 16), 2.6) + p.claw(ax + 19, ay + 8, 6, 9, 3.2);
     else if (o.arm === 'wing') s += p.feather(dd('M', ax - 4, ay - 2, 'L', ax + 14, ay - 6, 'L', ax + 16, ay + 4, 'L', ax + 6, ay + 12, 'L', ax - 4, ay + 6, 'Z'), dd('M', ax, ay, 'L', ax + 14, ay - 3, 'M', ax, ay + 3, 'L', ax + 14, ay + 3, 'M', ax, ay + 6, 'L', ax + 8, ay + 9));
-    else s += p.line(pl(ax - 2, ay - 1, ax + 3, ay + 5), p.dk, 2.2) + (o.arm === 'twofinger' ? p.spike(pl(ax + 3, ay + 5, ax + 7, ay + 7), 1.2) : '');
-    s += p.leg2(cx - 5, cy + 6, lw, p.c, 'lgA', lw + 2);
+    else s += p.line(pl(ax - 2, ay - 1, ax + 3, ay + 5), p.dk, 2.2) + (o.arm === 'twofinger' ? p.spike(pl(ax + 3, ay + 5, ax + 7, ay + 7), 1.2) : '') + p.claw(ax + 2, ay + 4.5, 4.2, 4.6, 2.2) + p.claw(ax + 1.5, ay + 5, 1.6, 6.2, 2.2);
+    s += p.leg2(cx - 5, cy + 6, lw, p.c, 'lgA', lw + 2, 1.1);
     return s;
   }; };
 
   // --- 肉食（小型・羽毛）---
   TPL.smallCarn = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 56, cy = o.cy || 44, rx = o.rx || 12, ry = o.ry || 7.5, tl = o.tail == null ? 5 : o.tail, nl = o.nl || 0;
     var hl = o.hl || 18, hh = o.hh || 8, lw = o.lw || 3.8, tt = o.tt || 0, s = '';
     // 比率パラメータ：胴＝rx,ry／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大。首・頭・腕は胴の伸びた分（bdx）だけ前へ
@@ -5929,7 +5991,7 @@
     if (bdx !== 0) rootX -= bdx;
     if (bdx !== 0 || tn !== 1) { tl = rootX - (cx - 8 - tl0) * tn; tmid = ((tl - tl0) - bdx) / 2; }
     var x0 = fx + 16, y0 = cy - 20 - nl;
-    s += p.leg2(cx + 2, cy + 4, lw * 0.9, p.dk, 'lgB', lw);
+    s += p.leg2(cx + 2, cy + 4, lw * 0.9, p.dk, 'lgB', lw, 0.8);
     if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 4, Math.max(3, rx * 0.22));
     if (o.hindwing) s += p.feather(dd('M', cx + 2, cy + 8, 'L', cx - 22, cy + 18, 'L', cx - 16, cy + 22, 'L', cx + 4, cy + 14, 'Z'), dd('M', cx, cy + 10, 'L', cx - 18, cy + 18));
     if (o.wingBack) s += p.feather(dd('M', cx, cy, 'L', cx + 28, cy - 12, 'L', cx + 26, cy - 3, 'L', cx + 22, cy + 3, 'L', cx + 16, cy + 8, 'L', cx, cy + 6, 'Z'), dd('M', cx + 4, cy + 1, 'L', cx + 26, cy - 9, 'M', cx + 4, cy + 3, 'L', cx + 24, cy - 3, 'M', cx + 4, cy + 5, 'L', cx + 18, cy + 4));
@@ -5943,28 +6005,31 @@
     s += p.path(dd('M', fx + 8, cy - 3, 'Q', fx + 15, cy - 8, fx + 17, cy - 15 - nl, 'L', fx + 23, cy - 14 - nl, 'Q', fx + 21, cy - 6, fx + 14, cy + 3, 'Z'), p.c, true);
     if (o.neckRuff) s += p.finRow(fx + 9, cy - 8 - nl * 0.4, 2, 3.8);
     hd += carnCrestExt(p, o.crest, x0, y0, hl, hh);
+    var ecs = p.edge ? carnCrestSharp(p, o.crest, x0, y0, hl, hh) : null;
+    if (ecs != null) hd += ecs;
     if (o.crest === 'tuft') hd += p.feather(dd('M', x0 + 6, y0 + 2, 'L', x0 - 6, y0 - 12, 'L', x0 + 2, y0 - 6, 'L', x0, y0 - 15, 'L', x0 + 8, y0 - 5, 'L', x0 + 12, y0 - 11, 'L', x0 + 12, y0 + 2, 'Z'));
-    if (o.crest === 'bone') hd += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
-    if (o.crest === 'horn') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
-    if (o.crest === 'high') hd += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
+    if (o.crest === 'bone' && ecs == null) hd += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
+    if (o.crest === 'horn' && ecs == null) hd += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
+    if (o.crest === 'high' && ecs == null) hd += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
     hd += skull(p, x0, y0, hl, hh);
     hd += carnFaceExt(p, o, x0, y0, hl, hh);
     if (o.beak) hd += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
-    hd += mouth(p, x0, y0, hl, hh, o.teeth);
+    hd += mouth(p, x0, y0, hl, hh, o.teeth) + (o.arm === 'wing' || o.beak ? '' : carnFangs(p, x0, y0, hl, hh));   // 羽ばたく鳥型・くちばしの種は牙なし
     if (o.bigEye) hd += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/><circle cx="' + nr(x0 + hl * 0.4 + 1.8) + '" cy="' + nr(y0 + hh * 0.35 - 1.1) + '" r="0.8" fill="#fff"/>');
     else hd += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
     s += sg(hs, hs, x0 + 4, y0 + hh * 0.8, hd);   // 頭ぜんたい
     if (o.armFan) s += p.armFan(fx + 8, cy + 1, 9);   // 第2弾C：前腕の羽の扇
     if (o.arm === 'wing') s += p.feather(dd('M', fx + 6, cy - 2, 'L', fx + 30, cy - 16, 'L', fx + 28, cy - 5, 'L', fx + 24, cy + 1, 'L', fx + 8, cy + 6, 'Z'), dd('M', fx + 10, cy - 2, 'L', fx + 28, cy - 12, 'M', fx + 10, cy, 'L', fx + 27, cy - 6, 'M', fx + 10, cy + 2, 'L', fx + 24, cy));
-    else if (o.arm === 'claw') s += p.line(pl(fx + 8, cy, fx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(fx + 15, cy + 7, fx + 23, cy + 9), 1.6);
-    else if (o.arm === 'stub') s += p.line(pl(fx + 9, cy + 1, fx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(fx + 13, cy + 6, fx + 17, cy + 8), 2.2);
-    s += p.leg2(cx - 3, cy + 4, lw, p.c, 'lgA', lw + 0.8);
-    if (o.sickle) s += p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 60, cx + 6, 62), 'none', false, ' stroke="' + p.dk + '" stroke-width="4.2" stroke-linecap="round"') + p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 60, cx + 6, 62), 'none', false, ' stroke="' + p.ivory + '" stroke-width="2.4" stroke-linecap="round"');
+    else if (o.arm === 'claw') s += p.line(pl(fx + 8, cy, fx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(fx + 15, cy + 7, fx + 23, cy + 9), 1.6) + p.claw(fx + 20, cy + 8, 6, 5, 2.6) + p.claw(fx + 17, cy + 7, 2, 8, 2.4);
+    else if (o.arm === 'stub') s += p.line(pl(fx + 9, cy + 1, fx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(fx + 13, cy + 6, fx + 17, cy + 8), 2.2) + p.claw(fx + 15, cy + 7, 5, 4, 2.4);
+    s += p.leg2(cx - 3, cy + 4, lw, p.c, 'lgA', lw + 0.8, 0.8);
+    if (o.sickle) s += p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 58, cx + 8, 60), 'none', false, ' stroke="' + p.dk + '" stroke-width="5" stroke-linecap="round"') + p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 58, cx + 8, 60), 'none', false, ' stroke="' + p.ivory + '" stroke-width="3" stroke-linecap="round"');
     return s;
   }; };
 
   // --- 鳥脚類（2本足〜4本足のくさ食べ）---
   TPL.ornitho = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 56, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 12, rot = o.rot == null ? -6 : o.rot;
     var tl = o.tail == null ? 4 : o.tail, nl = o.nl || 0, hl = o.hl || 20, hh = o.hh || 10, lw = o.lw || 5, s = '';
     // 比率パラメータ：胴＝rx,ry／首＝頭の高さ(20+nl)に掛ける（かがみ首は対象外）／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大
@@ -5999,15 +6064,15 @@
     // とさか（頭の後ろ）
     var c = o.crest;
     if (c === 'tube') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'Q', x0 - 8, y0 - 12, x0 - 26, y0 - 14, 'Q', x0 - 28, y0 - 11, x0 - 24, y0 - 9, 'Q', x0 - 6, y0 - 4, x0 + hl * 0.2, y0 + hh * 0.7, 'Z'), p.lt, true);
-    if (c === 'helmet') hd += p.path(dd('M', x0 + 2, y0 + 3, 'Q', x0 - 2, y0 - 16, x0 + hl * 0.5, y0 - 14, 'Q', x0 + hl * 0.7, y0 - 4, x0 + hl * 0.5, y0 + 3, 'Z'), p.lt, true);
+    if (c === 'helmet') hd += p.path(p.edge ? dd('M', x0 + 2, y0 + 3, 'L', x0 - 4, y0 - 17, 'L', x0 + hl * 0.5, y0 - 15, 'L', x0 + hl * 0.72, y0 - 3, 'L', x0 + hl * 0.5, y0 + 3, 'Z') : dd('M', x0 + 2, y0 + 3, 'Q', x0 - 2, y0 - 16, x0 + hl * 0.5, y0 - 14, 'Q', x0 + hl * 0.7, y0 - 4, x0 + hl * 0.5, y0 + 3, 'Z'), p.lt, true);
     if (c === 'axe') hd += p.path(dd('M', x0 + 2, y0 + 3, 'L', x0, y0 - 14, 'Q', x0 + 10, y0 - 18, x0 + 16, y0 - 12, 'L', x0 + 14, y0 + 3, 'Z'), p.lt, true) + p.path(dd('M', x0 + 2, y0 - 6, 'L', x0 - 12, y0 - 10, 'L', x0 + 2, y0 - 1, 'Z'), p.lt, true);
     if (c === 'horn') hd += p.path(dd('M', x0 + 8, y0 + 3, 'L', x0 - 22, y0 - 20, 'L', x0 - 20, y0 - 12, 'L', x0 + 4, y0 + 10, 'Z'), p.ivory, true);
     if (c === 'flat') hd += p.path(dd('M', x0 + 6, y0 + 3, 'L', x0 - 8, y0 - 6, 'L', x0 - 4, y0, 'L', x0 + 8, y0 + 8, 'Z'), p.lt, true);
-    if (c === 'fan') hd += p.path(dd('M', x0 + 2, y0 + 5, 'L', x0 - 8, y0 - 8, 'Q', x0 + 2, y0 - 14, x0 + 12, y0 - 8, 'L', x0 + 12, y0 + 4, 'Z'), p.lt, true);
+    if (c === 'fan') hd += p.path(p.edge ? dd('M', x0 + 2, y0 + 5, 'L', x0 - 10, y0 - 9, 'L', x0 - 2, y0 - 8, 'L', x0 + 1, y0 - 16, 'L', x0 + 6, y0 - 8, 'L', x0 + 13, y0 - 12, 'L', x0 + 12, y0 + 4, 'Z') : dd('M', x0 + 2, y0 + 5, 'L', x0 - 8, y0 - 8, 'Q', x0 + 2, y0 - 14, x0 + 12, y0 - 8, 'L', x0 + 12, y0 + 4, 'Z'), p.lt, true);
     if (c === 'unicorn') hd += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'L', x0 + hl * 0.2, y0 - 24, 'L', x0 + hl * 0.5, y0 + 2, 'Z'), p.ivory, true);
     if (c === 'spikes') hd += p.spike(pl(x0 + 4, y0 + 2, x0 - 4, y0 - 5), 1.8) + p.spike(pl(x0 + 8, y0 + 1, x0 + 4, y0 - 8), 1.8) + p.spike(pl(x0 + 12, y0 + 1, x0 + 12, y0 - 9), 1.8);
-    if (c === 'long') hd += p.path(dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
-    if (c === 'round') hd += p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
+    if (c === 'long') hd += p.path(p.edge ? dd('M', x0 + hl * 0.4, y0 + 2, 'L', x0 + 2, y0 - 9, 'L', x0 - 24, y0 - 6, 'L', x0 + 2, y0 + hh * 0.7, 'Z') : dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
+    if (c === 'round') hd += p.edge ? p.path(dd('M', x0 - 3, y0 + 3, 'L', x0 + 1, y0 - 11, 'L', x0 + 9, y0 - 5, 'L', x0 + 8, y0 + 4, 'Z'), p.lt, true) : p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
     // 第2弾C：swept（後ろへ流れる2山）／pompadour（前頭部の丸い膨らみ）／short（短い角状）／none（トサカ無し＝何も描かない）
     if (c === 'swept') hd += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'Q', x0 + hl * 0.1, y0 - 3, x0 - 8, y0 - 1, 'Q', x0 - 2, y0 + 2, x0 + 1, y0 + hh * 0.6, 'Z'), p.dk, true) +
       p.path(dd('M', x0 + hl * 0.45, y0 + 2, 'Q', x0 + hl * 0.2, y0 - 9, x0 - 12, y0 - 8, 'Q', x0 - 2, y0 - 3, x0 + 2, y0 + hh * 0.5, 'Z'), p.lt, true);
@@ -6038,6 +6103,7 @@
 
   // --- 竜脚類（4本足・長い首）---
   TPL.sauropod = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 48, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 11, rot = o.rot || 0;
     var tl = o.tail == null ? 3 : o.tail, tdy = o.tdy == null ? 8 : o.tdy, lw = o.lw || 7, s = '';
     var hxp = o.hx || (cx + rx + 26), hyp = o.hy == null ? 20 : o.hy, nt = o.nt || 6, bend = o.bend || 0;
@@ -6085,6 +6151,7 @@
 
   // --- 角竜 ---
   TPL.ceratops = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 50, cy = o.cy || 45, rx = o.rx || 21, ry = o.ry || 13, lw = o.lw || 8, s = '';
     // 比率パラメータ：胴＝rx,ry（二足は胴の楕円が rx*0.7 なので前後の移動も0.7倍）／脚＝cy を逆補正（四足は付け根 cy+8 から地面73、二足は cy+4 から76）／尾＝つけ根から先までの長さ／頭＝頭の後ろ中央を基準に拡大（フリルは頭に含めず fw/fh のまま）
     var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
@@ -6122,6 +6189,14 @@
     var holes = '';
     if (kind === 'holes') holes = ' M' + nr(fx + fw * 0.3) + ' ' + nr(fy + fh * 0.22) + ' a5 7 0 1 0 0.01 0 Z M' + nr(fx + fw * 0.68) + ' ' + nr(fy + fh * 0.3) + ' a4 8 0 1 0 0.01 0 Z';
     s += p.ell(cx, cy, rx, ry, p.c, 0, true) + p.shadeBody(cx, cy, rx, ry) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, 0);
+    if (p.edge && fsh !== 'heart' && kind !== 'horned') {   // 鋭い版：フリルの縁に外向きの三角のギザギザ（フリルの下に根もとを隠して描く）
+      var tn2 = Math.max(5, o.scallops || 0, 6);
+      for (var ti = 0; ti < tn2; ti++) {
+        var tu = (ti + 0.5) / tn2, ta = Math.PI * (0.98 - tu * 0.9), tca = Math.cos(ta), tsa = Math.sin(ta);
+        var bx0 = fx + fw * 0.5 + tca * fw * 0.5, by0 = fy + fh * 0.5 - tsa * fh * 0.5, tl2 = 7 + 1.5 * (1 - Math.abs(tu - 0.5) * 2);
+        s += p.path(dd('M', bx0 - tsa * 3 - tca * 2, by0 - tca * 3 + tsa * 2 + 1, 'L', bx0 + tca * tl2, by0 - tsa * tl2, 'L', bx0 + tsa * 3 - tca * 2, by0 + tca * 3 + tsa * 2 + 1, 'Z'), p.lt, true);
+      }
+    }
     if (kind === 'horned') {
       s += p.path(dd('M', fx + fw * 0.15, fy + fh * 0.2, 'L', fx - 12, fy - 14, 'L', fx + fw * 0.5, fy + fh * 0.08, 'Z'), p.ivory, true) + p.path(dd('M', fx + fw * 0.55, fy + fh * 0.1, 'L', fx + fw * 0.8, fy - 16, 'L', fx + fw * 0.95, fy + fh * 0.35, 'Z'), p.ivory, true);
     }
@@ -6170,6 +6245,7 @@
 
   // --- 鎧竜 ---
   TPL.ankylo = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var top = o.top || 32, bw = o.bw || 0, s = '', base = 57, cx = 52;
     var arm = '';
     // 比率パラメータ（座標が固定の絵なので、胴はまとめて拡大縮小する）：
@@ -6184,7 +6260,7 @@
       var n = (o.cols || 4) + (r % 2 ? 0 : 1);
       for (var c = 0; c < n; c++) {
         var x = 32 + c * (36 / Math.max(1, n - 1)) + (r % 2 ? 0 : 0), y = top + 8 + r * 7 + Math.sin(c / (n - 1) * Math.PI) * -3;
-        if (o.plateShape === 'spike') { var kr = o.knob || 2.4; arm += p.path(dd('M', x - kr * 1.1, y + kr, 'L', x, y - kr * 2.4, 'L', x + kr * 1.1, y + kr, 'Z'), p.lt, true); }
+        if (o.plateShape === 'spike' || p.edge) { var kr = (o.knob || 2.4) * (p.edge ? 1.25 : 1); arm += p.path(dd('M', x - kr * 1.1, y + kr, 'L', x, y - kr * 2.4, 'L', x + kr * 1.1, y + kr, 'Z'), p.lt, true); }
         else arm += '<circle cx="' + nr(x) + '" cy="' + nr(y) + '" r="' + nr(o.knob || 2.4) + '" fill="' + p.lt + '"' + p.st + '/>';
       }
     }
@@ -6193,7 +6269,7 @@
     if (o.shoulder) spk += p.path(dd('M', 66, top + 8, 'L', 66 + (o.shoulder[0] || 22), top - (o.shoulder[1] || 12), 'L', 72, top + 14, 'Z'), p.ivory, true);
     if (o.shoulderSpike) spk += p.spike(pl(64, top + 8, 63, top - 14), 3.4);   // 第2弾C：肩の大きなトゲ1本
     if (o.spikes) for (var k = 0; k < o.spikes; k++) { var sx = 30 + k * (46 / Math.max(1, o.spikes - 1)); spk += p.spike(pl(sx, top + 6 + 4 * Math.abs(k - o.spikes / 2) / o.spikes * 3, sx - 1, top - (o.spikeH || 8)), 2.2); }
-    if (o.side) for (var q = 0; q < o.side; q++) { var qx = 28 + q * (40 / Math.max(1, o.side - 1)); spk += p.path(dd('M', qx - 3, base - 1, 'L', qx - 5, base - 7 - (o.sideH || 0), 'L', qx + 3, base - 1, 'Z'), p.ivory, false); }
+    if (o.side) for (var q = 0; q < o.side; q++) { var qx = 28 + q * (40 / Math.max(1, o.side - 1)); spk += p.path(dd('M', qx - 3, base - 1, 'L', qx - 5 - (p.edge ? 1 : 0), base - 7 - (o.sideH || 0) - (p.edge ? 3 : 0), 'L', qx + 3, base - 1, 'Z'), p.ivory, false); }
     var legs = p.leg4(lx(42), base - 1 + dyL, 7, p.dk, 'lgB') + p.leg4(lx(74), base - 1 + dyL, 6, p.dk, 'lgA');   // 奥の脚（胴・尾・頭より先に描く）
     var tl = o.tail == null ? 8 : o.tail, R = 26 - 26 * (bl - 1), body = '', hd = '';
     if (bl !== 1 || tn !== 1) tl = R - (26 - tl) * tn;
@@ -6217,8 +6293,10 @@
 
   // --- 剣竜 ---
   TPL.stego = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var arch = o.arch || 24, s = '', ll = o.ll || 50, tl = o.tail == null ? 5 : o.tail;
     var n = o.plates || 6, ph = o.ph || 14, shape = o.plateShape || o.shape || 'kite', pw = o.pw || 5.5;
+    if (p.edge) { ph *= 1.12; shape = shape === 'round' || shape === 'leaf' ? 'kite' : shape === 'kite' ? 'tall' : shape; }   // 鋭い版：丸い板は角ばった板へ、角ばった板はより尖った高い板へ
     function plate(i, nn, off, hmul, fill) {
       var t = (i + off) / (nn - 1), x = 28 + t * 44, y = 50 - Math.sin(t * Math.PI) * (50 - arch - 4) - 4 + (t > 0.5 ? (t - 0.5) * 12 : (0.5 - t) * 14);
       var h = ph * 1.35 * (0.6 + 0.4 * Math.sin(t * Math.PI)) * (o.hs ? (1 + (i % 2) * 0.3) : 1) * hmul;
@@ -6264,6 +6342,7 @@
 
   // --- 翼竜（つばさを大きく上げた姿。細い脚で立つ）---
   TPL.pterosaur = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 50, cy = o.cy || 50, rx = o.rx || 11, ry = o.ry || 6.5, ws = o.ws || 1, nl = o.nl == null ? 10 : o.nl;
     var hl = o.hl || 24, hh = o.hh || 6, tl = o.tl == null ? 8 : o.tl, lw = o.lw || 2.8, s = '';
     // 比率パラメータ：胴＝rx,ry／首＝首の長さ nl に掛ける（向きは変えない）／脚＝cy を逆補正（脚の付け根 cy+ry*0.6 から地面76）／尾＝尾の長さ tl に掛ける／頭＝首の先(hx,hy)を基準に拡大（とさか・くちばし・歯・目・のどぶくろもいっしょ）
@@ -6342,6 +6421,7 @@
 
   // --- 海にすむ爬虫類（首長竜・魚竜・モササウルス類・カメなど。水面をただよう姿）---
   TPL.marine = function (o) { return function (p) {
+    p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 50, cy = o.cy || 42, rx = o.rx || 20, ry = o.ry || 9, rot = o.rot || 0, s = '';
     var nl = o.nl || 0, hl = o.hl || 14, hh = o.hh || 7, tl = o.tail == null ? 8 : o.tail, tt = o.tt || 0;
     var wl = cy + ry * 0.45;   // 水面（比率パラメータでは動かさない）
