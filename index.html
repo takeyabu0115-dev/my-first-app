@@ -4584,6 +4584,8 @@
   Pen.prototype.faceMark = function (x, y, s, kind) {
     if (this.sil) return '';
     if (kind === 'band') return '<rect x="' + nr(x - s * 1.2) + '" y="' + nr(y - s * 0.3) + '" width="' + nr(s * 2.6) + '" height="' + nr(s * 0.6) + '" rx="' + nr(s * 0.3) + '" fill="' + this.dk + '" opacity="0.5"/>';
+    if (kind === 'tear') return this.path('M' + nr(x) + ' ' + nr(y + s * 0.5) + ' C' + nr(x - s * 0.2) + ' ' + nr(y + s) + ' ' + nr(x - s * 0.6) + ' ' + nr(y + s * 1.3) + ' ' + nr(x) + ' ' + nr(y + s * 2) + ' C' + nr(x + s * 0.6) + ' ' + nr(y + s * 1.3) + ' ' + nr(x + s * 0.2) + ' ' + nr(y + s) + ' ' + nr(x) + ' ' + nr(y + s * 0.5) + ' Z', this.dk, false, ' opacity="0.85"');   // 目から下へ垂れる涙型
+    if (kind === 'cheek') return this.ell(nr(x + s * 0.4), nr(y + s * 1.1), nr(s * 0.8), nr(s * 0.8), this.lt, 0, false, ' opacity="0.9"');   // 頬のまるい明るい模様
     if (kind === 'mask') return this.ell(nr(x + s * 0.5), nr(y + s * 0.8), nr(s * 1.1), nr(s * 0.5), this.lt, 0, false, ' opacity="0.9"');
     return this.line(nr(x - s * 0.7) + ',' + nr(y - s * 0.7) + ' ' + nr(x) + ',' + nr(y - s * 1) + ' ' + nr(x + s * 0.8) + ',' + nr(y - s * 0.6), this.dk, Math.max(0.9, s * 0.25)) +
       this.line(nr(x - s * 0.5) + ',' + nr(y - s * 1.3) + ' ' + nr(x + s * 0.5) + ',' + nr(y - s * 1.5), this.dk, Math.max(0.8, s * 0.2), 0.6);
@@ -4597,6 +4599,42 @@
       s += '<path d="M' + nr(x0) + ' ' + nr(y + (i % 2) * 1.5) + ' Q' + nr((x0 + x1) / 2) + ' ' + nr(y + 2.6 + (i % 2) * 1.5) + ' ' + nr(x1) + ' ' + nr(y + (i % 2) * 1.5) + '" fill="none" stroke="' + this.dk + '" stroke-width="0.9" stroke-linecap="round" opacity="0.6"/>';
     }
     return s;
+  };
+
+  // ===== パーツパック第2弾（新部品。基準点＋大きさの相対指定。色は c/dk/lt/ivory のみ。シルエット時は飾りを描かない） =====
+  // 背の帆：トゲ列の間を lt の膜でつないだ形（dk縁）。x,y＝左端の背中の位置、w＝幅、h＝一番高いところの高さ
+  Pen.prototype.backSail = function (x, y, w, h) {
+    var n = Math.max(3, Math.round(w / 4)), tx = [], ty = [], i;
+    for (i = 0; i < n; i++) { tx.push(x + w * i / (n - 1)); ty.push(y - h * (0.55 + 0.45 * Math.sin(Math.PI * i / (n - 1)))); }
+    var d = 'M' + nr(x) + ' ' + nr(y) + ' L' + nr(tx[0]) + ' ' + nr(ty[0]);
+    for (i = 1; i < n; i++) d += ' Q' + nr((tx[i - 1] + tx[i]) / 2) + ' ' + nr(Math.max(ty[i - 1], ty[i]) + h * 0.3) + ' ' + nr(tx[i]) + ' ' + nr(ty[i]);
+    var g = this.path(d + ' L' + nr(x + w) + ' ' + nr(y) + ' Z', this.lt, true);
+    if (!this.sil) for (i = 0; i < n; i++) g += this.line(nr(tx[i]) + ',' + nr(y) + ' ' + nr(tx[i]) + ',' + nr(ty[i]), this.dk, 1, 0.7);
+    return g;
+  };
+  // あご〜首の下に垂れる幕：x,y＝あごの付け根、s＝大きさ
+  Pen.prototype.dewlap = function (x, y, s) {
+    var g = this.path('M' + nr(x) + ' ' + nr(y) + ' Q' + nr(x + s * 0.1) + ' ' + nr(y + s) + ' ' + nr(x + s * 0.7) + ' ' + nr(y + s * 1.1) + ' Q' + nr(x + s * 1.2) + ' ' + nr(y + s) + ' ' + nr(x + s * 1.4) + ' ' + nr(y + s * 0.1) + ' Z', this.lt, true);
+    if (!this.sil) g += this.line(nr(x + s * 0.4) + ',' + nr(y + s * 0.2) + ' ' + nr(x + s * 0.5) + ',' + nr(y + s * 0.8), this.dk, 0.8, 0.6) + this.line(nr(x + s * 0.8) + ',' + nr(y + s * 0.2) + ' ' + nr(x + s * 0.85) + ',' + nr(y + s * 0.85), this.dk, 0.8, 0.6);
+    return g;
+  };
+  // 前腕から広がる羽の扇：x,y＝前腕の付け根、s＝羽の長さ（うしろ下へ開く）
+  Pen.prototype.armFan = function (x, y, s) {
+    var n = 5, tx = [], ty = [], i, a;
+    for (i = 0; i < n; i++) { a = (110 + i * 20) * Math.PI / 180; tx.push(x + s * Math.cos(a)); ty.push(y + s * Math.sin(a)); }
+    var d = 'M' + nr(x) + ' ' + nr(y) + ' L' + nr(tx[0]) + ' ' + nr(ty[0]), lines = '';
+    for (i = 1; i < n; i++) {
+      a = (110 + (i - 0.5) * 20) * Math.PI / 180;
+      d += ' Q' + nr(x + s * 0.8 * Math.cos(a)) + ' ' + nr(y + s * 0.8 * Math.sin(a)) + ' ' + nr(tx[i]) + ' ' + nr(ty[i]);
+    }
+    for (i = 0; i < n; i++) lines += 'M' + nr(x) + ' ' + nr(y) + ' L' + nr(x + (tx[i] - x) * 0.85) + ' ' + nr(y + (ty[i] - y) * 0.85) + ' ';
+    return this.feather(d + ' Z', lines);
+  };
+  // 尾の先の菱形ベーン（c塗り・dk縁）：x,y＝尾の先の付け根、s＝大きさ（右へ向く）
+  Pen.prototype.tailVane = function (x, y, s) {
+    var g = this.path('M' + nr(x) + ' ' + nr(y) + ' L' + nr(x + s * 0.9) + ' ' + nr(y - s * 0.6) + ' L' + nr(x + s * 1.8) + ' ' + nr(y) + ' L' + nr(x + s * 0.9) + ' ' + nr(y + s * 0.6) + ' Z', this.c, true);
+    if (!this.sil) g += this.line(nr(x) + ',' + nr(y) + ' ' + nr(x + s * 1.8) + ',' + nr(y), this.dk, 0.8, 0.6);
+    return g;
   };
 
   // 羽（つばさ・尾羽）：明るい色で、羽の筋を入れる
