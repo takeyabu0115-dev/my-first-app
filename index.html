@@ -6389,13 +6389,13 @@
     if (nk !== 1) nl *= nk;
     if (tn !== 1) tl *= tn;
     var sx = cx + 3, sy = cy - ry * 0.6;
-    var wx = sx + 5, wy = sy - 21 * ws;                      // つばさの手首
-    var tx = sx - 30 * ws, ty = sy - 26 * ws + (o.wdrop || 0); // つばさのさき
+    var wx = sx + 10, wy = sy - 15 * ws;                     // つばさの手首（肩から腕として前へ）
+    var tx = sx - 34 * ws, ty = sy - 17 * ws + (o.wdrop || 0); // つばさのさき（長い指）
     var bx = cx - rx - 1, by = cy + 1;                       // つばさ後ろのつけね
     function wing(dx, dy, fill) {
       return p.path(dd('M', sx + dx, sy + dy, 'L', wx + dx, wy + dy, 'L', tx + dx, ty + dy,
-        'Q', tx + (bx - tx) * 0.3 + dx, ty + (by - ty) * 0.45 + 7 + dy, tx + (bx - tx) * 0.55 + dx, ty + (by - ty) * 0.6 + 2 + dy,
-        'Q', tx + (bx - tx) * 0.8 + dx, ty + (by - ty) * 0.85 + 6 + dy, bx + dx, by + dy, 'Z'), fill, true);
+        'Q', tx + (bx - tx) * 0.3 + dx, ty + (by - ty) * 0.45 + 3 + dy, tx + (bx - tx) * 0.55 + dx, ty + (by - ty) * 0.6 + 1 + dy,
+        'Q', tx + (bx - tx) * 0.8 + dx, ty + (by - ty) * 0.85 + 3 + dy, bx + dx, by + dy, 'Z'), fill, true);
     }
     s += p.leg2(cx + 1, cy + ry * 0.6, lw * 0.85, p.dk, 'lgB', lw * 0.9, 0, 2.6);
     s += wing(6, 3, p.c);
@@ -6416,6 +6416,7 @@
     // 近い側のつばさ：手首からさきへ、ほねの筋
     s += wing(0, 0, p.lt);
     if (!p.sil) {
+      s += p.line(pl(sx, sy, wx, wy), p.dk, 4.4, 0.9) + p.line(pl(sx, sy, wx, wy), p.c, 2.8, 1);
       s += p.line(pl(sx, sy, wx, wy, tx, ty), p.dk, 1.6, 0.8);
       for (var k = 1; k <= 3; k++) s += p.line(pl(wx - 1, wy + 2, tx + (bx - tx) * (k / 4), ty + (by - ty) * (k / 4) + 3), p.dk, 0.8, 0.5);
       if (o.wpat === 'p') [[0.3, 0.5], [0.5, 0.35], [0.6, 0.62], [0.4, 0.72]].forEach(function (q) { s += '<circle cx="' + nr(sx + (tx - sx) * q[0] * 0.8) + '" cy="' + nr(sy + (wy - sy) * 0.6 * (1 - q[1] * 0.2) + 6 * q[1]) + '" r="1.8" fill="' + p.dk + '" opacity="0.45"/>'; });
