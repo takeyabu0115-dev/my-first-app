@@ -6392,12 +6392,18 @@
     var wx = sx + 10, wy = sy - 15 * ws;                     // つばさの手首（肩から腕として前へ）
     var tx = sx - 34 * ws, ty = sy - 17 * ws + (o.wdrop || 0); // つばさのさき（長い指）
     var bx = cx - rx - 1, by = cy + 1;                       // つばさ後ろのつけね
+    function flyLeg(hx, hy, cls, col, bs) {   // 飛ぶ姿の脚：短く垂らして鳥の足で終える（地面には付けない）
+      var g = '<g class="' + cls + '">' + p.swing(hx, hy, cls);
+      g += p.line(hx + ',' + hy + ' ' + nr(hx - 3) + ',' + nr(hy + 9), col, 2.4);
+      g += p.birdFoot(nr(hx - 3), nr(hy + 9), bs, p.dk);
+      return g + '</g>';
+    }
     function wing(dx, dy, fill) {
       return p.path(dd('M', sx + dx, sy + dy, 'L', wx + dx, wy + dy, 'L', tx + dx, ty + dy,
         'Q', tx + (bx - tx) * 0.3 + dx, ty + (by - ty) * 0.45 + 3 + dy, tx + (bx - tx) * 0.55 + dx, ty + (by - ty) * 0.6 + 1 + dy,
         'Q', tx + (bx - tx) * 0.8 + dx, ty + (by - ty) * 0.85 + 3 + dy, bx + dx, by + dy, 'Z'), fill, true);
     }
-    s += p.leg2(cx + 1, cy + ry * 0.6, lw * 0.85, p.dk, 'lgB', lw * 0.9, 0, 2.6);
+    s += flyLeg(cx + 1, cy + ry * 0.6, 'lgB', p.dk, 2.6);
     s += wing(6, 3, p.c);
     // しっぽ（長いものは先に菱形のひれ）
     var tx2 = cx - rx - tl, ty2 = cy + 2 + (o.tt || 0);
@@ -6444,16 +6450,17 @@
     if (cr === 'rod') hd += p.path(dd('M', x0 + 4, y0 + 1, 'L', x0 - cl, y0 - 1, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.dk, true);
     if (cr === 'knob') hd += p.ell(x0 + hl * 0.3, y0 - 1, hl * 0.18, 4.2, p.lt, 0, true);
     hd += skull(p, x0, y0, hl * 0.36, hh);
+    var bkU = p.sil ? '#1a1a1a' : '#ffb62e', bkL = p.sil ? '#1a1a1a' : '#e08e00';
     var jx = x0 + hl * 0.3;
-    hd += p.path(dd('M', jx, y0 + hh * 0.05, 'L', tipx, tipy - 0.6, 'L', tipx - 1, tipy + 1.1, 'L', jx, y0 + hh * 0.58, 'Z'), p.c, true);
-    hd += p.path(dd('M', jx, y0 + hh * 0.58, 'L', tipx - 2.5, tipy + 1.2, 'L', tipx - 3.5, tipy + 2.6, 'L', jx - 1, y0 + hh * 0.95, 'Z'), p.dk, true);
+    hd += p.path(dd('M', jx, y0 + hh * 0.05, 'L', tipx, tipy - 0.6, 'L', tipx - 1, tipy + 1.1, 'L', jx, y0 + hh * 0.58, 'Z'), bkU, true);
+    hd += p.path(dd('M', jx, y0 + hh * 0.58, 'L', tipx - 2.5, tipy + 1.2, 'L', tipx - 3.5, tipy + 2.6, 'L', jx - 1, y0 + hh * 0.95, 'Z'), bkL, true);
     if (cr === 'keel') hd += p.path(dd('M', tipx - 8, tipy - 0.6, 'Q', tipx - 3, tipy - 6, tipx + 0.5, tipy - 1, 'Z'), p.lt, true) + p.path(dd('M', tipx - 8, tipy + 3, 'Q', tipx - 4, tipy + 8, tipx - 1.5, tipy + 3, 'Z'), p.lt, true);
     if (cr === 'ridge') hd += p.path(dd('M', jx + 2, y0 + hh * 0.08, 'Q', (jx + tipx) / 2, y0 - 4, tipx - 3, tipy - 0.8, 'Z'), p.lt, true);
     if (o.beakTip) hd += p.path(dd('M', tipx - 3, tipy - 0.8, 'L', tipx + 0.5, tipy - 4.5, 'L', tipx + 1.5, tipy - 0.4, 'Z'), p.ivory, true);
     if (o.teeth) { var tp = []; for (var i = 0; i < o.teeth; i++) tp.push(jx + 4 + i * ((tipx - jx - 12) / Math.max(1, o.teeth - 1)), tipy + 1 + (i % 2 ? 2.2 : 0)); hd += p.teeth(pl.apply(null, tp)); }
     hd += p.eye(x0 + hl * 0.2, y0 + hh * 0.38, o.bigEye ? 2.4 : 1.7);
     s += sg(hs, hs, hx, hy, hd);   // 頭ぜんたい
-    s += p.leg2(cx - 3, cy + ry * 0.6, lw, p.c, 'lgA', lw * 1.1, 0, 2.9);
+    s += flyLeg(cx - 3, cy + ry * 0.6, 'lgA', p.c, 2.9);
     return s;
   }; };
 
