@@ -259,7 +259,7 @@
   .pslot svg { width: 100%; height: auto; display: block; }
   .pslot .pn { font-size: 12px; font-weight: bold; line-height: 1.3; min-height: 32px; word-break: break-all; }
   .pslot .pl { font-size: 12px; font-weight: bold; color: #c97a10; }
-  .pslot .pst { font-size: 10px; line-height: 1.5; color: #444; margin-top: 2px; }
+  .pslot .pst { font-size: 10px; line-height: 1.5; color: #444; margin-top: 8px; } /* 「速さ」のふりがなの置き場 */
   .pslot .pst div { display: flex; justify-content: space-between; padding: 0 2px; }
   .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
   .pslot .pxp .prog-bar { height: 6px; }
@@ -350,9 +350,11 @@
   .modal table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; }
   .modal td { padding: 6px 4px; border-bottom: 1px solid #eee; }
   .modal td:first-child { color: #666; width: 40%; }
+  .modal-top { position: sticky; top: -16px; z-index: 5; margin: -16px -16px 6px; padding: 8px 10px; background: #fff; text-align: right; border-radius: 16px 16px 0 0; box-shadow: 0 2px 4px rgba(0,0,0,.12); }
+  .modal-x { font: inherit; font-size: 18px; font-weight: bold; min-height: 44px; padding: 6px 18px; border: 0; border-radius: 22px; background: #43a047; color: #fff; cursor: pointer; }
   .dino-desc { text-align: left; background: #fffbe8; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 16px; line-height: 1.7; }
   .dino-desc p { margin: 4px 0 0; }
-  .modal td { padding-top: 12px; }
+  .modal td { padding-top: 12px; line-height: 1.9; } /* 2行になる欄でもふりがなが前の行に重ならない */
   .speed-break { font-size: 12px; color: #666; margin-top: 4px; line-height: 2; }
 
   /* レース */
@@ -494,7 +496,7 @@
   .seg .r { top: -0.8em; }
   .seg .gm { display: block; margin-top: 1px; font-size: 13px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; } /* 文字の下に置く（重ならない） */
   .segmap.mini .seg .gm { font-size: 11px; }
-  .gim-legend { font-size: 13px; line-height: 1.9; margin: -2px 0 6px; font-weight: bold; color: #444; }
+  .gim-legend { font-size: 13px; line-height: 1.9; margin: 8px 0 6px; padding-top: 0.6em; font-weight: bold; color: #444; }
   .gim-legend span.gl { display: inline-block; margin-right: 12px; }
   /* レース背景：ハードル＝柵、坂道＝ななめの地面 */
   .track.g-hurdle::after, .track.g-slope::after { content: ""; position: absolute; left: 0; right: 0; top: 74px; bottom: 0; z-index: 1; pointer-events: none; }
@@ -8218,14 +8220,14 @@
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>';
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
     $('modal').innerHTML =
+      '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       dinoSVG(d, false, false, isShiny(id)) +
       '<h3>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
+      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + esc(descOf(d)) + '</p></div>' +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>' +
         (evoTo ? '<button class="bigbtn evo-btn" id="evoBtn">✨ しんか（→ ' + esc(evoTo.name) + '）</button>' : '')) +
-      '<table>' + rows + '</table>' +
-      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + esc(descOf(d)) + '</p></div>' +
-      '<button class="bigbtn green" id="closeModal">とじる</button>';
+      '<table>' + rows + '</table>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
     if (gone) return;
