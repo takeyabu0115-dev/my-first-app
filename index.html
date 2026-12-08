@@ -162,6 +162,8 @@
   }
   .dex-item svg { width: 100%; height: auto; display: block; }
   .dex-item .name { font-size: 11px; font-weight: bold; line-height: 1.2; min-height: 26px; }
+  .dex-item .dex-no { font-size: 10px; font-weight: bold; color: #8a8a7a; line-height: 1.1; }
+  .modal .dex-no-big { font-size: 13px; color: #8a8a7a; font-weight: bold; margin-right: 6px; }
   .dex-item.unknown { background: #e8e4d8; }
   .dex-item { position: relative; }
   .dex-item .rar.dex-rar { position: absolute; top: 3px; left: 3px; z-index: 1; font-size: 10px; line-height: 14px; padding: 0 5px; border-radius: 7px; pointer-events: none; letter-spacing: 0; }
@@ -2353,6 +2355,9 @@
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
+  var DEX_NO = {};
+  DINOS.forEach(function (d, i) { DEX_NO[d.id] = i + 1; });
+  function dexNoHTML(d) { return '<div class="dex-no">No. ' + DEX_NO[d.id] + '</div>'; }
 
   // ===== 4ステータス（マスターデータ：[スタミナ, パワー, ガッツ]。速さは DINOS の speed） =====
   // レア度の帯：N 400〜620／R 480〜700／SR 560〜780／SSR 640〜860／UR 720〜920（4ステータス共通。最大999）
@@ -8365,10 +8370,11 @@
     var shown = list.slice(0, dexLimit);
     var html = shown.map(function (d) {
       var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
-      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
+      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span>' + dexNoHTML(d) + '<div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
       return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' + rarBadge(d) +
         (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !r, false, !!(o && o.shiny === true)) +
+        dexNoHTML(d) +
         '<div class="name">' + (r ? esc(d.name) + (o && o.shiny === true ? shinyMark() : '') + (o ? '' : goneMarkHTML()) : '？？？') + '</div></button>';
     }).join('');
     // 超隠し：入手するまで名前も姿もレア度も出さない（レア度「すべて」のとき最後に「？？？」を1枠だけ）
@@ -8414,7 +8420,7 @@
     var d = DINO_BY_ID[id], o = state.owned[id];
     if (!d || (!o && !state.registered[id] && !isSeenOnly(id))) return;
     if (!o && !state.registered[id]) {   // みた：シルエットと名前と注記だけ
-      $('modal').innerHTML = '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><h3>' + esc(d.name) + '</h3>' +
+      $('modal').innerHTML = '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + '</h3>' +
         '<p class="note">レースで みたことがあるよ</p><button class="bigbtn green" id="closeModal">とじる</button>';
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
@@ -8447,7 +8453,7 @@
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       dinoSVG(d, false, false, isShiny(id)) +
-      '<h3>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
+      '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>' +
