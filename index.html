@@ -5118,19 +5118,18 @@
       s += p.path('M6 26 Q10 30 18 30', 'none', false, ' stroke="' + fur + '" stroke-width="2" opacity="0.8"');
       // 体と背中の毛並み
       s += p.ell(46, 46, 22, 11, p.c, -3, true) + p.shadeBody(46, 46, 22, 11, -3);
-      s += p.path('M26 38 L30 31 L34 37 L39 29 L43 36 L49 29 L52 36 L58 31 L60 38 Z', p.dk, true);
-      // 首のたてがみ（ふさふさ）
-      s += p.path('M58 36 L66 24 L70 30 L76 22 L80 30 L82 40 L76 50 L70 58 L64 54 L58 56 Z', fur, true);
-      // 頭：長い口・とがった耳・牙・目
-      s += p.ell(84, 26, 9, 7.5, p.c, -6, true);
-      s += p.path('M88 21 L106 25 Q112 28 110 31 L90 34 Z', p.c, true);
-      s += p.path('M91 31 L108 30 Q108 36 98 38 L90 36 Z', p.dk, true);
-      s += p.ell(110, 27, 2.2, 1.8, p.sil ? '#1a1a1a' : '#111');
-      s += p.teeth('95,31 97,34 99,31 101,34 103,30.8 105,33');
-      s += p.path('M76 22 L74 8 L85 17 Z', p.c, true) + p.path('M82 18 L86 5 L91 19 Z', p.c, true);
-      s += p.path('M77 20 L76 12 L81 18 Z', p.dk, false);
-      s += p.eye(87, 24, 2.2);
-      if (!p.sil) s += p.line('84,22 90,21', p.dk, 1.6);
+      s += p.path('M26 38 L30 29 L34 37 L39 27 L43 36 L49 27 L52 36 L58 29 L60 38 Z', p.dk, true);
+      // 首のたてがみ（トゲを鋭く・切り込みを深く）
+      s += p.path('M58 36 L67 21 L70 29 L77 19 L80 28 L84 37 L78 49 L71 59 L64 53 L57 57 Z', fur, true);
+      // 頭：角ばった頭とアゴ・鋭くした耳・牙・鋭い目（骨格・位置は維持）
+      s += p.path('M75 22 L83 17 L93 19 L95 25 L91 33 L79 34 L74 28 Z', p.c, true);
+      s += p.path('M88 20 L105 23 L111 26 L110 30 L89 32 Z', p.c, true);
+      s += p.path('M90 32 L108 30 L107 35 L97 38 L89 36 Z', p.dk, true);
+      s += p.ell(109, 26.5, 2, 1.6, p.sil ? '#1a1a1a' : '#111');
+      s += p.fang(94, 31.2, 2.2) + p.fang(100, 31, 3.4) + p.fang(105, 30.4, 2.6);
+      s += p.path('M76 22 L72 6 L85 17 Z', p.c, true) + p.path('M83 18 L87 3 L92 19 Z', p.c, true);
+      s += p.path('M77 20 L75.5 11 L81 18 Z', p.dk, false);
+      s += p.sharpEye(87, 24, 3);
       // 首にさがる切れた鎖
       if (!p.sil) s += p.line('70,52 74,56 71,60 76,63', '#b5b8bf', 2) + p.ell(77, 64, 2.4, 1.8, '#8d9097', 0, false);
       // 手前の脚
