@@ -5659,6 +5659,7 @@
     if (o.brow) for (var e = 0; e < o.brow; e++) hd += p.path(dd('M', x0 + hl * (0.28 + e * 0.17), y0 + hh * 0.18, 'L', x0 + hl * (0.33 + e * 0.17), y0 - 3 - e, 'L', x0 + hl * (0.4 + e * 0.17), y0 + hh * 0.2, 'Z'), p.dk, true);
     if (o.hook) hd += p.path(dd('M', x0 + hl * 0.85, y0 + hh * 0.45, 'L', x0 + hl + 1, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.7, 'Z'), p.dk, true);
     hd += mouth(p, x0, y0, hl, hh, o.teeth === 0 ? 0 : (o.teeth || 4)) + p.eye(x0 + hl * 0.38, y0 + hh * 0.3, 2);
+    if (o.faceMark) hd += p.faceMark(x0 + hl * 0.38, y0 + hh * 0.3, Math.max(2.2, hh * 0.17), o.faceMark);   // 第2弾C：顔まわりの模様
     if (o.nostril) hd += p.ell(x0 + hl * 0.88, y0 + hh * 0.27, 1.6, 1.2, p.dk, 0);
     s += sg(hs, hs, x0 + 4, y0 + hh * 0.75, hd);   // 頭ぜんたい（角・とさか・目・歯もいっしょ）
     var ax = nx - 4, ay = cy + 3;
@@ -5708,6 +5709,7 @@
     if (o.bigEye) hd += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
     else hd += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
     s += sg(hs, hs, x0 + 4, y0 + hh * 0.8, hd);   // 頭ぜんたい
+    if (o.armFan) s += p.armFan(fx + 8, cy + 1, 9);   // 第2弾C：前腕の羽の扇
     if (o.arm === 'wing') s += p.feather(dd('M', fx + 6, cy - 2, 'L', fx + 30, cy - 16, 'L', fx + 28, cy - 5, 'L', fx + 24, cy + 1, 'L', fx + 8, cy + 6, 'Z'), dd('M', fx + 10, cy - 2, 'L', fx + 28, cy - 12, 'M', fx + 10, cy, 'L', fx + 27, cy - 6, 'M', fx + 10, cy + 2, 'L', fx + 24, cy));
     else if (o.arm === 'claw') s += p.line(pl(fx + 8, cy, fx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(fx + 15, cy + 7, fx + 23, cy + 9), 1.6);
     else if (o.arm === 'stub') s += p.line(pl(fx + 9, cy + 1, fx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(fx + 13, cy + 6, fx + 17, cy + 8), 2.2);
@@ -5734,10 +5736,12 @@
     s += p.leg2(cx + 2, cy + 6, lw * 0.8, p.dk, 'lgB', lw + 1);
     if (o.quad) s += p.leg4(cx + 10 + bdx, cy + 7, 4.5, p.dk, 'lgB');
     if (o.sail) s += sailShape(p, cx - rx * 0.6, cx + rx * 0.5, cy - ry * 0.5, o.sail, 7);
+    if (o.backSail) s += p.backSail(cx - rx * 0.55, cy - ry * 0.5, rx * 1.05, ry * 1.1 + 4);   // 第2弾C：背の帆（既存 sail とは別）
     if (o.hump) s += p.path(dd('M', cx - rx * 0.5, cy - ry * 0.5, 'Q', cx - 2, cy - ry - o.hump, cx + rx * 0.5, cy - ry * 0.4, 'Z'), p.c, true);
     if (o.armor) { for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.1 / Math.max(1, o.armor - 1)), cy - ry * 0.85, 2, 2, p.lt, 0, true); }
     var mx = (tl + rootX) / 2;
     s += p.path(dd('M', rootX, cy - 5, 'Q', mx, cy - 7 + (o.tt || 0) * 0.5, tl, cy - 4 + (o.tt || 0), 'Q', mx, cy + 5, rootX + 2, cy + 8, 'Z'), p.c, true);
+    if (o.tailPat) s += stripeSet(p, o.tailPat, mx, cy - 1.5 + (o.tt || 0) * 0.4, (rootX - tl) * 0.45, o.tailPat[0] === 'r' ? 3.4 : 4.2, 0);   // 第2弾C：尾だけの模様
     if (o.tailFeather) s += '<g transform="matrix(-1 0 0 1 ' + nr(2 * (tl + 1)) + ' 0)">' + p.tailFin(nr(tl + 1), nr(cy - 4 + (o.tt || 0)), p.sz <= 0.665 ? 6.3 : 9, 'fan') + '</g>';   // 尾の先で左向きに開く扇
     if (o.tendon) s += p.line(pl(rootX + 2, cy - 3, tl + 4, cy - 4 + (o.tt || 0)), p.dk, 1, 0.7);
     s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
@@ -5759,6 +5763,12 @@
     if (c === 'spikes') hd += p.spike(pl(x0 + 4, y0 + 2, x0 - 4, y0 - 5), 1.8) + p.spike(pl(x0 + 8, y0 + 1, x0 + 4, y0 - 8), 1.8) + p.spike(pl(x0 + 12, y0 + 1, x0 + 12, y0 - 9), 1.8);
     if (c === 'long') hd += p.path(dd('M', x0 + hl * 0.4, y0 + 2, 'Q', x0 + 2, y0 - 9, x0 - 24, y0 - 6, 'Q', x0 - 8, y0 - 1, x0 + 2, y0 + hh * 0.7, 'Z'), p.lt, true);
     if (c === 'round') hd += p.ell(x0 + 2, y0 - 1, 7, 6.5, p.lt, 0, true);
+    // 第2弾C：swept（後ろへ流れる2山）／pompadour（前頭部の丸い膨らみ）／short（短い角状）／none（トサカ無し＝何も描かない）
+    if (c === 'swept') hd += p.path(dd('M', x0 + hl * 0.3, y0 + 3, 'Q', x0 + hl * 0.1, y0 - 3, x0 - 8, y0 - 1, 'Q', x0 - 2, y0 + 2, x0 + 1, y0 + hh * 0.6, 'Z'), p.dk, true) +
+      p.path(dd('M', x0 + hl * 0.45, y0 + 2, 'Q', x0 + hl * 0.2, y0 - 9, x0 - 12, y0 - 8, 'Q', x0 - 2, y0 - 3, x0 + 2, y0 + hh * 0.5, 'Z'), p.lt, true);
+    if (c === 'pompadour') hd += p.ell(x0 + hl * 0.6, y0 + 0.5, 6.5, 5.5, p.lt, 0, true);
+    if (c === 'short') hd += p.path(dd('M', x0 + 7, y0 + 3, 'L', x0 - 1, y0 - 8, 'L', x0 + 12, y0 + 2, 'Z'), p.ivory, true);
+    if (o.dewlap) hd += p.dewlap(x0 + hl * 0.3, y0 + hh * 0.8, 6);   // 第2弾C：あごの幕
     hd += skull(p, x0, y0, hl, hh);
     if (o.beakShape === 'point') hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.12, 'L', x0 + hl + 7, y0 + hh * 0.55, 'L', x0 + hl * 0.8, y0 + hh * 0.82, 'Z'), p.dk, true);
     if (o.beakShape === 'flat') hd += p.path(dd('M', x0 + hl * 0.76, y0 + hh * 0.36, 'L', x0 + hl + 6, y0 + hh * 0.4, 'Q', x0 + hl + 8, y0 + hh * 0.58, x0 + hl + 6, y0 + hh * 0.78, 'L', x0 + hl * 0.76, y0 + hh * 0.8, 'Z'), p.dk, true);
@@ -5776,6 +5786,7 @@
     if (o.wing) s += p.feather(dd('M', nx - 6, cy - 2, 'L', nx + 12, cy - 6, 'L', nx + 14, cy + 4, 'L', nx + 4, cy + 12, 'L', nx - 6, cy + 6, 'Z'), dd('M', nx - 2, cy, 'L', nx + 12, cy - 3, 'M', nx - 2, cy + 3, 'L', nx + 12, cy + 3, 'M', nx - 2, cy + 6, 'L', nx + 6, cy + 9)) + p.feather(dd('M', tl + 4, cy - 4, 'L', tl - 6, cy - 12, 'L', tl - 6, cy - 3, 'L', tl - 6, cy + 5, 'Z'));
     if (o.claws) s += p.spike(pl(nx + 2, cy + 2, nx + 18, cy + 8, nx + 22, cy + 22), 2.4) + p.spike(pl(nx + 1, cy + 4, nx + 12, cy + 14, nx + 14, cy + 28), 2.4) + p.spike(pl(nx, cy + 6, nx + 4, cy + 20, nx + 3, cy + 31), 2.4);
     if (o.thumb) s += p.spike(pl(nx + 4, cy + (o.graze ? 4 : 8), nx + 12, cy + (o.graze ? 0 : 2)), 2.6);
+    if (o.armFan) s += p.armFan(nx + 2, cy + 3, 11);   // 第2弾C：前腕の羽の扇
     s += p.leg2(cx - 5, cy + 6, lw, p.c, 'lgA', lw + 2);
     return s;
   }; };
@@ -5807,15 +5818,17 @@
     if (o.tailTip) s += p.ell(tl + 1, cy + tdy + 3, 3, 2.5, p.dk, 0, true);
     if (o.clubTail) s += p.ell(tl + 2, cy + tdy + 3, 4.5, 3.5, p.dk, 0, true) + p.spike(pl(tl + 2, cy + tdy, tl, cy + tdy - 8), 1.8) + p.spike(pl(tl + 2, cy + tdy + 3, tl - 4, cy + tdy + 9), 1.8);
     if (o.tailStripe) s += p.stripes(tm, cy + tdy * 0.3, (cx - tl) * 0.25, 4, 3);
+    if (o.bodyPat) s += stripeSet(p, o.bodyPat, tm, cy + tdy * 0.35 + 2, (rootX - tl) * 0.45, 3.6, 0);   // 第2弾C：体全体の模様（尾の分。胴の分は下）
     if (o.bumps) for (var b = 0; b < o.bumps; b++) s += p.ell(cx - rx * 0.6 + b * (rx * 1.3 / Math.max(1, o.bumps - 1)), cy - ry * 0.85, 2.3, 2.3, p.lt, 0, true);
     if (o.hump) s += p.path(dd('M', cx - rx * 0.3, cy - ry * 0.6, 'Q', cx + 2, cy - ry - o.hump, cx + rx * 0.5, cy - ry * 0.5, 'Z'), p.c, true);
-    s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, rot);
+    s += p.ell(cx, cy, rx, ry, p.c, rot, true) + p.shadeBody(cx, cy, rx, ry, rot) + stripeSet(p, o.pat || o.bodyPat, cx - 1, cy - 1, rx, ry, rot);
     if (o.scutes) for (var q = 0; q < o.scutes; q++) s += p.ell(cx - rx * 0.5 + (q % 4) * 6, cy - 3 + Math.floor(q / 4) * 6, 1.6, 1.6, p.lt, 0, true);
     // 首
     var nsx = cx + rx * 0.5, nsy = cy - ry * 0.95;
     s += p.path(dd('M', nsx, nsy, 'Q', (nsx + hxp) / 2 + bend, (nsy + hyp) / 2 - bend, hxp, hyp, 'L', hxp + nt * 0.8, hyp + nt * 1.1, 'Q', (nsx + hxp) / 2 + nt + bend * 0.5, (nsy + hyp) / 2 + nt * 1.2 - bend, cx + rx * 0.95, cy + ry * 0.1, 'Z'), p.c, true);
     if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5 + (nt * 0.8 + 1) * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
     if (o.neckSpines) for (var k = 0; k < o.neckSpines; k++) { var t = (k + 0.7) / (o.neckSpines + 0.4); var nx2 = nsx + (hxp - nsx) * t, ny2 = nsy + (hyp - nsy) * t - bend * 0.2 - 2; s += p.line(pl(nx2, ny2, nx2 - 2, ny2 - 8 - (o.neckSpineH || 0)), p.dk, 1.8); }
+    if (o.headMark) hd += p.ell(hxp + hl * 0.3, hyp - hh * 0.6 + 0.8, 2.6, 2.6, p.lt, 0, true);   // 第2弾C：頭頂の小さなコブ
     hd += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
     if (o.boxHead) hd += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
     hd += p.eye(hxp + hl * 0.4, hyp - hh * 0.25, 1.4);
@@ -5885,7 +5898,10 @@
     var hx0 = cx + 24 + fb, hy0 = cy - 14;
     hd += p.path(dd('M', hx0 - 2, hy0 - 1, 'L', hx0 + 22, hy0 + 5, 'Q', hx0 + 26, hy0 + 9, hx0 + 24, hy0 + 13 + (o.hdeep || 0), 'L', hx0 + 14, hy0 + 17 + (o.hdeep || 0), 'L', hx0, hy0 + 17, 'Z'), p.c, true);
     hd += p.path(dd('M', hx0 + 22, hy0 + 5, 'L', hx0 + 28, hy0 + 11, 'L', hx0 + 23, hy0 + 14, 'Z'), p.dk, true);
-    var nh = o.nose;
+    var nh = o.nose, nhn = o.noseHorn;
+    if (nhn) nh = '';   // 第2弾C：noseHorn を指定した種は従来の nose より優先
+    if (nhn === 'long') hd += p.path(dd('M', hx0 + 13, hy0 + 4, 'L', hx0 + 38, hy0 - 6, 'L', hx0 + 19, hy0 + 6, 'Z'), p.ivory, true);
+    if (nhn === 'curve') hd += p.path(dd('M', hx0 + 13, hy0 + 4, 'Q', hx0 + 25, hy0 - 3, hx0 + 18, hy0 - 18, 'Q', hx0 + 19, hy0 - 6, hx0 + 19, hy0 + 6, 'Z'), p.ivory, true);
     if (nh === 'long') hd += p.path(dd('M', hx0 + 13, hy0 + 3, 'L', hx0 + 22, hy0 - 24, 'L', hx0 + 17, hy0 + 5, 'Z'), p.ivory, true);
     if (nh === 'short') hd += p.path(dd('M', hx0 + 14, hy0 + 3, 'L', hx0 + 19, hy0 - 8, 'L', hx0 + 20, hy0 + 5, 'Z'), p.ivory, true);
     if (nh === 'curve') hd += p.path(dd('M', hx0 + 12, hy0 + 3, 'Q', hx0 + 14, hy0 - 12, hx0 + 28, hy0 - 16, 'Q', hx0 + 20, hy0 - 8, hx0 + 19, hy0 + 5, 'Z'), p.ivory, true);
@@ -5893,6 +5909,7 @@
     if (nh === 'twin') hd += p.path(dd('M', hx0 + 10, hy0 + 3, 'L', hx0 + 11, hy0 - 10, 'L', hx0 + 15, hy0 + 4, 'Z'), p.ivory, true) + p.path(dd('M', hx0 + 15, hy0 + 4, 'L', hx0 + 19, hy0 - 10, 'L', hx0 + 20, hy0 + 5, 'Z'), p.ivory, true);
     if (nh === 'hook') hd += p.path(dd('M', hx0 + 12, hy0 + 3, 'Q', hx0 + 12, hy0 - 10, hx0 + 22, hy0 - 12, 'Q', hx0 + 17, hy0 - 6, hx0 + 19, hy0 + 5, 'Z'), p.ivory, true);
     var bh = o.brow;
+    if (o.browHorn) { bh = ''; hd += o.browHorn > 1 ? p.path(dd('M', hx0 + 3, hy0 + 3, 'L', hx0 + 15, hy0 - 19, 'L', hx0 + 11, hy0 + 7, 'Z'), p.ivory, true) : p.path(dd('M', hx0 + 5, hy0 + 3, 'L', hx0 + 9, hy0 - 6, 'L', hx0 + 13, hy0 + 6, 'Z'), p.ivory, true); }   // 第2弾C：眉の角（1短／2長。従来の brow より優先）
     if (bh === 'long') hd += p.path(dd('M', hx0 + 1, hy0 + 2, 'L', hx0 + 26, hy0 - 18, 'L', hx0 + 7, hy0 + 8, 'Z'), p.ivory, true);
     if (bh === 'short') hd += p.path(dd('M', hx0 + 3, hy0 + 3, 'L', hx0 + 9, hy0 - 8, 'L', hx0 + 9, hy0 + 8, 'Z'), p.ivory, true);
     if (bh === 'back') hd += p.path(dd('M', hx0 + 4, hy0 + 3, 'Q', hx0 - 2, hy0 - 14, hx0 - 12, hy0 - 18, 'Q', hx0 + 2, hy0 - 8, hx0 + 10, hy0 + 7, 'Z'), p.ivory, true);
@@ -5929,6 +5946,7 @@
     if (o.bands && !p.sil) for (var b = 0; b < o.bands; b++) { var bx = 30 + b * (42 / Math.max(1, o.bands - 1)); arm += p.line(pl(bx, top + 6 + Math.abs(b - o.bands / 2) * 2, bx, base), p.lt, 3); }
     var spk = '';
     if (o.shoulder) spk += p.path(dd('M', 66, top + 8, 'L', 66 + (o.shoulder[0] || 22), top - (o.shoulder[1] || 12), 'L', 72, top + 14, 'Z'), p.ivory, true);
+    if (o.shoulderSpike) spk += p.spike(pl(64, top + 8, 63, top - 14), 3.4);   // 第2弾C：肩の大きなトゲ1本
     if (o.spikes) for (var k = 0; k < o.spikes; k++) { var sx = 30 + k * (46 / Math.max(1, o.spikes - 1)); spk += p.spike(pl(sx, top + 6 + 4 * Math.abs(k - o.spikes / 2) / o.spikes * 3, sx - 1, top - (o.spikeH || 8)), 2.2); }
     if (o.side) for (var q = 0; q < o.side; q++) { var qx = 28 + q * (40 / Math.max(1, o.side - 1)); spk += p.path(dd('M', qx - 3, base - 1, 'L', qx - 5, base - 7 - (o.sideH || 0), 'L', qx + 3, base - 1, 'Z'), p.ivory, false); }
     var legs = p.leg4(lx(42), base - 1 + dyL, 7, p.dk, 'lgB') + p.leg4(lx(74), base - 1 + dyL, 6, p.dk, 'lgA');   // 奥の脚（胴・尾・頭より先に描く）
@@ -5983,8 +6001,8 @@
     var R = bl === 1 ? 28 : 51 - 23 * bl, tl0 = tl;
     if (bl !== 1 || tn !== 1) tl = R - (28 - tl0) * tn;
     var tg = p.path(dd('M', R, 46, 'Q', R - 14 * tn, 46 + (o.tt || 0), tl, 42 + (o.tt || 0), 'Q', R - 16 * tn, 52 + (o.tt || 0), R, 54, 'Z'), p.c, true);
-    var ts = o.tailSp == null ? 4 : o.tailSp;
-    var tp = [[8, 42, 2, 30], [11, 43, 9, 30], [7, 44, -2, 38], [9, 46, 0, 47], [10, 45, 5, 52]];
+    var ts = o.tailSpikes != null ? o.tailSpikes : (o.tailSp == null ? 4 : o.tailSp);   // 第2弾C：tailSpikes（2／4／6）は tailSp より優先
+    var tp = [[8, 42, 2, 30], [11, 43, 9, 30], [7, 44, -2, 38], [9, 46, 0, 47], [10, 45, 5, 52], [12, 45, 11, 40]];
     for (var k = 0; k < ts; k++) { var q = tp[k]; tg += p.spike(pl(q[0] + (tl - 5), q[1] + (o.tt || 0), q[2] + (tl - 5), q[3] + (o.tt || 0)), o.tsw || 2.6); }
     body += p.path(dd('M', 24, 52, 'Q', 28, arch + 2, 52, arch, 'Q', 72, arch + 2, 78, 48, 'Q', 66, 57, 48, 57, 'Q', 30, 57, 24, 52, 'Z'), p.c, true) + (p.sil ? '' : p.ell(52, 48, 17, 5.5, p.lt, 0, false, ' opacity="0.9"')) + stripeSet(p, o.pat, 50, 44, 22, 10, 0);
     if (o.shoulder) body += p.spike(pl(62, 46, 46, 62), 3.2);
@@ -6023,6 +6041,7 @@
     // しっぽ（長いものは先に菱形のひれ）
     var tx2 = cx - rx - tl, ty2 = cy + 2 + (o.tt || 0);
     s += p.path(dd('M', cx - rx + 3, cy - 2, 'L', tx2, ty2 - 0.8, 'L', tx2, ty2 + 0.8, 'L', cx - rx + 3, cy + 3, 'Z'), p.c, true);
+    if (o.tailVane) s += '<g transform="matrix(-1 0 0 1 ' + nr(2 * (tx2 + 1)) + ' 0)">' + p.tailVane(nr(tx2 + 1), nr(ty2), 4.5) + '</g>';   // 第2弾C：長い尾の先の菱形ベーン（左向き）
     if (o.vane) s += p.path(dd('M', tx2 + 2, ty2, 'L', tx2 - 3, ty2 - 5, 'L', tx2 - 10, ty2, 'L', tx2 - 3, ty2 + 5, 'Z'), p.dk, true);
     if (o.fuzz) s += tufts(p, cx - rx + 2, cx + rx - 2, cy - ry * 0.85, o.fuzz, 3.5);
     // 体
@@ -6053,6 +6072,7 @@
     var cs = o.crestShape;
     if (cs === 'back') hd += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
     if (cs === 'tall') hd += p.path(dd('M', x0 + hl * 0.3, y0 + 1, 'L', x0 + hl * 0.12, y0 - cl, 'L', x0 + 3, y0 - cl * 0.9, 'L', x0 + 2, y0 + hh * 0.5, 'Z'), p.c, true);
+    if (cs === 'spike') hd += p.spike(pl(x0 + 4, y0 + 2, x0 - cl * 0.7, y0 - cl * 0.6), 1.8);   // 第2弾C：後頭部の細いトゲ1本
     if (cs === 'fork') hd += p.path(dd('M', x0 + 5, y0 + 1, 'L', x0 - cl, y0 - 8, 'L', x0 - cl * 0.55, y0 - 1, 'L', x0 - cl * 0.9, y0 + 5, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.c, true);
     if (cr === 'blade') hd += p.path(dd('M', x0 + 6, y0 + 1, 'L', x0 - cl, y0 - 7, 'L', x0 - cl * 0.5, y0 + 2, 'L', x0 + 3, y0 + hh * 0.6, 'Z'), p.lt, true);
     if (cr === 'sail') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 1, 'Q', x0 + hl * 0.45, y0 - cl, x0 + 2, y0 - cl * 0.7, 'L', x0 - 3, y0 + 2, 'L', x0 + 3, y0 + hh * 0.7, 'Z'), p.lt, true) +
@@ -6102,6 +6122,10 @@
     if (tk === 'fluke') s += p.path(dd('M', tx + 2, ty, 'L', tx - 8, ty - 11, 'Q', tx - 3, ty - 2, tx - 5, ty + 1, 'Q', tx - 3, ty + 7, tx - 9, ty + 14, 'L', tx + 2, ty + 2, 'Z'), p.lt, true);
     if (tk === 'eel') s += p.path(dd('M', tx + 4, ty - 1, 'Q', tx - 4, ty - 12, tx - 7, ty - 5, 'Q', tx - 3, ty + 1, tx - 8, ty + 8, 'Q', tx - 1, ty + 8, tx + 4, ty + 3, 'Z'), p.lt, true);
     if (tk === 'diamond') s += p.path(dd('M', tx + 2, ty, 'L', tx - 4, ty - 5, 'L', tx - 11, ty + 0.5, 'L', tx - 4, ty + 6, 'Z'), p.lt, true);
+    var tsh = o.tailShape;   // 第2弾C：尾ビレの形（tailKind を持たない種用）
+    if (tsh === 'lunate') s += p.path(dd('M', tx + 3, ty, 'Q', tx + 3, ty - 9, tx - 8, ty - 12, 'Q', tx - 1, ty, tx - 8, ty + 12, 'Q', tx + 3, ty + 9, tx + 3, ty, 'Z'), p.lt, true);
+    if (tsh === 'fork') s += p.path(dd('M', tx + 3, ty - 1, 'L', tx - 8, ty - 9, 'L', tx - 4, ty, 'L', tx - 8, ty + 9, 'L', tx + 3, ty + 1.5, 'Z'), p.lt, true);
+    if (tsh === 'round') s += p.ell(tx - 2, ty, 7, 5.5, p.lt, 0, true);
     var df = o.dorsal === false ? 0 : (o.dfin || (o.dorsal ? 4 : 0));
     if (df && (fsh === 'tri' || fsh === 'round' || fsh === 'long')) {
       var dh = fsh === 'long' ? df * 1.6 : df;
@@ -6142,7 +6166,10 @@
       p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.62, 'L', x0 + hl + o.snout - 3, y0 + hh * 0.58, 'L', x0 + hl * 0.78, y0 + hh * 0.85, 'Z'), p.dk, true);
     hd += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
     if (o.bigEye && !p.sil) hd += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
-    else hd += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    else {
+      if (o.eyePatch && !p.sil) hd += p.ell(nr(x0 + hl * 0.36), nr(y0 + hh * 0.36), 3.6, 3.4, p.dk, 0, false, ' opacity="0.8"');   // 第2弾C：目まわりの丸
+      hd += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    }
     s += sg(hs, hs, hx, hy, hd);   // 頭ぜんたい
     // ひれ（手前）
     if (fl) s += paddle(cx + rx * 0.3, cy + ry * 0.5, fl, 3.6, 'lgA', p.c, -22);
