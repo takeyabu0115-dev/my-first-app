@@ -5785,15 +5785,25 @@
     var cx = o.cx || 48, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 11, rot = o.rot || 0;
     var tl = o.tail == null ? 3 : o.tail, tdy = o.tdy == null ? 8 : o.tdy, lw = o.lw || 7, s = '';
     var hxp = o.hx || (cx + rx + 26), hyp = o.hy == null ? 20 : o.hy, nt = o.nt || 6, bend = o.bend || 0;
-    var hl = o.hl || 11, hh = o.hh || 7, top = cy + ry * 0.45;
-    s += p.leg4(cx - 10, top, lw * 0.8, p.dk, 'lgB') + p.leg4(cx + rx - 2, top, lw * 0.8, p.dk, 'lgA');
+    var hl = o.hl || 11, hh = o.hh || 7, top = cy + ry * 0.45, hd = '';
+    // 比率パラメータ：胴＝rx,ry／首＝首のつけ根から頭までのベクトルに掛ける／脚＝cy を逆補正（脚は top から地面73）／尾＝つけ根から先までの長さ（たれ下がり tdy も同じ倍率）／頭＝首の先を基準に拡大
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), nk = rt(o, 'neckLen'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, ry0 = ry, tl0 = tl, tdy0 = tdy, nsx0 = cx + rx * 0.5, nsy0 = cy - ry * 0.95, rootX = cx - rx + 3, legL0 = 73 - top;
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= legL0 * (lg - 1);
+    var bdx = rx - rx0;
+    if (bdx !== 0) rootX -= bdx;
+    if (bdx !== 0 || tn !== 1) { tl = rootX - (cx - rx0 + 3 - tl0) * tn; tdy = tdy0 * tn; }
+    if (bl !== 1 || bt !== 1 || lg !== 1 || nk !== 1) { hxp = cx + rx * 0.5 + (hxp - nsx0) * nk; hyp = cy - ry * 0.95 + (hyp - nsy0) * nk; }
+    top = cy + ry * 0.45;
+    s += p.leg4(cx - 10 - bdx, top, lw * 0.8, p.dk, 'lgB') + p.leg4(cx + rx - 2, top, lw * 0.8, p.dk, 'lgA');
     if (o.sail) s += sailShape(p, cx - rx * 0.5, cx + rx * 0.4, cy - ry * 0.5, o.sail, 6);
     if (o.spines) { for (var i = 0; i < o.spines; i++) { var sx = cx - rx * 0.4 + i * (rx * 1.3 / o.spines); s += p.line(pl(sx, cy - ry * 0.8, sx - 1, cy - ry - o.spineH), p.dk, 2.1); } }
     if (o.plates) s += zig(p, cx - rx * 0.6, cx + rx * 0.6, cy - ry * 0.7, o.plates, 6);
     if (o.backLine) s += p.backPlates(cx - rx * 0.5, cy - ry * 0.9, Math.max(3, Math.round(rx / 3.4)), 3.6, 0);
     // 尾
     var tm = (tl + cx - rx) / 2;
-    s += p.path(dd('M', cx - rx + 3, cy - 4, 'Q', tm, cy - 2 + tdy * 0.3, tl, cy + tdy + 3, 'Q', tm, cy + 4 + tdy * 0.4, cx - rx + 4, cy + 10, 'Z'), p.c, true);
+    s += p.path(dd('M', rootX, cy - 4, 'Q', tm, cy - 2 + tdy * 0.3, tl, cy + tdy + 3, 'Q', tm, cy + 4 + tdy * 0.4, rootX + 1, cy + 10, 'Z'), p.c, true);
     if (o.tailTip) s += p.ell(tl + 1, cy + tdy + 3, 3, 2.5, p.dk, 0, true);
     if (o.clubTail) s += p.ell(tl + 2, cy + tdy + 3, 4.5, 3.5, p.dk, 0, true) + p.spike(pl(tl + 2, cy + tdy, tl, cy + tdy - 8), 1.8) + p.spike(pl(tl + 2, cy + tdy + 3, tl - 4, cy + tdy + 9), 1.8);
     if (o.tailStripe) s += p.stripes(tm, cy + tdy * 0.3, (cx - tl) * 0.25, 4, 3);
@@ -5806,11 +5816,12 @@
     s += p.path(dd('M', nsx, nsy, 'Q', (nsx + hxp) / 2 + bend, (nsy + hyp) / 2 - bend, hxp, hyp, 'L', hxp + nt * 0.8, hyp + nt * 1.1, 'Q', (nsx + hxp) / 2 + nt + bend * 0.5, (nsy + hyp) / 2 + nt * 1.2 - bend, cx + rx * 0.95, cy + ry * 0.1, 'Z'), p.c, true);
     if (o.neckPat) s += stripeSet(p, [o.neckPat, 3], (nsx + hxp) / 2 + bend * 0.5, (nsy + hyp) / 2 + nt * 0.5 + (nt * 0.8 + 1) * 0.5, Math.max(8, (hxp - nsx) * 0.5), nt * 0.8 + 1, Math.atan2(hyp - nsy, hxp - nsx) * 180 / Math.PI * 0.6);
     if (o.neckSpines) for (var k = 0; k < o.neckSpines; k++) { var t = (k + 0.7) / (o.neckSpines + 0.4); var nx2 = nsx + (hxp - nsx) * t, ny2 = nsy + (hyp - nsy) * t - bend * 0.2 - 2; s += p.line(pl(nx2, ny2, nx2 - 2, ny2 - 8 - (o.neckSpineH || 0)), p.dk, 1.8); }
-    s += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
-    if (o.boxHead) s += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
-    s += p.eye(hxp + hl * 0.4, hyp - hh * 0.25, 1.4);
-    if (o.nostrilHigh) s += p.ell(hxp + hl * 0.55, hyp - hh * 0.8, 1.2, 1.2, p.dk, 0);
-    s += p.leg4(cx - 16, top, lw, p.c, 'lgA') + p.leg4(cx + rx - 8, top, lw, p.c, 'lgB');
+    hd += skull(p, hxp - 1, hyp - hh * 0.6, hl, hh);
+    if (o.boxHead) hd += p.ell(hxp + hl * 0.5, hyp - hh * 0.9, hl * 0.28, 2.6, p.c, 0, true);
+    hd += p.eye(hxp + hl * 0.4, hyp - hh * 0.25, 1.4);
+    if (o.nostrilHigh) hd += p.ell(hxp + hl * 0.55, hyp - hh * 0.8, 1.2, 1.2, p.dk, 0);
+    s += sg(hs, hs, hxp, hyp + 2, hd);   // 頭ぜんたい
+    s += p.leg4(cx - 16 - bdx, top, lw, p.c, 'lgA') + p.leg4(cx + rx - 8, top, lw, p.c, 'lgB');
     return s;
   }; };
 
