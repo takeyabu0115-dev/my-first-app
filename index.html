@@ -276,6 +276,13 @@
   .party-item .plv { font-size: 11px; color: #c97a10; font-weight: bold; }
   .party-sec { margin-top: 16px; background: #fff; border: 3px solid #e0c870; border-radius: 14px; padding: 10px 12px; }
   .party-sec h3 { margin: 0 0 6px; font-size: 17px; }
+  .terr-matrix { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .terr-matrix th, .terr-matrix td { border: 1px solid #ddd2a8; text-align: center; padding: 3px 0; font-size: 13px; }
+  .terr-matrix thead th { font-size: 10px; color: #5a4a1d; background: #fbf3d0; line-height: 1.25; }
+  .terr-matrix th.tm-name { font-size: 11px; text-align: left; padding-left: 4px; background: #fffdf4; word-break: break-all; }
+  .terr-matrix td.tm-good { background: #c8e6c9; color: #1b5e20; font-weight: bold; }
+  .terr-matrix td.tm-even { background: #f4f4f4; color: #90a4ae; }
+  .terr-matrix td.tm-bad { background: #ffcdd2; color: #b71c1c; font-weight: bold; }
   .train-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .preset-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
   .preset-name { flex: none; min-width: 64px; }
@@ -851,6 +858,7 @@
     <div class="h2row"><h2>パーティー</h2><button class="help-btn" id="helpParty" type="button" aria-label="せつめい">？ せつめい</button></div>
     <div class="pslots" id="partySlots"></div>
     <p class="note" id="partyMsg" role="status"></p>
+    <div class="party-sec" id="partyTerr"></div>
     <div class="party-sec" id="presetBox"></div>
     <div class="party-picker" id="partyPicker" hidden>
       <p class="note" id="partyPickTitle"></p>
@@ -8930,10 +8938,32 @@
     }
     $('partyMsg').innerHTML = partyMsgHTML || (have && state.party.length <= 1 ? 'さいごの 1ぴきは はずせないよ' : '');
     renderPresetBox();
+    renderTerrMatrix();
     renderPartyPicker();
     renderPartyRecord();
     renderTrain();
     renderFuse();
+  }
+  // パーティー全員の地形適性マトリクス（レース画面の判定と同基準：実効パワーと特性の実まで反映）
+  var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan'];
+  var TERR_SHORT = { shibafu: '芝生', kusamura: '草むら', sunachi: '砂地', iwaba: '岩場', ike: '池', numa: '沼', yuki: '雪', koori: '氷', yakeato: '焼跡', yougan: '溶岩' };
+  function renderTerrMatrix() {
+    var box = $('partyTerr');
+    if (!box) return;
+    var ids = state.party.filter(function (id) { return DINO_BY_ID[id] && state.owned[id]; });
+    if (!ids.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.style.display = '';
+    var h = '<h3>' + fg('地形', 'ちけい') + 'の とくい・にがて</h3><table class="terr-matrix"><thead><tr><th class="tm-name"></th>' +
+      TERR_ORDER.map(function (tid) { return '<th>' + TERR_SHORT[tid] + (TERRAINS[tid].heavy ? '<br>★' : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+    ids.forEach(function (id) {
+      var d = DINO_BY_ID[id], o = state.owned[id], st = effStats(d, o), tr = traitOf(o);
+      h += '<tr><th class="tm-name">' + esc(d.name) + '</th>' + TERR_ORDER.map(function (tid) {
+        var x = terrainMultP(d, tid, st.power, tr);
+        return x > 1 ? '<td class="tm-good">◎</td>' : (x < 1 ? '<td class="tm-bad">△</td>' : '<td class="tm-even">○</td>');
+      }).join('') + '</tr>';
+    });
+    h += '</tbody></table><p class="note" style="margin:6px 0 0">◎とくい（はやい）　○ふつう　△にがて（おそい）　★は ' + fg('効果', 'こうか') + 'が ' + fg('大', 'おお') + 'きい ' + fg('地形', 'ちけい') + '。' + fg('実', 'み') + 'で にがてが ふつうに なっている所は ○で 出ているよ</p>';
+    box.innerHTML = h;
   }
   var presetMsgHTML = '';
   function renderPresetBox() {
