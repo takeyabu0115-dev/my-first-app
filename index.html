@@ -4539,6 +4539,7 @@
   }
 
   // 描画用の小さな部品
+  var penSeq = 0;
   function Pen(dino, silhouette, run, shiny) {
     var sil = !!silhouette;
     this.run = !!run;
@@ -4548,15 +4549,29 @@
     this.c = sil ? '#1a1a1a' : base;
     this.dk = sil ? '#1a1a1a' : shade(base, -45);
     this.lt = sil ? '#1a1a1a' : shade(base, 50);
+    this.sh = sil ? '#1a1a1a' : shade(base, -28);   // 第2の影色（c と dk の中間。腹側の影）
+    this.gid = sil ? '' : 'sg' + (++penSeq);        // 立体感のグラデーション（SVGごとに固有のid）
+    this.fierce = !sil && (dino.type === 'bigCarn' || dino.type === 'smallCarn');   // 肉食は目つきを鋭く
     this.ivory = sil ? '#1a1a1a' : '#f3ecd2';
     this.st = ' stroke="' + this.dk + '" stroke-width="1.4" stroke-linejoin="round"';
   }
+  // 本体色 c で塗る形には、同じ形を重ねて「背=lt のハイライト／腹=sh の影」のグラデーションを足す（影つきの面は全種ここで一括）。
+  // 本体色の形は輪郭（dk の細線）も必ず付ける。シルエットでは何も足さない。
   Pen.prototype.path = function (d, fill, outline, extra) {
-    return '<path d="' + d + '" fill="' + fill + '"' + (outline ? this.st : '') + (extra || '') + '/>';
+    var body = !this.sil && fill === this.c;
+    var s = '<path d="' + d + '" fill="' + fill + '"' + (outline || body ? this.st : '') + (extra || '') + '/>';
+    return body ? s + '<path d="' + d + '" fill="url(#' + this.gid + ')"/>' : s;
   };
   Pen.prototype.ell = function (cx, cy, rx, ry, fill, rot, outline, extra) {
-    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' +
-      (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + (outline ? this.st : '') + (extra || '') + '/>';
+    var body = !this.sil && fill === this.c, tf = rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '';
+    var s = '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' + tf + (outline || body ? this.st : '') + (extra || '') + '/>';
+    return body ? s + '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + this.gid + ')"' + tf + '/>' : s;
+  };
+  Pen.prototype.defs = function () {
+    if (this.sil) return '';
+    return '<defs><linearGradient id="' + this.gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + this.lt + '" stop-opacity="0.55"/><stop offset="0.4" stop-color="' + this.lt + '" stop-opacity="0"/>' +
+      '<stop offset="0.55" stop-color="' + this.sh + '" stop-opacity="0"/><stop offset="1" stop-color="' + this.sh + '" stop-opacity="0.8"/></linearGradient></defs>';
   };
   Pen.prototype.line = function (pts, color, w, op) {
     return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="' + w +
@@ -4567,11 +4582,18 @@
     w = w || 2.2;
     return this.line(pts, this.dk, w + 1.6) + this.line(pts, this.ivory, w);
   };
-  Pen.prototype.eye = function (x, y, r) {
+  Pen.prototype.eye = function (x, y, r, fierce) {
     if (this.sil) return '';
     r = r || 2.2;
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"/>' +
-      '<circle cx="' + (x + r * 0.25) + '" cy="' + y + '" r="' + (r * 0.5) + '" fill="#111"/>';
+    if (fierce == null) fierce = this.fierce;
+    var s = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="' + this.dk + '" stroke-width="0.5"/>' +
+      '<circle cx="' + nr(x + r * 0.25) + '" cy="' + y + '" r="' + nr(r * 0.5) + '" fill="#111"/>' +
+      '<circle cx="' + nr(x + r * 0.42) + '" cy="' + nr(y - r * 0.28) + '" r="' + nr(Math.max(0.45, r * 0.2)) + '" fill="#fff"/>';   // 白いハイライト
+    if (fierce) {   // 吊り上げた上まぶた：うしろが高く、前（鼻側）が低い
+      s += '<path d="M' + nr(x - r * 1.15) + ' ' + nr(y - r * 1.25) + ' L' + nr(x + r * 1.15) + ' ' + nr(y - r * 0.15) + ' L' + nr(x + r * 1.15) + ' ' + nr(y - r * 1.25) + ' Z" fill="' + this.c + '"/>' +
+        '<polyline points="' + nr(x - r * 1.1) + ',' + nr(y - r * 1.2) + ' ' + nr(x + r * 1.15) + ',' + nr(y - r * 0.15) + '" fill="none" stroke="' + this.dk + '" stroke-width="0.9" stroke-linecap="round"/>';
+    }
+    return s;
   };
   // 2本足の脚（付け根 hx,hy から地面へ）。cls で走るときの振り子の向きを分ける
   Pen.prototype.swing = function (x, y, cls) {
@@ -4582,8 +4604,12 @@
   };
   Pen.prototype.leg2 = function (hx, hy, w, color, cls, thigh) {
     var ky = hy + (76 - hy) * 0.48;
-    var g = '<g class="' + cls + '">' + this.swing(hx, hy, cls);
-    if (thigh) g += this.ell(hx + 1, hy + 3, thigh * 0.8, thigh, color, -10);
+    var g = '<g class="' + cls + '">' + this.swing(hx, hy, cls), lo = !this.sil && color === this.c;   // 本体色の脚は dk の細い縁どりを下に敷く
+    if (lo) g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', this.dk, w + 1.4) + this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', this.dk, Math.max(2.5, w * 0.6) + 1.4);
+    if (thigh) {   // もも：縁どりなしでなじませ、影だけ重ねる
+      var te = ' cx="' + (hx + 1) + '" cy="' + (hy + 3) + '" rx="' + thigh * 0.8 + '" ry="' + thigh + '"', tf = ' transform="rotate(-10 ' + (hx + 1) + ' ' + (hy + 3) + ')"/>';
+      g += '<ellipse' + te + ' fill="' + color + '"' + tf + (lo ? '<ellipse' + te + ' fill="url(#' + this.gid + ')"' + tf : '');
+    }
     g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', color, w);
     g += this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', color, Math.max(2.5, w * 0.6));
     return g + '</g>';
@@ -4591,6 +4617,7 @@
   // 4本足の脚（柱のような脚）
   Pen.prototype.leg4 = function (x, top, w, color, cls) {
     var g = '<g class="' + cls + '">' + this.swing(x, top, cls);
+    if (!this.sil && color === this.c) g += this.line(x + ',' + top + ' ' + x + ',73', this.dk, w + 1.4);
     g += this.line(x + ',' + top + ' ' + x + ',73', color, w);
     g += this.ell(x + 1, 74.5, w * 0.62, 1.8, this.sil ? color : this.dk);
     return g + '</g>';
@@ -4598,8 +4625,9 @@
   // 影と明るいおなか（体の楕円に合わせる）
   Pen.prototype.shadeBody = function (cx, cy, rx, ry, rot) {
     if (this.sil) return '';
-    return this.ell(cx - 1, cy - ry * 0.42, rx * 0.82, ry * 0.42, this.dk, rot, false, ' opacity="0.28"') +
-      this.ell(cx + 2, cy + ry * 0.45, rx * 0.68, ry * 0.38, this.lt, rot, false, ' opacity="0.9"');
+    // 背側に lt のハイライト、腹側に sh の影（グラデーションに重ねて形をはっきりさせる）
+    return this.ell(cx - 1, cy - ry * 0.55, rx * 0.7, ry * 0.3, this.lt, rot, false, ' opacity="0.5"') +
+      this.ell(cx + 1, cy + ry * 0.62, rx * 0.82, ry * 0.36, this.sh, rot, false, ' opacity="0.6"');
   };
   Pen.prototype.stripes = function (cx, cy, rx, ry, n, rot) {
     if (this.sil) return '';
@@ -5122,7 +5150,7 @@
         p.ell(56, 37, 10, 6, p.c, -10, true) + p.shadeBody(56, 37, 10, 6, -10) +
         p.path('M63 33 Q66 24 68 17 L73 18 Q72 27 67 38 Z', p.c, true) +
         p.path('M66 12 Q70 7 80 9 L92 14 Q92 16.5 90 17 L76 19 Q67 19 66 15 Z', p.c, true) +
-        (p.sil ? '' : '<circle cx="76" cy="12.5" r="4" fill="#fff"/><circle cx="77.2" cy="12.5" r="2.2" fill="#111"/>') +
+        (p.sil ? '' : '<circle cx="76" cy="12.5" r="4" fill="#fff"/><circle cx="77.2" cy="12.5" r="2.2" fill="#111"/><circle cx="78.2" cy="11.4" r="0.9" fill="#fff"/>') +
         p.line('63,38 68,42 71,41', p.dk, 1.8) +
         p.leg2(53, 40, 3.6, p.c, 'lgA', 4);
     },
@@ -5583,7 +5611,7 @@
         p.ell(56, 44, 9, 5, p.c, -5, true) + p.shadeBody(56, 44, 9, 5, -5) + p.spots(55, 43, 7, 4, -5) +
         p.path('M62 41 Q66 34 68 28 L72 30 Q70 37 66 46 Z', p.c, true) +
         p.path('M65 24 Q69 20 76 21 L84 25 Q84 27.5 82 28 L71 29 Q65 28 65 26 Z', p.c, true) +
-        (p.sil ? '' : '<circle cx="73" cy="24" r="3.2" fill="#fff"/><circle cx="74" cy="24" r="1.7" fill="#111"/>') +
+        (p.sil ? '' : '<circle cx="73" cy="24" r="3.2" fill="#fff"/><circle cx="74" cy="24" r="1.7" fill="#111"/><circle cx="74.8" cy="23.1" r="0.8" fill="#fff"/>') +
         p.line('62,45 65,48', p.dk, 1.6) +
         p.leg2(53, 46, 3.2, p.c, 'lgA', 3.5);
     },
@@ -5923,7 +5951,7 @@
     hd += carnFaceExt(p, o, x0, y0, hl, hh);
     if (o.beak) hd += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
     hd += mouth(p, x0, y0, hl, hh, o.teeth);
-    if (o.bigEye) hd += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
+    if (o.bigEye) hd += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/><circle cx="' + nr(x0 + hl * 0.4 + 1.8) + '" cy="' + nr(y0 + hh * 0.35 - 1.1) + '" r="0.8" fill="#fff"/>');
     else hd += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
     s += sg(hs, hs, x0 + 4, y0 + hh * 0.8, hd);   // 頭ぜんたい
     if (o.armFan) s += p.armFan(fx + 8, cy + 1, 9);   // 第2弾C：前腕の羽の扇
@@ -5997,7 +6025,7 @@
     if (o.nasal === 'bump') hd += p.ell(x0 + hl * 0.78, y0 + hh * 0.12, 4, 3.5, p.lt, 0, true);
     if (o.fang) hd += p.path(dd('M', x0 + hl * 0.5, y0 + hh * 0.72, 'L', x0 + hl * 0.5 + 1.5, y0 + hh * 1.1 + 3, 'L', x0 + hl * 0.5 + 3.5, y0 + hh * 0.72, 'Z'), p.ivory, true);
     hd += p.line(pl(x0 + hl * 0.95, y0 + hh * 0.58, x0 + hl * 0.45, y0 + hh * 0.64), p.dk, 1, 0.7);
-    hd += o.bigEye && !p.sil ? '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.2" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 0.8) + '" cy="' + nr(y0 + hh * 0.35) + '" r="1.7" fill="#111"/>' : p.eye(x0 + hl * 0.4, y0 + hh * 0.34, 1.9);
+    hd += o.bigEye && !p.sil ? '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.2" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 0.8) + '" cy="' + nr(y0 + hh * 0.35) + '" r="1.7" fill="#111"/><circle cx="' + nr(x0 + hl * 0.4 + 1.5) + '" cy="' + nr(y0 + hh * 0.34 - 0.9) + '" r="0.7" fill="#fff"/>' : p.eye(x0 + hl * 0.4, y0 + hh * 0.34, 1.9);
     s += sg(hs, hs, x0 + (o.graze ? 1 : 4), y0 + hh * (o.graze ? 0.4 : 0.7), hd);   // 頭ぜんたい
     if (o.quad) s += p.leg4(cx + 16 + bdx, cy + 7, 5, p.c, 'lgA');
     if (o.wing) s += p.feather(dd('M', nx - 6, cy - 2, 'L', nx + 12, cy - 6, 'L', nx + 14, cy + 4, 'L', nx + 4, cy + 12, 'L', nx - 6, cy + 6, 'Z'), dd('M', nx - 2, cy, 'L', nx + 12, cy - 3, 'M', nx - 2, cy + 3, 'L', nx + 12, cy + 3, 'M', nx - 2, cy + 6, 'L', nx + 6, cy + 9)) + p.feather(dd('M', tl + 4, cy - 4, 'L', tl - 6, cy - 12, 'L', tl - 6, cy - 3, 'L', tl - 6, cy + 5, 'Z'));
@@ -6382,7 +6410,7 @@
     if (o.snout) hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.2, 'L', x0 + hl + o.snout, y0 + hh * 0.5, 'L', x0 + hl * 0.8, y0 + hh * 0.62, 'Z'), p.c, true) +
       p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.62, 'L', x0 + hl + o.snout - 3, y0 + hh * 0.58, 'L', x0 + hl * 0.78, y0 + hh * 0.85, 'Z'), p.dk, true);
     hd += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
-    if (o.bigEye && !p.sil) hd += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
+    if (o.bigEye && !p.sil) hd += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/><circle cx="' + nr(x0 + hl * 0.36 + 1.4) + '" cy="' + nr(y0 + hh * 0.38 - 1.1) + '" r="0.9" fill="#fff"/>';
     else {
       if (o.eyePatch && !p.sil) hd += p.ell(nr(x0 + hl * 0.36), nr(y0 + hh * 0.36), 3.6, 3.4, p.dk, 0, false, ' opacity="0.8"');   // 第2弾C：目まわりの丸
       hd += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
@@ -7639,7 +7667,7 @@
     var vx = 60 - w / 2, vy = 76 + 4 / s - h;
     var vb = vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/><g class="dbody">' +
+      p.defs() + '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/><g class="dbody">' +
       (run ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="0.3s" repeatCount="indefinite"/>' : '') +
       body + '</g></svg>';
   }
