@@ -2293,8 +2293,10 @@
     { id: 'dravidosaurus', name: 'ドラヴィドサウルス', rarity: 'N', era: '白亜紀後期', size: '約3m', speed: 463, type: 'stego', color: '#7fbd4a' },
     { id: 'lusitanosaurus', name: 'ルシタノサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約4m', speed: 472, type: 'stego', color: '#69a248' },
     { id: 'sauroplites', name: 'サウロプリテス', rarity: 'N', era: '白亜紀前期', size: '約5m', speed: 440, type: 'stego', color: '#56c572' },
-    // 超隠しキャラ（SEC）：ガチャ確率0.5%。ずかんでは入手するまで名前も姿も出さない
-    { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' }
+    // 超隠しキャラ（SEC・3種）：ガチャ確率は SEC 全体で0.5%（3種に等分）。ずかんでは入手するまで名前も姿も出さない
+    { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' },
+    { id: 'phoenix', name: 'フェニックス', rarity: 'SEC', era: '伝説', size: '約6m', speed: 985, type: 'dragon', color: '#ff7a2e' },
+    { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#c9953a' }
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
@@ -3506,7 +3508,9 @@
     dravidosaurus: [520, 543, 502],
     lusitanosaurus: [540, 535, 508],
     sauroplites: [504, 532, 501],
-    dragon: [980, 990, 970]   // SEC：URの帯の上限920を超える別格（意図的。速さ999は DINOS 側）
+    dragon: [980, 990, 970],   // SEC：URの帯の上限920を超える別格（意図的。速さ999は DINOS 側）
+    phoenix: [999, 962, 988],  // SEC：速さ985（DINOS側）
+    griffin: [960, 997, 985]   // SEC：速さ972（DINOS側）
   };
   DINOS.forEach(function (d) {
     var s = STATS[d.id];
@@ -3935,6 +3939,9 @@
   // TITLES-START
   // 登録数（ずかんに一度でも登録された種の数。コレクション系の数え方はすべてこれ）
   function regCount(st) { return Object.keys(st.registered || {}).length; }
+  // 通常種（SEC以外）の総数と登録数。col1000 は「通常種コンプリート」（図鑑かんせいの 'main'）と同じ条件
+  var NORMAL_TOTAL = DINOS.filter(function (d) { return d.rarity !== 'SEC'; }).length;
+  function regNormalCount(st) { var r = st.registered || {}; return DINOS.filter(function (d) { return d.rarity !== 'SEC' && r[d.id] === true; }).length; }
   // 称号：条件は既存のセーブから判定する。いちど取った称号は titlesGot に残す（あとで条件を外れても消えない）
   var TITLES = [
     { id: 'first',    name: 'はじめの一歩',   cond: 'レースに 1回 でる',        ok: function (st) { return st.raceStats.total >= 1; } },
@@ -3943,7 +3950,7 @@
     { id: 'win50',    name: 'チャンピオン',   cond: '1位を 50回 とる',          ok: function (st) { return st.raceStats.wins >= 50; } },
     { id: 'col100',   name: 'コレクター',     cond: 'きょうりゅうを 100しゅ あつめる',  ok: function (st) { return regCount(st) >= 100; } },
     { id: 'col500',   name: '大コレクター',   cond: 'きょうりゅうを 500しゅ あつめる',  ok: function (st) { return regCount(st) >= 500; } },
-    { id: 'col1000',  name: '全種制覇',       cond: 'きょうりゅうを 1000しゅ あつめる', ok: function (st) { return regCount(st) >= 1000; } },
+    { id: 'col1000',  name: '全種制覇',       cond: 'きょうりゅうを ' + NORMAL_TOTAL + 'しゅ あつめる', ok: function (st) { return regNormalCount(st) >= NORMAL_TOTAL; } },
     { id: 'shiny',    name: 'キラキラハンター', cond: 'いろちがいを 1たい もつ', ok: function (st) { return Object.keys(st.owned).some(function (id) { return st.owned[id] && st.owned[id].shiny === true; }); } },
     { id: 'pity',     name: '天井知らず',     cond: 'ガチャの てんじょうで URを だす', ok: function (st) { return st.pityHit === true; } },
     { id: 'daily7',   name: '常連さん',       cond: 'デイリーボーナスを 7日れんぞく でうけとる', ok: function (st) { return st.dailyStreak >= 7; } }
@@ -4149,8 +4156,8 @@
           '<p class="note">' + fg('全', 'ぜん') + fg('種', 'しゅ') + fg('類', 'るい') + 'の ' + fg('恐竜', 'きょうりゅう') + 'を ずかんに ' + fg('登録', 'とうろく') + 'したよ！<br>' +
           '<b>' + DEX_MAIN_COIN + 'コイン</b> をもらった！<br>✨ いろちがいが でる ' + fg('確率', 'かくりつ') + 'が 3% から 8% に ずっと アップ！</p>';
       } else {
-        h += '<div style="font-size:46px">🐉🎊🐉</div><h3>ドラゴンも ぜんぶ！</h3>' +
-          '<p class="note">ひみつの ドラゴンまで ぜんぶ ' + fg('登録', 'とうろく') + 'したよ！ すごい！<br><b>' + DEX_ALL_COIN + 'コイン</b> をもらった！</p>';
+        h += '<div style="font-size:46px">🐉🔥🦅</div><h3>ひみつの なかまも ぜんぶ！</h3>' +
+          '<p class="note">ひみつの なかままで ぜんぶ ' + fg('登録', 'とうろく') + 'したよ！ すごい！<br><b>' + DEX_ALL_COIN + 'コイン</b> をもらった！</p>';
       }
     });
     $('modal').innerHTML = h + '<button class="bigbtn green" id="dexDoneOk">やったね！</button>';
@@ -4582,6 +4589,68 @@
       if (!p.sil) s += '<path d="M52 40 L30 6 M52 40 L41 10 M52 40 L49 16 M52 40 L57 23"' + bone + '/>';
       // 手前の脚
       s += p.leg2(48, 50, 7, p.c, 'lgA', 8);
+      return s;
+    },
+    phoenix: function (p) { // フェニックス：炎の鳥。長い尾羽・トサカ・大きな翼
+      var f1 = p.sil ? '#1a1a1a' : '#ff3d1f', f2 = p.sil ? '#1a1a1a' : '#ffb21f', f3 = p.sil ? '#1a1a1a' : '#fff0a0';
+      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
+      var s = '';
+      // 長い尾羽（3本、炎の色）
+      s += p.path('M40 46 Q22 54 4 50 Q-1 49 1 46 Q16 46 36 40 Z', f1, true);
+      s += p.path('M40 48 Q24 62 6 64 Q1 65 3 61 Q18 56 36 44 Z', f2, true);
+      s += p.path('M41 44 Q26 40 10 30 Q6 28 9 26 Q24 30 38 38 Z', f3, true);
+      // 奥の翼
+      s += p.path('M54 36 L44 8 Q49 14 52 12 Q55 20 59 18 Q60 26 64 26 Q62 34 62 40 Z', f2, true);
+      // 脚（細い鳥の足）
+      s += p.leg2(54, 54, 3, p.dk, 'lgB', 0);
+      // 体と炎のおなか
+      s += p.ell(54, 44, 17, 11, p.c, -8, true) + p.shadeBody(54, 44, 17, 11, -8);
+      if (!p.sil) s += p.path('M44 48 Q54 56 66 48 Q58 52 50 52 Z', f3, false, ' opacity="0.9"');
+      // 首と頭
+      s += p.path('M62 38 Q72 36 76 26 L86 28 Q84 40 68 52 Z', p.c, true);
+      s += p.ell(82, 24, 8, 6.5, p.c, -8, true);
+      // くちばし
+      s += p.path('M88 21 Q99 22 103 28 Q94 29 88 28 Z', '#ffd23f', true);
+      // トサカ（炎の冠）
+      s += p.path('M76 20 Q72 8 74 2 Q79 9 80 6 Q82 12 85 9 Q86 15 88 14 Q84 18 82 19 Z', f1, true);
+      s += p.path('M79 18 Q77 11 79 8 Q82 12 83 18 Z', f2);
+      s += p.eye(84, 23, 2);
+      // 手前の翼（大きく広げる。羽の筋つき）
+      s += p.path('M50 40 L26 4 Q33 12 37 8 Q40 17 45 14 Q48 23 53 21 Q53 31 58 40 Z', f1, true);
+      s += p.path('M52 40 L36 14 Q41 20 44 18 Q47 26 52 25 Q54 32 57 40 Z', f2);
+      if (!p.sil) s += '<path d="M50 40 L26 4 M50 40 L37 8 M50 40 L45 14 M50 40 L53 21"' + bone + '/>';
+      s += p.leg2(50, 54, 3.4, p.dk, 'lgA', 0);
+      return s;
+    },
+    griffin: function (p) { // グリフィン：わしの頭と翼、ライオンの体としっぽ
+      var mane = p.sil ? '#1a1a1a' : '#f3ecd2';
+      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
+      var s = '';
+      // 奥の翼
+      s += p.path('M56 36 L46 6 Q50 13 54 10 Q57 18 61 16 Q63 25 67 25 Q64 33 62 40 Z', p.dk, true);
+      // 奥の脚
+      s += p.leg4(36, 52, 5, p.dk, 'lgB') + p.leg4(60, 52, 5, p.dk, 'lgB');
+      // ライオンのしっぽ（先に房）
+      s += p.path('M30 44 Q14 42 8 30 Q7 27 10 28 Q16 38 32 40 Z', p.c, true);
+      s += p.ell(9, 27, 4.5, 6, p.dk, 20, true);
+      // 体
+      s += p.ell(46, 48, 21, 11, p.c, -2, true) + p.shadeBody(46, 48, 21, 11, -2);
+      if (!p.sil) s += p.stripes(46, 46, 14, 10, 4, -2);
+      // 首の羽毛
+      s += p.path('M60 42 Q66 30 72 22 L86 26 Q82 42 70 54 Z', mane, true);
+      if (!p.sil) s += '<path d="M64 40 L70 30 M68 46 L75 34 M72 50 L79 38"' + bone + '/>';
+      // わしの頭・耳の羽・くちばし
+      s += p.ell(82, 22, 8.5, 7, mane, -6, true);
+      s += p.path('M76 17 L72 6 L82 14 Z', p.dk, true);
+      s += p.path('M88 17 Q101 18 103 28 Q101 31 97 29 Q99 25 88 25 Z', '#e8a920', true);
+      s += p.path('M86 15 Q84 12 90 13', 'none', false, ' stroke="' + p.dk + '" stroke-width="2" stroke-linecap="round" fill="none"');
+      s += p.eye(86, 20, 2.1);
+      // 手前の翼
+      s += p.path('M50 40 L26 8 Q32 14 37 11 Q40 19 45 17 Q48 25 53 23 Q53 32 58 40 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M50 40 L26 8 M50 40 L37 11 M50 40 L45 17 M50 40 L53 23"' + bone + '/>';
+      // 手前の脚（前脚はわしの爪）
+      s += p.leg4(30, 52, 6, p.c, 'lgA') + p.leg4(66, 52, 6, p.c, 'lgA');
+      s += p.spike('64,74 68,76', 1.2) + p.spike('68,74 72,76', 1.2);
       return s;
     },
     // ===== 大型肉食 =====
