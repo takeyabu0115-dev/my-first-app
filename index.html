@@ -8256,6 +8256,7 @@
 
   function isSeenOnly(id) { return !!DINO_BY_ID[id] && dexStage(DINO_BY_ID[id], state.owned, state.registered, state.seen) === 'seen'; }
   function openDetail(id) {
+    partySwapFor = null;
     var d = DINO_BY_ID[id], o = state.owned[id];
     if (!d || (!o && !state.registered[id] && !isSeenOnly(id))) return;
     if (!o && !state.registered[id]) {   // みた：シルエットと名前と注記だけ
@@ -8382,14 +8383,25 @@
     return true;
   }
   // パーティー編成（図鑑の詳細から）。保存は state.party → saveState() の既存経路
+  var partySwapFor = null;   // 図鑑の詳細で「いれかえ先を選ぶ」表示中の対象（種ID）。通常は null
   function partyBtnHTML(id) {
     var inP = state.party.indexOf(id) >= 0, n = state.party.length, msg = '', dis = false, label;
+    if (!inP && partySwapFor === id) {
+      return '<p class="note" id="partyMsg" role="status">だれと いれかえる？</p>' +
+        state.party.map(function (pid) {
+          var pd = DINO_BY_ID[pid];
+          return '<button class="fav-btn swap-pick" data-pid="' + pid + '">' + esc(pd ? pd.name : pid) + ' と いれかえる</button>';
+        }).join('') +
+        '<button class="fav-btn" id="partySwapCancel">やめる</button>';
+    }
     if (inP) {
       label = 'パーティーから はずす';
       if (n <= 1) { dis = true; msg = 'さいごの 1ぴきは はずせないよ'; }
+    } else if (n >= PARTY_MAX) {
+      label = 'パーティーに いれる（いれかえ）';
+      msg = 'いっぱいの ときは メンバーと いれかえ できるよ';
     } else {
       label = 'パーティーに いれる';
-      if (n >= PARTY_MAX) { dis = true; msg = 'パーティーが いっぱいだよ'; }
     }
     return '<button class="fav-btn' + (inP ? ' on' : '') + '" id="partyBtn"' + (dis ? ' disabled' : '') + '>' + label + '</button>' +
       '<p class="note" id="partyMsg" role="status">' + msg + '</p>';
@@ -8403,10 +8415,29 @@
     return true;
   }
   function bindPartyBtn(id) {
-    $('partyBtn').addEventListener('click', function () {
-      togglePartyMember(id);
-      $('partyBox').innerHTML = partyBtnHTML(id);
+    var box = $('partyBox');
+    if (!box) return;
+    var btn = $('partyBtn');
+    if (btn) btn.addEventListener('click', function () {
+      if (state.party.indexOf(id) < 0 && state.party.length >= PARTY_MAX) partySwapFor = id;   // いっぱいなら いれかえ先の選択へ
+      else togglePartyMember(id);
+      box.innerHTML = partyBtnHTML(id);
       bindPartyBtn(id);
+    });
+    var cancel = $('partySwapCancel');
+    if (cancel) cancel.addEventListener('click', function () {
+      partySwapFor = null;
+      box.innerHTML = partyBtnHTML(id);
+      bindPartyBtn(id);
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.swap-pick'), function (b) {
+      b.addEventListener('click', function () {
+        var at = state.party.indexOf(b.getAttribute('data-pid'));
+        if (at >= 0 && state.owned[id]) { state.party[at] = id; saveState(); }
+        partySwapFor = null;
+        box.innerHTML = partyBtnHTML(id);
+        bindPartyBtn(id);
+      });
     });
   }
   function favBtnHTML(id) {
