@@ -8097,7 +8097,7 @@
     box.innerHTML = banner + results.map(function (r, i) {
       var d = r.dino;
       var extra = r.isNew ? '' : dupLineHTML(r);
-      return '<div class="card b-' + d.rarity + '" style="animation-delay:' + (i * 0.12) + 's">' +
+      return '<div class="card b-' + d.rarity + '" data-id="' + d.id + '" style="animation-delay:' + (i * 0.12) + 's">' +
         (r.pity ? '<div class="sub" style="font-weight:bold;color:#7a4b00">てんじょう！ URかくてい</div>' : '') +
         (r.isNew ? '<span class="new">NEW</span>' : '') +
         (r.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
@@ -8107,7 +8107,23 @@
         '<div class="sub">速さ ' + totalSpeed(d.id) + '</div>' +
         (extra ? '<div class="sub">' + extra + '</div>' : '') +
         '</div>';
-    }).join('');
+    }).join('') + '<div class="sub" style="grid-column:1/-1;text-align:center">カードを ながおしすると その子の ずかんが ひらくよ</div>';
+    // 長押しで図鑑の詳細へ（誤タップ防止にタイマー式。通常タップでは何も起きない）
+    Array.prototype.forEach.call(box.querySelectorAll('.card'), function (card) {
+      var id = card.getAttribute('data-id'), timer = null;
+      function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
+      card.addEventListener('pointerdown', function () {
+        cancel();
+        timer = setTimeout(function () {
+          timer = null;
+          if (navigator.vibrate) navigator.vibrate(30);
+          showPage('dex');
+          openDetail(id);
+        }, 550);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { card.addEventListener(ev, cancel); });
+      card.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
   }
 
   $('pull1').addEventListener('click', function () { doPull(1); });
