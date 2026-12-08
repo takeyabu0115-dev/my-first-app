@@ -311,6 +311,7 @@
   .gone-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #6b7a90; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-note { color: #51607a; font-weight: bold; }
   .pslot-evo { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #c97a10; border-radius: 8px; background: #fff4d6; color: #c97a10; font-size: 12px; font-weight: bold; }
+  .pslot-fruit { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #4e9a3d; border-radius: 8px; background: #eef9e6; color: #35702a; font-size: 12px; font-weight: bold; }
   .evo-btn { background: #fff4d6; border: 3px solid #f5a623; color: #c97a10; margin: 0 0 10px; }
   .fuse-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
   .fuse-plus { font-size: 22px; font-weight: bold; color: #c97a10; }
@@ -8515,7 +8516,7 @@
       '<button class="bigbtn green" id="traitBack">もどる</button>';
     $('modal').innerHTML = h;
     $('modalBg').classList.add('show');
-    $('traitBack').addEventListener('click', function () { openDetail(id); });
+    $('traitBack').addEventListener('click', function () { if (currentPage === 'party') closeModal(); else openDetail(id); });
     var off = $('traitOff');
     if (off) off.addEventListener('click', function () {
       openTraitConfirm(id, null);
@@ -8922,6 +8923,7 @@
           '<div class="pskill">とくぎ：' + skillDescHTML(d) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
           (canEvolve(id) ? '<button class="pslot-evo" data-evo="' + id + '">✨ しんか</button>' : '') +
+          '<button class="pslot-fruit" data-fruit-for="' + id + '">🍎 ' + (traitOf(o) ? '実を かえる・はずす' : '実を つかう') + '</button>' +
           '<button class="pslot-off" data-off="' + i + '"' + (state.party.length <= 1 ? ' disabled' : '') + '>はずす</button></div>';
       }
       sl.innerHTML = h;
@@ -9031,6 +9033,8 @@
   $('partySlots').addEventListener('click', function (e) {
     var evo = e.target.closest ? e.target.closest('.pslot-evo') : null;
     if (evo) { openEvolveConfirm(evo.getAttribute('data-evo')); return; }
+    var fr = e.target.closest ? e.target.closest('.pslot-fruit') : null;
+    if (fr) { openTraitPicker(fr.getAttribute('data-fruit-for'), ''); return; }
     var off = e.target.closest ? e.target.closest('.pslot-off') : null;
     if (off) {
       if (off.disabled) return;
