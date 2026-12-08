@@ -304,6 +304,7 @@
   .dex-item.gone { background: #eef1f6; }
   .dex-item.seen { background: #dcdde6; }
   .sil-img { display: block; filter: brightness(0); }
+  .sil-img .dino-aura { display: none; }   /* みた段階：光で正体がバレないように */
   .seen-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #8a7fb0; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #6b7a90; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-note { color: #51607a; font-weight: bold; }
@@ -739,7 +740,11 @@
   .coin-up.bounce { animation: coinBounce .35s cubic-bezier(.3,1.6,.5,1); }
   .coins.bounce { animation: coinBounce .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes coinBounce { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  /* 高レアのオーラ：レース中・ダイアログだけ、ゆっくり明滅（図鑑グリッドでは静止） */
+  .runner .dino-aura, #modal .dino-aura { animation: auraPulse 2.4s ease-in-out infinite; }
+  @keyframes auraPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) {
+    .dino-aura { animation: none !important; }
     .runner.run1 svg, .runner.run2 svg, .confetti i, .podium .tw, .egg-area::before, .gflash, .farview .fv-layer { animation: none !important; }
     .rank-live.up .rn, .rank-live.up::after, .coin-up.bounce, .coins.bounce { animation: none !important; }
     .runner.stretch svg, .runner svg.ghost { scale: none !important; transition: none !important; }
@@ -7746,10 +7751,36 @@
     var w = 120 / s, h = 80 / s;
     var vx = 60 - w / 2, vy = 76 + 4 / s - h;
     var vb = vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
+    var au = auraSVG(dino, silhouette, p);
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      p.defs() + '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/><g class="dbody">' +
+      p.defs() + au.defs + '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/><g class="dbody">' +
       (run ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="0.3s" repeatCount="indefinite"/>' : '') +
-      body + '</g></svg>';
+      au.g + body + '</g></svg>';
+  }
+  // 高レアのオーラ（第3段）：同じ形の単色シルエットを少し大きくして後ろに2枚重ねる（ぼかしフィルタなし）。SSR=白金／UR=金／SEC=虹。シルエット表示では出さない
+  var AURA_COL = { SSR: '#ffe9a0', UR: '#ffc928' };
+  function auraSVG(dino, silhouette, p) {
+    var r = dino.rarity, none = { defs: '', g: '' };
+    if (silhouette || (r !== 'SSR' && r !== 'UR' && r !== 'SEC')) return none;
+    var draw = DRAW[dino.id];
+    if (!draw) return none;
+    var fill = AURA_COL[r], defs = '';
+    if (r === 'SEC') {
+      var gid = p.gid + 'a', cols = ['#ff5a5a', '#ffb13d', '#ffe94d', '#5ee06a', '#4cc9ff', '#8b6cff', '#ff6ad5'];
+      fill = 'url(#' + gid + ')';
+      defs = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">' +
+        cols.map(function (c, i) { return '<stop offset="' + (i / 6).toFixed(2) + '" stop-color="' + c + '"/>'; }).join('') + '</linearGradient></defs>';
+    }
+    var raw = draw(new Pen(dino, true, false, false));
+    // 輪郭の太らせ：各図形の自前の stroke を外してグループの stroke を継承させ、線（polyline）は太さを足す
+    var lay = function (w, op) {
+      var t = raw.replace(/<(path|ellipse|polygon|circle|rect)\b[^>]*>/g, function (m) { return m.replace(/ stroke(-width|-linejoin)?="[^"]*"/g, ''); })
+        .replace(/<polyline\b[^>]*>/g, function (m) { return m.replace(/ stroke="[^"]*"/, '').replace(/ stroke-width="([\d.]+)"/, function (_, x) { return ' stroke-width="' + nr(+x + w) + '"'; }); })
+        .replace(/#[0-9a-fA-F]{3,6}\b/g, fill);   // シルエットで色が残る図形（ふ化の嘴など）も単色にそろえる
+      return '<g opacity="' + op + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="' + w + '" stroke-linejoin="round">' + t + '</g>';
+    };
+    var big = r === 'SSR' ? [4.5, 0.45] : [5.5, 0.5];
+    return { defs: defs, g: '<g class="dino-aura">' + lay(big[0], big[1]) + '</g>' };
   }
 
   // ===== 共通 =====
