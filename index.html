@@ -10046,6 +10046,10 @@
       var j = Math.floor(Math.random() * (k + 1));
       var tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp;
     }
+    // 自分のレーンは一番下に固定（毎回同じ場所で見つけやすくするため）。CPU同士の順はシャッフルのまま
+    var mi = -1;
+    runners.forEach(function (r, ix) { if (r.me) mi = ix; });
+    if (mi >= 0 && mi !== runners.length - 1) { var mtmp = runners[mi]; runners[mi] = runners[runners.length - 1]; runners[runners.length - 1] = mtmp; }
     var meRunner = null;
     runners.forEach(function (r) {
       r.pos = 0; r.finishTime = null;
