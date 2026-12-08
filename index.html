@@ -9166,8 +9166,79 @@
     marine:    { name: 'なみの あしどめ', kind: 'slowRival' },
     smallCarn: { name: 'ちょこまか まくり', kind: 'chase' }
   };
+  // 固有とくぎ（種ID → 名前つき）。効果は既存9種のどれか。レア度倍率は skK でそのまま掛かる
+  var UNIQUE_SKILL = {
+    // SEC 8種
+    dragon:   { kind: 'staDrain',   name: 'ほのおの ブレス' },
+    phoenix:  { kind: 'genki',      name: 'ふっかつの ほのお' },
+    griffin:  { kind: 'chase',      name: 'かぜの つめあと' },
+    cerberus: { kind: 'slowRival',  name: 'じごくの ほえごえ' },
+    kirin:    { kind: 'staRecover', name: 'せいなる ひかり' },
+    nessie:   { kind: 'slowRival',  name: 'みずの うず' },
+    hydra:    { kind: 'staDrain',   name: 'どくの きば' },
+    fenrir:   { kind: 'slowRival',  name: 'こおりの キバ' },
+    // UR 40種
+    tyranno:          { kind: 'slowRival',  name: 'おうさまの いかく' },
+    tricera:          { kind: 'terrain',    name: 'さんぼんヅノの とっしん' },
+    bronto:           { kind: 'staRecover', name: 'かみなりの ごはん' },
+    tarbo:            { kind: 'staDrain',   name: 'アジアの おおあご' },
+    seismo:           { kind: 'genki',      name: 'じしんの めざめ' },
+    albertosaurus:    { kind: 'lastSpurt',  name: 'ちいさな おうの ダッシュ' },
+    quetzalcoatlus:   { kind: 'speedUp',    name: 'そらの おうさま ひこう' },
+    mosasaurus:       { kind: 'slowRival',  name: 'うみの ばくおん' },
+    liopleurodon:     { kind: 'staDrain',   name: 'ふかい うみの ひれ' },
+    torvosaurus:      { kind: 'lastSpurt',  name: 'ほりの ふかい ごうかく' },
+    patagotitan:      { kind: 'staRecover', name: 'おおきな おおきな いき' },
+    amphicoelias:     { kind: 'genki',      name: 'とおくの ひとやすみ' },
+    arambourgiania:   { kind: 'chase',      name: 'ながい くびの おいかけ' },
+    deinosuchus:      { kind: 'slowRival',  name: 'かわの かみつき' },
+    sarcosuchus:      { kind: 'terrain',    name: 'ぬまの ぬけみち' },
+    temnodontosaurus: { kind: 'staDrain',   name: 'おおきな めだまの ひかり' },
+    meraxes:          { kind: 'lastSpurt',  name: 'ちいさな うでの ねんりき' },
+    siats:            { kind: 'slowRival',  name: 'かげからの ふいうち' },
+    bahariasaurus:    { kind: 'staDrain',   name: 'さばくの かわき' },
+    dynamoterror:     { kind: 'lastSpurt',  name: 'でんげきの ダッシュ' },
+    zhuchengosaurus:  { kind: 'speedUp',    name: 'ひろい あしあとの ダッシュ' },
+    xinjiangtitan:    { kind: 'genki',      name: 'ながい くびの のび' },
+    ruyangosaurus:    { kind: 'staRecover', name: 'どっしり ふんばり ごはん' },
+    yunmenglong:      { kind: 'genki',      name: 'くもの ねむり' },
+    bruhathkayosaurus:{ kind: 'staRecover', name: 'やまほどの ごちそう' },
+    titanoceratops:   { kind: 'terrain',    name: 'おおきな ツノの ふんばり' },
+    coahuilaceratops: { kind: 'terrain',    name: 'ながい ツノの みちびき' },
+    cryodrakon:       { kind: 'speedUp',    name: 'さむい かぜの ダッシュ' },
+    thanatosdrakon:   { kind: 'chase',      name: 'しにがみの おいうち' },
+    ichthyotitan:     { kind: 'slowRival',  name: 'きょだいな なみの かべ' },
+    himalayasaurus:   { kind: 'terrain',    name: 'たかい やまの なみのり' },
+    thalattoarchon:   { kind: 'staDrain',   name: 'うみの ハンターの キバ' },
+    mauisaurus:       { kind: 'terrain',    name: 'うずまきの なみのり' },
+    tameryraptor:     { kind: 'slowRival',  name: 'すなの あしどめ' },
+    mammuthus:        { kind: 'terrain',    name: 'ふかふか けがわの ふんばり' },
+    basilosaurus:     { kind: 'slowRival',  name: 'ヘビの ような うねり' },
+    livyatan:         { kind: 'staDrain',   name: 'くじらの おおあご' },
+    geosternbergia:   { kind: 'chase',      name: 'とさかの おいかぜ' },
+    austroposeidon:   { kind: 'staRecover', name: 'うみの かみさまの ごはん' },
+    huabeisaurus:     { kind: 'genki',      name: 'やすらぎの いぶき' },
+    // 有名な手描き種
+    brachio:          { kind: 'staRecover', name: 'たかい はっぱの ごはん' },
+    stego:            { kind: 'genki',      name: 'せなかの いたの ねつ' },
+    giga:             { kind: 'slowRival',  name: 'ぜつぼうの ほえごえ' },
+    therizino:        { kind: 'lastSpurt',  name: 'ながい かぎヅメの きりさき' },
+    pteranodon:       { kind: 'speedUp',    name: 'とさかの ふうりん ひこう' },
+    velo:             { kind: 'dashPlus',   name: 'かまヅメの ダッシュ' },
+    spino:            { kind: 'staDrain',   name: 'ヒレの すいとり' },
+    allo:             { kind: 'lastSpurt',  name: 'はやがけの ラストアタック' },
+    ankylo:           { kind: 'staRecover', name: 'ハンマーの がんばり' },
+    plesiosaurus:     { kind: 'terrain',    name: 'ながい くびの すいすい' },
+    parasau:          { kind: 'speedUp',    name: 'ふえの ような ラッパ' },
+    iguano:           { kind: 'chase',      name: 'とげの おいあげ' },
+    deinonychus:      { kind: 'dashPlus',   name: 'おそろしい ツメの ダッシュ' },
+    titanosaurus:     { kind: 'genki',      name: 'おおきな いびき' },
+    smilodon:         { kind: 'slowRival',  name: 'ながい キバの ひとかみ' },
+    archaeopteryx:    { kind: 'chase',      name: 'はじめての つばさ' }
+  };
   function skillOf(dino) {
     if (!dino) return null;
+    if (UNIQUE_SKILL[dino.id]) return UNIQUE_SKILL[dino.id];
     if ((dino.rarity === 'SSR' || dino.rarity === 'UR') && SKILL_UP_BY_TYPE[dino.type]) return SKILL_UP_BY_TYPE[dino.type];
     return SKILL_BY_TYPE[dino.type] || null;
   }
