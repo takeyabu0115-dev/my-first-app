@@ -4613,6 +4613,18 @@
     var cx = x + dx * 0.55 - ny * 0.35, cy = y + dy * 0.55 + nx * 0.35;   // 反り（背側へふくらむ）
     return '<path d="M' + nr(x + nx) + ' ' + nr(y + ny) + ' Q' + nr(cx + nx * 0.5) + ' ' + nr(cy + ny * 0.5) + ' ' + nr(tx) + ' ' + nr(ty) + ' L' + nr(x - nx) + ' ' + nr(y - ny) + ' Z" fill="' + this.ivory + '" stroke="' + this.dk + '" stroke-width="0.7" stroke-linejoin="round"/>';
   };
+  // 鳥の足（パーツ）：足首 (x,y) から3本指（前・下・後ろ）＋各先端にカギ爪。s＝大きさ、color＝指の色
+  Pen.prototype.birdFoot = function (x, y, s, color) {
+    var col = this.sil ? '#1a1a1a' : (color || this.dk), w = Math.max(1.2, s * 0.24);
+    var g = '';
+    g += this.line(x + ',' + y + ' ' + nr(x - s * 0.5) + ',' + nr(y + s * 0.3) + ' ' + nr(x - s * 0.9) + ',' + nr(y + s * 0.55), col, w);
+    g += this.line(x + ',' + y + ' ' + nr(x + s * 0.18) + ',' + nr(y + s * 0.5) + ' ' + nr(x + s * 0.3) + ',' + nr(y + s * 1.0), col, w);
+    g += this.line(x + ',' + y + ' ' + nr(x + s * 0.55) + ',' + nr(y + s * 0.28) + ' ' + nr(x + s * 1.05) + ',' + nr(y + s * 0.62), col, w);
+    g += this.claw(nr(x - s * 0.9), nr(y + s * 0.55), nr(-s * 0.45), nr(s * 0.15), nr(s * 0.28));
+    g += this.claw(nr(x + s * 0.3), nr(y + s * 1.0), nr(s * 0.15), nr(s * 0.5), nr(s * 0.3));
+    g += this.claw(nr(x + s * 1.05), nr(y + s * 0.62), nr(s * 0.5), nr(s * 0.18), nr(s * 0.3));
+    return g;
+  };
   // 手描き肉食用の牙：上あごの線 (x,y) から下へ長さ l の白い三角
   Pen.prototype.fang = function (x, y, l) {
     var w = l * 0.55;
@@ -4638,7 +4650,7 @@
     return '<animateTransform attributeName="transform" type="rotate" values="' + a + ' ' + x + ' ' + y + ';' + (-a) + ' ' + x + ' ' + y + ';' + a + ' ' + x + ' ' + y +
       '" dur="0.6s" repeatCount="indefinite"/>';
   };
-  Pen.prototype.leg2 = function (hx, hy, w, color, cls, thigh, claws) {
+  Pen.prototype.leg2 = function (hx, hy, w, color, cls, thigh, claws, bird) {
     var ky = hy + (76 - hy) * 0.48;
     var g = '<g class="' + cls + '">' + this.swing(hx, hy, cls), lo = !this.sil && color === this.c;   // 本体色の脚は dk の細い縁どりを下に敷く
     if (lo) g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', this.dk, w + 1.4) + this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', this.dk, Math.max(2.5, w * 0.6) + 1.4);
@@ -4647,7 +4659,8 @@
       g += '<ellipse' + te + ' fill="' + color + '"' + tf + (lo ? '<ellipse' + te + ' fill="url(#' + this.gid + ')"' + tf : '');
     }
     g += this.line(hx + ',' + hy + ' ' + (hx + 4) + ',' + ky + ' ' + (hx - 2) + ',74', color, w);
-    g += this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', color, Math.max(2.5, w * 0.6));
+    if (bird) g += this.birdFoot(hx - 2, 71.8, bird, this.dk);
+    else g += this.line((hx - 3) + ',75 ' + (hx + 5) + ',75.5', color, Math.max(2.5, w * 0.6));
     if (claws && this.carn) {   // 肉食の足のツメ：つま先から前へ3本（先は接地 y=76 まで）。claws＝大きさ
       var k = claws;
       g += this.claw(hx + 3.5, 73.6, k * 6.2, 2.2, k * 2.4) + this.claw(hx + 4.2, 74.6, k * 6.6, 1.4, k * 2.4) + this.claw(hx + 3.2, 72.8, k * 4.4, 3.1, k * 2.2);
@@ -4844,11 +4857,11 @@
       // 胸の羽のうろこ（控えめに）
       if (!p.sil) s += '<path d="M64 38 Q68 41 72 39 M61 43 Q65 46 69 44" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.55"/>';
       // 脚（飛びながら後ろへ流す。奥脚は足先だけ、手前脚は細いすね＋小さなカギ爪。足は浮いたまま）
-      s += p.line('46,56 43,66', p.dk, 2.2);
-      s += p.spike('40,66 43,68', 0.9) + p.spike('43,67 46,68', 0.9);
+      s += p.line('46,56 43,65', p.dk, 2.2);
+      s += p.birdFoot(43, 65, 3.4, p.dk);
       s += p.path('M53 49 Q52 55 56 59 Q60 55 59 49 Z', p.c, true);
-      s += p.line('56,58 50,70', p.dk, 2.6);
-      s += p.spike('47,70 50,72', 1) + p.spike('50,71 53,72', 1) + p.spike('52,69 55,70', 1);
+      s += p.line('56,58 51,68', p.dk, 2.6);
+      s += p.birdFoot(51, 68, 4, p.dk);
       // 頭の炎（後ろへ流れる炎の塊。内側にもう1本）
       s += p.path('M96 10 Q88 -2 70 0 Q76 4 74 8 Q66 6 59 10 Q72 12 78 14 Q84 18 94 16 Z', f1, true);
       s += p.path('M92 11 Q86 4 76 5 Q81 8 82 11 Q77 10 71 12 Q80 15 90 14 Z', f2);
@@ -6375,7 +6388,7 @@
         'Q', tx + (bx - tx) * 0.3 + dx, ty + (by - ty) * 0.45 + 7 + dy, tx + (bx - tx) * 0.55 + dx, ty + (by - ty) * 0.6 + 2 + dy,
         'Q', tx + (bx - tx) * 0.8 + dx, ty + (by - ty) * 0.85 + 6 + dy, bx + dx, by + dy, 'Z'), fill, true);
     }
-    s += p.leg2(cx + 1, cy + ry * 0.6, lw * 0.85, p.dk, 'lgB', lw * 0.9);
+    s += p.leg2(cx + 1, cy + ry * 0.6, lw * 0.85, p.dk, 'lgB', lw * 0.9, 0, 2.6);
     s += wing(6, 3, p.c);
     // しっぽ（長いものは先に菱形のひれ）
     var tx2 = cx - rx - tl, ty2 = cy + 2 + (o.tt || 0);
@@ -6430,7 +6443,7 @@
     if (o.teeth) { var tp = []; for (var i = 0; i < o.teeth; i++) tp.push(jx + 4 + i * ((tipx - jx - 12) / Math.max(1, o.teeth - 1)), tipy + 1 + (i % 2 ? 2.2 : 0)); hd += p.teeth(pl.apply(null, tp)); }
     hd += p.eye(x0 + hl * 0.2, y0 + hh * 0.38, o.bigEye ? 2.4 : 1.7);
     s += sg(hs, hs, hx, hy, hd);   // 頭ぜんたい
-    s += p.leg2(cx - 3, cy + ry * 0.6, lw, p.c, 'lgA', lw * 1.1);
+    s += p.leg2(cx - 3, cy + ry * 0.6, lw, p.c, 'lgA', lw * 1.1, 0, 2.9);
     return s;
   }; };
 
