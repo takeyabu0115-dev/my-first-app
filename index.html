@@ -7961,14 +7961,16 @@
   function renderPity() {
     $('pityLine').innerHTML = 'つぎの URかくてい まで あと ' + (PITY_MAX + 1 - state.gachaPity) + fg('回', 'かい');
   }
-  function rollDino(exclude) {
+  // noSec=true（レースのCPU抽選用）：シークレットを候補から外す。ガチャは noSec を渡さない＝従来どおり
+  function rollDino(exclude, noSec) {
     exclude = exclude || {};
     for (var tries = 0; tries < 200; tries++) {
       var r = rollRarity();
+      if (noSec && r === 'SEC') continue;
       var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id]; });
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
     }
-    var rest = DINOS.filter(function (d) { return !exclude[d.id]; });
+    var rest = DINOS.filter(function (d) { return !exclude[d.id] && !(noSec && d.rarity === 'SEC'); });
     return rest.length ? rest[Math.floor(Math.random() * rest.length)] : undefined;
   }
 
@@ -8294,6 +8296,28 @@
     return (tr ? '<b>' + fruitNameHTML(tr) + '</b><div class="speed-break">' + esc(FRUITS[tr].desc) + '</div>' : 'なし') +
       '<button class="trait-btn" id="traitBtn" type="button">🍎 ' + (tr ? 'かえる・はずす' : '実を つかう') + '</button>';
   }
+  // 付けかえ・はずすの確認（同じモーダル内の置き換え）。k=新しい実のID／null＝はずす
+  function openTraitConfirm(id, k) {
+    var d = DINO_BY_ID[id], o = state.owned[id];
+    if (!d || !o) return;
+    var cur = traitOf(o);
+    if (!cur) { openTraitPicker(id, ''); return; }
+    var h = '<h3>' + esc(d.name) + ' の とくいわざ</h3>' +
+      '<p class="note trait-confirm" role="alert" style="font-size:16px;margin:8px 0 12px">' +
+      (k === null
+        ? 'いまの <b>' + fruitNameHTML(cur) + '</b> が きえるよ。もとの 実は もどらないよ。いい？'
+        : 'いまの <b>' + fruitNameHTML(cur) + '</b> が きえて、<b>' + fruitNameHTML(k) + '</b> に かわるよ。もとの 実は もどらないよ。いい？') +
+      '</p>' +
+      '<button class="bigbtn" id="traitYes">かえる</button>' +
+      '<button class="bigbtn green" id="traitNo">やめる</button>';
+    $('modal').innerHTML = h;
+    $('modalBg').classList.add('show');
+    $('traitNo').addEventListener('click', function () { openTraitPicker(id, ''); });
+    $('traitYes').addEventListener('click', function () {
+      if (setTrait(id, k)) openTraitPicker(id, k === null ? 'とくいわざを はずしたよ' : fruitNameHTML(k) + ' を つかったよ！');
+      else openTraitPicker(id, '');
+    });
+  }
   function openTraitPicker(id, msg) {
     var d = DINO_BY_ID[id], o = state.owned[id];
     if (!d || !o) return;
@@ -8314,12 +8338,13 @@
     $('traitBack').addEventListener('click', function () { openDetail(id); });
     var off = $('traitOff');
     if (off) off.addEventListener('click', function () {
-      if (setTrait(id, null)) openTraitPicker(id, 'とくいわざを はずしたよ');
+      openTraitConfirm(id, null);
     });
     Array.prototype.forEach.call($('modal').querySelectorAll('.fruit-btn'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-fruit');
-        if (setTrait(id, k)) openTraitPicker(id, fruitNameHTML(k) + ' を つかったよ！');
+        if (cur) openTraitConfirm(id, k);
+        else if (setTrait(id, k)) openTraitPicker(id, fruitNameHTML(k) + ' を つかったよ！');
       });
     });
   }
@@ -9990,10 +10015,10 @@
     if (!captureMode) state.party.forEach(function (id) { if (state.owned[id]) partyEx[id] = true; });
     for (var i = 0; i < 3; i++) {
       var d;
-      if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude);
+      if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude, true);
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
-        d = rollDino(ex2) || rollDino(exclude);   // 万一候補が空ならパーティー除外を諦める
+        d = rollDino(ex2, true) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
       }
       exclude[d.id] = true;
       cpus.push(d);
