@@ -10079,6 +10079,7 @@
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
+        '<div class="swap-terr" id="myTerr"></div>' +
         '<div class="gauge-label lbl-skill">とくぎ（1レースに 1かい）</div><div class="skill-info" id="skillInfo"></div><div class="skill-area" id="skillArea"></div>' +
         (team.length > 1 ? '<div class="gauge-label lbl-swap">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-terr" id="swapTerr"></div><div class="swap-area" id="swapArea"></div>' : '') +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
@@ -10167,8 +10168,14 @@
     var TB_TXT = { good: '◎とくい', even: '○ふつう', bad: '△にがて' };
     function tbHTML(lbl, aff) { return '<span class="tb ' + aff + '">' + lbl + TB_TXT[aff] + '</span>'; }
     function renderSwapBtns() {
-      if (!swapArea) return;
       var si = segIndex(meRunner.pos), nowT = course.segs[si], nxtT = si + 1 < SEG_N ? course.segs[si + 1] : null;
+      var mt = $('myTerr');
+      if (mt) {
+        var cm = team[cur], aN = memberAff(cm, nowT), aX = nxtT ? memberAff(cm, nxtT) : null;
+        mt.innerHTML = '<b>' + esc(cm.dino.name) + '</b>　いま：' + TERRAINS[nowT].ruby + ' <span class="tb ' + aN + '">' + TB_TXT[aN] + '</span>　→　つぎ：' +
+          (nxtT ? TERRAINS[nxtT].ruby + ' <span class="tb ' + aX + '">' + TB_TXT[aX] + '</span>' : 'ゴール');
+      }
+      if (!swapArea) return;
       $('swapTerr').innerHTML = 'いま：' + TERRAINS[nowT].ruby + '　→　つぎ：' + (nxtT ? TERRAINS[nxtT].ruby : 'ゴール');
       swapArea.innerHTML = team.map(function (m, i) {
         if (i === cur) return '';
@@ -10394,7 +10401,7 @@
           say('segment', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby, gim: gimOf(course, si), aff: affOf(meRunner, fam) }, true);
         }
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
-        if (swapArea) renderSwapBtns();   // 交代ボタンの得意・苦手を いまの地形に合わせて更新（表示だけ）
+        renderSwapBtns();   // 自分の子と交代ボタンの得意・苦手を いまの地形に合わせて更新（表示だけ）
         trackEl.className = trackClass(fam, gimOf(course, si));
         sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
