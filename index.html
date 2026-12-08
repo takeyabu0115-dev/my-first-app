@@ -9077,13 +9077,22 @@
   var STAMINA_REGEN = 60;  // げんきの上限は その恐竜のスタミナ（実効値）
   // とくぎ（1レースに1回）。レースごとの状態だけで、セーブには入れない
   var SK_SPEED_MULT = 1.2, SK_SPEED_TIME = 3, SK_STA_RATE = 0.2, SK_GENKI_RATE = 0.5, SK_DASH_PLUS_K = 1.2, SK_GUARD_TIME = 5, SK_SPURT_MULT = 1.3, SK_SPURT_REMAIN = 0.25;
+  var SK_SLOW_MULT = 0.85, SK_SLOW_TIME = 4, SK_DRAIN_RATE = 0.1, SK_CHASE_LOW = 0.18, SK_CHASE_MID = 0.08, SK_CHASE_TIME = 5;
+  // レア度ごとのとくぎの強さ（効果量の数値部分だけに掛ける。時間は据え置き）
+  var SK_RARITY_K = { N: 1, R: 1, SR: 1.15, SSR: 1.3, UR: 1.45, SEC: 1.45 };
+  function skK(dino) { var k = dino && SK_RARITY_K[dino.rarity]; return k || 1; }
+  function pctTxt(x) { return Math.round(x * 100) + '％'; }
+  // desc は その種のレア度で計算した実際の数値で作る
   var SKILL_KINDS = {
-    speedUp:   { label: 'スピードアップ', desc: '3びょうかん はやさが 2わり アップ' },
-    staRecover:{ label: 'スタミナかいふく', desc: 'スタミナが 2わり かいふく' },
-    genki:     { label: 'げんきかいふく', desc: 'げんきゲージが はんぶん かいふく' },
-    dashPlus:  { label: 'ダッシュきょうか', desc: 'つぎの ダッシュが つよく ながく なる' },
-    terrain:   { label: 'ちけいつよし', desc: '5びょうかん にがての ちけいでも おそくならない' },
-    lastSpurt: { label: 'ラストスパート', desc: 'のこり 4ぶんの1いかで はやさが 3わり アップ' }
+    speedUp:   { label: 'スピードアップ', desc: function (k) { return SK_SPEED_TIME + 'びょうかん はやさが ' + pctTxt((SK_SPEED_MULT - 1) * k) + ' アップ'; } },
+    staRecover:{ label: 'スタミナかいふく', desc: function (k) { return 'スタミナが ' + pctTxt(SK_STA_RATE * k) + ' かいふく'; } },
+    genki:     { label: 'げんきかいふく', desc: function (k) { return 'げんきゲージが ' + pctTxt(Math.min(1, SK_GENKI_RATE * k)) + ' かいふく'; } },
+    dashPlus:  { label: 'ダッシュきょうか', desc: function (k) { return 'つぎの ダッシュが つよく ながく なる（' + pctTxt((SK_DASH_PLUS_K - 1) * k) + ' アップ）'; } },
+    terrain:   { label: 'ちけいつよし', desc: function (k) { return SK_GUARD_TIME + 'びょうかん にがての ちけいでも おそくならない'; } },
+    lastSpurt: { label: 'ラストスパート', desc: function (k) { return 'のこり 4ぶんの1いかで はやさが ' + pctTxt((SK_SPURT_MULT - 1) * k) + ' アップ'; } },
+    slowRival: { label: 'あしどめ', desc: function (k) { return 'いま 1ばんの あいての はやさを ' + SK_SLOW_TIME + 'びょうかん ' + pctTxt((1 - SK_SLOW_MULT) * k) + ' ダウン（1いのときは こうかなし）'; } },
+    staDrain:  { label: 'スタミナもぎ', desc: function (k) { return 'あいて ぜんいんの スタミナを ' + pctTxt(SK_DRAIN_RATE) + ' へらす'; } },
+    chase:     { label: 'おいあげ', desc: function (k) { return SK_CHASE_TIME + 'びょうかん 3い いかなら はやさ ' + pctTxt(SK_CHASE_LOW * k) + ' アップ、2いなら ' + pctTxt(SK_CHASE_MID * k) + ' アップ（1いは こうかなし）'; } }
   };
   var SKILL_BY_TYPE = {
     bigCarn:   { name: 'がぶっと ラストスパート', kind: 'lastSpurt' },
@@ -9097,38 +9106,73 @@
     marine:    { name: 'なみのり', kind: 'terrain' },
     dragon:    { name: 'ほのおの ラストスパート', kind: 'lastSpurt' }
   };
-  function skillOf(dino) { return SKILL_BY_TYPE[dino && dino.type] || null; }
+  // SSR・UR は 5タイプで上位とくぎに変わる
+  var SKILL_UP_BY_TYPE = {
+    bigCarn:   { name: 'がぶっと あしどめ', kind: 'slowRival' },
+    dragon:    { name: 'ほのおの スタミナもぎ', kind: 'staDrain' },
+    ornitho:   { name: 'まくりあし おいあげ', kind: 'chase' },
+    marine:    { name: 'なみの あしどめ', kind: 'slowRival' },
+    smallCarn: { name: 'ちょこまか まくり', kind: 'chase' }
+  };
+  function skillOf(dino) {
+    if (!dino) return null;
+    if ((dino.rarity === 'SSR' || dino.rarity === 'UR') && SKILL_UP_BY_TYPE[dino.type]) return SKILL_UP_BY_TYPE[dino.type];
+    return SKILL_BY_TYPE[dino.type] || null;
+  }
+  function skillDesc(sk, dino) { return SKILL_KINDS[sk.kind].desc(skK(dino)); }
   function skillDescHTML(dino) {
     var sk = skillOf(dino);
-    return sk ? '<b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<div class="speed-break">' + esc(SKILL_KINDS[sk.kind].desc) + '</div>' : 'なし';
+    return sk ? '<b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<div class="speed-break">' + esc(skillDesc(sk, dino)) + '</div>' : 'なし';
   }
-  function newFx() { return { speedUntil: 0, guardUntil: 0, spurt: false, dashPlus: false, cpuDashUntil: 0, cpuDashMult: 1 }; }
+  function newFx() { return { speedUntil: 0, speedMult: SK_SPEED_MULT, guardUntil: 0, spurt: false, spurtMult: SK_SPURT_MULT, dashPlus: false, dashPlusK: SK_DASH_PLUS_K, cpuDashUntil: 0, cpuDashMult: 1, slowUntil: 0, slowMult: 1, chaseUntil: 0, chaseMult: 1 }; }
   // 使えるか（使用済みでなく、ラストスパートは残り25%以下のときだけ）
   function skillCanUse(kind, pos, used) {
     if (used) return false;
     if (kind === 'lastSpurt') return 1 - pos <= SK_SPURT_REMAIN + 1e-9;
     return true;
   }
-  // 発動。r: 走者（fx, sta, staMax, pos, me）。hooks.genki(量) は自分のげんきを回復する関数
-  function skillFire(kind, r, t, hooks) {
-    var fx = r.fx;
-    if (kind === 'speedUp') fx.speedUntil = t + SK_SPEED_TIME;
-    else if (kind === 'staRecover') r.sta = Math.min(r.staMax, r.sta + r.staMax * SK_STA_RATE);
-    else if (kind === 'genki') { if (r.me) hooks.genki(SK_GENKI_RATE); else { fx.cpuDashUntil = t + DASH_TIME; fx.cpuDashMult = DASH_MULT; } }
-    else if (kind === 'dashPlus') { if (r.me) fx.dashPlus = true; else { fx.cpuDashUntil = t + DASH_TIME * SK_DASH_PLUS_K; fx.cpuDashMult = DASH_MULT * SK_DASH_PLUS_K; } }
+  // 順位（1始まり）と いま1位の相手（自分以外。自分が1位なら null）
+  function skillRank(r, runners) { var k = 1; runners.forEach(function (o) { if (o !== r && o.pos > r.pos) k++; }); return k; }
+  function skillLeaderOther(r, runners) {
+    var best = null;
+    runners.forEach(function (o) { if (o !== r && (best === null || o.pos > best.pos)) best = o; });
+    return best && best.pos > r.pos ? best : null;
+  }
+  // 発動。r: 走者（fx, sta, staMax, pos, me, dino）。hooks.genki(量) は自分のげんきを回復する関数。runners: 全走者
+  // 戻り値：効果があったか（1位で効かないものは false）
+  function skillFire(kind, r, t, hooks, runners) {
+    var fx = r.fx, k = skK(r.dino);
+    if (kind === 'speedUp') { fx.speedUntil = t + SK_SPEED_TIME; fx.speedMult = 1 + (SK_SPEED_MULT - 1) * k; }
+    else if (kind === 'staRecover') r.sta = Math.min(r.staMax, r.sta + r.staMax * SK_STA_RATE * k);
+    else if (kind === 'genki') { var gr = Math.min(1, SK_GENKI_RATE * k); if (r.me) hooks.genki(gr); else { fx.cpuDashUntil = t + DASH_TIME; fx.cpuDashMult = DASH_MULT; } }
+    else if (kind === 'dashPlus') { var dk = 1 + (SK_DASH_PLUS_K - 1) * k; if (r.me) { fx.dashPlus = true; fx.dashPlusK = dk; } else { fx.cpuDashUntil = t + DASH_TIME * dk; fx.cpuDashMult = DASH_MULT * dk; } }
     else if (kind === 'terrain') fx.guardUntil = t + SK_GUARD_TIME;
-    else if (kind === 'lastSpurt') fx.spurt = true;
+    else if (kind === 'lastSpurt') { fx.spurt = true; fx.spurtMult = 1 + (SK_SPURT_MULT - 1) * k; }
+    else if (kind === 'slowRival') {
+      var ld = skillLeaderOther(r, runners);
+      if (!ld) return false;
+      ld.fx.slowUntil = t + SK_SLOW_TIME; ld.fx.slowMult = 1 - (1 - SK_SLOW_MULT) * k;
+    } else if (kind === 'staDrain') {
+      runners.forEach(function (o) { if (o !== r) o.sta = Math.max(0, o.sta - o.staMax * SK_DRAIN_RATE); });
+    } else if (kind === 'chase') {
+      var rk = skillRank(r, runners);
+      if (rk <= 1) return false;
+      fx.chaseUntil = t + SK_CHASE_TIME; fx.chaseMult = 1 + (rk >= 3 ? SK_CHASE_LOW : SK_CHASE_MID) * k;
+    }
+    return true;
   }
   // 速度倍率（とくぎぶん）。now は そのステップの開始時刻
   function skillSpeedMult(fx, now) {
-    return (now < fx.speedUntil ? SK_SPEED_MULT : 1) * (fx.spurt ? SK_SPURT_MULT : 1);
+    return (now < fx.speedUntil ? fx.speedMult : 1) * (fx.spurt ? fx.spurtMult : 1) * (now < fx.slowUntil ? fx.slowMult : 1) * (now < fx.chaseUntil ? fx.chaseMult : 1);
   }
   // CPUが使うタイミング（効果に合った条件）
-  function cpuSkillDue(kind, r, at) {
+  function cpuSkillDue(kind, r, at, runners) {
     if (kind === 'staRecover') return r.sta / r.staMax <= 0.5;
     if (kind === 'terrain') return r.cmult < 1;
     if (kind === 'lastSpurt') return skillCanUse(kind, r.pos, false);
-    return r.pos >= at;   // スピードアップ・ダッシュ系：中盤
+    if (kind === 'slowRival') return r.pos >= at && skillLeaderOther(r, runners) !== null;   // 自分が1位でなく、中盤以降
+    if (kind === 'chase') return r.pos >= 0.5 && skillRank(r, runners) >= 3;                 // 3位以下で後半
+    return r.pos >= at;   // スピードアップ・ダッシュ系・スタミナもぎ：中盤
   }
   var dashHandler = null;
 
@@ -9710,6 +9754,7 @@
       ], pick, 'tired');
     }
     if (kind === 'skill') {
+      if (c.none) return n + 'の とくぎ！ ' + esc(c.skill) + '！ …でも 1ばんだから こうかなし！';
       return n + 'の とくぎ！ ' + esc(c.skill) + '！' + (c.pers ? ' ' + n + 'は ' + esc(c.pers) : '');
     }
     if (kind === 'swap') {
@@ -9957,8 +10002,8 @@
       var plus = meRunner.fx.dashPlus;   // ダッシュきょうか：次の1回だけ強く長く
       meRunner.fx.dashPlus = false;
       var dashBase = meRunner.trait === 'dash' ? DASH_FRUIT_MULT : DASH_MULT;   // ダッシュじょうずの実：基本倍率を 1.4→1.55 に置き換える（上乗せではない）
-      dashMulCur = plus ? dashBase * SK_DASH_PLUS_K : dashBase;
-      dashUntil = t + (plus ? DASH_TIME * SK_DASH_PLUS_K : DASH_TIME);
+      dashMulCur = plus ? dashBase * meRunner.fx.dashPlusK : dashBase;
+      dashUntil = t + (plus ? DASH_TIME * meRunner.fx.dashPlusK : DASH_TIME);
       missionAdd(state, 'dash5', 1, todayStr());
       weeklyAdd(state, 'wdash20', 1, todayStr());
       snd.dash();
@@ -9990,15 +10035,15 @@
     var swapLocked = null;
     // とくぎボタン：走っているメンバーだけ押せる。使ったら二度と押せない
     var skillArea = $('skillArea'), skillKey = null;
-    function say2(name, label, pers) { say('skill', { name: name, skill: label, pers: pers }, true); }
+    function say2(name, label, pers, none) { say('skill', { name: name, skill: label, pers: pers, none: none }, true); }
     function useMySkill(i) {
       var m = team[i];
       var sk = skillOf(m.dino);
       if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
-      skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); } });
+      var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); } }, runners);
       snd.dash();
-      say2(m.dino.name, SKILL_KINDS[sk.kind].label, persLine(m.dino.id, state.owned[m.dino.id], 'skill'));
+      say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
     }
     // とくぎボタンの状態：y=つかえる／u=つかった／h=ひかえ／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし
@@ -10017,7 +10062,7 @@
       if (key === skillKey) return;
       skillKey = key;
       var cm = team[cur], csk = skillOf(cm.dino);
-      $('skillInfo').innerHTML = csk ? '<b>' + esc(csk.name) + '</b>：' + esc(SKILL_KINDS[csk.kind].desc) : 'この子は とくぎが ないよ';
+      $('skillInfo').innerHTML = csk ? '<b>' + esc(csk.name) + '</b>：' + esc(skillDesc(csk, cm.dino)) : 'この子は とくぎが ないよ';
       skillArea.innerHTML = team.map(function (m, i) {
         var sk = skillOf(m.dino), st = key.split('|')[0].split(',')[i];
         return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + i + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sk ? sk.name : '') + '</span><span class="si">' + SK_INFO[st] + '</span></button>';
@@ -10037,7 +10082,9 @@
       meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
       staMax = m.st.stamina; stamina = m.gen;
       dashUntil = 0;   // ダッシュ効果はここで終わる
+      var slowKeep = { u: meRunner.fx.slowUntil, m: meRunner.fx.slowMult };   // 相手のあしどめは 交代しても残る
       meRunner.fx = newFx();   // とくぎの効果もここで終わる（使用済みは team 側に残る）
+      meRunner.fx.slowUntil = slowKeep.u; meRunner.fx.slowMult = slowKeep.m;
       swapReadyAt = t + SWAP_CD;
       missionAdd(state, 'swap2', 1, todayStr());
       meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power, m.trait);
@@ -10146,9 +10193,9 @@
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power, r.trait);
         if (!r.me && r.skillWill && !r.skillUsed) {
           var csk = skillOf(r.dino);
-          if (csk && cpuSkillDue(csk.kind, r, r.skillAt)) {
+          if (csk && cpuSkillDue(csk.kind, r, r.skillAt, runners)) {
             r.skillUsed = true;
-            skillFire(csk.kind, r, prevT, null);
+            skillFire(csk.kind, r, prevT, null, runners);
             say2(r.dino.name, SKILL_KINDS[csk.kind].label);
           }
         }
