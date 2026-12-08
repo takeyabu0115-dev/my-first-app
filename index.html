@@ -2314,10 +2314,15 @@
     { id: 'dravidosaurus', name: 'ドラヴィドサウルス', rarity: 'N', era: '白亜紀後期', size: '約3m', speed: 463, type: 'stego', color: '#7fbd4a' },
     { id: 'lusitanosaurus', name: 'ルシタノサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約4m', speed: 472, type: 'stego', color: '#69a248' },
     { id: 'sauroplites', name: 'サウロプリテス', rarity: 'N', era: '白亜紀前期', size: '約5m', speed: 440, type: 'stego', color: '#56c572' },
-    // 超隠しキャラ（SEC・3種）：ガチャ確率は SEC 全体で0.5%（3種に等分）。ずかんでは入手するまで名前も姿も出さない
+    // 超隠しキャラ（SEC・8種）：ガチャ確率は SEC 全体で0.5%（8種に等分）。ずかんでは入手するまで名前も姿も出さない
     { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' },
     { id: 'phoenix', name: 'フェニックス', rarity: 'SEC', era: '伝説', size: '約6m', speed: 985, type: 'dragon', color: '#ff7a2e' },
-    { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#c9953a' }
+    { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#c9953a' },
+    { id: 'cerberus', name: 'ケルベロス', rarity: 'SEC', era: '伝説', size: '約5m', speed: 990, type: 'dragon', color: '#503a5e' },
+    { id: 'kirin', name: 'キリン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 975, type: 'dragon', color: '#8aa83c' },
+    { id: 'nessie', name: 'ネッシー', rarity: 'SEC', era: '伝説', size: '約9m', speed: 960, type: 'dragon', color: '#3f6f6a' },
+    { id: 'hydra', name: 'ヒドラ', rarity: 'SEC', era: '伝説', size: '約10m', speed: 980, type: 'dragon', color: '#4c7a3f' },
+    { id: 'fenrir', name: 'フェンリル', rarity: 'SEC', era: '伝説', size: '約6m', speed: 995, type: 'dragon', color: '#5a6270' }
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
@@ -3531,7 +3536,12 @@
     sauroplites: [504, 532, 501],
     dragon: [980, 990, 970],   // SEC：URの帯の上限920を超える別格（意図的。速さ999は DINOS 側）
     phoenix: [999, 962, 988],  // SEC：速さ985（DINOS側）
-    griffin: [960, 997, 985]   // SEC：速さ972（DINOS側）
+    griffin: [960, 997, 985],  // SEC：速さ972（DINOS側）
+    cerberus: [970, 999, 960], // SEC：速さ990（DINOS側）
+    kirin: [990, 955, 999],    // SEC：速さ975（DINOS側）
+    nessie: [985, 970, 975],   // SEC：速さ960（DINOS側）
+    hydra: [995, 985, 965],    // SEC：速さ980（DINOS側）
+    fenrir: [965, 980, 990]    // SEC：速さ995（DINOS側）
   };
   DINOS.forEach(function (d) {
     var s = STATS[d.id];
@@ -3565,7 +3575,12 @@
     'メガロドン': '昔の 海の 巨大な サメ。歯の 化石は 人の 手のひらより 大きい。',
     'ドラゴン': '伝説の 生き物。大きな 翼で 空を 飛び、口から 炎を はくと 言い伝えられている。',
     'フェニックス': '伝説の 不死鳥。燃え上がっては よみがえる、永遠の 命の 鳥と 言い伝えられている。',
-    'グリフィン': '伝説の 生き物。ワシの 頭と 翼、ライオンの 体を 持つ、宝物を 守る 番人。'
+    'グリフィン': '伝説の 生き物。ワシの 頭と 翼、ライオンの 体を 持つ、宝物を 守る 番人。',
+    'ケルベロス': '伝説の 三つ首の 番犬。冥界の 門を 守り、3つの 頭で どこから 来ても 見逃さない。',
+    'キリン': '伝説の 聖獣。やさしい 心の 持ち主で、平和な 世の中にだけ 姿を あらわすと 言われる。',
+    'ネッシー': '伝説の 湖の 主。長い 首を 水から 出す姿が、遠くの 湖で 目撃されたと 言われる。',
+    'ヒドラ': '伝説の 多頭の 大蛇。頭を 切っても 2つに 増える、不死身の 体を 持つ。',
+    'フェンリル': '伝説の 巨大な オオカミ。神々でも 縛れない ほどの ちからを 持つと 言い伝えられている。'
   };
   DINOS.forEach(function (d) { if (DESC_BY_NAME[d.name]) d.desc = DESC_BY_NAME[d.name]; });
   var DESC_TYPE = { bigCarn: '大きな 肉食恐竜', smallCarn: '小さな 肉食恐竜', sauropod: '首の 長い 草食恐竜', ceratops: '角と フリルの 草食恐竜',
@@ -4790,7 +4805,7 @@
       s += p.ell(82, 22, 8.5, 7, mane, -6, true);
       s += p.path('M76 17 L72 6 L82 14 Z', p.dk, true);
       s += p.path('M88 17 Q101 18 103 28 Q101 31 97 29 Q99 25 88 25 Z', '#e8a920', true);
-      s += p.path('M86 15 Q84 12 90 13', 'none', false, ' stroke="' + p.dk + '" stroke-width="2" stroke-linecap="round" fill="none"');
+      s += p.path('M86 15 Q84 12 90 13', 'none', false, ' stroke="' + p.dk + '" stroke-width="2" stroke-linecap="round"');
       s += p.eye(86, 20, 2.1);
       // 手前の翼
       s += p.path('M 50 43 L 22.4 6.2 Q 29.3 13.1 35 9.7 Q 38.5 18.9 44.2 16.6 Q 47.7 25.8 53.5 23.5 Q 53.5 33.8 59.2 43 Z', p.lt, true);
@@ -4798,6 +4813,145 @@
       // 手前の脚（前脚はわしの爪）
       s += p.leg4(30, 52, 6, p.c, 'lgA') + p.leg4(66, 52, 6, p.c, 'lgA');
       s += p.spike('64,74 68,76', 1.2) + p.spike('68,74 72,76', 1.2);
+      return s;
+    },
+    cerberus: function (p) { // ケルベロス：三つ首の番犬。1つの体から3つの犬の頭が広がる
+      var s = '', sd = p.sil ? '#1a1a1a' : '#e23a2a';
+      function neck(pts) { return p.line(pts, p.dk, 9.5) + p.line(pts, p.c, 7.2); }
+      function head(x, y, rot) { // 右向きの犬の頭：丸い頭・長いマズル・とがった耳・目・牙
+        var g = p.ell(x, y, 8, 6.2, p.c, rot, true);
+        g += p.path('M' + (x + 4) + ' ' + (y - 3) + ' L' + (x + 17) + ' ' + (y - 1) + ' Q' + (x + 19) + ' ' + (y + 2) + ' ' + (x + 16) + ' ' + (y + 4) + ' L' + (x + 3) + ' ' + (y + 5) + ' Z', p.c, true);
+        g += p.ell(x + 18, y, 2, 1.6, p.dk, 0, false);
+        g += p.path('M' + (x - 5) + ' ' + (y - 4) + ' L' + (x - 6) + ' ' + (y - 12) + ' L' + (x + 1) + ' ' + (y - 6) + ' Z', p.dk, true);
+        g += p.teeth((x + 9) + ',' + (y + 4.6) + ' ' + (x + 11) + ',' + (y + 7) + ' ' + (x + 13) + ',' + (y + 4.4) + ' ' + (x + 15) + ',' + (y + 6.6));
+        g += p.eye(x + 3, y - 1.6, 1.9);
+        return g;
+      }
+      // 奥の脚と尾
+      s += p.leg4(36, 54, 5, p.dk, 'lgB') + p.leg4(60, 54, 5, p.dk, 'lgB');
+      s += p.path('M28 44 Q12 40 8 24 Q7 21 10 22 Q16 34 32 38 Z', p.c, true);
+      // 体・背のトゲ・首輪
+      s += p.ell(46, 50, 21, 11, p.c, -2, true) + p.shadeBody(46, 50, 21, 11, -2);
+      s += p.spike('34,41 33,35', 1.6) + p.spike('42,39 42,33', 1.6) + p.spike('50,39 51,33', 1.6) + p.spike('58,41 60,35', 1.6);
+      // 3本の首（上・中・下）と3つの頭
+      s += neck('62,46 66,32 70,18') + neck('64,48 76,44 84,36') + neck('62,52 72,56 80,58');
+      s += head(76, 12, -8) + head(91, 34, 0) + head(87, 61, 10);
+      // 首輪
+      if (!p.sil) s += p.line('66,36 70,40', '#c9c9c9', 1.6) + p.line('70,46 70,52', '#c9c9c9', 1.6);
+      // 手前の脚
+      s += p.leg4(30, 54, 6, p.c, 'lgA') + p.leg4(66, 54, 6, p.c, 'lgA');
+      return s;
+    },
+    kirin: function (p) { // キリン：やさしい聖獣。角・うろこの体・ひづめ・たてがみ
+      var s = '', gold = p.sil ? '#1a1a1a' : '#f2cf5a';
+      // 奥の脚（細く、ひづめ）
+      s += p.leg4(38, 52, 3.6, p.dk, 'lgB') + p.leg4(62, 52, 3.6, p.dk, 'lgB');
+      // 流れる尾
+      s += p.path('M28 44 Q12 42 6 56 Q16 52 20 60 Q26 52 32 50 Z', p.lt, true);
+      // 体＋うろこ
+      s += p.ell(48, 46, 21, 10.5, p.c, -2, true) + p.shadeBody(48, 46, 21, 10.5, -2);
+      if (!p.sil) {
+        var i, j;
+        for (j = 0; j < 3; j++) for (i = 0; i < 6; i++) {
+          var x = 33 + i * 5.5 + (j % 2) * 2.7, y = 41 + j * 4.6;
+          s += '<path d="M' + x + ' ' + y + ' q2.7 3.6 5.4 0" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.7"/>';
+        }
+      }
+      // 長めの首とたてがみ
+      s += p.path('M62 40 Q70 30 74 18 L84 20 Q82 38 70 54 Z', p.c, true);
+      s += p.path('M70 18 Q64 24 66 30 Q62 34 64 40 Q70 34 72 28 Q76 24 74 18 Z', gold, true);
+      // 頭（やや竜のような長い顔）
+      s += p.ell(84, 16, 7.5, 6, p.c, -10, true);
+      s += p.path('M88 14 Q99 14 102 20 Q98 25 88 22 Z', p.c, true);
+      s += p.ell(100, 19, 1.4, 1.2, p.dk);
+      s += p.path('M82 22 Q76 30 80 34 Q86 30 88 24 Z', gold, true);
+      // 角（2本に分かれた聖獣の角）
+      s += p.spike('82,11 78,0', 2.2) + p.spike('79,5 73,3', 1.6) + p.spike('80,8 85,2', 1.6);
+      s += p.eye(87, 14, 2);
+      // 手前の脚（ひづめ）
+      s += p.leg4(32, 52, 4.2, p.c, 'lgA') + p.leg4(68, 52, 4.2, p.c, 'lgA');
+      s += p.ell(32.5, 75, 3.4, 2, p.dk, 0, false) + p.ell(68.5, 75, 3.4, 2, p.dk, 0, false);
+      return s;
+    },
+    nessie: function (p) { // ネッシー：湖から出る長い首・背中のこぶ・水
+      var s = '', wt = p.sil ? '#1a1a1a' : '#5fb4d6', wt2 = p.sil ? '#1a1a1a' : '#bfe6f5';
+      function stroke(d, col, w) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"'); }
+      // しっぽの先
+      s += stroke('M26 62 Q14 58 8 48', p.dk, 7.5) + stroke('M26 62 Q14 58 8 48', p.c, 5.5);
+      // こぶ
+      s += p.ell(36, 62, 11, 9, p.c, 0, true) + p.ell(58, 58, 14, 12, p.c, 0, true);
+      s += p.ell(58, 62, 11, 6, p.lt, 0, false, ' opacity="0.8"');
+      // 長い首と頭
+      var nk = 'M66 56 Q80 52 80 34 Q80 20 92 20';
+      s += stroke(nk, p.dk, 9) + stroke(nk, p.c, 6.8);
+      s += p.ell(96, 19, 6.5, 5, p.c, 0, true);
+      s += p.path('M99 17 Q107 17 108 21 Q104 24 99 23 Z', p.c, true);
+      s += p.spike('92,15 91,9', 1.6) + p.spike('96,14 97,8', 1.6);
+      s += p.eye(97, 17.5, 1.8);
+      // 水面（体の下を隠す）とさざ波・しぶき
+      s += p.path('M0 66 Q10 62 20 66 T40 66 T60 66 T80 66 T100 66 T120 66 L120 80 L0 80 Z', wt, false, ' opacity="0.92"');
+      s += p.path('M0 66 Q10 62 20 66 T40 66 T60 66 T80 66 T100 66 T120 66', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"');
+      s += p.path('M10 72 Q18 69 26 72 M60 73 Q68 70 76 73 M92 70 Q98 68 104 70', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.2" opacity="0.8"');
+      s += p.path('M76 62 Q82 58 88 62', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"') + p.ell(78, 58, 1.2, 1.2, wt2) + p.ell(86, 57, 1, 1, wt2) + p.ell(92, 60, 1.2, 1.2, wt2);
+      return s;
+    },
+    hydra: function (p) { // ヒドラ：多頭の大蛇。5本の首と5つの蛇の頭
+      var s = '', tg = p.sil ? '#1a1a1a' : '#e23a5a';
+      function stroke(d, col, w) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"'); }
+      function hd(x, y, rot) { // 蛇の頭（右向き）：ひし形に近い頭・目・二股の舌
+        var g = p.ell(x, y, 6.5, 4.2, p.c, rot, true);
+        g += p.path('M' + (x + 6) + ' ' + y + ' L' + (x + 8) + ' ' + (y - 1) + ' L' + (x + 8) + ' ' + (y + 1) + ' Z', tg, false, ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"');
+        g += p.eye(x + 2, y - 1.2, 1.5);
+        return g;
+      }
+      var necks = [
+        ['M52 50 Q40 34 44 16 Q46 10 52 8', 52, 8, -10],
+        ['M54 50 Q58 30 68 24 Q74 20 78 22', 78, 22, 15],
+        ['M56 52 Q70 44 82 38 Q88 36 92 38', 92, 38, 10],
+        ['M54 54 Q70 56 86 54 Q92 53 96 56', 96, 56, 18],
+        ['M50 48 Q34 30 24 22 Q20 20 22 14', 22, 14, -20]
+      ];
+      // しっぽ
+      s += stroke('M30 60 Q14 66 6 56 Q4 52 8 50', p.dk, 8) + stroke('M30 60 Q14 66 6 56 Q4 52 8 50', p.c, 6);
+      // 脚（短い）
+      s += p.leg4(36, 62, 5, p.dk, 'lgB') + p.leg4(62, 62, 5, p.dk, 'lgB');
+      // 体
+      s += p.ell(46, 58, 21, 10, p.c, 0, true) + p.shadeBody(46, 58, 21, 10, 0);
+      if (!p.sil) s += p.stripes(46, 56, 14, 9, 5, 0);
+      // 首5本＋頭5つ（奥の2本は暗めに）
+      necks.forEach(function (n, i) {
+        s += stroke(n[0], p.dk, 7.4) + stroke(n[0], i === 0 || i === 4 ? p.dk : p.c, 5.4);
+      });
+      necks.forEach(function (n, i) { s += hd(n[1], n[2], n[3]); });
+      s += p.leg4(30, 62, 5.5, p.c, 'lgA') + p.leg4(66, 62, 5.5, p.c, 'lgA');
+      return s;
+    },
+    fenrir: function (p) { // フェンリル：巨大なオオカミ。とがった耳・長い口と牙・ふさふさの毛・切れた鎖
+      var s = '', fur = p.sil ? '#1a1a1a' : p.lt;
+      // 奥の脚
+      s += p.leg4(36, 52, 5, p.dk, 'lgB') + p.leg4(62, 52, 5, p.dk, 'lgB');
+      // ふさふさの尾
+      s += p.path('M30 42 Q12 40 4 26 Q3 22 8 24 Q14 28 22 28 Q14 34 34 36 Z', p.c, true);
+      s += p.path('M6 26 Q10 30 18 30', 'none', false, ' stroke="' + fur + '" stroke-width="2" opacity="0.8"');
+      // 体と背中の毛並み
+      s += p.ell(46, 46, 22, 11, p.c, -3, true) + p.shadeBody(46, 46, 22, 11, -3);
+      s += p.path('M26 38 L30 31 L34 37 L39 29 L43 36 L49 29 L52 36 L58 31 L60 38 Z', p.dk, true);
+      // 首のたてがみ（ふさふさ）
+      s += p.path('M58 36 L66 24 L70 30 L76 22 L80 30 L82 40 L76 50 L70 58 L64 54 L58 56 Z', fur, true);
+      // 頭：長い口・とがった耳・牙・目
+      s += p.ell(84, 26, 9, 7.5, p.c, -6, true);
+      s += p.path('M88 21 L106 25 Q112 28 110 31 L90 34 Z', p.c, true);
+      s += p.path('M91 31 L108 30 Q108 36 98 38 L90 36 Z', p.dk, true);
+      s += p.ell(110, 27, 2.2, 1.8, p.sil ? '#1a1a1a' : '#111');
+      s += p.teeth('95,31 97,34 99,31 101,34 103,30.8 105,33');
+      s += p.path('M76 22 L74 8 L85 17 Z', p.c, true) + p.path('M82 18 L86 5 L91 19 Z', p.c, true);
+      s += p.path('M77 20 L76 12 L81 18 Z', p.dk, false);
+      s += p.eye(87, 24, 2.2);
+      if (!p.sil) s += p.line('84,22 90,21', p.dk, 1.6);
+      // 首にさがる切れた鎖
+      if (!p.sil) s += p.line('70,52 74,56 71,60 76,63', '#b5b8bf', 2) + p.ell(77, 64, 2.4, 1.8, '#8d9097', 0, false);
+      // 手前の脚
+      s += p.leg4(30, 52, 6, p.c, 'lgA') + p.leg4(66, 52, 6, p.c, 'lgA');
       return s;
     },
     // ===== 大型肉食 =====
