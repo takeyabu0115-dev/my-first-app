@@ -349,6 +349,8 @@
   .modal table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; }
   .modal td { padding: 6px 4px; border-bottom: 1px solid #eee; }
   .modal td:first-child { color: #666; width: 40%; }
+  .dino-desc { text-align: left; background: #fffbe8; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 16px; line-height: 1.7; }
+  .dino-desc p { margin: 4px 0 0; }
   .modal td { padding-top: 12px; }
   .speed-break { font-size: 12px; color: #666; margin-top: 4px; line-height: 2; }
 
@@ -3535,6 +3537,53 @@
     var s = STATS[d.id];
     d.stamina = s[0]; d.power = s[1]; d.guts = s[2];
   });
+
+  // ===== かいせつ（図鑑の詳細）：有名種は専用文（d.desc）、ほかは種データから決定的に組み立てる（セーブには持たない） =====
+  var DESC_BY_NAME = {
+    'ティラノサウルス': '最強の 肉食恐竜。大きな あごの ちからは 車も かみくだくほどで、白亜紀の 王様と 呼ばれている。',
+    'トリケラトプス': '3本の 角と 大きな フリルが自慢の 草食恐竜。ティラノサウルスとも たたかえる 強さが ある。',
+    'スピノサウルス': '背中の 大きな 帆が 特徴の 肉食恐竜。ティラノサウルスより 大きく、水辺で 魚を とっていたと 言われる。',
+    'ステゴサウルス': '背中に 大きな 板が 2列 並ぶ 草食恐竜。しっぽの トゲは 敵から 身を 守る 武器。',
+    'アンキロサウルス': '全身 よろいの 草食恐竜。しっぽの 先の 大きな こぶを 振って 敵を 追いはらう。',
+    'ブラキオサウルス': 'キリンのように 首が 長い 大きな 草食恐竜。高い 木の 葉を 食べていた。',
+    'ヴェロキラプトル': '小さくて すばやい 肉食恐竜。後ろ足の 大きな ツメが 武器で、体は 羽毛に おおわれていた。',
+    'プテラノドン': '翼を 広げると 7mにも なる 翼竜。頭の 大きな トサカが 特徴で、海の 魚を とって 食べていた。',
+    'モササウルス': '海の 最強ハンター。大きな 口と 鋭い 歯で、海の 生き物を 食べていた 海の トカゲ。',
+    'プレシオサウルス': '長い 首と 4つの ヒレで 海を 泳いだ 生き物。首を くねらせて 魚を とっていた。',
+    'ディプロドクス': '体が とても 長い 草食恐竜。ムチのような 長い しっぽを 持っていた。',
+    'パキケファロサウルス': '頭の 骨が とても 厚い 草食恐竜。頭突きで なかまと 力を くらべていたと 言われる。',
+    'パラサウロロフス': '頭の 長い トサカが 特徴の 草食恐竜。トサカを ラッパのように 鳴らして なかまと 話していたかも。',
+    'イグアノドン': '親指の 大きな ツメが 特徴の 草食恐竜。最初に 見つかった 恐竜の ひとつ。',
+    'カルノタウルス': '目の 上に 2本の 角が ある 肉食恐竜。短い 腕と はやい 足を 持つ ハンター。',
+    'アロサウルス': 'ジュラ紀の 大きな 肉食恐竜。するどい ツメと 歯で、大きな 草食恐竜を おそっていた。',
+    'ガリミムス': 'ダチョウのように すばやい 草食恐竜。長い 足で 草原を かけまわっていた。',
+    'コンプソグナトゥス': 'ニワトリほどの 大きさの、小さな 肉食恐竜。大きな 恐竜の 時代に すばやく 生きていた。',
+    'アパトサウルス': '長い 首と 長い しっぽの 大きな 草食恐竜。1日に たくさんの 葉を 食べていた。',
+    'アーケオプテリクス': '羽が ある 小さな 恐竜。恐竜と 鳥の 間の 生き物として 有名で、空を 飛べたかも しれない。',
+    'マンモス': '長い 毛と 大きな キバの、ゾウの なかま。寒い 氷の 時代を 生きていた。',
+    'スミロドン': 'サーベルタイガーと 呼ばれる、大きな キバの ネコの なかま。キバは 20cm以上も あった。',
+    'メガロドン': '昔の 海の 巨大な サメ。歯の 化石は 人の 手のひらより 大きい。',
+    'ドラゴン': '伝説の 生き物。大きな 翼で 空を 飛び、口から 炎を はくと 言い伝えられている。',
+    'フェニックス': '伝説の 不死鳥。燃え上がっては よみがえる、永遠の 命の 鳥と 言い伝えられている。',
+    'グリフィン': '伝説の 生き物。ワシの 頭と 翼、ライオンの 体を 持つ、宝物を 守る 番人。'
+  };
+  DINOS.forEach(function (d) { if (DESC_BY_NAME[d.name]) d.desc = DESC_BY_NAME[d.name]; });
+  var DESC_TYPE = { bigCarn: '大きな 肉食恐竜', smallCarn: '小さな 肉食恐竜', sauropod: '首の 長い 草食恐竜', ceratops: '角と フリルの 草食恐竜',
+    stego: '背中に 板のある 草食恐竜', ankylo: 'よろいの 草食恐竜', ornitho: '二本足の 草食恐竜', pterosaur: '空を 飛ぶ 翼竜', marine: '海を 泳ぐ 海の生き物', dragon: '伝説の 生き物' };
+  var DESC_STAT = [   // 速さ＞スタミナ＞パワー＞ガッツ の順（同点は先を優先）
+    'あしが とても はやくて、レースでも 速さが じまん。', 'タフで ねばり強く、長い レースでも へこたれない。',
+    'ちからが 強くて、押されても 負けない。', '気持ちが 強くて、苦しい 地面でも あきらめない。' ];
+  var DESC_TAIL = ['図鑑で 見かけたら、走る姿を チェックしてみよう。', 'どんな コースで 速いか、レースで たしかめてみよう。', 'お気に入りに 入れて、たくさん 走らせてあげよう。'];
+  function descOf(d) {
+    if (d.desc) return d.desc;
+    var sz = d.size ? String(d.size) : '';
+    var s1 = d.era + 'に 生きていた、' + (sz ? sz + 'の' : '') + (DESC_TYPE[d.type] || '生き物') + '。';
+    var v = [d.speed, d.stamina, d.power, d.guts], mi = 0;
+    for (var i = 1; i < 4; i++) if (v[i] > v[mi]) mi = i;
+    var h = 0;
+    for (var j = 0; j < d.id.length; j++) h = (h * 31 + d.id.charCodeAt(j)) >>> 0;
+    return s1 + DESC_STAT[mi] + DESC_TAIL[h % 3];
+  }
 
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
   var MAX_BONUS = 100;
@@ -7869,6 +7918,7 @@
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>' +
         (evoTo ? '<button class="bigbtn evo-btn" id="evoBtn">✨ しんか（→ ' + esc(evoTo.name) + '）</button>' : '')) +
       '<table>' + rows + '</table>' +
+      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + esc(descOf(d)) + '</p></div>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
