@@ -164,6 +164,8 @@
   .dex-item .name { font-size: 11px; font-weight: bold; line-height: 1.2; min-height: 26px; }
   .dex-item.unknown { background: #e8e4d8; }
   .dex-item { position: relative; }
+  .dex-item .rar.dex-rar { position: absolute; top: 3px; left: 3px; z-index: 1; font-size: 10px; line-height: 14px; padding: 0 5px; border-radius: 7px; pointer-events: none; letter-spacing: 0; }
+  .party-item .rar.dex-rar { left: 50%; transform: translateX(-50%); }
   .fav-star { position: absolute; top: 0; right: 0; width: 40px; height: 40px; line-height: 40px; text-align: center; font-size: 28px; color: #b9b29a; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; user-select: none; }
   .fav-star.on { color: #f5a623; text-shadow: 0 0 3px #fff; }
   .fav-btn { display: block; width: 100%; min-height: 56px; margin: 0 0 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #5a4a1d; font-size: 20px; font-weight: bold; }
@@ -7769,6 +7771,7 @@
     return changed;
   }
   function goneMarkHTML() { return '<span class="gone-mark">いまは いない</span>'; }
+  function rarBadge(d) { return '<span class="rar rar-' + d.rarity + ' dex-rar">' + d.rarity + '</span>'; }
   function renderDex() {
     var have = 0, total = 0;
     DINOS.forEach(function (d) {
@@ -7781,8 +7784,8 @@
     var shown = list.slice(0, dexLimit);
     var html = shown.map(function (d) {
       var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
-      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '"><span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
-      return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' +
+      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
+      return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' + rarBadge(d) +
         (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !r, false, !!(o && o.shiny === true)) +
         '<div class="name">' + (r ? esc(d.name) + (o && o.shiny === true ? shinyMark() : '') + (o ? '' : goneMarkHTML()) : '？？？') + '</div></button>';
@@ -8328,7 +8331,7 @@
     $('partyList').innerHTML = list.length ? list.map(function (d) {
       var o = state.owned[d.id], at = state.party.indexOf(d.id);
       var dis = (partyMode.t === 'slot' && add && at >= 0) || (partyMode.t === 'fuse' && fuseSel[1 - partyMode.k] === d.id);
-      return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' +
+      return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d) +
         (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">★</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true) +
         '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + '</div><div class="plv">レベル' + o.lv + (lvCap(o) > MAX_LV ? '／' + lvCap(o) : '') + '</div></button>';
