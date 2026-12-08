@@ -3859,7 +3859,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []] }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {} }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -4213,6 +4213,11 @@
           if ((k === 'main' || k === 'all') && s.dexDone.indexOf(k) < 0) s.dexDone.push(k);
         });
       }
+      // シークレット初登録の個別報酬の受け取り済み（種id→true）。変な値は無視。既存セーブは空のまま＝さかのぼって渡さない
+      s.secFirst = {};
+      if (d && d.secFirst && typeof d.secFirst === 'object' && !Array.isArray(d.secFirst)) {
+        Object.keys(d.secFirst).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && DINO_BY_ID[id].rarity === 'SEC' && d.secFirst[id] === true) s.secFirst[id] = true; });
+      }
       // デイリーボーナス：最終受け取り日（実在する YYYY-MM-DD だけ）と連続日数。変な値は初期化
       if (d && typeof d.lastDaily === 'string' && dateStrOk(d.lastDaily)) {
         s.lastDaily = d.lastDaily;
@@ -4254,6 +4259,7 @@
   // ===== 図鑑かんせいの報酬 =====
   // 通常種（SEC以外）を全部登録で 10000コイン＋色違い確率アップ。1回だけ（SEC込みの追加報酬は廃止。旧 'all' は今後発火しない）（registered ベース）
   var DEX_MAIN_COIN = 10000;
+  var SEC_FIRST_COIN = 1000;   // シークレット初登録の個別報酬
   var dexQueue = [];   // 受け取ったがまだモーダルで知らせていない報酬（画面だけのもの。セーブしない）
   function dexDoneHas(k) { return !!(state && Array.isArray(state.dexDone) && state.dexDone.indexOf(k) >= 0); }
   function claimDexComplete() {
@@ -4272,7 +4278,12 @@
     var q = dexQueue; dexQueue = [];
     var h = '';
     q.forEach(function (k) {
-      if (k === 'main') {
+      if (k.indexOf('sec:') === 0) {
+        var sd = DINO_BY_ID[k.slice(4)];
+        h += '<div style="font-size:46px">🌈✨🌈</div><h3>シークレット はっけん！</h3>' +
+          (sd ? dinoSVG(sd, false, false, false) + '<h3>' + esc(sd.name) + '</h3>' : '') +
+          '<p class="note"><b>' + SEC_FIRST_COIN + 'コイン</b> をもらった！</p>';
+      } else if (k === 'main') {
         h += '<div style="font-size:46px">🎊🏆🎊</div><h3>ずかん かんせい！</h3>' +
           '<p class="note">' + fg('全', 'ぜん') + fg('種', 'しゅ') + fg('類', 'るい') + 'の ' + fg('恐竜', 'きょうりゅう') + 'を ずかんに ' + fg('登録', 'とうろく') + 'したよ！<br>' +
           '<b>' + DEX_MAIN_COIN + 'コイン</b> をもらった！<br>✨ いろちがいが でる ' + fg('確率', 'かくりつ') + 'が 3% から 8% に ずっと アップ！</p>';
@@ -7773,7 +7784,13 @@
   // 恐竜を1体入手する共通処理（ガチャ・捕獲）。登録・新規なら個体差と色違いの抽選・かぶりならボーナス
   function grantDino(d) {
     var o = state.owned[d.id];
+    var firstReg = state.registered[d.id] !== true;
     state.registered[d.id] = true;   // 入手した瞬間に図鑑へ登録（以後ずっと残る）
+    // シークレットは初登録の瞬間だけ 1000コイン（1体ごと・1回だけ。かぶりでは出ない）
+    if (d.rarity === 'SEC' && firstReg) {
+      if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {};
+      if (state.secFirst[d.id] !== true) { state.secFirst[d.id] = true; state.coins += SEC_FIRST_COIN; dexQueue.push('sec:' + d.id); }
+    }
     var res = { dino: d, isNew: false, bonusUp: false, maxed: false, capUp: 0, pity: false, shiny: false, rescue: 0 };
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
