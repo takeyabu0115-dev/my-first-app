@@ -4821,35 +4821,40 @@
   // 恐竜ごとの絵（特徴を大げさに描く）
   var DRAW = {
     // ===== 超隠し（SEC）=====
-    dragon: function (p) { // ドラゴン：大きな翼・2本の角・背のトゲ・しっぽの炎
+    dragon: function (p) { // ドラゴン：大きな翼・後ろへ流れる角・角ばった頭とアゴ・背のトゲ・しっぽの炎
       var fl = p.sil ? '#1a1a1a' : '#ff5a1f', fl2 = p.sil ? '#1a1a1a' : '#ffd23f';
       var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
       var s = '';
       // 奥の翼
-      s += p.path('M56 38 L46 4 Q50 12 54 10 Q57 18 61 16 Q63 24 67 24 Q64 34 62 42 Z', p.dk, true);
+      s += p.path('M56 38 L44 2 Q49 11 53 8 Q56 17 60 15 Q62 23 66 23 Q63 33 62 42 Z', p.dk, true);
       s += p.leg2(60, 50, 5, p.dk, 'lgB', 6);
       // しっぽ＋炎
       s += p.path('M42 40 Q24 42 14 52 Q10 56 8 55 Q18 63 30 55 Q40 51 46 54 Z', p.c, true);
       s += p.path('M9 55 Q1 48 4 38 Q8 45 10 43 Q10 36 16 31 Q16 42 14 50 Z', fl, true);
       s += p.path('M10 52 Q6 46 9 41 Q11 46 13 47 Z', fl2);
       // 体・背のトゲ・おなか
-      s += p.ell(52, 45, 20, 11, p.c, -6, true) + p.shadeBody(52, 45, 20, 11, -6);
+      s += p.ell(53, 45, 21, 10, p.c, -6, true) + p.shadeBody(53, 45, 21, 10, -6);
       s += p.spike('40,36 38,29', 1.8) + p.spike('47,34 46,26', 1.8) + p.spike('54,33 54,25', 1.8) + p.spike('61,34 63,27', 1.8);
       if (!p.sil) s += p.path('M44 52 Q54 58 66 52 Q58 55 50 54 Z', '#f6dd8a', false, ' opacity="0.9"');
-      // 首と頭
+      // 首
       s += p.path('M62 40 Q74 38 78 26 L90 30 Q86 44 68 54 Z', p.c, true);
-      s += p.ell(88, 26, 9, 6.5, p.c, -12, true);
-      s += p.path('M93 22 Q106 22 110 27 Q107 33 93 31 Z', p.c, true);
-      s += p.teeth('97,31 99,28.5 101.5,31 104,28.5');
-      s += p.path('M86 21 L78 8 L90 18 Z', p.ivory, true) + p.path('M91 20 L90 7 L96 19 Z', p.ivory, true);
+      // 角（額から後ろへ流す）
+      s += p.path('M89 16 L76 4 Q75 3 78 9 L85 18 Z', p.ivory, true);
+      s += p.path('M96 14 L87 4 Q86 3 89 9 L93 17 Z', p.ivory, true);
+      // 頭（角ばった楔形。アゴの線と牙、鼻先の飾りは廃止）
+      s += p.path('M84 32 L86 20 Q88 14 96 13 L108 17 Q114 19 113 24 L112 29 Q106 33 96 33 L88 34 Z', p.c, true);
+      if (!p.sil) s += '<path d="M92 29 Q102 31 110 27" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.7"/>';
+      s += p.teeth('96,31 98,28.8 100.5,31 103,28.8 105.5,31');
+      if (!p.sil) s += '<circle cx="108" cy="21" r="1.1" fill="' + p.dk + '"/>';
       s += p.path('M80 30 L74 36 L82 34 Z M84 33 L79 40 L87 36 Z', p.dk, false);
-      if (!p.sil) s += p.path('M109 25 Q116 22 118 18 Q116 25 112 28 Z', fl, false, ' opacity="0.95"');
-      s += p.eye(91, 24, 2.1);
-      // 手前の翼（広げて羽ばたく）
-      s += p.path('M52 40 L30 6 Q36 14 41 10 Q44 19 49 16 Q52 25 57 23 Q56 33 60 40 Z', p.lt, true);
-      if (!p.sil) s += '<path d="M52 40 L30 6 M52 40 L41 10 M52 40 L49 16 M52 40 L57 23"' + bone + '/>';
-      // 手前の脚
+      // 目（鋭い目パーツ）
+      s += p.sharpEye(95, 21, 3.4);
+      // 手前の翼（大きく広げる）
+      s += p.path('M54 40 L22 2 Q29 11 34 7 Q37 17 43 13 Q46 23 52 20 Q52 31 58 40 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M54 40 L22 2 M54 40 L34 7 M54 40 L43 13 M54 40 L52 20"' + bone + '/>';
+      // 手前の脚＋ツメ
       s += p.leg2(48, 50, 7, p.c, 'lgA', 8);
+      s += p.spike('45,74 48,76', 1.2) + p.spike('50,74 53,76', 1.2) + p.spike('55,74 58,76', 1.2);
       return s;
     },
     phoenix: function (p) { // フェニックス：炎の鳥。飛ぶ姿（脚はたたむ）・羽根が重なる翼・流れる尾
