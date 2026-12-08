@@ -9091,7 +9091,7 @@
     terrain:   { label: 'ちけいつよし', desc: function (k) { return SK_GUARD_TIME + 'びょうかん にがての ちけいでも おそくならない'; } },
     lastSpurt: { label: 'ラストスパート', desc: function (k) { return 'のこり 4ぶんの1いかで はやさが ' + pctTxt((SK_SPURT_MULT - 1) * k) + ' アップ'; } },
     slowRival: { label: 'あしどめ', desc: function (k) { return 'いま 1ばんの あいての はやさを ' + SK_SLOW_TIME + 'びょうかん ' + pctTxt((1 - SK_SLOW_MULT) * k) + ' ダウン（1いのときは こうかなし）'; } },
-    staDrain:  { label: 'スタミナもぎ', desc: function (k) { return 'あいて ぜんいんの スタミナを ' + pctTxt(SK_DRAIN_RATE) + ' へらす'; } },
+    staDrain:  { label: 'スタミナもぎ', desc: function (k) { return 'あいて ぜんいんの スタミナを ' + pctTxt(SK_DRAIN_RATE * k) + ' へらす'; } },
     chase:     { label: 'おいあげ', desc: function (k) { return SK_CHASE_TIME + 'びょうかん 3い いかなら はやさ ' + pctTxt(SK_CHASE_LOW * k) + ' アップ、2いなら ' + pctTxt(SK_CHASE_MID * k) + ' アップ（1いは こうかなし）'; } }
   };
   var SKILL_BY_TYPE = {
@@ -9153,7 +9153,7 @@
       if (!ld) return false;
       ld.fx.slowUntil = t + SK_SLOW_TIME; ld.fx.slowMult = 1 - (1 - SK_SLOW_MULT) * k;
     } else if (kind === 'staDrain') {
-      runners.forEach(function (o) { if (o !== r) o.sta = Math.max(0, o.sta - o.staMax * SK_DRAIN_RATE); });
+      runners.forEach(function (o) { if (o !== r) o.sta = Math.max(0, o.sta - o.staMax * SK_DRAIN_RATE * k); });
     } else if (kind === 'chase') {
       var rk = skillRank(r, runners);
       if (rk <= 1) return false;
