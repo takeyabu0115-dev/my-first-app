@@ -6079,9 +6079,13 @@
   TPL.marine = function (o) { return function (p) {
     var cx = o.cx || 50, cy = o.cy || 42, rx = o.rx || 20, ry = o.ry || 9, rot = o.rot || 0, s = '';
     var nl = o.nl || 0, hl = o.hl || 14, hh = o.hh || 7, tl = o.tail == null ? 8 : o.tail, tt = o.tt || 0;
-    var wl = cy + ry * 0.45;   // 水面
+    var wl = cy + ry * 0.45;   // 水面（比率パラメータでは動かさない）
+    // 比率パラメータ：胴＝rx,ry／脚＝ひれ(flip,flip2)の長さに掛ける（水に浮かぶ姿で足裏の接地が無いので体の位置は動かさない）／尾＝つけ根から先までの長さ／頭＝首の先(hx,hy)を基準に拡大。首の長さ(neckLen)は対象外
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen'), rx0 = rx, hd = '';
+    rx *= bl; ry *= bt;
     // 水面のうしろがわ（ひれの奥）
     var fl = o.flip == null ? 11 : o.flip, fl2 = o.flip2 == null ? fl * 0.85 : o.flip2;
+    if (lg !== 1) { fl *= lg; fl2 *= lg; }
     var fsh = o.finShape;
     function paddle(x, y, len, w, cls, fill, rt) {
       if (fsh === 'round') { len *= 0.8; w *= 1.3; }
@@ -6091,7 +6095,9 @@
     }
     if (fl) s += paddle(cx + rx * 0.4, cy + ry * 0.4, fl, 3.2, 'lgB', p.dk, -30);
     // しっぽ
-    var tk = o.tailKind || 'point', tx = tl, ty = cy + tt, mx = (tx + cx - rx) / 2;
+    var tk = o.tailKind || 'point', tx = tl, ty = cy + tt;
+    if (rx !== rx0 || tn !== 1) tx = (cx - rx + 4) - (cx - rx0 + 4 - tl) * tn;
+    var mx = (tx + cx - rx) / 2;
     s += p.path(dd('M', cx - rx + 4, cy - ry * 0.55, 'Q', mx, cy - ry * 0.4 + tt * 0.5, tx, ty - 1, 'L', tx, ty + 1.6, 'Q', mx, cy + ry * 0.5 + tt * 0.5, cx - rx + 4, cy + ry * 0.6, 'Z'), p.c, true);
     if (tk === 'fluke') s += p.path(dd('M', tx + 2, ty, 'L', tx - 8, ty - 11, 'Q', tx - 3, ty - 2, tx - 5, ty + 1, 'Q', tx - 3, ty + 7, tx - 9, ty + 14, 'L', tx + 2, ty + 2, 'Z'), p.lt, true);
     if (tk === 'eel') s += p.path(dd('M', tx + 4, ty - 1, 'Q', tx - 4, ty - 12, tx - 7, ty - 5, 'Q', tx - 3, ty + 1, tx - 8, ty + 8, 'Q', tx - 1, ty + 8, tx + 4, ty + 3, 'Z'), p.lt, true);
@@ -6128,15 +6134,16 @@
     if (o.armor) for (var a = 0; a < o.armor; a++) s += p.ell(cx - rx * 0.6 + a * (rx * 1.2 / Math.max(1, o.armor - 1)), cy - ry * 0.75, 2.1, 1.8, p.lt, 0, true);
     // 頭
     var x0 = hx - 2, y0 = hy - hh * 0.5;
-    if (o.crest === 'ridge') s += p.path(dd('M', x0 + hl * 0.2, y0 + 1, 'Q', x0 + hl * 0.4, y0 - 5, x0 + hl * 0.75, y0 + 1, 'Z'), p.lt, true);
-    if (o.crest === 'bump') s += p.ell(x0 + hl * 0.5, y0 + 0.5, hl * 0.2, 3, p.lt, 0, true);
-    s += skull(p, x0, y0, hl, hh);
-    if (o.beak) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 4, y0 + hh * 0.3, x0 + hl + 3, y0 + hh * 0.95, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
-    if (o.snout) s += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.2, 'L', x0 + hl + o.snout, y0 + hh * 0.5, 'L', x0 + hl * 0.8, y0 + hh * 0.62, 'Z'), p.c, true) +
+    if (o.crest === 'ridge') hd += p.path(dd('M', x0 + hl * 0.2, y0 + 1, 'Q', x0 + hl * 0.4, y0 - 5, x0 + hl * 0.75, y0 + 1, 'Z'), p.lt, true);
+    if (o.crest === 'bump') hd += p.ell(x0 + hl * 0.5, y0 + 0.5, hl * 0.2, 3, p.lt, 0, true);
+    hd += skull(p, x0, y0, hl, hh);
+    if (o.beak) hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.1, 'Q', x0 + hl + 4, y0 + hh * 0.3, x0 + hl + 3, y0 + hh * 0.95, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
+    if (o.snout) hd += p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.2, 'L', x0 + hl + o.snout, y0 + hh * 0.5, 'L', x0 + hl * 0.8, y0 + hh * 0.62, 'Z'), p.c, true) +
       p.path(dd('M', x0 + hl * 0.8, y0 + hh * 0.62, 'L', x0 + hl + o.snout - 3, y0 + hh * 0.58, 'L', x0 + hl * 0.78, y0 + hh * 0.85, 'Z'), p.dk, true);
-    s += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
-    if (o.bigEye && !p.sil) s += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
-    else s += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    hd += mouth(p, x0, y0, hl + (o.snout || 0) * 0.8, hh, o.teeth === 0 ? 0 : (o.teeth || 0));
+    if (o.bigEye && !p.sil) hd += '<circle cx="' + nr(x0 + hl * 0.36) + '" cy="' + nr(y0 + hh * 0.38) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.36 + 0.6) + '" cy="' + nr(y0 + hh * 0.38) + '" r="2.2" fill="#111"/>';
+    else hd += p.eye(x0 + hl * 0.36, y0 + hh * 0.36, 1.8);
+    s += sg(hs, hs, hx, hy, hd);   // 頭ぜんたい
     // ひれ（手前）
     if (fl) s += paddle(cx + rx * 0.3, cy + ry * 0.5, fl, 3.6, 'lgA', p.c, -22);
     if (fl2 && o.flip2 !== 0) s += paddle(cx - rx * 0.45, cy + ry * 0.5, fl2, 3.2, 'lgB', p.c, -18);
