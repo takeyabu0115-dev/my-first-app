@@ -896,7 +896,12 @@
       } catch (e) {}
     }
     function saveSettings() {
-      try { win.localStorage.setItem(KEY, JSON.stringify({ sound: on })); } catch (e) {}
+      try {
+        var o = {};
+        try { var r = win.localStorage.getItem(KEY); if (r) { var q = JSON.parse(r); if (q && typeof q === 'object') o = q; } } catch (e2) {}
+        o.sound = on;   // 音以外のフィールド（はやさ等）は消さない
+        win.localStorage.setItem(KEY, JSON.stringify(o));
+      } catch (e) {}
     }
     loadSettings();
 
@@ -9544,14 +9549,26 @@
     }
     function memberAff(m, tid) { var x = terrainMultP(m.dino, tid, m.st.power, m.trait); return x > 1 ? 'good' : (x < 1 ? 'bad' : 'even'); }
     function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power, r.trait); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
+    function loadSpd() {
+      try { var o = JSON.parse(localStorage.getItem('dinoDash_settings')); var v = o && o.speed; if (v === 1 || v === 2 || v === 4) return v; } catch (e) {}
+      return 1;
+    }
+    function saveSpd(v) {
+      try {
+        var o = {}; try { var q = JSON.parse(localStorage.getItem('dinoDash_settings')); if (q && typeof q === 'object') o = q; } catch (e) {}
+        o.speed = v; localStorage.setItem('dinoDash_settings', JSON.stringify(o));
+      } catch (e) {}
+    }
     var ffBtn = $('ffBtn'), skipBtn = $('skipBtn'), fastForward = false, skipped = false, FF_MULT = 16;
     var counting = true;   // スタート前のカウントダウン中（実時間）。この間はシミュレーションも操作も止める
-    // 手動のはやさ（×1→×2→×4）。時間の進みだけに効かせる：刻み幅 SIM_DT は固定のまま、進める回数を増やす。保存しない
-    var spdBtn = $('spdBtn'), spdRow = $('spdRow'), spdMult = 1, SIM_DT = 1 / 60, simAcc = 0;
+    // 手動のはやさ（×1→×2→×4）。時間の進みだけに効かせる：刻み幅 SIM_DT は固定のまま、進める回数を増やす。選んだ倍率は dinoDash_settings.speed に保存
+    var spdBtn = $('spdBtn'), spdRow = $('spdRow'), spdMult = loadSpd(), SIM_DT = 1 / 60, simAcc = 0;
+    spdBtn.textContent = 'はやさ ×' + spdMult;
     spdBtn.addEventListener('click', function () {
       if (!racing || counting || fastForward || meRunner.finishTime !== null) return;
       spdMult = spdMult === 1 ? 2 : (spdMult === 2 ? 4 : 1);
       spdBtn.textContent = 'はやさ ×' + spdMult;
+      saveSpd(spdMult);   // ボタンで選んだ倍率だけ保存（自動16倍・けっかへ とぶ は保存しない）
     });
     function startFastForward() {
       if (!racing || counting || fastForward) return;
