@@ -4206,7 +4206,7 @@
           if (typeof k === 'string' && TB_KEYS.hasOwnProperty(k) && s.typeBadges.indexOf(k) < 0) s.typeBadges.push(k);
         });
       }
-      // 図鑑完成の報酬の受け取り済み（'main'＝通常種すべて／'all'＝ドラゴン込み）。変な値は無視、重複なし
+      // 図鑑完成の報酬の受け取り済み（'main'＝通常種すべて。'all' は廃止した旧報酬の受け取り済み記録で、消さずに残すだけ）。変な値は無視、重複なし
       s.dexDone = [];
       if (d && Array.isArray(d.dexDone)) {
         d.dexDone.forEach(function (k) {
@@ -4252,18 +4252,17 @@
   function milestoneFruitHTML(m) { return milestoneFruit[m] ? ' ＋ ' + fruitGotHTML(milestoneFruit[m]) : ''; }
 
   // ===== 図鑑かんせいの報酬 =====
-  // 通常種（SEC以外）を全部登録で 10000コイン＋色違い確率アップ、ドラゴン込みで全部登録でさらに 5000コイン。各1回だけ（registered ベース）
-  var DEX_MAIN_COIN = 10000, DEX_ALL_COIN = 5000;
+  // 通常種（SEC以外）を全部登録で 10000コイン＋色違い確率アップ。1回だけ（SEC込みの追加報酬は廃止。旧 'all' は今後発火しない）（registered ベース）
+  var DEX_MAIN_COIN = 10000;
   var dexQueue = [];   // 受け取ったがまだモーダルで知らせていない報酬（画面だけのもの。セーブしない）
   function dexDoneHas(k) { return !!(state && Array.isArray(state.dexDone) && state.dexDone.indexOf(k) >= 0); }
   function claimDexComplete() {
     if (!Array.isArray(state.dexDone)) state.dexDone = [];
-    var main = true, all = true, got = [];
+    var main = true, got = [];
     DINOS.forEach(function (d) {
-      if (state.registered[d.id] !== true) { all = false; if (d.rarity !== 'SEC') main = false; }
+      if (state.registered[d.id] !== true && d.rarity !== 'SEC') main = false;
     });
     if (main && state.dexDone.indexOf('main') < 0) { state.dexDone.push('main'); state.coins += DEX_MAIN_COIN; got.push('main'); }
-    if (all && state.dexDone.indexOf('all') < 0) { state.dexDone.push('all'); state.coins += DEX_ALL_COIN; got.push('all'); }
     got.forEach(function (k) { dexQueue.push(k); });
     return got;
   }
@@ -4277,9 +4276,6 @@
         h += '<div style="font-size:46px">🎊🏆🎊</div><h3>ずかん かんせい！</h3>' +
           '<p class="note">' + fg('全', 'ぜん') + fg('種', 'しゅ') + fg('類', 'るい') + 'の ' + fg('恐竜', 'きょうりゅう') + 'を ずかんに ' + fg('登録', 'とうろく') + 'したよ！<br>' +
           '<b>' + DEX_MAIN_COIN + 'コイン</b> をもらった！<br>✨ いろちがいが でる ' + fg('確率', 'かくりつ') + 'が 3% から 8% に ずっと アップ！</p>';
-      } else {
-        h += '<div style="font-size:46px">🐉🔥🦅</div><h3>ひみつの なかまも ぜんぶ！</h3>' +
-          '<p class="note">ひみつの なかままで ぜんぶ ' + fg('登録', 'とうろく') + 'したよ！ すごい！<br><b>' + DEX_ALL_COIN + 'コイン</b> をもらった！</p>';
       }
     });
     $('modal').innerHTML = h + '<button class="bigbtn green" id="dexDoneOk">やったね！</button>';
