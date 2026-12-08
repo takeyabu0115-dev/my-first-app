@@ -5910,6 +5910,13 @@
   TPL.ankylo = function (o) { return function (p) {
     var top = o.top || 32, bw = o.bw || 0, s = '', base = 57, cx = 52;
     var arm = '';
+    // 比率パラメータ（座標が固定の絵なので、胴はまとめて拡大縮小する）：
+    //  胴＝x は中心52を基準に bodyLen 倍、y は腹の線 base=57 を基準に bodyTall 倍（腹と脚のつなぎ目は動かない）。トゲ・こぶ・帯・縞も同じ変換の中
+    //  頭＝胴の前が伸びた分だけ前へ。さらに頭のうしろ中央を基準に headScale 倍／脚＝脚の付け根(base-1)から地面73までの長さに legLen を掛け、胴・尾・頭を持ち上げる
+    //  尾＝つけ根から先までの長さに tailLen（つけ根は胴の左端と一緒に動く）
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var hdx = (30 + bw) * (bl - 1), dyL = lg === 1 ? 0 : -17 * (lg - 1);
+    function lx(x) { return bl === 1 ? x : 52 + (x - 52) * bl; }
     var rows = o.rows || 2;
     for (var r = 0; r < rows; r++) {
       var n = (o.cols || 4) + (r % 2 ? 0 : 1);
@@ -5924,23 +5931,25 @@
     if (o.shoulder) spk += p.path(dd('M', 66, top + 8, 'L', 66 + (o.shoulder[0] || 22), top - (o.shoulder[1] || 12), 'L', 72, top + 14, 'Z'), p.ivory, true);
     if (o.spikes) for (var k = 0; k < o.spikes; k++) { var sx = 30 + k * (46 / Math.max(1, o.spikes - 1)); spk += p.spike(pl(sx, top + 6 + 4 * Math.abs(k - o.spikes / 2) / o.spikes * 3, sx - 1, top - (o.spikeH || 8)), 2.2); }
     if (o.side) for (var q = 0; q < o.side; q++) { var qx = 28 + q * (40 / Math.max(1, o.side - 1)); spk += p.path(dd('M', qx - 3, base - 1, 'L', qx - 5, base - 7 - (o.sideH || 0), 'L', qx + 3, base - 1, 'Z'), p.ivory, false); }
-    s += p.leg4(42, base - 1, 7, p.dk, 'lgB') + p.leg4(74, base - 1, 6, p.dk, 'lgA');
-    var tl = o.tail == null ? 8 : o.tail;
-    s += p.path(dd('M', 26, 51, 'Q', (26 + tl) / 2 + 4, 50 + (o.tt || 0), tl + 4, 52 + (o.tt || 0), 'L', tl + 4, 56 + (o.tt || 0), 'Q', 18, 58, 28, 58, 'Z'), p.c, true);
+    var legs = p.leg4(lx(42), base - 1 + dyL, 7, p.dk, 'lgB') + p.leg4(lx(74), base - 1 + dyL, 6, p.dk, 'lgA');   // 奥の脚（胴・尾・頭より先に描く）
+    var tl = o.tail == null ? 8 : o.tail, R = 26 - 26 * (bl - 1), body = '', hd = '';
+    if (bl !== 1 || tn !== 1) tl = R - (26 - tl) * tn;
+    s += p.path(dd('M', R, 51, 'Q', (R + tl) / 2 + 4, 50 + (o.tt || 0), tl + 4, 52 + (o.tt || 0), 'L', tl + 4, 56 + (o.tt || 0), 'Q', R - 8, 58, R + 2, 58, 'Z'), p.c, true);
     if (o.club) s += p.ell(tl + 2, 54 + (o.tt || 0), o.club, o.club * 0.8, p.dk, 0, true) + (o.club > 6 ? p.ell(tl - 2, 54 + (o.tt || 0), 3, 4, p.dk, 0, true) : '');
     if (o.tailSpikes) for (var t = 0; t < o.tailSpikes; t++) s += p.spike(pl(tl + 6 + t * 5, 52, tl + 4 + t * 5, 45), 1.8);
     if (o.tailBlade) s += p.path(dd('M', tl + 3, 53, 'L', tl - 4, 46, 'L', tl - 2, 54, 'L', tl - 5, 62, 'Z'), p.dk, true);
-    s += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
-    if (o.ridge) s += zig(p, 34, 70, top + 2, o.ridge, 7);
-    if (o.sideSpikes) s += p.neckSpikes(32, base - 4, 5, 6, -1);   // 腹の下へ向けて体の側面に出す
-    var hx = 77 + bw, hlen = o.hl || 18;
-    s += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
-    if (o.headHorn) s += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
+    body += p.path(dd('M', 24, base, 'Q', 22 + bw * -1, top + 2, 50, top, 'Q', 76 + bw, top, 82 + bw, base, 'Z'), p.c, true) + stripeSet(p, o.pat, 52, (top + base) / 2 + 1, 28, (base - top) / 2 + 1, 0) + arm + spk;
+    if (o.ridge) body += zig(p, 34, 70, top + 2, o.ridge, 7);
+    if (o.sideSpikes) body += p.neckSpikes(32, base - 4, 5, 6, -1);   // 腹の下へ向けて体の側面に出す
+    s += sg(bl, bt, 52, base, body);
+    var hx = 77 + bw + hdx, hlen = o.hl || 18;
+    hd += p.path(dd('M', hx, 46, 'L', hx + hlen, 46, 'L', hx + hlen + 4, 52, 'L', hx + hlen, 58, 'L', hx + 2, 58, 'Z'), p.c, true);
+    if (o.headHorn) hd += p.path(dd('M', hx + hlen - 4, 46, 'L', hx + hlen + 1, 40, 'L', hx + hlen - 1, 48, 'Z M' + nr(hx + hlen - 2) + ' 57 L' + nr(hx + hlen + 3) + ' 61 L' + nr(hx + hlen - 2) + ' 54 Z'), p.dk, false) +
       (o.headHorn > 1 ? p.path(dd('M', hx + 1, 47, 'L', hx - 5, 40, 'L', hx + 6, 46, 'Z'), p.ivory, true) : '');
-    if (o.beak) s += p.path(dd('M', hx + hlen - 2, 47, 'L', hx + hlen + 5, 52, 'L', hx + hlen - 2, 57, 'Z'), p.dk, true);
-    s += p.eye(hx + hlen - 5, 50, 1.7);
-    s += p.leg4(34, base - 1, 8, p.c, 'lgA') + p.leg4(68, base - 1, 7, p.c, 'lgB');
-    return s;
+    if (o.beak) hd += p.path(dd('M', hx + hlen - 2, 47, 'L', hx + hlen + 5, 52, 'L', hx + hlen - 2, 57, 'Z'), p.dk, true);
+    hd += p.eye(hx + hlen - 5, 50, 1.7);
+    s += sg(hs, hs, hx, 52, hd);   // 頭ぜんたい
+    return legs + sdy(dyL, s) + p.leg4(lx(34), base - 1 + dyL, 8, p.c, 'lgA') + p.leg4(lx(68), base - 1 + dyL, 7, p.c, 'lgB');
   }; };
 
   // --- 剣竜 ---
