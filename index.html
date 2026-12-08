@@ -276,6 +276,7 @@
   .party-item .plv { font-size: 11px; color: #c97a10; font-weight: bold; }
   .party-sec { margin-top: 16px; background: #fff; border: 3px solid #e0c870; border-radius: 14px; padding: 10px 12px; }
   .party-sec h3 { margin: 0 0 6px; font-size: 17px; }
+  .combo-row { font-size: 15px; line-height: 1.5; margin: 2px 0; }
   .terr-detail { width: 100%; border-collapse: collapse; }
   .terr-detail td { border: 1px solid #ddd2a8; padding: 5px 6px; font-size: 14px; text-align: center; }
   .train-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -546,6 +547,7 @@
   .track .lane.me { background: #ffe082; }
   .note { line-height: 2.15; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
   .commentary { background: #fff8e1; border: 2px solid #ffb74d; border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; font-size: 16px; font-weight: bold; color: #5d4037; line-height: 2; min-height: 4em; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; }
+  body.race-live .commentary.cm-small { font-size: 12px; line-height: 1.25; }
   .commentary.me-lead { background: #ffe0b2; border-color: #e65100; color: #bf360c; }
   .mark { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: bold; padding: 1px 6px; border-radius: 6px; }
   .mark.good { background: #e8f6e0; color: #2e7d32; }
@@ -853,6 +855,7 @@
     <div class="h2row"><h2>パーティー</h2><button class="help-btn" id="helpParty" type="button" aria-label="せつめい">？ せつめい</button></div>
     <div class="pslots" id="partySlots"></div>
     <p class="note" id="partyMsg" role="status"></p>
+    <div class="party-sec" id="partyCombo"></div>
     <p class="note" style="margin:2px 0 0">メンバーを <b>長押し</b>すると、その子の 地形そうせい（とくい・にがて）が 見られるよ</p>
     <div class="party-sec" id="presetBox"></div>
     <div class="party-picker" id="partyPicker" hidden>
@@ -8951,11 +8954,23 @@
       sl.innerHTML = h;
     }
     $('partyMsg').innerHTML = partyMsgHTML || (have && state.party.length <= 1 ? 'さいごの 1ぴきは はずせないよ' : '');
+    renderPartyCombo();
     renderPresetBox();
     renderPartyPicker();
     renderPartyRecord();
     renderTrain();
     renderFuse();
+  }
+  // 編成の組み合わせボーナス（チームコンボ）。いまのパーティーの発動中コンボを名前＋説明で出す
+  function partyComboList() {
+    var ids = state.party.filter(function (id) { return state.owned[id]; });
+    return teamCombos(ids.map(function (id) { return DINO_BY_ID[id]; }), ids.map(function (id) { return effStats(DINO_BY_ID[id], state.owned[id]); }));
+  }
+  function renderPartyCombo() {
+    var box = $('partyCombo');
+    if (!box) return;
+    var ids = state.party.filter(function (id) { return state.owned[id]; });
+    box.innerHTML = '<h3>チームコンボ</h3>' + comboHintHTML(partyComboList(), ids);
   }
   // 1体ごとの地形そうせい詳細（パーティーのメンバーを長押しで開く）。判定はレース画面と同基準（実効パワー・特性の実を反映）
   var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan'];
@@ -9564,6 +9579,7 @@
   // 戻り値：効果があったか（1位で効かないものは false）
   function skillFire(kind, r, t, hooks, runners) {
     var fx = r.fx, k = skK(r.dino);
+    if (r.me && hooks && hooks.kMult) k *= hooks.kMult;   // でんせつチーム（自分のとくぎだけ。skK自体は変えない）
     if (kind === 'speedUp') { fx.speedUntil = t + SK_SPEED_TIME; fx.speedMult = 1 + (SK_SPEED_MULT - 1) * k; }
     else if (kind === 'staRecover') r.sta = Math.min(r.staMax, r.sta + r.staMax * SK_STA_RATE * k);
     else if (kind === 'genki') { var gr = Math.min(1, SK_GENKI_RATE * k); if (r.me) hooks.genki(gr); else { fx.cpuDashUntil = t + DASH_TIME; fx.cpuDashMult = DASH_MULT; } }
@@ -9775,6 +9791,81 @@
     var g = guts < 0 ? 0 : (guts > 1000 ? 1000 : guts);
     return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1000) * x;
   }
+  // ===== チームコンボ（パーティー3体の組み合わせボーナス）=====
+  // 判定は純関数（乱数・時刻・セーブに依存しない）。効果はレースごとの計算だけで、セーブには入れない。CPUには付けない
+  var CB_SAME_SPEED = 1.02, CB_REGEN = 1.25, CB_GOOD_PLUS = 0.05, CB_CMULT_MAX = 1.30, CB_VARIETY_STA = 0.90, CB_LEGEND_K = 1.10;
+  var CB_SPEEDTEAM_MULT = 1.05, CB_SPEEDTEAM_TIME = 3, CB_SPEED_CAP = 1.07, CB_BATON_RATE = 0.15;
+  var FAM_NAME = { grass: 'くさ', stone: 'いわ', water: 'みず', ice: 'こおり', fire: 'ほのお' };
+  function cbPct(x) { return Math.round(x * 100) + '％'; }
+  function allSame(ds, f) { return f(ds[0]) === f(ds[1]) && f(ds[1]) === f(ds[2]); }
+  var COMBOS = [
+    { id: 'sameType', name: 'おそろいチーム',
+      test: function (ds) { return allSame(ds, function (d) { return d.type; }) ? {} : null; },
+      desc: function () { return 'タイプが みんな おなじ！ はやさ ＋' + cbPct(CB_SAME_SPEED - 1); } },
+    { id: 'sameRarity', name: 'レアどおりチーム',
+      test: function (ds) { return allSame(ds, function (d) { return d.rarity; }) ? {} : null; },
+      desc: function () { return 'レアどが みんな おなじ！ げんきが ' + cbPct(CB_REGEN - 1) + ' はやく たまる'; } },
+    { id: 'goodMatch', name: 'とくいそろいチーム',
+      test: function (ds) {
+        var fams = affinityOf(ds[0]).goods.filter(function (f, i, a) { return a.indexOf(f) === i; }).filter(function (f) {
+          return affinityOf(ds[1]).goods.indexOf(f) >= 0 && affinityOf(ds[2]).goods.indexOf(f) >= 0;
+        });
+        return fams.length ? { fams: fams } : null;
+      },
+      desc: function (data) { return data.fams.map(function (f) { return FAM_NAME[f]; }).join('・') + 'が みんな とくい！ その ばしょは ＋' + cbPct(CB_GOOD_PLUS); } },
+    { id: 'variety', name: 'いろいろチーム',
+      test: function (ds) { return ds[0].type !== ds[1].type && ds[1].type !== ds[2].type && ds[0].type !== ds[2].type ? {} : null; },
+      desc: function () { return 'タイプが みんな ちがう！ スタミナが ' + cbPct(1 - CB_VARIETY_STA) + ' へりにくい'; } },
+    { id: 'legend', name: 'でんせつチーム',
+      test: function (ds) { return ds.some(function (d) { return d.rarity === 'SEC'; }) ? {} : null; },
+      desc: function () { return 'ひみつの なかまが いる！ とくぎの こうかが ＋' + cbPct(CB_LEGEND_K - 1); } },
+    { id: 'speedTeam', name: 'スピードチーム',
+      test: function (ds, sts) {
+        return sts.every(function (s) { return s.speed >= s.stamina && s.speed >= s.power && s.speed >= s.guts; }) ? {} : null;
+      },
+      desc: function () { return 'みんな はやさが いちばん たかい！ スタートから ' + CB_SPEEDTEAM_TIME + 'びょうかん はやさ ＋' + cbPct(CB_SPEEDTEAM_MULT - 1); } }
+  ];
+  // 発動中の静的コンボ（COMBOS の定義順）。3体そろったときだけ。sts は effStats の配列（省略時は基礎値）
+  function teamCombos(dinos, sts) {
+    if (!dinos || dinos.length !== 3) return [];
+    var ss = sts && sts.length === 3 ? sts : dinos.map(function (d) { return effStats(d, null); });
+    var out = [];
+    COMBOS.forEach(function (def) {
+      var data = def.test(dinos, ss);
+      if (data) out.push({ def: def, data: data });
+    });
+    return out;
+  }
+  function comboHas(cs, id) { for (var i = 0; i < cs.length; i++) if (cs[i].def.id === id) return cs[i]; return null; }
+  // 走行速度に効くコンボ倍率。合計は ×1.07 まで。fruitMult はスタートダッシュの実（×1.10）が効いているときの倍率で、重なる分も込みで1.07に丸める
+  // （実だけで1.07を超えているときは実を削らない：コンボの上乗せは0になるだけ）
+  function comboSpeedMult(cs, now, fruitMult) {
+    var m = 1;
+    if (comboHas(cs, 'sameType')) m *= CB_SAME_SPEED;
+    if (comboHas(cs, 'speedTeam') && now < CB_SPEEDTEAM_TIME) m *= CB_SPEEDTEAM_MULT;
+    var f = fruitMult || 1;
+    return Math.min(m, Math.max(1, CB_SPEED_CAP / f));
+  }
+  // 地形倍率へのコンボ加算（とくい系統の区間だけ）。にがては ふつう(1.0)まで、全体の上限は 1.30
+  function comboCmult(c) { return c < 1 ? Math.min(1, c + CB_GOOD_PLUS) : Math.min(CB_CMULT_MAX, c + CB_GOOD_PLUS); }
+  // レース1回ぶんの係数をまとめる（レースのクロージャに持つ）。コンボなしは全部 1／空
+  function comboRaceFx(cs) {
+    var g = comboHas(cs, 'goodMatch');
+    return {
+      regen: comboHas(cs, 'sameRarity') ? CB_REGEN : 1,
+      sta: comboHas(cs, 'variety') ? CB_VARIETY_STA : 1,
+      k: comboHas(cs, 'legend') ? CB_LEGEND_K : 1,
+      fams: g ? g.data.fams : [],
+      speed: !!(comboHas(cs, 'sameType') || comboHas(cs, 'speedTeam'))
+    };
+  }
+  function comboHintHTML(cs, party) {
+    if (cs.length) return cs.map(function (c) { return '<div class="combo-row"><b>' + c.def.name + '</b>：' + c.def.desc(c.data) + '</div>'; }).join('');
+    var h = '<div class="combo-row">コンボは まだ ないよ</div><div class="combo-row note">' + (party.length < 3 ? '3びき そろえると コンボが ねらえるよ！ ' : '') + 'タイプが おなじ 3びきで『おそろいチーム』！</div>';
+    var hasSec = DINOS.some(function (d) { return d.rarity === 'SEC' && state.registered[d.id] === true; });
+    if (hasSec) h += '<div class="combo-row note">SECの なかまを いれると『でんせつチーム』！</div>';
+    return h;
+  }
   function trackClass(tid, gk) {
     return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '') + (gk ? ' g-' + gk : '');
   }
@@ -9951,7 +10042,9 @@
       h += '<div class="pslot' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '"><span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id)) +
         '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + '</div><div class="pl">レベル' + o.lv + '</div></div>';
     }
-    h += '</div><p class="note" role="status">' + (full ? '<b>' + racePartyMsg + '</b>' : racePartyMsg) + '</p>';
+    var rc = partyComboList();
+    h += '</div>' + (rc.length ? '<div class="note combo-line">コンボ：' + rc.map(function (c) { return c.def.name; }).join('／') + '</div>' : '') +
+      '<p class="note" role="status">' + (full ? '<b>' + racePartyMsg + '</b>' : racePartyMsg) + '</p>';
     if (raceSlot !== null) {
       h += '<div class="party-picker"><p class="note">' + (raceSlot >= state.party.length ? 'パーティーに いれる' : (raceSlot + 1) + 'ばんめと ' + fg('入', 'い') + 'れかえる') + ' ' + fg('恐竜', 'きょうりゅう') + 'を えらんでね</p><div class="pick-list" id="pickList">' +
         DINOS.filter(function (x) { return state.owned[x.id]; }).map(function (x) {
@@ -10115,12 +10208,15 @@
   function commentaryText(kind, c, pick) {
     var n = c.name != null ? nm(c.name) : '';
     if (kind === 'start') {
+      // コンボあり：実況欄は2行ぶんしかない（実測 scrollHeight>clientHeight で切れた）ので、開始実況に コンボ名だけを相乗りさせた短い文にする
+      if (c.comboNames && c.comboNames.length) return 'スタート！ コンボ：' + c.comboNames.map(function (x) { return esc(x) + '！'; }).join(' ');
       return cmPick([
         'よーい、スタート！ ' + c.courseRuby + 'コースの ' + c.diffRuby + 'レースだ！',
         c.courseRuby + 'で ' + fg('勝負', 'しょうぶ') + '！ ' + c.diffRuby + 'の レース、スタート！',
         'いっせいに とびだした！ ' + c.courseRuby + 'を ' + fg('駆', 'か') + 'けぬけろ！'
       ], pick) + (c.pers ? ' ' + n + 'は ' + esc(c.pers) : '');
     }
+    if (kind === 'combo') return 'コンボ：' + esc(c.name) + '！ ' + nm(c.member) + 'の げんきが かいふく！';
     if (kind === 'segment') {
       var head = cmPick([
         'つぎは ' + c.terrainRuby + '！',
@@ -10233,12 +10329,13 @@
   }
   // COMMENTARY-END
   var cmLastHTML = null;
-  function setCommentary(html, meLead) {
+  function setCommentary(html, meLead, small) {
     var el = document.getElementById('commentary');
     if (!el || html === cmLastHTML) return;   // 欄がない画面・同じ文のときは何もしない
     cmLastHTML = html;
     el.innerHTML = html;
     el.classList.toggle('me-lead', !!meLead);
+    el.classList.toggle('cm-small', !!small);   // コンボの実況は長いので文字を少し小さくして2行に収める
   }
 
   // 紙吹雪：軽いDOM/CSS。1秒ちょっとで自分で消える（乱数はMath.randomだが、レース計算とは別の見た目だけの用途）
@@ -10334,6 +10431,9 @@
     });
     // 自分の恐竜のダッシュ状態
     var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
+    // チームコンボ：判定は純関数。係数はこのクロージャに持つ（meRunner.fx に入れると交代で消えるため）。CPUには付けない
+    var combos = teamCombos(team.map(function (m) { return m.dino; }), team.map(function (m) { return m.st; }));
+    var cbx = comboRaceFx(combos), comboBatonUsed = false;
     var swapReadyAt = 0, dashMulCur = DASH_MULT;   // この時刻（レース内の秒）になるまで交代できない
 
     var body = $('raceBody');
@@ -10376,7 +10476,7 @@
       if (cmGoalSaid) return;
       if (!force && t - cmLastT < 1.2) return;
       cmLastT = t;
-      setCommentary(commentaryText(kind, c, cmDisplayPick), kind === 'lead' && c.me);
+      setCommentary(commentaryText(kind, c, cmDisplayPick), kind === 'lead' && c.me, (kind === 'start' || kind === 'combo') && ((c.comboNames && c.comboNames.length) || kind === 'combo'));
     }
     function memberAff(m, tid) { var x = terrainMultP(m.dino, tid, m.st.power, m.trait); return x > 1 ? 'good' : (x < 1 ? 'bad' : 'even'); }
     function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power, r.trait); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
@@ -10474,7 +10574,7 @@
       var sk = skillOf(m.dino);
       if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
-      var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); } }, runners);
+      var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); }, kMult: cbx.k }, runners);
       snd.dash();
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
@@ -10528,6 +10628,11 @@
       renderSwapBtns();
       meRunner.cmTired = false;
       say('swap', { name: m.dino.name }, true);
+      if (!comboBatonUsed && team.length >= 2) {   // バトンタッチ：最初の交代の1回だけ、出てきた子のげんき +15%
+        comboBatonUsed = true;
+        stamina = Math.min(staMax, stamina + staMax * CB_BATON_RATE);
+        say('combo', { name: 'バトンタッチ', member: m.dino.name }, true);
+      }
       return true;
     }
     if (swapArea) swapArea.addEventListener('click', function (e) {
@@ -10608,7 +10713,7 @@
     function step(dt) {
       var prevT = t;
       t += dt;
-      stamina = Math.min(staMax, stamina + STAMINA_REGEN * dt);
+      stamina = Math.min(staMax, stamina + STAMINA_REGEN * cbx.regen * dt);
       runners.forEach(function (r) {
         if (r.finishTime !== null) return;
         while (t >= r.nextChange) {
@@ -10623,7 +10728,9 @@
         r.seg = segIndex(r.pos);
         if (r.trait === 'start' && prevT < START_FRUIT_TIME) m *= START_FRUIT_MULT;      // スタートダッシュの実：開始から3秒間 ＋10%
         else if (r.trait === 'spurt' && r.seg === SEG_N - 1) m *= SPURT_FRUIT_MULT;     // ラストスパートの実：6区間目 ＋8%
+        if (r.me && cbx.speed) m *= comboSpeedMult(combos, prevT, (r.trait === 'start' && prevT < START_FRUIT_TIME) ? START_FRUIT_MULT : 1);   // コンボの速度（合計 ×1.07 まで）
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power, r.trait);
+        if (r.me && cbx.fams.length && cbx.fams.indexOf(TERRAINS[course.segs[r.seg]].fam) >= 0) r.cmult = comboCmult(r.cmult);   // とくいそろいチーム（ちけいつよしの判定より前）
         if (!r.me && r.skillWill && !r.skillUsed) {
           var csk = skillOf(r.dino);
           if (csk && cpuSkillDue(csk.kind, r, r.skillAt, runners)) {
@@ -10637,7 +10744,7 @@
         var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
-        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing, r.trait));
+        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing, r.trait) * (r.me ? cbx.sta : 1));
         r.vNow = v;   // 見た目用（走りアニメの強さ）。計算には使わない
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
@@ -10781,7 +10888,7 @@
         if (cdOver.parentNode) cdOver.parentNode.removeChild(cdOver);
         counting = false;
         last = null;
-        say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start') }, true);
+        say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start'), comboNames: combos.map(function (c) { return c.def.name; }) }, true);
         requestAnimationFrame(frame);
         return;
       }
