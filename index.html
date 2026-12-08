@@ -5674,34 +5674,43 @@
   TPL.smallCarn = function (o) { return function (p) {
     var cx = o.cx || 56, cy = o.cy || 44, rx = o.rx || 12, ry = o.ry || 7.5, tl = o.tail == null ? 5 : o.tail, nl = o.nl || 0;
     var hl = o.hl || 18, hh = o.hh || 8, lw = o.lw || 3.8, tt = o.tt || 0, s = '';
-    var x0 = cx + 16, y0 = cy - 20 - nl;
+    // 比率パラメータ：胴＝rx,ry／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大。首・頭・腕は胴の伸びた分（bdx）だけ前へ
+    var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
+    var rx0 = rx, tl0 = tl, rootX = cx - 8, tmid = 0, hd = '';
+    rx *= bl; ry *= bt;
+    if (lg !== 1) cy -= (72 - cy) * (lg - 1);       // 脚（付け根 cy+4 から地面 76）の伸びた分だけ体を持ち上げる
+    var bdx = rx - rx0, fx = cx + bdx;
+    if (bdx !== 0) rootX -= bdx;
+    if (bdx !== 0 || tn !== 1) { tl = rootX - (cx - 8 - tl0) * tn; tmid = ((tl - tl0) - bdx) / 2; }
+    var x0 = fx + 16, y0 = cy - 20 - nl;
     s += p.leg2(cx + 2, cy + 4, lw * 0.9, p.dk, 'lgB', lw);
     if (o.finRow) s += p.finRow(cx - rx * 0.6, cy - ry * 0.8, 4, Math.max(3, rx * 0.22));
     if (o.hindwing) s += p.feather(dd('M', cx + 2, cy + 8, 'L', cx - 22, cy + 18, 'L', cx - 16, cy + 22, 'L', cx + 4, cy + 14, 'Z'), dd('M', cx, cy + 10, 'L', cx - 18, cy + 18));
     if (o.wingBack) s += p.feather(dd('M', cx, cy, 'L', cx + 28, cy - 12, 'L', cx + 26, cy - 3, 'L', cx + 22, cy + 3, 'L', cx + 16, cy + 8, 'L', cx, cy + 6, 'Z'), dd('M', cx + 4, cy + 1, 'L', cx + 26, cy - 9, 'M', cx + 4, cy + 3, 'L', cx + 24, cy - 3, 'M', cx + 4, cy + 5, 'L', cx + 18, cy + 4));
     var tw = o.tw || 2.5;
-    s += p.path(dd('M', cx - 8, cy - 3, 'L', tl, cy - 5 + tt - tw / 2, 'L', tl, cy - 5 + tt + tw / 2, 'L', cx - 8, cy + 4, 'Z'), p.c, true);
+    s += p.path(dd('M', rootX, cy - 3, 'L', tl, cy - 5 + tt - tw / 2, 'L', tl, cy - 5 + tt + tw / 2, 'L', rootX, cy + 4, 'Z'), p.c, true);
     if (o.tailFan) s += p.feather(dd('M', tl + 2, cy - 5 + tt, 'L', tl - 6, cy - 13 + tt, 'L', tl - 5, cy - 5 + tt, 'L', tl - 6, cy + 3 + tt, 'Z'), dd('M', tl, cy - 5 + tt, 'L', tl - 5, cy - 11 + tt, 'M', tl, cy - 5 + tt, 'L', tl - 5, cy - 5 + tt, 'M', tl, cy - 5 + tt, 'L', tl - 5, cy + 1 + tt));
     if (o.ribbon) s += p.line(pl(tl + 10, cy - 5 + tt, tl + 2, cy - 12 + tt, tl - 3, cy - 20 + tt), p.lt, 2.2) + p.line(pl(tl + 12, cy - 5 + tt, tl + 3, cy - 2 + tt, tl - 2, cy + 8 + tt), p.lt, 2.2);
-    if (o.stripe) s += p.stripes(cx - 24, cy - 4, 14, 3.5, o.stripe);
+    if (o.stripe) s += p.stripes(cx - 24 + tmid, cy - 4, 14, 3.5, o.stripe);
     s += p.ell(cx, cy, rx, ry, p.c, -5, true) + p.shadeBody(cx, cy, rx, ry, -5) + stripeSet(p, o.pat, cx, cy - 1, rx, ry, -5);
     if (o.fluff) s += tufts(p, cx - 8, cx + 8, cy - ry * 0.8, o.fluff, 5);
-    s += p.path(dd('M', cx + 8, cy - 3, 'Q', cx + 15, cy - 8, cx + 17, cy - 15 - nl, 'L', cx + 23, cy - 14 - nl, 'Q', cx + 21, cy - 6, cx + 14, cy + 3, 'Z'), p.c, true);
-    if (o.neckRuff) s += p.finRow(cx + 9, cy - 8 - nl * 0.4, 2, 3.8);
-    s += carnCrestExt(p, o.crest, x0, y0, hl, hh);
-    if (o.crest === 'tuft') s += p.feather(dd('M', x0 + 6, y0 + 2, 'L', x0 - 6, y0 - 12, 'L', x0 + 2, y0 - 6, 'L', x0, y0 - 15, 'L', x0 + 8, y0 - 5, 'L', x0 + 12, y0 - 11, 'L', x0 + 12, y0 + 2, 'Z'));
-    if (o.crest === 'bone') s += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
-    if (o.crest === 'horn') s += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
-    if (o.crest === 'high') s += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
-    s += skull(p, x0, y0, hl, hh);
-    s += carnFaceExt(p, o, x0, y0, hl, hh);
-    if (o.beak) s += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
-    s += mouth(p, x0, y0, hl, hh, o.teeth);
-    if (o.bigEye) s += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
-    else s += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
-    if (o.arm === 'wing') s += p.feather(dd('M', cx + 6, cy - 2, 'L', cx + 30, cy - 16, 'L', cx + 28, cy - 5, 'L', cx + 24, cy + 1, 'L', cx + 8, cy + 6, 'Z'), dd('M', cx + 10, cy - 2, 'L', cx + 28, cy - 12, 'M', cx + 10, cy, 'L', cx + 27, cy - 6, 'M', cx + 10, cy + 2, 'L', cx + 24, cy));
-    else if (o.arm === 'claw') s += p.line(pl(cx + 8, cy, cx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(cx + 15, cy + 7, cx + 23, cy + 9), 1.6);
-    else if (o.arm === 'stub') s += p.line(pl(cx + 9, cy + 1, cx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(cx + 13, cy + 6, cx + 17, cy + 8), 2.2);
+    s += p.path(dd('M', fx + 8, cy - 3, 'Q', fx + 15, cy - 8, fx + 17, cy - 15 - nl, 'L', fx + 23, cy - 14 - nl, 'Q', fx + 21, cy - 6, fx + 14, cy + 3, 'Z'), p.c, true);
+    if (o.neckRuff) s += p.finRow(fx + 9, cy - 8 - nl * 0.4, 2, 3.8);
+    hd += carnCrestExt(p, o.crest, x0, y0, hl, hh);
+    if (o.crest === 'tuft') hd += p.feather(dd('M', x0 + 6, y0 + 2, 'L', x0 - 6, y0 - 12, 'L', x0 + 2, y0 - 6, 'L', x0, y0 - 15, 'L', x0 + 8, y0 - 5, 'L', x0 + 12, y0 - 11, 'L', x0 + 12, y0 + 2, 'Z'));
+    if (o.crest === 'bone') hd += p.path(dd('M', x0 + 3, y0 + 3, 'Q', x0 + hl * 0.4, y0 - 9, x0 + hl * 0.7, y0 + 3, 'Z'), p.lt, true);
+    if (o.crest === 'horn') hd += p.path(dd('M', x0 + hl * 0.5, y0 + 3, 'L', x0 + hl * 0.55, y0 - 5, 'L', x0 + hl * 0.65, y0 + 3, 'Z'), p.ivory, true);
+    if (o.crest === 'high') hd += p.path(dd('M', x0 + 2, y0 + 6, 'Q', x0, y0 - 16, x0 + 12, y0 - 14, 'Q', x0 + 14, y0 - 4, x0 + 12, y0 + 5, 'Z'), p.lt, true);
+    hd += skull(p, x0, y0, hl, hh);
+    hd += carnFaceExt(p, o, x0, y0, hl, hh);
+    if (o.beak) hd += p.path(dd('M', x0 + hl * 0.75, y0 + hh * 0.1, 'Q', x0 + hl + 3, y0 + hh * 0.25, x0 + hl + 2, y0 + hh * 0.9, 'L', x0 + hl * 0.8, y0 + hh * 0.8, 'Z'), p.dk, true);
+    hd += mouth(p, x0, y0, hl, hh, o.teeth);
+    if (o.bigEye) hd += (p.sil ? '' : '<circle cx="' + nr(x0 + hl * 0.4) + '" cy="' + nr(y0 + hh * 0.35) + '" r="3.6" fill="#fff"/><circle cx="' + nr(x0 + hl * 0.4 + 1) + '" cy="' + nr(y0 + hh * 0.35) + '" r="2" fill="#111"/>');
+    else hd += p.eye(x0 + hl * 0.4, y0 + hh * 0.35, 1.9);
+    s += sg(hs, hs, x0 + 4, y0 + hh * 0.8, hd);   // 頭ぜんたい
+    if (o.arm === 'wing') s += p.feather(dd('M', fx + 6, cy - 2, 'L', fx + 30, cy - 16, 'L', fx + 28, cy - 5, 'L', fx + 24, cy + 1, 'L', fx + 8, cy + 6, 'Z'), dd('M', fx + 10, cy - 2, 'L', fx + 28, cy - 12, 'M', fx + 10, cy, 'L', fx + 27, cy - 6, 'M', fx + 10, cy + 2, 'L', fx + 24, cy));
+    else if (o.arm === 'claw') s += p.line(pl(fx + 8, cy, fx + 15, cy + 7), p.dk, 2.2) + p.spike(pl(fx + 15, cy + 7, fx + 23, cy + 9), 1.6);
+    else if (o.arm === 'stub') s += p.line(pl(fx + 9, cy + 1, fx + 13, cy + 6), p.dk, 2.6) + p.spike(pl(fx + 13, cy + 6, fx + 17, cy + 8), 2.2);
     s += p.leg2(cx - 3, cy + 4, lw, p.c, 'lgA', lw + 0.8);
     if (o.sickle) s += p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 60, cx + 6, 62), 'none', false, ' stroke="' + p.dk + '" stroke-width="4.2" stroke-linecap="round"') + p.path(dd('M', cx - 5, 71, 'Q', cx - 5, 60, cx + 6, 62), 'none', false, ' stroke="' + p.ivory + '" stroke-width="2.4" stroke-linecap="round"');
     return s;
