@@ -332,6 +332,18 @@
   .modal svg { width: 100%; height: auto; max-height: 150px; display: block; background: #f3f8ee; border-radius: 10px; }
   .modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal h3 { margin: 10px 0 6px; font-size: 20px; }
+  .trait-btn { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 2px solid #f5a623; border-radius: 10px; background: #fff4d6; color: #7a4b00; font-size: 15px; font-weight: bold; }
+  .fruit-list { display: grid; gap: 6px; margin-bottom: 8px; }
+  .fruit-btn { display: grid; grid-template-columns: 1fr auto; text-align: left; min-height: 44px; padding: 14px 10px 4px; border: 2px solid #f5a623; border-radius: 10px; background: #fff; color: #5a4a1d; }
+  .fruit-btn:disabled { opacity: .45; }
+  .fruit-btn.on { background: #fff4d6; }
+  .fruit-btn .fn { font-weight: bold; font-size: 16px; }
+  .fruit-btn .fc { font-weight: bold; font-size: 16px; }
+  .fruit-btn .fd { grid-column: 1 / -1; font-size: 12px; color: #666; }
+  .fruit-off { display: block; width: 100%; min-height: 44px; margin-bottom: 8px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px; font-weight: bold; color: #444; }
+  #traitBack { position: sticky; bottom: 0; }
+  .trait-msg { color: #2e7d32; font-weight: bold; }
+  .pl-trait { color: #7a4b00; }
   .modal table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; }
   .modal td { padding: 6px 4px; border-bottom: 1px solid #eee; }
   .modal td:first-child { color: #666; width: 40%; }
@@ -3747,7 +3759,36 @@
   // ===== セーブ =====
   var PARTY_MAX = 3;
   var PITY_MAX = 89;   // UR以上が出ていない連続数がこれのとき、次の1回はURで確定
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []] }; }
+  // ===== とくいわざの実（C7）。state.fruits＝種類ごとの個数、state.owned[id].trait＝その個体の特性（実のID／無ければ null） =====
+  // terr：地形耐性の実が「にがて→ふつう」にする地形（TERRAINS のID）。効果の適用箇所：地形倍率 terrainMultP／スタミナ消費 staDrain／速度 step／ダッシュ倍率 dashHandler
+  var FRUITS = {
+    mizu:    { name: 'みずごえの実',         kana: 'みずごえの', desc: '「いけ」「ぬま」が にがてでも ふつうに はしれる', terr: ['ike', 'numa'] },
+    sabaku:  { name: 'さばくごえの実',       kana: 'さばくごえの', desc: '「すなち」「やけあと」「ようがん」が にがてでも ふつうに はしれる', terr: ['sunachi', 'yakeato', 'yougan'] },
+    yuki:    { name: 'ゆきごえの実',         kana: 'ゆきごえの', desc: '「ゆき」「こおり」が にがてでも ふつうに はしれる', terr: ['yuki', 'koori'] },
+    iwa:     { name: 'いわごえの実',         kana: 'いわごえの', desc: '「いわば」「すなち」が にがてでも ふつうに はしれる', terr: ['iwaba', 'sunachi'] },
+    start:   { name: 'スタートダッシュの実', kana: 'スタートダッシュの', desc: 'スタートから 3びょうかん はやさ ＋10%' },
+    stamina: { name: 'スタミナながもちの実', kana: 'スタミナながもちの', desc: 'スタミナが へるのが 15%ゆっくりに なる' },
+    spurt:   { name: 'ラストスパートの実',   kana: 'ラストスパートの', desc: 'さいごの くかん（6こめ）で はやさ ＋8%' },
+    dash:    { name: 'ダッシュじょうずの実', kana: 'ダッシュじょうずの', desc: 'ダッシュの はやさが 1.4ばい → 1.55ばい' }
+  };
+  var FRUIT_ORDER = ['mizu', 'sabaku', 'yuki', 'iwa', 'start', 'stamina', 'spurt', 'dash'];
+  var START_FRUIT_MULT = 1.10, START_FRUIT_TIME = 3, STAMINA_FRUIT_K = 0.85, SPURT_FRUIT_MULT = 1.08, DASH_FRUIT_MULT = 1.55;
+  function fruitNameHTML(id) { return FRUITS[id] ? FRUITS[id].kana + fg('実', 'み') : ''; }
+  function traitOf(o) { return (o && typeof o.trait === 'string' && FRUITS.hasOwnProperty(o.trait)) ? o.trait : null; }
+  function fruitCount(st, id) { return (st.fruits && st.fruits[id] | 0) || 0; }
+  var fruitNote = null;   // 直前に受け取った実（画面表示用。セーブしない）
+  // ランダムな実を1個追加して、そのIDを返す
+  function giveRandomFruit(st) {
+    var id = FRUIT_ORDER[Math.floor(Math.random() * FRUIT_ORDER.length)];
+    if (!st.fruits || typeof st.fruits !== 'object') st.fruits = {};
+    st.fruits[id] = Math.min(999, fruitCount(st, id) + 1);
+    return id;
+  }
+  function fruitGotHTML(id) { return id && FRUITS[id] ? '🍎 ' + fruitNameHTML(id) + ' を もらった！' : ''; }
+  function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
+  // ===== /とくいわざの実 =====
+
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []] }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -3826,6 +3867,7 @@
     var dm = ensureMissions(st, t);
     if (dm.bonusClaimed || !dm.items.every(missionDone)) return 0;
     dm.bonusClaimed = true; st.coins += MISSION_BONUS;
+    fruitNote = giveRandomFruit(st);   // 全部達成の報酬：ランダムな実を1個
     return MISSION_BONUS;
   }
   // ===== /デイリーミッション =====
@@ -3901,6 +3943,7 @@
     var w = ensureWeekly(st, t);
     if (w.bonusClaimed || !w.items.every(weeklyDone)) return 0;
     w.bonusClaimed = true; st.coins += WEEKLY_BONUS_COIN; addSnacks(st, WEEKLY_BONUS_SNACKS);
+    fruitNote = giveRandomFruit(st);   // 全部達成の報酬：ランダムな実を1個
     return WEEKLY_BONUS_COIN;
   }
   // ===== /ウィークリーミッション =====
@@ -4024,6 +4067,7 @@
           s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(rl) || newRoll(DINO_BY_ID[id].rarity) };
           s.owned[id].pers = persDef(o.pers) ? o.pers : persFromSeed(id, s.owned[id].roll);   // 性格：無い・変な値は、種IDと個体差から決定的に割り当て
           if (o.shiny === true) s.owned[id].shiny = true;   // 色違い：true のときだけ。それ以外の値は通常扱い
+          if (traitOf(o)) s.owned[id].trait = o.trait;   // 特性（実のID）：無い・変な値は付けない（null 扱い）
         });
       }
       // 図鑑の登録：実在する種IDだけ。所持中の種は必ず登録済み。registered が無い／変な値の旧セーブは、所持種すべてで1回だけ初期化して保存し直す
@@ -4055,6 +4099,11 @@
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.registered);
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
       s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()));
+      // とくいわざの実：既知の種類だけ、1〜999の整数。無い・変な値は空（移行フラグ不要：欠けていれば空として読む）
+      s.fruits = {};
+      if (d && d.fruits && typeof d.fruits === 'object' && !Array.isArray(d.fruits)) {
+        FRUIT_ORDER.forEach(function (k) { var n = d.fruits[k]; if (typeof n === 'number' && Number.isInteger(n) && n >= 1) s.fruits[k] = Math.min(999, n); });
+      }
       // おやつ：0以上の整数だけ。それ以外（無い・小数・負・文字）は0
       s.snacks = (d && typeof d.snacks === 'number' && Number.isInteger(d.snacks) && d.snacks >= 0 && d.snacks <= STAT_MAX) ? d.snacks : 0;
       // 階級・トロフィー・大会の途中経過：変な値は初期値
@@ -4124,10 +4173,12 @@
     var have = regCount(state);
     var got = [];
     MILESTONES.forEach(function (m) {
-      if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; addSnacks(state, 1); got.push(m); }
+      if (have >= m && state.milestones.indexOf(m) < 0) { state.milestones.push(m); state.coins += m * MILESTONE_COIN; addSnacks(state, 1); milestoneFruit[m] = giveRandomFruit(state); got.push(m); }
     });
     return got;
   }
+  var milestoneFruit = {};   // 節目 → そのとき もらった実（画面表示用。セーブしない）
+  function milestoneFruitHTML(m) { return milestoneFruit[m] ? ' ＋ ' + fruitGotHTML(milestoneFruit[m]) : ''; }
 
   // ===== 図鑑かんせいの報酬 =====
   // 通常種（SEC以外）を全部登録で 10000コイン＋色違い確率アップ、ドラゴン込みで全部登録でさらに 5000コイン。各1回だけ（registered ベース）
@@ -4333,7 +4384,8 @@
   }
   function missionListHTML() {
     var dm = ensureMissions(state, todayStr());
-    var h = '<h3>🎯 ' + fg('今日', 'きょう') + 'のミッション</h3>';
+    var h = (fruitNote ? '<div class="fuse-banner"><div class="sub" style="background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:15px;font-weight:bold;color:#7a4b00;text-align:center">' + fruitGotHTML(fruitNote) + '</div></div>' : '') +
+      '<h3>🎯 ' + fg('今日', 'きょう') + 'のミッション</h3>';
     dm.items.forEach(function (it, i) {
       var def = missionDef(it.key), done = missionDone(it);
       h += '<div class="msn' + (it.claimed ? ' got' : '') + '"><span class="mt">' + (done ? '✅ ' : '⬜ ') + def.html() + '</span>' +
@@ -4342,7 +4394,7 @@
     });
     var all = dm.items.every(missionDone);
     h += '<div class="msn bonus' + (dm.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (all ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
-      (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '</button>') + '</div>';
+      (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '<br>🍎 とくいわざの実 +1</button>') + '</div>';
     var w = ensureWeekly(state, todayStr());
     h += '<h3 style="margin-top:16px">📅 ' + fg('今週', 'こんしゅう') + 'のミッション</h3><div class="note" style="margin:0">' + fg('月曜日', 'げつようび') + 'に あたらしく なるよ</div>';
     w.items.forEach(function (it, i) {
@@ -4353,7 +4405,7 @@
     });
     var wall = w.items.every(weeklyDone);
     h += '<div class="msn bonus' + (w.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (wall ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
-      (w.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-w="bonus"' + (wall ? '' : ' disabled') + '>うけとる +' + WEEKLY_BONUS_COIN + '<br>🍪おやつ +' + WEEKLY_BONUS_SNACKS + '</button>') + '</div>';
+      (w.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-w="bonus"' + (wall ? '' : ' disabled') + '>うけとる +' + WEEKLY_BONUS_COIN + '<br>🍪おやつ +' + WEEKLY_BONUS_SNACKS + '　🍎実 +1</button>') + '</div>';
     return h + '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
   }
 
@@ -7462,7 +7514,7 @@
     box.className = 'results' + (results.length === 1 ? ' single' : '');
     var banner = (gotMs || []).map(function (m) {
       return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
-        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ</div>';
+        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ' + milestoneFruitHTML(m) + '</div>';
     }).join('');
     banner += typeBadgeBannerHTML(gotTb);
     banner += titleBannerHTML(newT);
@@ -7639,6 +7691,7 @@
       '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
       '<tr><td>とくぎ</td><td>' + skillDescHTML(d) + '</td></tr>' +
       (gone ? '' : '<tr><td>せいかく</td><td>' + esc(persOf(id, o)) + '</td></tr>') +
+      (gone ? '' : '<tr><td>とくいわざ</td><td>' + traitCellHTML(o) + '</td></tr>') +
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>';
@@ -7659,6 +7712,57 @@
     });
     bindPartyBtn(id);
     if (evoTo) $('evoBtn').addEventListener('click', function () { openEvolveConfirm(id); });
+    $('traitBtn').addEventListener('click', function () { openTraitPicker(id, ''); });
+  }
+  // 特性（とくいわざの実）：詳細の1行と、実をつかう／かえる／はずす画面
+  function traitCellHTML(o) {
+    var tr = traitOf(o);
+    return (tr ? '<b>' + fruitNameHTML(tr) + '</b><div class="speed-break">' + esc(FRUITS[tr].desc) + '</div>' : 'なし') +
+      '<button class="trait-btn" id="traitBtn" type="button">🍎 ' + (tr ? 'かえる・はずす' : '実を つかう') + '</button>';
+  }
+  function openTraitPicker(id, msg) {
+    var d = DINO_BY_ID[id], o = state.owned[id];
+    if (!d || !o) return;
+    var cur = traitOf(o);
+    var h = '<h3>' + esc(d.name) + ' の とくいわざ</h3>' +
+      '<p class="note" style="margin:0 0 6px">いま：' + (cur ? '<b>' + fruitNameHTML(cur) + '</b>' : 'なし') + '<br>' +
+      '実を つかうと その子の とくいわざに なるよ（1つだけ）。かえても もとの 実は もどらないよ。</p>' +
+      (msg ? '<p class="note trait-msg" role="status">' + msg + '</p>' : '') +
+      '<div class="fruit-list">' + FRUIT_ORDER.map(function (k) {
+        var n = fruitCount(state, k), same = cur === k;
+        return '<button class="fruit-btn' + (same ? ' on' : '') + '" data-fruit="' + k + '"' + (n < 1 || same || racing || busy ? ' disabled' : '') + '>' +
+          '<span class="fn">' + fruitNameHTML(k) + '</span><span class="fc">×' + n + '</span><span class="fd">' + esc(FRUITS[k].desc) + '</span></button>';
+      }).join('') + '</div>' +
+      (cur ? '<button class="fruit-off" id="traitOff"' + (racing || busy ? ' disabled' : '') + '>はずす（実は もどらないよ）</button>' : '') +
+      '<button class="bigbtn green" id="traitBack">もどる</button>';
+    $('modal').innerHTML = h;
+    $('modalBg').classList.add('show');
+    $('traitBack').addEventListener('click', function () { openDetail(id); });
+    var off = $('traitOff');
+    if (off) off.addEventListener('click', function () {
+      if (setTrait(id, null)) openTraitPicker(id, 'とくいわざを はずしたよ');
+    });
+    Array.prototype.forEach.call($('modal').querySelectorAll('.fruit-btn'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-fruit');
+        if (setTrait(id, k)) openTraitPicker(id, fruitNameHTML(k) + ' を つかったよ！');
+      });
+    });
+  }
+  // 特性の付けかえ。k=実のID（在庫が1つ減る。前の特性は消えて戻らない）／null＝はずす（実は戻らない）。コインは使わない
+  function setTrait(id, k) {
+    var o = state.owned[id];
+    if (racing || busy || !o) return false;
+    if (k === null) { if (!traitOf(o)) return false; delete o.trait; }
+    else {
+      if (!FRUITS.hasOwnProperty(k) || fruitCount(state, k) < 1 || traitOf(o) === k) return false;
+      state.fruits[k] = fruitCount(state, k) - 1;
+      if (state.fruits[k] <= 0) delete state.fruits[k];
+      o.trait = k;
+    }
+    saveState();
+    if (typeof renderParty === 'function' && currentPage === 'party') renderParty();
+    return true;
   }
   // パーティー編成（図鑑の詳細から）。保存は state.party → saveState() の既存経路
   function partyBtnHTML(id) {
@@ -7735,7 +7839,7 @@
   function milestoneBannerHTML(gotMs) {
     return (gotMs || []).map(function (m) {
       return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
-        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ</div>';
+        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ' + milestoneFruitHTML(m) + '</div>';
     }).join('');
   }
   // 進化の実行。成功すると結果、できないとき null。元の種の記録は消え、進化先へ引き継ぐ（進化先が既にいればかぶり処理）
@@ -7750,6 +7854,7 @@
     if (!t) {
       var n = { count: 1, bonus: 0, lv: Math.min(o.lv, MAX_LV), exp: o.lv > MAX_LV ? 0 : o.exp, roll: o.roll.slice(), pers: persOf(id, o) };   // 進化先は count 1＝上限Lv10。超えていたら上限へ丸める
       if (o.shiny === true) n.shiny = true;
+      if (traitOf(o)) n.trait = o.trait;   // 特性は進化しても引き継ぐ
       state.owned[to] = n;
       if (pAt >= 0) state.party[pAt] = to;
       if (fAt >= 0) state.favorites[fAt] = to;
@@ -8001,6 +8106,7 @@
           '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ★</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + '</div>' +
           '<div class="pl">せいかく：' + esc(persOf(id, o)) + '</div>' +
+          '<div class="pl pl-trait">とくいわざ：' + (traitOf(o) ? '<b>' + fruitNameHTML(traitOf(o)) + '</b>' : 'なし') + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
           '<div class="pskill">とくぎ：' + skillDescHTML(d) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
@@ -8653,20 +8759,24 @@
     if (mult > 1) return mult + (mult - 1) * k;
     return mult;
   }
-  function terrainMultP(dino, tid, power) {
-    var t = TERRAINS[tid];
+  // trait：プレイヤーの恐竜の特性（実のID。CPUは渡さない）。地形耐性の実は「にがて（<1）」だけを「ふつう（1）」にする。得意・ふつうは変えない
+  function terrainMultP(dino, tid, power, trait) {
+    var t = TERRAINS[tid], x;
     // 固有能力：ドラゴンは飛べるので、重い地形でも軽い地形の倍率（パワー補正も重い地形専用なので付けない）。スタミナ消費は staDrain 側で据え置き
-    if (dino.type === 'dragon') return terrainMult(dino, tid, true);
-    return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
+    if (dino.type === 'dragon') x = terrainMult(dino, tid, true);
+    else x = powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
+    if (x < 1 && traitTerrOK(trait, tid)) return 1;
+    return x;
   }
   // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ1000で中立コースのゴール時に約38%残る
   var STA_DRAIN = 620;         // 距離1.0あたりの基本消費（スタミナ値の単位）
   var STA_BAD_K = 1.3, STA_HEAVY_K = 1.2, STA_DASH_K = 2;
-  function staDrain(dino, tid, dist, dashing) {
+  function staDrain(dino, tid, dist, dashing, trait) {
     var t = TERRAINS[tid], k = 1;
-    if (terrainMult(dino, tid) < 1) k *= STA_BAD_K;
+    if (terrainMult(dino, tid) < 1 && !traitTerrOK(trait, tid)) k *= STA_BAD_K;   // 地形耐性の実：にがて扱いをやめる（二重に軽くしない）
     if (t && t.heavy) k *= STA_HEAVY_K;
     if (dashing) k *= STA_DASH_K;
+    if (trait === 'stamina') k *= STAMINA_FRUIT_K;   // スタミナながもちの実：消費 −15%
     return STA_DRAIN * dist * k;
   }
   // 残りスタミナ(割合0〜1)による速度倍率：50%以上は影響なし、50%→0%で最大−25%（ガッツ1000で−12%）
@@ -8694,11 +8804,12 @@
       (has.slope ? '<span class="gl">⛰️ ' + fg('坂道', 'さかみち') + '</span>' : '') + '</div>' : '';
   }
   // 選択画面用：6区間のうち得意・苦手の区間数
-  function markHTML(dino) {
+  function markHTML(dino, trait) {
     if (!course) return '';
     var g = 0, b = 0;
     course.segs.forEach(function (f) {
       var m = terrainMult(dino, f);
+      if (m < 1 && traitTerrOK(trait, f)) m = 1;
       if (m > 1) g++; else if (m < 1) b++;
     });
     return (g ? '<span class="mark good">◎とくい×' + g + '</span>' : '') +
@@ -8859,7 +8970,7 @@
           var pi = state.party.indexOf(x.id);
           return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + x.id + '">' +
             '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' + dinoSVG(x, false, false, isShiny(x.id)) +
-            '<span class="pname">' + esc(x.name) + (isShiny(x.id) ? shinyMark() : '') + markHTML(x) + '</span>' +
+            '<span class="pname">' + esc(x.name) + (isShiny(x.id) ? shinyMark() : '') + markHTML(x, traitOf(state.owned[x.id])) + '</span>' +
             (isFav(x.id) ? '<span class="pfav" aria-label="お気に入り">★</span>' : '') +
             '<span class="pspd">レベル' + state.owned[x.id].lv + '<br>速さ ' + totalSpeed(x.id) + '</span></button>';
         }).join('') + '</div>' +
@@ -9202,12 +9313,12 @@
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
       var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
-      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false };
+      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false, trait: traitOf(state.owned[id]) };
     });
     team[0].ran = true;
     var cur = 0;   // いま走っているメンバー
     var me = team[0].dino;
-    var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny }].concat(
+    var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny, trait: team[0].trait }].concat(
       cpus.map(function (d) { return { dino: d, st: cpuStats(d, curBonus()), me: false }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
@@ -9221,7 +9332,7 @@
       r.pos = 0; r.finishTime = null;
       r.factor = 0.8 + Math.random() * 0.4;
       r.nextChange = 0.4;
-      r.cmult = terrainMultP(r.dino, course.segs[0], r.st.power);
+      r.cmult = terrainMultP(r.dino, course.segs[0], r.st.power, r.trait);
       r.seg = 0;
       r.staMax = r.st.stamina; r.sta = r.staMax; // レース中のスタミナ（毎レース全快）
       r.fx = newFx();
@@ -9273,8 +9384,8 @@
       cmLastT = t;
       setCommentary(commentaryText(kind, c, cmDisplayPick), kind === 'lead' && c.me);
     }
-    function memberAff(m, tid) { var x = terrainMultP(m.dino, tid, m.st.power); return x > 1 ? 'good' : (x < 1 ? 'bad' : 'even'); }
-    function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
+    function memberAff(m, tid) { var x = terrainMultP(m.dino, tid, m.st.power, m.trait); return x > 1 ? 'good' : (x < 1 ? 'bad' : 'even'); }
+    function affOf(r, tid) { var m = terrainMultP(r.dino, tid, r.st.power, r.trait); return m > 1 ? 'good' : (m < 1 ? 'bad' : 'even'); }
     var ffBtn = $('ffBtn'), skipBtn = $('skipBtn'), fastForward = false, skipped = false, FF_MULT = 16;
     var counting = true;   // スタート前のカウントダウン中（実時間）。この間はシミュレーションも操作も止める
     // 手動のはやさ（×1→×2→×4）。時間の進みだけに効かせる：刻み幅 SIM_DT は固定のまま、進める回数を増やす。保存しない
@@ -9311,7 +9422,8 @@
       stamina -= DASH_COST;
       var plus = meRunner.fx.dashPlus;   // ダッシュきょうか：次の1回だけ強く長く
       meRunner.fx.dashPlus = false;
-      dashMulCur = plus ? DASH_MULT * SK_DASH_PLUS_K : DASH_MULT;
+      var dashBase = meRunner.trait === 'dash' ? DASH_FRUIT_MULT : DASH_MULT;   // ダッシュじょうずの実：基本倍率を 1.4→1.55 に置き換える（上乗せではない）
+      dashMulCur = plus ? dashBase * SK_DASH_PLUS_K : dashBase;
       dashUntil = t + (plus ? DASH_TIME * SK_DASH_PLUS_K : DASH_TIME);
       missionAdd(state, 'dash5', 1, todayStr());
       weeklyAdd(state, 'wdash20', 1, todayStr());
@@ -9387,14 +9499,14 @@
       cur = idx;
       var m = team[idx];
       m.ran = true;
-      meRunner.dino = m.dino; meRunner.shiny = m.shiny; meRunner.st = m.st; meRunner.speed = m.st.speed;   // 位置(pos)はそのまま引き継ぐ
+      meRunner.dino = m.dino; meRunner.trait = m.trait; meRunner.shiny = m.shiny; meRunner.st = m.st; meRunner.speed = m.st.speed;   // 位置(pos)はそのまま引き継ぐ
       meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
       staMax = m.st.stamina; stamina = m.gen;
       dashUntil = 0;   // ダッシュ効果はここで終わる
       meRunner.fx = newFx();   // とくぎの効果もここで終わる（使用済みは team 側に残る）
       swapReadyAt = t + SWAP_CD;
       missionAdd(state, 'swap2', 1, todayStr());
-      meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power);
+      meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power, m.trait);
       var mi = runners.indexOf(meRunner);
       els[mi].innerHTML = dinoSVG(m.dino, false, true, m.shiny);
       setGhost(false);   // 残像は作り直す（見た目だけ）
@@ -9495,7 +9607,9 @@
         } else if (prevT < r.fx.cpuDashUntil) { m = r.fx.cpuDashMult; dashing = true; }
         m *= skillSpeedMult(r.fx, prevT);
         r.seg = segIndex(r.pos);
-        r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power);
+        if (r.trait === 'start' && prevT < START_FRUIT_TIME) m *= START_FRUIT_MULT;      // スタートダッシュの実：開始から3秒間 ＋10%
+        else if (r.trait === 'spurt' && r.seg === SEG_N - 1) m *= SPURT_FRUIT_MULT;     // ラストスパートの実：6区間目 ＋8%
+        r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power, r.trait);
         if (!r.me && r.skillWill && !r.skillUsed) {
           var csk = skillOf(r.dino);
           if (csk && cpuSkillDue(csk.kind, r, r.skillAt)) {
@@ -9509,7 +9623,7 @@
         var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
-        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing));
+        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing, r.trait));
         r.vNow = v;   // 見た目用（走りアニメの強さ）。計算には使わない
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
@@ -9556,7 +9670,7 @@
         sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
-        var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power);
+        var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power, r.trait);
         var mk = document.querySelector('#lbl' + i + ' .mk');
         if (mk) mk.textContent = m > 1 ? ' ◎' : (m < 1 ? ' △' : '');
       });
@@ -9812,6 +9926,7 @@
   // ===== ミッション一覧（モーダル）と確率パネル =====
   function openMissions() {
     if (racing || busy) return;
+    fruitNote = null;
     $('modal').innerHTML = missionListHTML();
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
@@ -9820,6 +9935,7 @@
     var b = e.target.closest ? e.target.closest('.msn-btn') : null;
     if (!b || b.disabled) return;
     var k = b.getAttribute('data-m'), wkk = b.getAttribute('data-w'), t = todayStr();
+    fruitNote = null;
     var got = wkk !== null ? (wkk === 'bonus' ? claimWeeklyBonus(state, t) : claimWeekly(state, Number(wkk), t))
       : (k === 'bonus' ? claimMissionBonus(state, t) : claimMission(state, Number(k), t));
     if (!got) return;
