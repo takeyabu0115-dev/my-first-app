@@ -5067,10 +5067,24 @@
     hydra: function (p) { // ヒドラ：多頭の大蛇。5本の首と5つの蛇の頭
       var s = '', tg = p.sil ? '#1a1a1a' : '#e23a5a';
       function stroke(d, col, w) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"'); }
-      function hd(x, y, rot) { // 蛇の頭（右向き）：ひし形に近い頭・目・二股の舌
-        var g = p.ell(x, y, 6.5, 4.2, p.c, rot, true);
-        g += p.path('M' + (x + 6) + ' ' + y + ' L' + (x + 8) + ' ' + (y - 1) + ' L' + (x + 8) + ' ' + (y + 1) + ' Z', tg, false, ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"');
-        g += p.eye(x + 2, y - 1.2, 1.5);
+      function hd(x, y, rot) { // 蛇の頭（右向き）：角ばった頭とアゴ・眉の稜線・鋭い目・小さな牙・二股の舌
+        var tf = ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"';
+        // 頭本体：楕円でなく、眉から鼻先へ直線的に絞り、アゴを角ばらせた多角形
+        var head = 'M' + (x - 6.5) + ' ' + (y - 2.6) + ' L' + (x - 1) + ' ' + (y - 4.4) + ' L' + (x + 5) + ' ' + (y - 3.4) + ' L' + (x + 9.6) + ' ' + (y - 0.6) + ' L' + (x + 9.8) + ' ' + (y + 1.2) + ' L' + (x + 5.5) + ' ' + (y + 3) + ' L' + (x - 2) + ' ' + (y + 4.4) + ' L' + (x - 6.8) + ' ' + (y + 2.2) + ' Z';
+        var g = p.path(head, p.c, true, tf);
+        // 眉の稜線（dk の斜め線）と口の線（1本線）
+        if (!p.sil) {
+          g += p.path('M' + (x - 4.5) + ' ' + (y - 3.2) + ' L' + (x + 4.5) + ' ' + (y - 2.6), 'none', false, ' stroke="' + p.dk + '" stroke-width="1.1" stroke-linecap="round"' + tf);
+          g += p.path('M' + (x - 3) + ' ' + (y + 2.9) + ' L' + (x + 8.6) + ' ' + (y + 1.8), 'none', false, ' stroke="' + p.dk + '" stroke-width="0.9" stroke-linecap="round"' + tf);
+        }
+        // 鼻孔
+        g += p.ell(x + 7.6, y - 0.7, 0.7, 0.5, p.dk, rot, false);
+        // 二股の舌：細い幹から先が2本に分かれる（シルエット時は tg が単色になる）
+        g += p.path('M' + (x + 9.4) + ' ' + (y + 0.4) + ' L' + (x + 13.2) + ' ' + (y + 0.4) + ' M' + (x + 13.2) + ' ' + (y + 0.4) + ' L' + (x + 15.8) + ' ' + (y - 1.8) + ' M' + (x + 13.2) + ' ' + (y + 0.4) + ' L' + (x + 15.8) + ' ' + (y + 2.6), 'none', false, ' stroke="' + tg + '" stroke-width="1.1" stroke-linecap="round"' + tf);
+        // 牙のヒント：口の前端から小さく2本（怖くしすぎない大きさ）
+        g += p.fang(x + 6.2, y + 2.4, 2.3) + p.fang(x + 3.4, y + 3, 1.7);
+        // 鋭い目
+        g += p.sharpEye(x + 1.6, y - 1.3, 2.5);
         return g;
       }
       var necks = [
