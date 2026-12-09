@@ -676,6 +676,8 @@
   .runner.run2 svg { animation-name: runBob2; animation-duration: 0.3s; }
   @keyframes runBob1 { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3px) rotate(-3deg); } }
   @keyframes runBob2 { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(-7deg); } }
+  .runner.fly svg, .runner.run1.fly svg, .runner.run2.fly svg { animation: flyBob 1.5s ease-in-out infinite; }
+  @keyframes flyBob { 0%,100% { transform: translateY(-11px) rotate(-2deg); } 50% { transform: translateY(-17px) rotate(-4deg); } }
   /* R1: 紙吹雪（DOM/CSSだけ・1秒で消える） */
   .confetti { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 90; pointer-events: none; overflow: visible; }
   .confetti i { position: absolute; left: 50%; top: 0; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: confFall 1s ease-out forwards; }
@@ -11049,7 +11051,7 @@
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
           '<span class="label" id="lbl' + i + '">' + labelHTML(r, mk) + '</span>' +
-          '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true, r.shiny) + '</div></div>';
+          '<div class="runner' + (r.dino.id === 'kouryu' ? ' fly' : '') + '" id="runner' + i + '">' + dinoSVG(r.dino, false, true, r.shiny) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
         '<div class="gauge-label" style="margin-top:14px">' + fg('スタミナ', 'すたみな') + '<span id="staPct"></span></div>' +
