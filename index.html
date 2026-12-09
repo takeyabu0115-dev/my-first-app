@@ -410,6 +410,7 @@
   .skill-btn.ready .si { color: #d84315; font-size: 14px; }
   @keyframes skReady { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
   .sk-lock { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: #78909c; color: #fff; font-size: 11px; font-weight: bold; }
+  .sk-mark { font-size: .82em; margin-right: 2px; }
   .skill-info { font-size: 12px; line-height: 1.5; margin: 0 0 4px; padding: 2px 6px; border-radius: 8px; background: #fff8e1; color: #5d4037; text-align: center; }
   .skill-info b { color: #bf360c; }
   .swap-terr { font-size: 12px; line-height: 1.6; margin: 0 0 3px; text-align: center; font-weight: bold; color: #444; }
@@ -9644,16 +9645,21 @@
   function pctTxt(x) { return Math.round(x * 100) + '％'; }
   // desc は その種のレア度で計算した実際の数値で作る
   var SKILL_KINDS = {
-    speedUp:   { label: 'スピードアップ', desc: function (k) { return SK_SPEED_TIME + 'びょうかん はやさが ' + pctTxt((SK_SPEED_MULT - 1) * k) + ' アップ'; } },
-    staRecover:{ label: 'スタミナかいふく', desc: function (k) { return 'スタミナが ' + pctTxt(SK_STA_RATE * k) + ' かいふく'; } },
-    genki:     { label: 'げんきかいふく', desc: function (k) { return 'げんきゲージが ' + pctTxt(Math.min(1, SK_GENKI_RATE * k)) + ' かいふく'; } },
-    dashPlus:  { label: 'ダッシュきょうか', desc: function (k) { return 'つぎの ダッシュが つよく ながく なる（' + pctTxt((SK_DASH_PLUS_K - 1) * k) + ' アップ）'; } },
-    terrain:   { label: 'ちけいつよし', desc: function (k) { return SK_GUARD_TIME + 'びょうかん にがての ちけいでも おそくならない'; } },
-    lastSpurt: { label: 'ラストスパート', desc: function (k) { return 'のこり 4ぶんの1いかで はやさが ' + pctTxt((SK_SPURT_MULT - 1) * k) + ' アップ'; } },
-    slowRival: { label: 'あしどめ', desc: function (k) { return 'いま 1ばんの あいての はやさを ' + SK_SLOW_TIME + 'びょうかん ' + pctTxt((1 - SK_SLOW_MULT) * k) + ' ダウン（1いのときは こうかなし）'; } },
-    staDrain:  { label: 'スタミナもぎ', desc: function (k) { return 'あいて ぜんいんの スタミナを ' + pctTxt(SK_DRAIN_RATE * k) + ' へらす'; } },
-    chase:     { label: 'おいあげ', desc: function (k) { return SK_CHASE_TIME + 'びょうかん 3い いかなら はやさ ' + pctTxt(SK_CHASE_LOW * k) + ' アップ、2いなら ' + pctTxt(SK_CHASE_MID * k) + ' アップ（1いは こうかなし）'; } }
+    speedUp:   { label: 'スピードアップ', mark: '💨', desc: function (k) { return SK_SPEED_TIME + 'びょうかん はやさが ' + pctTxt((SK_SPEED_MULT - 1) * k) + ' アップ'; } },
+    staRecover:{ label: 'スタミナかいふく', mark: '💚', desc: function (k) { return 'スタミナが ' + pctTxt(SK_STA_RATE * k) + ' かいふく'; } },
+    genki:     { label: 'げんきかいふく', mark: '🌟', desc: function (k) { return 'げんきゲージが ' + pctTxt(Math.min(1, SK_GENKI_RATE * k)) + ' かいふく'; } },
+    dashPlus:  { label: 'ダッシュきょうか', mark: '🚀', desc: function (k) { return 'つぎの ダッシュが つよく ながく なる（' + pctTxt((SK_DASH_PLUS_K - 1) * k) + ' アップ）'; } },
+    terrain:   { label: 'ちけいつよし', mark: '⛰️', desc: function (k) { return SK_GUARD_TIME + 'びょうかん にがての ちけいでも おそくならない'; } },
+    lastSpurt: { label: 'ラストスパート', mark: '🔥', desc: function (k) { return 'のこり 4ぶんの1いかで はやさが ' + pctTxt((SK_SPURT_MULT - 1) * k) + ' アップ'; } },
+    slowRival: { label: 'あしどめ', mark: '⚓', desc: function (k) { return 'いま 1ばんの あいての はやさを ' + SK_SLOW_TIME + 'びょうかん ' + pctTxt((1 - SK_SLOW_MULT) * k) + ' ダウン（1いのときは こうかなし）'; } },
+    staDrain:  { label: 'スタミナもぎ', mark: '🌀', desc: function (k) { return 'あいて ぜんいんの スタミナを ' + pctTxt(SK_DRAIN_RATE * k) + ' へらす'; } },
+    chase:     { label: 'おいあげ', mark: '🎯', desc: function (k) { return SK_CHASE_TIME + 'びょうかん 3い いかなら はやさ ' + pctTxt(SK_CHASE_LOW * k) + ' アップ、2いなら ' + pctTxt(SK_CHASE_MID * k) + ' アップ（1いは こうかなし）'; } }
   };
+  // 分類マーク（名前の前に付ける小さい絵文字。動物・生き物・顔は使わない）
+  function skillMark(kind) {
+    var k = SKILL_KINDS[kind];
+    return k && k.mark ? '<span class="sk-mark" aria-hidden="true">' + k.mark + '</span>' : '';
+  }
   var SKILL_BY_TYPE = {
     bigCarn:   { name: 'がぶっと ラストスパート', kind: 'lastSpurt' },
     smallCarn: { name: 'ちょこまか ダッシュ', kind: 'dashPlus' },
@@ -9802,7 +9808,7 @@
     var open = o ? skillUnlockCount(o.lv) : sks.length;   // 所持レコードが無い（登録のみ等）ときは解放バッジを付けない
     return sks.map(function (sk, ix) {
       var lock = ix >= open ? '<span class="sk-lock">レベル' + SKILL_UNLOCK_LVS[ix] + 'で おぼえる</span>' : '';
-      return '<div class="sk-acc"><button type="button" class="sk-toggle" aria-expanded="false"><b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）' + lock + '<span class="sk-arrow" aria-hidden="true">▼</span></button>' +
+      return '<div class="sk-acc"><button type="button" class="sk-toggle" aria-expanded="false">' + skillMark(sk.kind) + '<b>' + esc(sk.name) + '</b>' + lock + '<span class="sk-arrow" aria-hidden="true">▼</span></button>' +
         '<div class="speed-break sk-desc" hidden>' + esc(skillDesc(sk, dino)) + '</div></div>';
     }).join('');
   }
@@ -10898,8 +10904,8 @@
       skillKey = key;
       var open = skillUnlockCount(m.lv);
       $('skillInfo').innerHTML = sks.length ? sks.map(function (sk, sIx) {
-        if (sIx >= open) return '<b>' + esc(sk.name) + '</b>：レベル' + SKILL_UNLOCK_LVS[sIx] + 'で おぼえる';
-        return '<b>' + esc(sk.name) + '</b>：' + esc(skillDesc(sk, m.dino));
+        if (sIx >= open) return '<b>' + skillMark(sk.kind) + esc(sk.name) + '</b>：レベル' + SKILL_UNLOCK_LVS[sIx] + 'で おぼえる';
+        return '<b>' + skillMark(sk.kind) + esc(sk.name) + '</b>：' + esc(skillDesc(sk, m.dino));
       }).join('<br>') : 'この子は とくぎが ないよ';
       if (!sks.length) {
         skillArea.innerHTML = '<button class="skill-btn" data-i="' + cur + '" data-st="n" disabled><span class="sn">' + esc(m.dino.name) + '</span><span class="sk"></span><span class="si">' + SK_INFO.n + '</span></button>';
@@ -10908,7 +10914,7 @@
       skillArea.innerHTML = sks.map(function (sk, sIx) {
         var st = skillBtnState(m, cur, sIx, done);
         var si = st === 'l' ? 'レベル' + SKILL_UNLOCK_LVS[sIx] + 'で おぼえる' : SK_INFO[st];
-        return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + cur + '" data-k="' + sIx + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(sk.name) + '</span><span class="sk">' + esc(SKILL_KINDS[sk.kind].label) + '</span><span class="si">' + si + '</span></button>';
+        return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + cur + '" data-k="' + sIx + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + skillMark(sk.kind) + esc(sk.name) + '</span><span class="si">' + si + '</span></button>';
       }).join('');
     }
     skillArea.addEventListener('click', function (e) {
