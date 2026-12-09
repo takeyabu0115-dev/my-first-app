@@ -403,6 +403,7 @@
   .tb.good { background: #c8e6c9; color: #1b5e20; }
   .tb.even { background: #eceff1; color: #546e7a; }
   .tb.bad { background: #ffcdd2; color: #b71c1c; }
+  .tb.super { background: #ffe082; color: #7a4d00; border: 1px solid #f9a825; }
   .swap-btn:disabled { opacity: .5; border-color: #bbb; }
   .swap-btn .sn { font-weight: bold; text-align: center; }
   .swap-btn .sbar { display: block; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
@@ -8622,6 +8623,7 @@
       (gone ? '' : '<tr><td>せいかく</td><td>' + esc(persOf(id, o)) + '</td></tr>') +
       (gone ? '' : '<tr><td>とくいわざ</td><td>' + traitCellHTML(o) + '</td></tr>') +
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
+      (d.rarity === 'SEC' && SEC_SUPER[d.id] ? '<tr><td>◎超とくい</td><td>' + TERRAINS[SEC_SUPER[d.id]].ruby + ' ×1.30</td></tr>' : '') +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>';
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
@@ -9128,7 +9130,7 @@
     var st = effStats(d, o), tr = traitOf(o);
     var rows = TERR_ORDER.map(function (tid) {
       var base = terrainMultP(d, tid, st.power, null), x = terrainMultP(d, tid, st.power, tr);
-      var mk = x > 1 ? '<span class="tb good">◎とくい</span>' : (x < 1 ? '<span class="tb bad">△にがて</span>' : '<span class="tb even">○ふつう</span>');
+      var mk = isSuperGood(d, tid) ? '<span class="tb super">◎超とくい</span>' : (x > 1 ? '<span class="tb good">◎とくい</span>' : (x < 1 ? '<span class="tb bad">△にがて</span>' : '<span class="tb even">○ふつう</span>'));
       var byFruit = tr && base < 1 && x === 1;
       return '<tr><td style="text-align:left">' + TERRAINS[tid].ruby + (TERRAINS[tid].heavy ? ' ★' : '') + '</td><td>' + mk + '</td><td>×' + x.toFixed(2) + (byFruit ? '<div class="speed-break">' + fg('実', 'み') + 'の おかげで ふつう</div>' : '') + '</td></tr>';
     }).join('');
@@ -9585,6 +9587,13 @@
     hydra:       { good: 'water', good2: 'grass', bad: 'fire'  },
     fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  }
   };
+  // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
+  var SEC_SUPER = {
+    dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi',
+    kirin: 'shibafu', jormungandr: 'koori', hydra: 'numa', fenrir: 'yuki'
+  };
+  var SUPER_GOOD_MULT = 1.30;
+  function isSuperGood(dino, tid) { return !!dino && dino.rarity === 'SEC' && SEC_SUPER[dino.id] === tid; }
   // その恐竜のレア度を反映した得意・苦手の系統。SRは苦手が弱まり、SSRは さらに得意2つ、URは得意2つ＋苦手1つ（SRと同じ緩和）
   function affinityOf(dino) {
     if (dino.rarity === 'SEC' && SEC_AFFINITY[dino.id]) {
@@ -9910,6 +9919,7 @@
   function terrainMult(dino, tid, asLight) {
     var t = TERRAINS[tid], a = affinityOf(dino);
     if (!t) return 1;
+    if (isSuperGood(dino, tid)) return SUPER_GOOD_MULT;   // SECの超とくい地形は重さ・系統によらず ×1.30（全経路で一致させるため terrainMult 側で判定）
     var heavy = t.heavy && !asLight;
     if (a.goods.indexOf(t.fam) >= 0) return heavy ? HEAVY_GOOD_MULT : GOOD_MULT;
     if (a.bads.indexOf(t.fam) >= 0) {
@@ -9929,8 +9939,11 @@
   // trait：プレイヤーの恐竜の特性（実のID。CPUは渡さない）。地形耐性の実は「にがて（<1）」だけを「ふつう（1）」にする。得意・ふつうは変えない
   function terrainMultP(dino, tid, power, trait) {
     var t = TERRAINS[tid], x;
-    // 固有能力：ドラゴンは飛べるので、重い地形でも軽い地形の倍率（パワー補正も重い地形専用なので付けない）。スタミナ消費は staDrain 側で据え置き
-    if (dino.type === 'dragon') x = terrainMult(dino, tid, true);
+    // 固有能力：ドラゴンは飛べるので、重い地形の影響は半分だけ受ける（軽い倍率と本来の倍率の中間。得意★ ×1.20／苦手★ ×0.925。パワー補正は付けない）。スタミナ消費は staDrain 側で据え置き
+    if (dino.type === 'dragon') {
+      x = terrainMult(dino, tid, true);
+      if (t && t.heavy) x = (x + terrainMult(dino, tid, false)) / 2;
+    }
     else x = powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
     if (x < 1 && traitTerrOK(trait, tid)) return 1;
     return x;
