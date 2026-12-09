@@ -253,6 +253,13 @@
   #pityLine { margin: 2px 0 6px; line-height: 1.6; }
 
   /* パーティー画面 */
+  .start-strip { margin: 2px 0 4px; }
+  .stchips { display: flex; gap: 6px; margin-top: 10px; }
+  .stchip { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px 6px; background: #fff; border: 3px solid #bbb; border-radius: 12px; font: inherit; cursor: pointer; color: #2b2b2b; -webkit-tap-highlight-color: transparent; }
+  .stchip.first { border-color: #e67e22; background: #fff7ea; }
+  .stchip .stname { font-size: 12px; font-weight: bold; line-height: 1.3; word-break: break-all; }
+  .stchip .stmark { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #e67e22; color: #fff; font-size: 10px; font-weight: bold; line-height: 1.4; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+  .stchip .tb { font-size: 11px; }
   .pslots { display: flex; gap: 6px; }
   .pslot { flex: 1 1 0; min-width: 0; position: relative; background: #fff; border: 3px solid #ddd; border-radius: 12px; padding: 4px 4px 6px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .pslot.sel { border-color: #f1c40f; background: #fff9db; }
@@ -10010,6 +10017,7 @@
     if (tourMode) html += tourHeaderHTML();
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
+    html += '<div class="start-strip" id="startStrip"></div>';
     html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
     html += '<div class="rparty" id="raceParty"></div>';
     html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>' + (tourMode ? 'スタート（' + ((state.tour ? state.tour.n : 0) + 1) + fg('レース目', 'れーすめ') + '）' : 'スタート') + '</button>';
@@ -10031,6 +10039,16 @@
       renderRaceSetup();
     });
     if ($('tourQuit')) $('tourQuit').addEventListener('click', function () { if (!racing) openTourQuit(); });
+    if ($('startStrip')) $('startStrip').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.stchip') : null;
+      if (!t || racing) return;
+      var ix = state.party.indexOf(t.getAttribute('data-sid'));
+      if (ix <= 0) return;
+      var mv = state.party.splice(ix, 1)[0];
+      state.party.unshift(mv);
+      saveState();
+      renderRaceSetup();
+    });
     $('raceParty').addEventListener('click', onRacePartyClick);
     updatePartyUI(false);
     Array.prototype.forEach.call(document.querySelectorAll('.cap-btn'), function (b) {
@@ -10051,10 +10069,26 @@
   // 付け替え：枠をタップ→えらびリストで別の恐竜をタップ。大会中も出走時に state.party を読むだけなので大会の進行は壊れない
   var raceSlot = null;   // null | 付け替え中の枠番号（人数と同じなら「追加」）
   var racePartyMsg = '';
+  // スタートの子ストリップ：最初の区間との相性（判定はレース画面の memberAff と同基準＝実効パワー・特性の実を反映）。1体だけなら出さない
+  function startStripHTML() {
+    if (!course || state.party.length < 2) return '';
+    var t0 = course.segs[0];
+    var chips = state.party.map(function (id, i) {
+      var d = DINO_BY_ID[id], o = state.owned[id];
+      var x = terrainMultP(d, t0, effStat(d, o, 2), traitOf(o));
+      var mk = x > 1 ? '<span class="tb good">◎とくい</span>' : (x < 1 ? '<span class="tb bad">△にがて</span>' : '<span class="tb even">○ふつう</span>');
+      return '<button class="stchip' + (i === 0 ? ' first' : '') + '" data-sid="' + id + '">' +
+        (i === 0 ? '<span class="stmark">スタート</span>' : '') +
+        '<span class="stname">' + esc(d.name) + '</span>' + mk + '</button>';
+    }).join('');
+    return '<div class="note">' + fg('最初', 'さいしょ') + 'に ' + fg('走', 'はし') + 'る こは タップで えらべるよ（' + fg('最初', 'さいしょ') + 'の ' + fg('地形', 'ちけい') + '：' + TERRAINS[t0].ruby + '）</div><div class="stchips">' + chips + '</div>';
+  }
   function updatePartyUI(full) {
     cleanParty();
     var box = $('raceParty');
     if (!box) return;
+    var sbox = $('startStrip');
+    if (sbox) sbox.innerHTML = startStripHTML();
     var h = '<div class="note">いまの パーティー（' + state.party.length + ' / ' + PARTY_MAX + '）　' + fg('走', 'はし') + 'る' + fg('順番', 'じゅんばん') + 'は 1・2・3だよ</div><div class="pslots">';
     for (var i = 0; i < PARTY_MAX; i++) {
       var id = state.party[i], sel = raceSlot === i && ' sel';
