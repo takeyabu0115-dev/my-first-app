@@ -198,7 +198,6 @@
   .dex-nav { display: flex; gap: 8px; margin: 10px 0 2px; }
   .dex-nav button { flex: 1; min-width: 0; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer; }
   .dex-nav button:disabled { opacity: .35; cursor: default; }
-  .dex-nav.own-nav button { border-color: #43a047; background: #e8f5e9; color: #1b5e20; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 12px 10px; margin-bottom: 12px; }
@@ -336,7 +335,7 @@
   /* モーダル */
   .dex-item.gone { background: #eef1f6; }
   .dex-item.seen { background: #dcdde6; }
-  .sil-img { display: block; filter: brightness(0); }
+  .sil-img { display: block; }   /* シルエット化は Pen のシルエット描画で行う（CSSフィルタだと水面などの背景要素まで黒い塊になるため） */
   .sil-img .dino-aura { display: none; }   /* みた段階：光で正体がバレないように */
   .seen-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #8a7fb0; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #6b7a90; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
@@ -8634,7 +8633,7 @@
     var shown = list.slice(0, dexLimit);
     var html = shown.map(function (d) {
       var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
-      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span>' + dexNoHTML(d) + '<div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
+      if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>' + dexNoHTML(d) + '<div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
       return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' + rarBadge(d) +
         dexShinyBadge(o) +
         (o ? favStarHTML(d.id) : '') +
@@ -8679,32 +8678,50 @@
     openDetail(id);
   });
 
-  // ===== 図鑑詳細のページめくり（番号順／もってる子だけ）と表示色の切り替え =====
+  // ===== 図鑑詳細のページめくり（今の検索結果の中を移動）と表示色の切り替え =====
   var dexDetailId = null;      // いま詳細を開いている種ID（閉じたら closeModal で null に戻す）
   var dexColorId = null, dexColorShiny = false;   // メイン表示の色の選択（種が変わったら初期表示＝いろちがい優先に戻す）
   var dexSwipeAt = 0;          // スワイプ直後のクリック誤作動を止めるための時刻
-  function dexNeighborId(id, dir) {   // 図鑑番号順の前後（端は null＝止まる）
-    var i = (DEX_NO[id] || 1) - 1 + dir;
-    return (i < 0 || i >= DINOS.length) ? null : DINOS[i].id;
+  var dexPageIds = null;       // 詳細を開いた時点の表示リスト（フィルタ適用後の並び）のID列。ページめくりはこの中で移動する
+  var dexNavKeep = false;      // ページめくり経由の openDetail ではリストを取り直さないための印
+  // フィルタなし相当の並び（現在のソート適用）。未登録SECは一覧に出ないが、従来どおり番号めくりの対象には含める（姿は出さない）
+  function dexFullIds() {
+    var f = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: dexF.sort };
+    var ids = dexList(DINOS, state.owned, f, state.favorites, state.registered, state.seen).map(function (d) { return d.id; });
+    DINOS.forEach(function (d) {
+      if (ids.indexOf(d.id) >= 0) return;
+      var pos = ids.length;   // 並び替え「名前」では未遭遇は最後尾
+      if (dexF.sort === 'dex') pos = ids.filter(function (x) { return (DEX_NO[x] || 0) < DEX_NO[d.id]; }).length;
+      else if (dexF.sort === 'speed') pos = ids.filter(function (x) { var xs = baseStat(DINO_BY_ID[x], 0), ds = baseStat(d, 0); return xs > ds || (xs === ds && (DEX_NO[x] || 0) < DEX_NO[d.id]); }).length;
+      ids.splice(pos, 0, d.id);
+    });
+    return ids;
   }
-  function dexOwnedNeighborId(id, dir) {   // 未所持を飛ばして、所持している子の前後（なければ null）
-    var i = (DEX_NO[id] || 1) - 1 + dir;
-    while (i >= 0 && i < DINOS.length) { if (state.owned[DINOS[i].id]) return DINOS[i].id; i += dir; }
-    return null;
+  // 詳細を開いた時点の「めくり対象リスト」を決める：今のフィルタ結果の並びそのまま。開いた種がその中になければ（お気に入りピン等の一覧外から開いた場合）フィルタなしの並びにする
+  function dexCaptureList(id) {
+    var unfiltered = !dexF.q.trim() && dexF.rarity === 'all' && dexF.terr === 'all' && dexF.own === 'all' && dexF.fav === 'all';
+    var ids = unfiltered ? dexFullIds() : dexList(DINOS, state.owned, dexF, state.favorites, state.registered, state.seen).map(function (d) { return d.id; });
+    if (ids.indexOf(id) < 0) ids = dexFullIds();
+    return ids;
+  }
+  function dexListNeighborId(id, dir) {   // 取り置いたリストの中での前後（端は null＝止まる）
+    if (!dexPageIds) return null;
+    var i = dexPageIds.indexOf(id);
+    if (i < 0) return null;
+    var j = i + dir;
+    return (j < 0 || j >= dexPageIds.length) ? null : dexPageIds[j];
   }
   function dexNavHTML(id) {
-    var prev = dexNeighborId(id, -1), next = dexNeighborId(id, 1);
-    var prevO = dexOwnedNeighborId(id, -1), nextO = dexOwnedNeighborId(id, 1);
+    var prev = dexListNeighborId(id, -1), next = dexListNeighborId(id, 1);
     return '<div class="dex-nav">' +
       '<button type="button" data-dexnav="prev"' + (prev ? '' : ' disabled') + '>◀ まえ</button>' +
-      '<button type="button" data-dexnav="next"' + (next ? '' : ' disabled') + '>つぎ ▶</button></div>' +
-      '<div class="dex-nav own-nav">' +
-      '<button type="button" data-dexnav="prevOwn"' + (prevO ? '' : ' disabled') + '>✔ ◀ もってる子</button>' +
-      '<button type="button" data-dexnav="nextOwn"' + (nextO ? '' : ' disabled') + '>もってる子 ▶ ✔</button></div>';
+      '<button type="button" data-dexnav="next"' + (next ? '' : ' disabled') + '>つぎ ▶</button></div>';
   }
   function dexGo(id) {
     if (!id) return;
+    dexNavKeep = true;
     openDetail(id);
+    dexNavKeep = false;
     $('modal').scrollTop = 0;
   }
   // 色くらべのパネルでメイン表示の色を切り替える（いろちがい未所持は切り替え先にできない）
@@ -8727,10 +8744,8 @@
     if (nb) {
       if (nb.disabled || !dexDetailId) return;
       var k = nb.getAttribute('data-dexnav');
-      if (k === 'prev') dexGo(dexNeighborId(dexDetailId, -1));
-      else if (k === 'next') dexGo(dexNeighborId(dexDetailId, 1));
-      else if (k === 'prevOwn') dexGo(dexOwnedNeighborId(dexDetailId, -1));
-      else if (k === 'nextOwn') dexGo(dexOwnedNeighborId(dexDetailId, 1));
+      if (k === 'prev') dexGo(dexListNeighborId(dexDetailId, -1));
+      else if (k === 'next') dexGo(dexListNeighborId(dexDetailId, 1));
       return;
     }
     var cp = t && t.closest ? t.closest('[data-cc]') : null;
@@ -8748,7 +8763,7 @@
     if (!dexDetailId || !$('modal').querySelector('[data-dexnav]')) return;   // 図鑑詳細を表示中だけ
     if (Math.abs(dx) >= 56 && Math.abs(dx) >= Math.abs(dy) * 1.6) {
       dexSwipeAt = Date.now();
-      dexGo(dexNeighborId(dexDetailId, dx < 0 ? 1 : -1));
+      dexGo(dexListNeighborId(dexDetailId, dx < 0 ? 1 : -1));
     }
   }, { passive: true });
   // スワイプの直後に発生するクリック（指を離した位置のボタンの誤作動）を1回だけ止める
@@ -8762,22 +8777,36 @@
     var d = DINO_BY_ID[id], o = state.owned[id];
     if (!d) return;
     dexDetailId = id;
+    if (!dexNavKeep) dexPageIds = dexCaptureList(id);   // 開いた時点の表示リスト（フィルタ適用後の並び）をめくり対象として取り置く
     if (dexColorId !== id) { dexColorId = id; dexColorShiny = isShiny(id); }   // 種が変わったら表示色は初期表示（いろちがいを持っていればいろちがい優先）に戻す
     if (!o && !state.registered[id] && !isSeenOnly(id)) {
-      // まだ（未遭遇）：一覧からは開けず、番号めくりでだけ たどりつく。現行ルールどおり姿はシルエット・名前は出さない（SECは姿も出さず「？」だけ）
+      // まだ（未遭遇）：一覧からは開けず、ページめくりでだけ たどりつく。現行ルールどおり姿はシルエット・名前は出さない（SECは姿も出さず「？」だけ）
       $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
-        (d.rarity === 'SEC' ? '<div class="secret-q" style="text-align:center;font-size:72px;line-height:1.5">？</div>' : '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span>') +
+        (d.rarity === 'SEC' ? '<div class="secret-q" style="text-align:center;font-size:72px;line-height:1.5">？</div>' : '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>') +
         '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>？？？</h3>' +
         '<p class="note">まだ みつけていないよ</p>' + dexNavHTML(id);
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
       return;
     }
-    if (!o && !state.registered[id]) {   // みた：シルエットと名前と注記だけ
-      $('modal').innerHTML = '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + '</h3>' +
-        '<p class="note">レースで みたことがあるよ</p>' + dexNavHTML(id) + '<button class="bigbtn green" id="closeModal">とじる</button>';
+    if (!o && !state.registered[id]) {   // みた：シルエット＋名前・レア度・時代・大きさ・かいせつ・地形適性まで見せる（ステータスと特技は捕まえるまで秘密）
+      var afS = affinityOf(d);
+      var rowsS = '<tr><td>レア' + fg('度', 'ど') + '</td><td><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span></td></tr>' +
+        '<tr><td>' + fg('時代', 'じだい') + '</td><td>' + eraRuby(d.era) + '</td></tr>' +
+        '<tr><td>' + fg('大', 'おお') + 'きさ</td><td>' + sizeRuby(d.size) + '</td></tr>' +
+        '<tr><td>◎とくい</td><td>' + famListHTML(afS.goods) + '</td></tr>' +
+        '<tr><td>△にがて</td><td>' + (afS.bads.length ? famListHTML(afS.bads) : 'なし') + '</td></tr>' +
+        '<tr><td>ステータス・とくぎ</td><td>つかまえると わかるよ</td></tr>';
+      $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
+        '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>' +
+        '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + '</h3>' +
+        '<p class="note">レースで みたことがあるよ</p>' +
+        '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
+        '<table>' + rowsS + '</table>' + dexNavHTML(id) +
+        '<button class="bigbtn green" data-close="1">とじる</button>';
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
+      Array.prototype.forEach.call($('modal').querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', closeModal); });
       return;
     }
     var st = effStats(d, o), af = affinityOf(d), gone = !o;
