@@ -858,6 +858,10 @@
         <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
       </div>
+      <div class="dex-row" data-key="terr">
+        <div class="dex-row-label">とくいな<span class="fg">地形<span class="r">ちけい</span></span></div>
+        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="grass">くさ</button><button class="dex-fbtn" data-val="stone">いし</button><button class="dex-fbtn" data-val="water">みず</button><button class="dex-fbtn" data-val="ice">こおり</button><button class="dex-fbtn" data-val="fire">ひ</button>
+      </div>
       <div class="dex-row" data-key="own">
         <div class="dex-row-label"><span class="fg">持<span class="r">も</span></span>っているか</div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="have"><span class="fg">持<span class="r">も</span></span>っている</button><button class="dex-fbtn" data-val="reg">とうろくずみ</button><button class="dex-fbtn" data-val="seen">みた</button><button class="dex-fbtn" data-val="not">まだ</button>
@@ -8366,7 +8370,7 @@
 
   // ===== ずかん =====
   // 図鑑の絞り込み条件（画面遷移でリセット、セーブしない）
-  var dexF = { q: '', rarity: 'all', own: 'all', fav: 'all', sort: 'dex' };
+  var dexF = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: 'dex' };
   var DEX_PAGE = 120, dexLimit = DEX_PAGE;   // 図鑑は120件ずつ描画（絞り込み・並び替えで先頭から数え直す）
   function toKata(str) {
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
@@ -8379,6 +8383,7 @@
       var o = !!owned[d.id], r = !!(reg[d.id] || owned[d.id]);
       if (d.rarity === 'SEC' && !r) return false;            // 未登録シークレットは対象外（？？？枠で扱う）
       if (f.rarity !== 'all' && d.rarity !== f.rarity && !(f.rarity === 'UR' && d.rarity === 'SEC')) return false;   // UR＝UR以上（登録済みSECも含む）
+      if (f.terr && f.terr !== 'all' && affinityOf(d).goods.indexOf(f.terr) < 0) return false;   // とくいな地形（good2含む実効の得意で判定）
       if (f.own === 'have' && !o) return false;
       var stg = dexStage(d, owned, reg, seen);
       if (f.own === 'reg' && stg !== 'reg') return false;
@@ -8398,7 +8403,7 @@
     return list;
   }
   function resetDexFilter() {
-    dexF = { q: '', rarity: 'all', own: 'all', fav: 'all', sort: 'dex' };
+    dexF = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: 'dex' };
     dexLimit = DEX_PAGE;
     $('dexSearch').value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#dexFilter .dex-row'), function (row) {
@@ -8457,7 +8462,7 @@
     var secretHidden = DINOS.some(function (d) { return d.rarity === 'SEC' && !state.registered[d.id]; });
     var more = list.length - shown.length;
     if (more > 0) html += '<button class="dex-more" id="dexMore" type="button">もっと みる（あと ' + more + fg('匹', 'ひき') + '）</button>';
-    if (!more && secretHidden && dexF.rarity === 'all' && (dexF.own === 'all' || dexF.own === 'not') && !dexF.q.trim()) {
+    if (!more && secretHidden && dexF.rarity === 'all' && dexF.terr === 'all' && (dexF.own === 'all' || dexF.own === 'not') && !dexF.q.trim()) {
       html += '<div class="dex-item unknown secret-slot"><div class="secret-q">？</div><div class="name">？？？</div></div>';
     }
     if (!list.length && dexF.fav === 'fav' && !state.favorites.length) {
