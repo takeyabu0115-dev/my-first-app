@@ -189,9 +189,16 @@
   .cc-panel { flex: 1; min-width: 0; border: 2px solid #ddd; border-radius: 10px; padding: 4px; background: #f3f8ee; text-align: center; }
   .cc-panel.shiny-panel { border-color: #f5b800; background: #fff8e1; }
   .modal .cc-panel svg { background: none; max-height: 110px; }
-  .cc-label { font-size: 12px; font-weight: bold; margin-top: 2px; }
+  .cc-label { display: block; font-size: 12px; font-weight: bold; margin-top: 2px; }
   .cc-badge { display: inline-block; font-size: 11px; font-weight: bold; color: #1b7a2d; background: #d9f2dd; border-radius: 999px; padding: 1px 8px; margin-top: 2px; }
   .cc-badge.notyet { color: #777; background: #eee; }
+  .cc-panel.sel { border-color: #e65100; box-shadow: 0 0 0 3px #ffcc80; }
+  button.cc-panel { font: inherit; color: inherit; cursor: pointer; }
+  .cc-img { display: block; }
+  .dex-nav { display: flex; gap: 8px; margin: 10px 0 2px; }
+  .dex-nav button { flex: 1; min-width: 0; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer; }
+  .dex-nav button:disabled { opacity: .35; cursor: default; }
+  .dex-nav.own-nav button { border-color: #43a047; background: #e8f5e9; color: #1b5e20; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 12px 10px; margin-bottom: 12px; }
@@ -8348,12 +8355,13 @@
   function shinyLabel(id) { return isShiny(id) ? '<div class="sub shiny-tag">✨ いろちがい ✨</div>' : ''; }
   // 図鑑詳細の「色くらべ」：通常色といろちがいを横並びにし、持っている方に ✔ バッジを付ける。
   // いろちがい未所持のときはシルエット＋「まだ みてない」にして色をネタバレしない。所持している場合だけ呼ぶこと
-  function colorCompareHTML(d, o) {
-    var normal = '<div class="cc-panel"><div class="cc-img">' + dinoSVG(d, false, false, false) + '</div>' +
-      '<div class="cc-label">ふつうの色</div><span class="cc-badge">✔ もってる</span></div>';
+  // パネルはボタンになっていて、押すとメイン表示（#dexMainImg）の色が切り替わる。viewShiny＝いま表示中の色。未所持のいろちがいはボタンにしない（切り替え先にできない）
+  function colorCompareHTML(d, o, viewShiny) {
+    var normal = '<button type="button" class="cc-panel' + (viewShiny ? '' : ' sel') + '" data-cc="normal" aria-pressed="' + (viewShiny ? 'false' : 'true') + '"><span class="cc-img">' + dinoSVG(d, false, false, false) + '</span>' +
+      '<span class="cc-label">ふつうの色</span><span class="cc-badge">✔ もってる</span></button>';
     var shiny = (o && o.shiny === true)
-      ? '<div class="cc-panel shiny-panel"><div class="cc-img">' + dinoSVG(d, false, false, true) + '</div>' +
-        '<div class="cc-label">✨ いろちがい</div><span class="cc-badge">✔ もってる</span></div>'
+      ? '<button type="button" class="cc-panel shiny-panel' + (viewShiny ? ' sel' : '') + '" data-cc="shiny" aria-pressed="' + (viewShiny ? 'true' : 'false') + '"><span class="cc-img">' + dinoSVG(d, false, false, true) + '</span>' +
+        '<span class="cc-label">✨ いろちがい</span><span class="cc-badge">✔ もってる</span></button>'
       : '<div class="cc-panel shiny-panel"><div class="cc-img">' + dinoSVG(d, true, false, false) + '</div>' +
         '<div class="cc-label">✨ いろちがい</div><span class="cc-badge notyet">まだ みてない</span></div>';
     return '<div class="cc-compare">' + normal + shiny + '</div>';
@@ -8671,14 +8679,103 @@
     openDetail(id);
   });
 
+  // ===== 図鑑詳細のページめくり（番号順／もってる子だけ）と表示色の切り替え =====
+  var dexDetailId = null;      // いま詳細を開いている種ID（閉じたら closeModal で null に戻す）
+  var dexColorId = null, dexColorShiny = false;   // メイン表示の色の選択（種が変わったら初期表示＝いろちがい優先に戻す）
+  var dexSwipeAt = 0;          // スワイプ直後のクリック誤作動を止めるための時刻
+  function dexNeighborId(id, dir) {   // 図鑑番号順の前後（端は null＝止まる）
+    var i = (DEX_NO[id] || 1) - 1 + dir;
+    return (i < 0 || i >= DINOS.length) ? null : DINOS[i].id;
+  }
+  function dexOwnedNeighborId(id, dir) {   // 未所持を飛ばして、所持している子の前後（なければ null）
+    var i = (DEX_NO[id] || 1) - 1 + dir;
+    while (i >= 0 && i < DINOS.length) { if (state.owned[DINOS[i].id]) return DINOS[i].id; i += dir; }
+    return null;
+  }
+  function dexNavHTML(id) {
+    var prev = dexNeighborId(id, -1), next = dexNeighborId(id, 1);
+    var prevO = dexOwnedNeighborId(id, -1), nextO = dexOwnedNeighborId(id, 1);
+    return '<div class="dex-nav">' +
+      '<button type="button" data-dexnav="prev"' + (prev ? '' : ' disabled') + '>◀ まえ</button>' +
+      '<button type="button" data-dexnav="next"' + (next ? '' : ' disabled') + '>つぎ ▶</button></div>' +
+      '<div class="dex-nav own-nav">' +
+      '<button type="button" data-dexnav="prevOwn"' + (prevO ? '' : ' disabled') + '>✔ ◀ もってる子</button>' +
+      '<button type="button" data-dexnav="nextOwn"' + (nextO ? '' : ' disabled') + '>もってる子 ▶ ✔</button></div>';
+  }
+  function dexGo(id) {
+    if (!id) return;
+    openDetail(id);
+    $('modal').scrollTop = 0;
+  }
+  // 色くらべのパネルでメイン表示の色を切り替える（いろちがい未所持は切り替え先にできない）
+  function setDexColor(shiny) {
+    var id = dexDetailId, d = id ? DINO_BY_ID[id] : null, o = id ? state.owned[id] : null;
+    if (!d || !o) return;
+    if (shiny && o.shiny !== true) return;
+    dexColorId = id; dexColorShiny = shiny;
+    var main = $('dexMainImg');
+    if (main) main.innerHTML = dinoSVG(d, false, false, shiny);
+    Array.prototype.forEach.call($('modal').querySelectorAll('[data-cc]'), function (p) {
+      var on = (p.getAttribute('data-cc') === 'shiny') === shiny;
+      p.classList.toggle('sel', on);
+      p.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  $('modal').addEventListener('click', function (e) {
+    var t = e.target;
+    var nb = t && t.closest ? t.closest('[data-dexnav]') : null;
+    if (nb) {
+      if (nb.disabled || !dexDetailId) return;
+      var k = nb.getAttribute('data-dexnav');
+      if (k === 'prev') dexGo(dexNeighborId(dexDetailId, -1));
+      else if (k === 'next') dexGo(dexNeighborId(dexDetailId, 1));
+      else if (k === 'prevOwn') dexGo(dexOwnedNeighborId(dexDetailId, -1));
+      else if (k === 'nextOwn') dexGo(dexOwnedNeighborId(dexDetailId, 1));
+      return;
+    }
+    var cp = t && t.closest ? t.closest('[data-cc]') : null;
+    if (cp) setDexColor(cp.getAttribute('data-cc') === 'shiny');
+  });
+  // スワイプ：横方向の移動が明確なときだけ番号めくりとして扱う（縦スクロール・タップとは競合させない）
+  var dexTouch = null;
+  $('modal').addEventListener('touchstart', function (e) {
+    dexTouch = (e.touches.length === 1) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  $('modal').addEventListener('touchend', function (e) {
+    if (!dexTouch) return;
+    var dx = e.changedTouches[0].clientX - dexTouch.x, dy = e.changedTouches[0].clientY - dexTouch.y;
+    dexTouch = null;
+    if (!dexDetailId || !$('modal').querySelector('[data-dexnav]')) return;   // 図鑑詳細を表示中だけ
+    if (Math.abs(dx) >= 56 && Math.abs(dx) >= Math.abs(dy) * 1.6) {
+      dexSwipeAt = Date.now();
+      dexGo(dexNeighborId(dexDetailId, dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+  // スワイプの直後に発生するクリック（指を離した位置のボタンの誤作動）を1回だけ止める
+  $('modal').addEventListener('click', function (e) {
+    if (dexSwipeAt && Date.now() - dexSwipeAt < 400) { e.preventDefault(); e.stopPropagation(); dexSwipeAt = 0; }
+  }, true);
+
   function isSeenOnly(id) { return !!DINO_BY_ID[id] && dexStage(DINO_BY_ID[id], state.owned, state.registered, state.seen) === 'seen'; }
   function openDetail(id) {
     partySwapFor = null;
     var d = DINO_BY_ID[id], o = state.owned[id];
-    if (!d || (!o && !state.registered[id] && !isSeenOnly(id))) return;
+    if (!d) return;
+    dexDetailId = id;
+    if (dexColorId !== id) { dexColorId = id; dexColorShiny = isShiny(id); }   // 種が変わったら表示色は初期表示（いろちがいを持っていればいろちがい優先）に戻す
+    if (!o && !state.registered[id] && !isSeenOnly(id)) {
+      // まだ（未遭遇）：一覧からは開けず、番号めくりでだけ たどりつく。現行ルールどおり姿はシルエット・名前は出さない（SECは姿も出さず「？」だけ）
+      $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
+        (d.rarity === 'SEC' ? '<div class="secret-q" style="text-align:center;font-size:72px;line-height:1.5">？</div>' : '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span>') +
+        '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>？？？</h3>' +
+        '<p class="note">まだ みつけていないよ</p>' + dexNavHTML(id);
+      $('modalBg').classList.add('show');
+      $('closeModal').addEventListener('click', closeModal);
+      return;
+    }
     if (!o && !state.registered[id]) {   // みた：シルエットと名前と注記だけ
       $('modal').innerHTML = '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span><h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + '</h3>' +
-        '<p class="note">レースで みたことがあるよ</p><button class="bigbtn green" id="closeModal">とじる</button>';
+        '<p class="note">レースで みたことがあるよ</p>' + dexNavHTML(id) + '<button class="bigbtn green" id="closeModal">とじる</button>';
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
       return;
@@ -8710,13 +8807,13 @@
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
-      (o ? colorCompareHTML(d, o) : dinoSVG(d, false, false, isShiny(id))) +
+      (o ? '<div id="dexMainImg">' + dinoSVG(d, false, false, dexColorShiny) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : dinoSVG(d, false, false, isShiny(id))) +
       '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
-      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
+      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>' +
         (evoTo ? '<button class="bigbtn evo-btn" id="evoBtn">✨ しんか（→ ' + esc(evoTo.name) + '）</button>' : '')) +
-      '<table>' + rows + '</table>';
+      '<table>' + rows + '</table>' + dexNavHTML(id);
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
     if (gone) return;
@@ -8867,7 +8964,7 @@
   var FAM_RUBY = { grass: fg('草', 'くさ'), stone: fg('石', 'いし'), water: fg('水', 'みず'), ice: fg('氷', 'こおり'), fire: fg('火', 'ひ') };
   function famListHTML(list) { return list.map(function (f) { return FAM_RUBY[f]; }).join('・'); }
   var guideOpen = false;
-  function closeModal() { if (flushDexQueue()) return; $('modalBg').classList.remove('show'); }
+  function closeModal() { dexDetailId = null; if (flushDexQueue()) return; $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg') && !busy && !guideOpen) closeModal(); });
 
   // ===== 進化・合体 =====
@@ -9873,6 +9970,7 @@
   // とくぎ名タップで説明を開閉する（アコーディオン。3つそれぞれ独立）。パーティー画面と図鑑詳細の両方で使うため document で委譲する
   // capture で受けるのは、パーティースロットのクリック処理（選択の切り替え）より先に止めて、開閉だけを行うため
   document.addEventListener('click', function (e) {
+    if (dexSwipeAt && Date.now() - dexSwipeAt < 400) return;   // 図鑑詳細のスワイプ直後のクリックは誤作動として無視する
     var b = e.target && e.target.closest ? e.target.closest('.sk-toggle') : null;
     if (!b) return;
     e.stopPropagation();
