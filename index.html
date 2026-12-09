@@ -184,6 +184,14 @@
   .title-item.on { background: #ffe082; border-color: #e65100; }
   .title-new { grid-column: 1/-1; background: #e8f5e9; border: 2px solid #43a047; border-radius: 12px; padding: 8px; font-size: 14px; font-weight: bold; color: #1b5e20; text-align: center; margin: 6px 0; }
   .shiny-tag { font-weight: bold; color: #b36b00; }
+  .dex-shiny-badge { position: absolute; left: 3px; bottom: 3px; z-index: 1; font-size: 9px; font-weight: bold; line-height: 14px; padding: 0 5px; border-radius: 7px; background: linear-gradient(135deg, #ffe259, #ffa751); color: #7a4b00; border: 1px solid #f5b800; pointer-events: none; }
+  .cc-compare { display: flex; gap: 8px; margin-bottom: 6px; }
+  .cc-panel { flex: 1; min-width: 0; border: 2px solid #ddd; border-radius: 10px; padding: 4px; background: #f3f8ee; text-align: center; }
+  .cc-panel.shiny-panel { border-color: #f5b800; background: #fff8e1; }
+  .modal .cc-panel svg { background: none; max-height: 110px; }
+  .cc-label { font-size: 12px; font-weight: bold; margin-top: 2px; }
+  .cc-badge { display: inline-block; font-size: 11px; font-weight: bold; color: #1b7a2d; background: #d9f2dd; border-radius: 999px; padding: 1px 8px; margin-top: 2px; }
+  .cc-badge.notyet { color: #777; background: #eee; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 12px 10px; margin-bottom: 12px; }
@@ -8279,6 +8287,19 @@
   function isShiny(id) { return !!(state.owned[id] && state.owned[id].shiny === true); }
   function shinyMark() { return '<span class="shiny-mark" title="いろちがい">✨</span>'; }
   function shinyLabel(id) { return isShiny(id) ? '<div class="sub shiny-tag">✨ いろちがい ✨</div>' : ''; }
+  // 図鑑詳細の「色くらべ」：通常色といろちがいを横並びにし、持っている方に ✔ バッジを付ける。
+  // いろちがい未所持のときはシルエット＋「まだ みてない」にして色をネタバレしない。所持している場合だけ呼ぶこと
+  function colorCompareHTML(d, o) {
+    var normal = '<div class="cc-panel"><div class="cc-img">' + dinoSVG(d, false, false, false) + '</div>' +
+      '<div class="cc-label">ふつうの色</div><span class="cc-badge">✔ もってる</span></div>';
+    var shiny = (o && o.shiny === true)
+      ? '<div class="cc-panel shiny-panel"><div class="cc-img">' + dinoSVG(d, false, false, true) + '</div>' +
+        '<div class="cc-label">✨ いろちがい</div><span class="cc-badge">✔ もってる</span></div>'
+      : '<div class="cc-panel shiny-panel"><div class="cc-img">' + dinoSVG(d, true, false, false) + '</div>' +
+        '<div class="cc-label">✨ いろちがい</div><span class="cc-badge notyet">まだ みてない</span></div>';
+    return '<div class="cc-compare">' + normal + shiny + '</div>';
+  }
+  function dexShinyBadge(o) { return (o && o.shiny === true) ? '<span class="dex-shiny-badge">✨いろちがい</span>' : ''; }
   function rollRarity() {
     var x = Math.random() * 100, acc = 0;
     for (var i = 0; i < RATES.length; i++) {
@@ -8548,6 +8569,7 @@
       var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
       if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, false, false, false) + '</span>' + dexNoHTML(d) + '<div class="name">' + esc(d.name) + '<span class="seen-mark">みた</span></div></button>';
       return '<button class="dex-item' + (r ? (o ? '' : ' gone') : ' unknown') + (r && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-id="' + d.id + '">' + rarBadge(d) +
+        dexShinyBadge(o) +
         (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !r, false, !!(o && o.shiny === true)) +
         dexNoHTML(d) +
@@ -8629,7 +8651,7 @@
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
-      dinoSVG(d, false, false, isShiny(id)) +
+      (o ? colorCompareHTML(d, o) : dinoSVG(d, false, false, isShiny(id))) +
       '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
