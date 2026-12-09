@@ -281,6 +281,12 @@
   .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
   .pslot .pxp .prog-bar { height: 6px; }
   .pskill { font-size: 11px; margin-top: 4px; text-align: left; line-height: 1.4; }
+  /* とくぎアコーディオン（名前だけ見せて、押したら説明が開く。パーティー画面と図鑑詳細で共用） */
+  .sk-acc { margin: 3px 0; }
+  .sk-toggle { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; background: #fff3e0; border: 2px solid #ffb74d; border-radius: 10px; padding: 4px 8px; cursor: pointer; }
+  .sk-toggle:active { background: #ffe0b2; }
+  .sk-toggle .sk-arrow { float: right; margin-left: 6px; color: #e65100; font-weight: bold; }
+  .sk-desc[hidden] { display: none; }
   .pslot-off { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #bdb59a; border-radius: 8px; background: #fff; color: #5a4a1d; font-size: 12px; font-weight: bold; }
   .pslot-off:disabled { opacity: .45; }
   .party-picker { margin-top: 10px; background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px; }
@@ -9785,9 +9791,25 @@
     var sks = skillsOf(dino);
     if (!sks.length) return 'なし';
     return sks.map(function (sk) {
-      return '<b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<div class="speed-break">' + esc(skillDesc(sk, dino)) + '</div>';
+      return '<div class="sk-acc"><button type="button" class="sk-toggle" aria-expanded="false"><b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<span class="sk-arrow" aria-hidden="true">▼</span></button>' +
+        '<div class="speed-break sk-desc" hidden>' + esc(skillDesc(sk, dino)) + '</div></div>';
     }).join('');
   }
+  // とくぎ名タップで説明を開閉する（アコーディオン。3つそれぞれ独立）。パーティー画面と図鑑詳細の両方で使うため document で委譲する
+  // capture で受けるのは、パーティースロットのクリック処理（選択の切り替え）より先に止めて、開閉だけを行うため
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.sk-toggle') : null;
+    if (!b) return;
+    e.stopPropagation();
+    var box = b.parentNode;
+    var desc = box ? box.querySelector('.sk-desc') : null;
+    if (!desc) return;
+    var open = !!desc.hidden;
+    desc.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var ar = b.querySelector('.sk-arrow');
+    if (ar) ar.textContent = open ? '▲' : '▼';
+  }, true);
   function newFx() { return { speedUntil: 0, speedMult: SK_SPEED_MULT, guardUntil: 0, spurt: false, spurtMult: SK_SPURT_MULT, dashPlus: false, dashPlusK: SK_DASH_PLUS_K, cpuDashUntil: 0, cpuDashMult: 1, slowUntil: 0, slowMult: 1, chaseUntil: 0, chaseMult: 1 }; }
   // 使えるか（使用済みでなく、ラストスパートは残り25%以下のときだけ）
   function skillCanUse(kind, pos, used) {
