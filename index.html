@@ -409,6 +409,7 @@
   .skill-btn.ready { background: #fff176; border-color: #ff6f00; box-shadow: 0 0 0 2px #fff, 0 0 10px 2px rgba(255,160,0,.8); animation: skReady 0.9s ease-in-out infinite; }
   .skill-btn.ready .si { color: #d84315; font-size: 14px; }
   @keyframes skReady { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .sk-lock { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: #78909c; color: #fff; font-size: 11px; font-weight: bold; }
   .skill-info { font-size: 12px; line-height: 1.5; margin: 0 0 4px; padding: 2px 6px; border-radius: 8px; background: #fff8e1; color: #5d4037; text-align: center; }
   .skill-info b { color: #bf360c; }
   .swap-terr { font-size: 12px; line-height: 1.6; margin: 0 0 3px; text-align: center; font-weight: bold; color: #444; }
@@ -8640,7 +8641,7 @@
     rows += '<tr><td>スタミナ</td><td>' + st.stamina + '</td></tr>' +
       '<tr><td>パワー</td><td>' + st.power + '</td></tr>' +
       '<tr><td>ガッツ</td><td>' + st.guts + '</td></tr>' +
-      '<tr><td>とくぎ</td><td>' + skillDescHTML(d) + '</td></tr>' +
+      '<tr><td>とくぎ</td><td>' + skillDescHTML(d, o) + '</td></tr>' +
       (gone ? '' : '<tr><td>せいかく</td><td>' + esc(persOf(id, o)) + '</td></tr>') +
       (gone ? '' : '<tr><td>とくいわざ</td><td>' + traitCellHTML(o) + '</td></tr>') +
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
@@ -9116,7 +9117,7 @@
           '<div class="pl">せいかく：' + esc(persOf(id, o)) + '</div>' +
           '<div class="pl pl-trait">とくいわざ：' + (traitOf(o) ? '<b>' + fruitNameHTML(traitOf(o)) + '</b>' : 'なし') + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
-          '<div class="pskill">とくぎ：' + skillDescHTML(d) + '</div>' +
+          '<div class="pskill">とくぎ：' + skillDescHTML(d, o) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
           (canEvolve(id) ? '<button class="pslot-evo" data-evo="' + id + '">✨ しんか</button>' : '') +
           '<button class="pslot-fruit" data-fruit-for="' + id + '">🍎 ' + (traitOf(o) ? '実を かえる・はずす' : '実を つかう') + '</button>' +
@@ -9787,11 +9788,21 @@
     }
     return out;
   }
-  function skillDescHTML(dino) {
+  // とくぎの解放レベル（skillsOf の並び順がそのまま解放順）：1つ目=Lv1、2つ目=Lv5、3つ目=Lv10
+  var SKILL_UNLOCK_LVS = [1, 5, 10];
+  function skillUnlockCount(lv) {
+    lv = Math.floor(Number(lv)) || 1;
+    var n = 0;
+    for (var i = 0; i < SKILL_UNLOCK_LVS.length; i++) if (lv >= SKILL_UNLOCK_LVS[i]) n++;
+    return n;
+  }
+  function skillDescHTML(dino, o) {
     var sks = skillsOf(dino);
     if (!sks.length) return 'なし';
-    return sks.map(function (sk) {
-      return '<div class="sk-acc"><button type="button" class="sk-toggle" aria-expanded="false"><b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<span class="sk-arrow" aria-hidden="true">▼</span></button>' +
+    var open = o ? skillUnlockCount(o.lv) : sks.length;   // 所持レコードが無い（登録のみ等）ときは解放バッジを付けない
+    return sks.map(function (sk, ix) {
+      var lock = ix >= open ? '<span class="sk-lock">レベル' + SKILL_UNLOCK_LVS[ix] + 'で おぼえる</span>' : '';
+      return '<div class="sk-acc"><button type="button" class="sk-toggle" aria-expanded="false"><b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）' + lock + '<span class="sk-arrow" aria-hidden="true">▼</span></button>' +
         '<div class="speed-break sk-desc" hidden>' + esc(skillDesc(sk, dino)) + '</div></div>';
     }).join('');
   }
@@ -10679,13 +10690,15 @@
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
       var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
-      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false, usedKind: null, usedIx: -1, trait: traitOf(state.owned[id]) };
+      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false, usedKind: null, usedIx: -1, trait: traitOf(state.owned[id]), lv: Math.floor(Number(state.owned[id].lv)) || 1 };
     });
     team[0].ran = true;
     var cur = 0;   // いま走っているメンバー
     var me = team[0].dino;
+    // CPUにはレベルが無い（基礎値＋難易度補正で戦う）ため、とくぎの解放数はプレイヤーチームの平均レベルに合わせて決める（育ち具合が対等になるように）
+    var cpuSkillLv = Math.round(team.reduce(function (a, m) { return a + m.lv; }, 0) / Math.max(1, team.length));
     var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny, trait: team[0].trait }].concat(
-      cpus.map(function (d) { return { dino: d, st: cpuStats(d, curBonus()), me: false }; })
+      cpus.map(function (d) { return { dino: d, st: cpuStats(d, curBonus()), me: false, skillLv: cpuSkillLv }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
@@ -10740,7 +10753,7 @@
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
         '<div class="my-terr" id="myTerr"></div>' +
         (team.length > 1 ? '<div class="gauge-label lbl-swap">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-terr" id="swapTerr"></div><div class="swap-area" id="swapArea"></div>' : '') +
-        '<div class="gauge-label lbl-skill">とくぎ（1人に 1レース 1かい・3つから えらぶ）</div><div class="skill-info" id="skillInfo"></div><div class="skill-area" id="skillArea"></div>' +
+        '<div class="gauge-label lbl-skill">とくぎ（1レース 1かい・レベルが あがると ふえるよ）</div><div class="skill-info" id="skillInfo"></div><div class="skill-area" id="skillArea"></div>' +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
         '<button class="dash-btn skip-btn" id="skipBtn" style="display:none">⏭ けっかへ とぶ</button>' +
       '</div>' +
@@ -10855,7 +10868,7 @@
     function useMySkill(i, sIx) {
       var m = team[i];
       var sk = skillsOf(m.dino)[sIx];
-      if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
+      if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || sIx >= skillUnlockCount(m.lv) || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
       m.usedKind = sk.kind; m.usedIx = sIx; meRunner.usedKind = sk.kind;   // 使った kind を記録（この子の残りのとくぎはこのレースでは使えない）
       var fxTargets = skillFxTargets(sk.kind, meRunner);
@@ -10865,38 +10878,37 @@
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
     }
-    // とくぎボタンの状態：y=つかえる／u=つかった（このボタン）／x=ほかを つかった／h=ひかえ／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし
+    // とくぎボタンの状態：y=つかえる／u=つかった（このボタン）／x=ほかを つかった／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし／l=レベルが たりなくて ロック中
     function skillBtnState(m, i, sIx, done) {
       if (m.skillUsed) return m.usedIx === sIx ? 'u' : 'x';
       if (i !== cur) return 'h';
       if (done) return 'd';
       var sk = skillsOf(m.dino)[sIx];
       if (!sk) return 'n';
+      if (sIx >= skillUnlockCount(m.lv)) return 'l';
       return skillCanUse(sk.kind, meRunner.pos, false) ? 'y' : 'w';
     }
     var SK_INFO = { y: 'つかえる！', u: 'つかった！', x: 'もう つかえない', h: '走っている子だけ', w: 'もうすこし まってね', d: 'ゴールした', n: 'とくぎ なし' };
+    // とくぎ欄は「今走っている子」の3枠だけ出す（解放済みボタン＋未解放のロック枠）。交代するとその子の3枠に切り替わる
     function updateSkillUI() {
       var done = meRunner.finishTime !== null;
-      var key = team.map(function (m, i) {
-        return skillsOf(m.dino).map(function (sk, sIx) { return skillBtnState(m, i, sIx, done); }).join('') + (m.skillUsed ? 'U' : '');
-      }).join(',') + '|' + cur;
+      var m = team[cur], sks = skillsOf(m.dino);
+      var key = cur + '|' + sks.map(function (sk, sIx) { return skillBtnState(m, cur, sIx, done); }).join('') + (m.skillUsed ? 'U' : '');
       if (key === skillKey) return;
       skillKey = key;
-      var cm = team[cur], csks = skillsOf(cm.dino);
-      $('skillInfo').innerHTML = csks.length ? csks.map(function (sk) {
-        return '<b>' + esc(sk.name) + '</b>：' + esc(skillDesc(sk, cm.dino));
+      var open = skillUnlockCount(m.lv);
+      $('skillInfo').innerHTML = sks.length ? sks.map(function (sk, sIx) {
+        if (sIx >= open) return '<b>' + esc(sk.name) + '</b>：レベル' + SKILL_UNLOCK_LVS[sIx] + 'で おぼえる';
+        return '<b>' + esc(sk.name) + '</b>：' + esc(skillDesc(sk, m.dino));
       }).join('<br>') : 'この子は とくぎが ないよ';
-      skillArea.innerHTML = team.map(function (m, i) {
-        var sks = skillsOf(m.dino);
-        if (i !== cur) {   // ひかえは従来どおり1ボタン（名前＋3つのとくぎ名を小さく）
-          var hst = m.skillUsed ? 'u' : 'h';
-          return '<button class="skill-btn" data-i="' + i + '" data-st="' + hst + '" disabled><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sks.map(function (s) { return s.name; }).join('・')) + '</span><span class="si">' + (m.skillUsed ? 'もう つかった' : SK_INFO[hst]) + '</span></button>';
-        }
-        if (!sks.length) return '<button class="skill-btn" data-i="' + i + '" data-st="n" disabled><span class="sn">' + esc(m.dino.name) + '</span><span class="sk"></span><span class="si">' + SK_INFO.n + '</span></button>';
-        return sks.map(function (sk, sIx) {   // 走っている子は3つ並べて、1つだけ選べる
-          var st = skillBtnState(m, i, sIx, done);
-          return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + i + '" data-k="' + sIx + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(sk.name) + '</span><span class="sk">' + esc(SKILL_KINDS[sk.kind].label) + '</span><span class="si">' + SK_INFO[st] + '</span></button>';
-        }).join('');
+      if (!sks.length) {
+        skillArea.innerHTML = '<button class="skill-btn" data-i="' + cur + '" data-st="n" disabled><span class="sn">' + esc(m.dino.name) + '</span><span class="sk"></span><span class="si">' + SK_INFO.n + '</span></button>';
+        return;
+      }
+      skillArea.innerHTML = sks.map(function (sk, sIx) {
+        var st = skillBtnState(m, cur, sIx, done);
+        var si = st === 'l' ? 'レベル' + SKILL_UNLOCK_LVS[sIx] + 'で おぼえる' : SK_INFO[st];
+        return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + cur + '" data-k="' + sIx + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(sk.name) + '</span><span class="sk">' + esc(SKILL_KINDS[sk.kind].label) + '</span><span class="si">' + si + '</span></button>';
       }).join('');
     }
     skillArea.addEventListener('click', function (e) {
@@ -11031,7 +11043,8 @@
         if (r.me && cbx.fams.length && cbx.fams.indexOf(TERRAINS[course.segs[r.seg]].fam) >= 0) r.cmult = comboCmult(r.cmult);   // とくいそろいチーム（ちけいつよしの判定より前）
         if (!r.me && r.skillWill && !r.skillUsed) {
           var csks = skillsOf(r.dino);   // CPUも同じ3つを持ち、条件を満たした先頭の1つだけ使う（プレイヤーと対等に1回だけ）
-          for (var ci = 0; ci < csks.length; ci++) {
+          var cOpen = skillUnlockCount(r.skillLv || 1);   // 解放数はレース組み立て時に決めた skillLv（プレイヤーチーム平均レベル）で制限する
+          for (var ci = 0; ci < csks.length && ci < cOpen; ci++) {
             if (cpuSkillDue(csks[ci].kind, r, r.skillAt, runners)) {
               r.skillUsed = true;
               r.usedKind = csks[ci].kind;
