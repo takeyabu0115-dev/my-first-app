@@ -752,7 +752,20 @@
   /* 高レアのオーラ：レース中・ダイアログだけ、ゆっくり明滅（図鑑グリッドでは静止） */
   .runner .dino-aura, #modal .dino-aura { animation: auraPulse 2.4s ease-in-out infinite; }
   @keyframes auraPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  /* とくぎ発動演出（見た目だけ。transform／opacity／border／background／text-shadow のみ） */
+  .sk-fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  .sk-ring { position: absolute; left: 16px; top: 50%; width: 38px; height: 38px; margin-top: -19px; box-sizing: border-box; border: 3px solid #ff8f00; border-radius: 50%; animation: skRing .45s ease-out forwards; }
+  .sk-spark { position: absolute; top: 30%; width: 7px; height: 7px; background: #ff8f00; transform: rotate(45deg); opacity: 0; animation: skSpark .6s ease-out forwards; }
+  .sk-pop { position: absolute; left: 0; top: -12px; white-space: nowrap; font-size: 13px; font-weight: bold; color: #fff; text-shadow: -1px -1px 0 var(--pc), 1px -1px 0 var(--pc), -1px 1px 0 var(--pc), 1px 1px 0 var(--pc); opacity: 0; animation: skPop .7s ease-out forwards; }
+  .sk-pop.r { left: auto; right: 0; }   /* ゴール近くは右はしをそろえて、トラックの外にはみ出さない */
+  .runner:has(.sk-fx), .runner:has(.sk-down) { z-index: 3; }   /* 名前ポップと▼がなまえラベルの下にかくれないように（演出のあいだだけ） */
+  .sk-down { position: absolute; left: 29px; top: 0; font-size: 14px; line-height: 1; pointer-events: none; z-index: 5; opacity: 0; animation: skDown .5s ease-out forwards; }
+  @keyframes skRing { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  @keyframes skSpark { 0% { transform: translateY(0) rotate(45deg); opacity: 1; } 100% { transform: translateY(-16px) rotate(45deg); opacity: 0; } }
+  @keyframes skPop { 0% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-18px); opacity: 0; } }
+  @keyframes skDown { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
+    .sk-fx, .sk-down { display: none !important; }
     .dino-aura { animation: none !important; }
     .runner.run1 svg, .runner.run2 svg, .confetti i, .podium .tw, .egg-area::before, .gflash, .farview .fv-layer { animation: none !important; }
     .rank-live.up .rn, .rank-live.up::after, .coin-up.bounce, .coins.bounce { animation: none !important; }
@@ -10574,7 +10587,9 @@
       var sk = skillOf(m.dino);
       if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
+      var fxTargets = skillFxTargets(sk.kind, meRunner);
       var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.max(stamina, Math.min(staMax, stamina + staMax * rate)); }, kMult: cbx.k }, runners);
+      skillFxShow(meRunner, sk, effective, fxTargets);
       snd.dash();
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
@@ -10735,7 +10750,9 @@
           var csk = skillOf(r.dino);
           if (csk && cpuSkillDue(csk.kind, r, r.skillAt, runners)) {
             r.skillUsed = true;
-            skillFire(csk.kind, r, prevT, null, runners);
+            var cTargets = skillFxTargets(csk.kind, r);
+            var cEff = skillFire(csk.kind, r, prevT, null, runners);
+            skillFxShow(r, csk, cEff, cTargets);
             say2(r.dino.name, SKILL_KINDS[csk.kind].label);
           }
         }
@@ -10807,6 +10824,61 @@
         sv.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + h + 'px)', offset: 0.5 }, { transform: 'translateY(0)' }],
           { duration: 550, easing: 'ease-out' });
       } catch (e) {}
+    }
+    // とくぎ発動演出（表示専用。レース計算・乱数には触れない。Math.random は使わない）
+    var SKILL_FX_COLORS = {
+      speedUp: { c: '#ff8f00', pop: '#e65100' }, staRecover: { c: '#43a047', pop: '#2e7d32' }, genki: { c: '#26c6da', pop: '#00838f' },
+      dashPlus: { c: '#ab47bc', pop: '#7b1fa2' }, terrain: { c: '#8d6e63', pop: '#5d4037' }, lastSpurt: { c: '#e53935', pop: '#b71c1c' },
+      slowRival: { c: '#5e35b1', pop: '#4527a0' }, staDrain: { c: '#ad1457', pop: '#880e4f' }, chase: { c: '#1e88e5', pop: '#1565c0' }
+    };
+    var SKILL_FX_MAX = 4;
+    function skillFxCount() { return track.querySelectorAll('.sk-fx, .sk-down').length; }
+    function skillFxRemove(n) { if (n && n.parentNode) n.parentNode.removeChild(n); }   // 二重に呼んでも安全
+    function skillFxLife(n, endEl) {
+      endEl.addEventListener('animationend', function () { skillFxRemove(n); });
+      setTimeout(function () { skillFxRemove(n); }, 800);
+    }
+    function skillFxAnim(el, frames, ms) {
+      var sv = el && el.querySelector('svg');
+      if (!sv || !sv.animate) return;
+      try { sv.animate(frames, { duration: ms, easing: 'ease-out' }); } catch (e) {}
+    }
+    // 発動前に対象を特定（skillFire は変えない）。slowRival=いま1位の相手／staDrain=自分以外の全員
+    function skillFxTargets(kind, r) {
+      if (kind === 'slowRival') { var ld = skillLeaderOther(r, runners); return ld ? [ld] : []; }
+      if (kind === 'staDrain') return runners.filter(function (o) { return o !== r; });
+      return [];
+    }
+    // runner: 発動者, sk: skillOf の結果, effective: skillFire の戻り値, targets: skillFxTargets の結果（発動前に取る）
+    function skillFxShow(r, sk, effective, targets) {
+      if (!effective || !sk || reducedMotion() || fastForward || skipped || counting) return;
+      var col = SKILL_FX_COLORS[sk.kind];
+      if (!col) return;
+      var ringOnly = spdMult === 4;
+      var i = runners.indexOf(r), el = els[i];
+      if (el && r.finishTime === null && skillFxCount() < SKILL_FX_MAX) {
+        var fx = document.createElement('span');
+        fx.className = 'sk-fx'; fx.setAttribute('aria-hidden', 'true');
+        var h = '<span class="sk-ring" style="border-color:' + col.c + '"></span>';
+        if (!ringOnly) {
+          h += '<span class="sk-spark" style="left:22px;background:' + col.c + '"></span><span class="sk-spark" style="left:34px;background:' + col.c + '"></span><span class="sk-spark" style="left:46px;background:' + col.c + '"></span>' +
+            '<span class="sk-pop' + (r.pos > 0.6 ? ' r' : '') + '" style="--pc:' + col.pop + '">' + esc(sk.name) + '</span>';
+        }
+        fx.innerHTML = h;
+        el.appendChild(fx);
+        skillFxLife(fx, fx.lastChild);
+        if (!ringOnly) skillFxAnim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateY(-4px)', offset: 0.35 }, { transform: 'scale(1)' }], 300);
+      }
+      if (ringOnly || !targets) return;
+      targets.forEach(function (o) {
+        var oe = els[runners.indexOf(o)];
+        if (!oe || o.finishTime !== null || skillFxCount() >= SKILL_FX_MAX) return;
+        var d = document.createElement('span');
+        d.className = 'sk-down'; d.setAttribute('aria-hidden', 'true'); d.style.color = col.c; d.textContent = '▼';
+        oe.appendChild(d);
+        skillFxLife(d, d);
+        skillFxAnim(oe, [{ transform: 'translateX(0)' }, { transform: 'translateX(-2px)', offset: 0.33 }, { transform: 'translateX(2px)', offset: 0.66 }, { transform: 'translateX(0)' }], 250);
+      });
     }
     var confettiDone = false;
     var rankLiveEl = $('rankLive'), rankLiveLast = -1;
