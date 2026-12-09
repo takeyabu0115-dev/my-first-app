@@ -5336,24 +5336,23 @@
       s += stroke('M93 60 Q95 40 92 20', p.dk, 1.5, ' opacity="0.45"');
       s += stroke('M87 58 Q87 38 87 16', p.lt, 1.6, ' opacity="0.5"');
       // 頭の手前を斜めに横切る触手（吸盤の列つき）
-      s += arm('M100 70 Q90 68 80 62 Q73 58 68 60', 5.0);
+      s += arm('M101 71 Q91 69.5 80 66 Q73 64 68 66', 5.0);
       // 吸盤
       if (!p.sil) {
         s += p.ell(25, 32, 1.2, 1.2, p.lt) + p.ell(24, 20, 1.05, 1.05, p.lt) + p.ell(29, 11, 0.9, 0.9, p.lt);
         s += p.ell(52, 8, 1.05, 1.05, p.lt) + p.ell(42, 11, 0.9, 0.9, p.lt);
         s += p.ell(113, 46, 1.2, 1.2, p.lt) + p.ell(114, 33, 1.05, 1.05, p.lt) + p.ell(109, 24, 0.9, 0.9, p.lt);
-        s += p.ell(90, 66, 1.05, 1.05, p.lt) + p.ell(81, 63, 0.95, 0.95, p.lt) + p.ell(72, 60, 0.85, 0.85, p.lt);
+        s += p.ell(91, 68.5, 1.05, 1.05, p.lt) + p.ell(81, 66.5, 0.95, 0.95, p.lt) + p.ell(72, 65, 0.85, 0.85, p.lt);
       }
-      // 目：斜めの切れ目＋オレンジの虹彩（眉なしで凶悪に）
+      // 目：丸く光る目＋斜めのまぶた線（顔は下の方に置く）
       function evilEye(x, y) {
-        var g = '<path d="M' + (x - 4.6) + ' ' + (y - 3.0) + ' Q' + x + ' ' + (y + 2.0) + ' ' + (x + 4.6) + ' ' + (y - 3.0) + ' Q' + x + ' ' + (y + 4.8) + ' ' + (x - 4.6) + ' ' + (y - 3.0) + ' Z" fill="' + eye + '"/>';
-        g += p.ell(x + 0.6, y + 0.5, 1.45, 2.6, '#10161c');
-        g += p.ell(x - 1.2, y - 0.6, 0.6, 0.6, '#ffffff');
+        var g = p.ell(x, y, 3.3, 3.6, eye) + p.ell(x + 0.5, y + 0.4, 1.5, 2.2, '#10161c') + p.ell(x - 1.1, y - 1.2, 0.65, 0.65, '#ffffff');
+        g += stroke('M' + (x - 4.4) + ' ' + (y - 3.4) + ' L' + (x + 4.4) + ' ' + (y - 1.6), p.dk, 1.7);
         return g;
       }
-      s += evilEye(82, 39) + evilEye(93.5, 39);
-      // くちばしの影
-      s += p.path('M83 56 Q87.5 52.5 92 56 Q90 61 87.5 63.5 Q85 61 83 56 Z', p.dk, true);
+      s += evilEye(82, 46) + evilEye(93.5, 46);
+      // くちばしの影（目の下）
+      s += p.path('M83.5 59 Q87.5 55.8 91.5 59 Q89.8 63.4 87.5 65.4 Q85.2 63.4 83.5 59 Z', p.dk, true);
       // 水しぶきと波
       if (!p.sil) {
         s += p.ell(24, 70, 1.5, 1.5, wt2) + p.ell(108, 71, 1.4, 1.4, wt2) + p.ell(66, 73, 1.2, 1.2, wt2) + p.ell(38, 67, 1.0, 1.0, wt2);
@@ -5366,8 +5365,14 @@
     kouryu: function (p) { // 黄龍（描き直し2・参考画像準拠）：白金の長い胴がうねる神龍。白いたてがみ・枝角・長い髭・4本の爪足・宝玉が目印
       var s = '', mane = p.sil ? '#1a1a1a' : '#fffdf4', orb = p.sil ? '#1a1a1a' : '#ffe98a';
       // メタリック金（通常色のみ）：縦グラデの帯でピカピカの金属感を出す。色違い・シルエットでは通常の単色
-      var metal = (!p.sil && !p.shiny) ? 'url(#' + p.gid + 'km)' : null;
-      if (metal) {
+      var metal = null;
+      if (!p.sil && p.shiny) {   // 色違い＝メタリックブラック
+        metal = 'url(#' + p.gid + 'kb)';
+        s += '<defs><linearGradient id="' + p.gid + 'kb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="80">' +
+          '<stop offset="0" stop-color="#8a8a94"/><stop offset="0.28" stop-color="#3c3c44"/><stop offset="0.5" stop-color="#17171b"/>' +
+          '<stop offset="0.63" stop-color="#5a5a64"/><stop offset="0.82" stop-color="#232329"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient></defs>';
+      } else if (!p.sil) {   // 通常＝メタリック金
+        metal = 'url(#' + p.gid + 'km)';
         s += '<defs><linearGradient id="' + p.gid + 'km" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="80">' +
           '<stop offset="0" stop-color="#fff8d6"/><stop offset="0.28" stop-color="#ffe066"/><stop offset="0.5" stop-color="#f7b500"/>' +
           '<stop offset="0.63" stop-color="#fff3b0"/><stop offset="0.82" stop-color="#e09c00"/><stop offset="1" stop-color="#c07f00"/></linearGradient></defs>';
@@ -5390,10 +5395,10 @@
       var bd = 'M6 62 Q18 50 32 54 Q46 58 56 50 Q66 42 72 32 Q77 23 84 16';
       s += stroke(bd, p.dk, 15) + stroke(bd, metal || p.c, 12.6);
       // 腹側の明るい帯
-      s += stroke('M10 66 Q20 56 33 59 Q46 62 55 55', p.lt, 3.4, ' opacity="0.8"');
+      s += stroke('M10 66 Q20 56 33 59 Q46 62 55 55', p.shiny ? '#9aa2b2' : p.lt, 3.4, ' opacity="' + (p.shiny ? '0.45' : '0.8') + '"');
       // 光沢：胴の上面を走る明るいハイライト
       if (!p.sil) {
-        s += stroke('M14 56 Q26 47 40 49 Q54 51 63 42 Q70 34 76 24', '#fff6cf', 2.6, ' opacity="0.5"');
+        s += stroke('M14 56 Q26 47 40 49 Q54 51 63 42 Q70 34 76 24', p.shiny ? '#cfd6e4' : '#fff6cf', 2.6, ' opacity="' + (p.shiny ? '0.28' : '0.5') + '"');
       }
       // うろこ（胴の上面に弧の列）
       if (!p.sil) {
@@ -5404,8 +5409,8 @@
       // 背のたてがみ（うねりに沿って流れる炎の列）
       s += flame(20, 51, 12, 8) + flame(36, 50, 13, 8.5) + flame(52, 45, 12, 8) + flame(64, 36, 11, 8) + flame(72, 27, 10, 7.5);
       // 4本の脚（胴の下から。奥は濃色・手前は本体色、爪つき）
-      s += p.leg2(28, 54, 4.6, p.dk, 'lgB', 6) + p.leg2(54, 50, 4.6, p.dk, 'lgB', 6);
-      s += p.leg2(40, 57, 5.4, p.c, 'lgA', 7.5) + p.leg2(66, 47, 5.4, p.c, 'lgA', 7.5);
+      s += p.leg2(28, 54, 4.6, p.shiny ? '#101014' : p.dk, 'lgB', 6) + p.leg2(54, 50, 4.6, p.shiny ? '#101014' : p.dk, 'lgB', 6);
+      s += p.leg2(40, 57, 5.4, p.shiny ? '#2c2c33' : p.c, 'lgA', 7.5) + p.leg2(66, 47, 5.4, p.shiny ? '#2c2c33' : p.c, 'lgA', 7.5);
       // 宝玉（前脚の先で光る玉）
       if (!p.sil) {
         s += p.ell(80, 63, 6.6, 6.6, orb, 0, false) + p.ell(80, 63, 4.5, 4.5, orb) + p.ell(78.4, 61.2, 1.5, 1.5, '#ffffff');
