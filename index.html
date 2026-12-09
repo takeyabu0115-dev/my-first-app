@@ -5314,55 +5314,50 @@
       return s;
     },
     // ===== 大型肉食 =====
-    kraken: function (p) { // クラーケン（描き直し3・参考画像準拠）：海からそびえ立つ巨大タコ型。高い外套のドーム、巻き上がる触手、光る目が目印
+    kraken: function (p) { // クラーケン（描き直し5）：非対称に暴れる触手＋怒り目＋くちばしの影で怪物らしく。閉じた輪のカールは作らない
       var s = '', wt = p.sil ? '#1a1a1a' : '#5fb4d6', wt2 = p.sil ? '#1a1a1a' : '#bfe6f5', eye = p.sil ? '#1a1a1a' : '#ff9a3c';
       function stroke(d, col, w, extra) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"' + (extra || '')); }
       function arm(d, w) { return stroke(d, p.dk, w + 2.4) + stroke(d, p.c, w); }
-      // 後ろで巻き上がる触手（左側：高く伸びて先端がカール）
-      s += arm('M66 58 Q44 50 34 34 Q28 24 34 15 Q38 9 44 12', 6.2);
-      s += arm('M62 62 Q38 58 24 46 Q14 37 18 27 Q21 21 27 23', 5.8);
-      // 水面を這う腕（左へ長く）
-      s += arm('M64 66 Q40 68 22 72 Q14 74 8 71', 5.6);
-      // 前で巻き上がる触手（右側：頭より高くカール）
-      s += arm('M96 56 Q112 48 114 34 Q115 24 108 20 Q102 17 100 22', 6.0);
-      s += arm('M90 62 Q104 62 108 70 Q110 75 105 76', 5.4);
-      // 吸盤（巻き上がる触手の内側に列）
+      // 奥の触手（濃色）：左に高く伸びて先端が開いたフック
+      s += stroke('M72 62 Q42 58 28 40 Q18 27 24 14 Q27 7 35 8', p.dk, 6.2);
+      s += stroke('M70 66 Q48 66 36 54 Q28 45 32 35', p.dk, 5.4);
+      // 頭の左上へ斜めに伸びる触手（開いたカール）
+      s += arm('M82 26 Q70 10 54 6 Q42 3 38 11 Q36 16 41 18', 5.4);
+      // 右の触手は水面から独立してそびえる（頭に重ねない）
+      s += arm('M104 68 Q116 58 116 40 Q116 26 107 22 Q100 19 99 26', 5.8);
+      // 水面を這う腕（左へ長く、先端は小さく巻く）
+      s += arm('M74 69 Q48 73 26 73 Q15 73 12 67 Q11 63 15 61', 5.8);
+      // 頭（細長く高い外套）
+      s += p.path('M75 67 Q71 44 75 25 Q78 9 87 4 Q96 9 99.5 25 Q103 44 99.5 67 Q87 72 75 67 Z', p.c, true);
+      s += p.path('M80 62 Q78 42 81 23', 'none', false, ' stroke="' + p.dk + '" stroke-width="1.6" opacity="0.5"');
+      s += p.ell(87, 30, 12.5, 3.0, p.lt, 0, false);
+      // 頭の手前を斜めに横切る触手（吸盤の列つき）
+      s += arm('M99 66 Q90 54 84 44 Q80 37 74 35', 5.0);
+      // 吸盤
       if (!p.sil) {
-        s += p.ell(36, 30, 1.25, 1.25, p.lt) + p.ell(33, 21, 1.15, 1.15, p.lt) + p.ell(38, 14, 1.0, 1.0, p.lt);
-        s += p.ell(26, 42, 1.2, 1.2, p.lt) + p.ell(20, 33, 1.05, 1.05, p.lt);
-        s += p.ell(110, 42, 1.2, 1.2, p.lt) + p.ell(112, 31, 1.1, 1.1, p.lt) + p.ell(108, 23, 0.95, 0.95, p.lt);
-        s += p.ell(48, 63, 1.25, 1.25, p.lt) + p.ell(36, 66, 1.15, 1.15, p.lt);
+        s += p.ell(25, 32, 1.2, 1.2, p.lt) + p.ell(24, 20, 1.05, 1.05, p.lt) + p.ell(29, 11, 0.9, 0.9, p.lt);
+        s += p.ell(52, 8, 1.05, 1.05, p.lt) + p.ell(42, 11, 0.9, 0.9, p.lt);
+        s += p.ell(113, 46, 1.2, 1.2, p.lt) + p.ell(114, 33, 1.05, 1.05, p.lt) + p.ell(109, 24, 0.9, 0.9, p.lt);
+        s += p.ell(90, 56, 1.05, 1.05, p.lt) + p.ell(85, 47, 0.95, 0.95, p.lt) + p.ell(79, 39, 0.85, 0.85, p.lt);
       }
-      // 外套（頭）：高くそびえるドーム。頂点は丸く、裾は水面へ広がる
-      s += p.path('M58 68 Q54 34 64 16 Q72 3 84 3 Q97 3 104 17 Q112 32 108 68 Q96 73 82 73 Q68 73 58 68 Z', p.c, true);
-      // 外套の質感（縦の稜線・イボ・濡れた光）
+      // 眉の稜線（太く・斜めで怒り目に）
       if (!p.sil) {
-        s += '<path d="M68 14 Q64 36 66 62 M84 8 L84 66 M100 15 Q104 36 102 62" fill="none" stroke="' + p.dk + '" stroke-width="1.3" opacity="0.4"/>';
-        s += '<path d="M74 20 Q73 40 75 58" fill="none" stroke="' + p.lt + '" stroke-width="2.2" opacity="0.5"/>';
-        s += p.ell(72, 26, 1.5, 1.1, p.dk) + p.ell(95, 22, 1.4, 1.05, p.dk) + p.ell(90, 32, 1.2, 0.9, p.dk) + p.ell(70, 44, 1.25, 0.95, p.dk) + p.ell(99, 46, 1.15, 0.9, p.dk);
+        s += stroke('M77 33.5 L86 36.5', '#16202a', 2.3);
+        s += stroke('M97.5 33.5 L89 36.5', '#16202a', 2.3);
+      } else {
+        s += stroke('M77 33.5 L86 36.5', p.dk, 2.3) + stroke('M97.5 33.5 L89 36.5', p.dk, 2.3);
       }
-      // 奥側の目（小さく光る）
+      // 目（大きめ・鋭い）
+      s += p.ell(82.5, 41, 2.9, 3.7, eye) + p.ell(83.2, 41.6, 1.15, 2.0, '#10161c');
+      s += p.ell(93, 41, 2.9, 3.7, eye) + p.ell(93.7, 41.6, 1.15, 2.0, '#10161c');
+      // くちばしの影（目の下の暗い割れ目）
+      s += p.path('M83 56 Q87.5 52.5 92 56 Q90 61 87.5 63.5 Q85 61 83 56 Z', p.dk, true);
+      // 水しぶきと波
       if (!p.sil) {
-        s += p.ell(73, 40, 3.4, 3.4, p.dk);
-        s += p.ell(73, 40, 2.1, 2.1, eye);
-        s += p.ell(73, 40, 0.95, 0.95, '#1a1214');
-      } else { s += p.ell(73, 40, 3.2, 3.2, p.dk); }
-      // 手前の目（大きく光る。重い瞼の稜線で睨む）
-      s += stroke('M86 32 Q95 28.5 105 31', p.dk, 2.6);
-      if (!p.sil) {
-        s += p.ell(96, 39, 5.6, 5.6, p.dk);
-        s += p.ell(96, 39, 3.9, 3.9, eye);
-        s += p.ell(96, 39, 1.8, 1.8, '#1a1214');
-        s += p.ell(97.6, 37.2, 1.0, 1.0, '#ffffff');
-      } else { s += p.ell(96, 39, 5.4, 5.4, p.dk); }
-      // 口まわり（頭の下に集まる短い腕の付け根の影）
-      s += p.path('M74 66 Q84 61 94 66 L92 71 Q84 74 76 71 Z', p.dk, true);
-      // 水面・大波・しぶき（シルエットでは描かない）
-      if (!p.sil) {
-        s += p.path('M0 73 Q8 67 16 73 Q24 79 32 73 Q42 66 52 73 Q62 79 72 73 Q82 67 92 73 Q102 79 110 73 Q116 69 120 73 L120 80 L0 80 Z', wt, false, ' opacity="0.92"');
-        s += p.path('M0 73 Q8 67 16 73 Q24 79 32 73 Q42 66 52 73 Q62 79 72 73 Q82 67 92 73 Q102 79 110 73 Q116 69 120 73', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"');
-        s += p.ell(20, 63, 1.3, 1.3, wt2) + p.ell(44, 58, 1.15, 1.15, wt2) + p.ell(112, 62, 1.25, 1.25, wt2) + p.ell(58, 52, 1.05, 1.05, wt2);
-        s += '<path d="M52 68 Q50 62 46 60 M110 66 Q113 60 117 58" fill="none" stroke="' + wt2 + '" stroke-width="1.5"/>';
+        s += p.ell(24, 70, 1.5, 1.5, wt2) + p.ell(108, 71, 1.4, 1.4, wt2) + p.ell(66, 73, 1.2, 1.2, wt2) + p.ell(38, 67, 1.0, 1.0, wt2);
+        s += stroke('M12 75 Q30 71 48 75 M58 76 Q76 72 94 76', wt, 2.2);
+      } else {
+        s += stroke('M8 75 Q34 70 60 75 Q86 80 118 74', p.dk, 3);
       }
       return s;
     },
@@ -8289,6 +8284,21 @@
       return '<g opacity="' + op + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="' + w + '" stroke-linejoin="round">' + t + '</g>';
     };
     var big = r === 'SSR' ? [4.5, 0.45] : [5.5, 0.5];
+    if (dino.id === 'kouryu') {   // 黄龍専用：虹オーラではなく「黄金に輝く」金グラデ＋後光＋きらめき
+      var kg = p.gid + 'kg', kh = p.gid + 'kh';
+      var kdefs = '<defs>' +
+        '<linearGradient id="' + kg + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffd94d"/><stop offset="1" stop-color="#f5a623"/></linearGradient>' +
+        '<radialGradient id="' + kh + '"><stop offset="0" stop-color="#ffdf6b" stop-opacity="0.55"/><stop offset="0.6" stop-color="#ffcf3d" stop-opacity="0.25"/><stop offset="1" stop-color="#ffcf3d" stop-opacity="0"/></radialGradient></defs>';
+      var halo = '<ellipse cx="60" cy="42" rx="58" ry="36" fill="url(#' + kh + ')"><animate attributeName="opacity" values="0.7;1;0.7" dur="2.4s" repeatCount="indefinite"/></ellipse>';
+      var spk = '<g fill="#fff7cf">' +
+        '<path d="M14 12 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" repeatCount="indefinite"/></path>' +
+        '<path d="M105 6 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 Z"><animate attributeName="opacity" values="1;0.25;1" dur="2.2s" repeatCount="indefinite"/></path>' +
+        '<path d="M97 56 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2 Z"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/></path></g>';
+      var saveFill = fill; fill = 'url(#' + kg + ')';
+      var gl = lay(5.5, 0.55);
+      fill = saveFill;
+      return { defs: defs + kdefs, g: '<g class="dino-aura">' + halo + gl + spk + '</g>' };
+    }
     return { defs: defs, g: '<g class="dino-aura">' + lay(big[0], big[1]) + '</g>' };
   }
 
