@@ -4,7 +4,7 @@
  * 実行: node balance_harness.js [seed] [races]     （既定 seed=20261207, races=1000）
  * index.html は読むだけで一切変更しない。恐竜データ表(DINOS/STATS)と、セルフチェック用の定数は index.html のソース文字列から読み取る。
  *
- * ===== index.html の現行レース計算から再現した定数・計算式（2026-12-07 時点の index.html を読んで転記） =====
+ * ===== index.html の現行レース計算から再現した定数・計算式（2026-12-09 時点の index.html を読んで転記） =====
  * [基礎ステータス]  effStat = 基礎値 + (Lv-1)*LV_STEP(15) + 個体差roll[k] + かぶりbonus   （全4ステータス: 速さ/スタミナ/パワー/ガッツ）
  *   基礎値は baseStat 変換（帯の拡大＋特化型）後の値。かぶりbonus = min(MAX_BONUS 150, (入手回数-1)*DUP_BONUS 30)、全ステータス加算
  * [個体差 newRoll]  速さ: ROLL_SPEED[rarity] (N,R:-30..30 / SR:-40..40 / SSR,UR,SEC:-30..50)、他3ステータス: -50..50。各々一様整数
@@ -13,19 +13,19 @@
  * [地形倍率]        terrainMult: 得意系統 → 軽 GOOD_MULT 1.15 / 重 HEAVY_GOOD_MULT 1.25
  *                   苦手系統 → 軽 BAD_MULT 0.9 / 重 HEAVY_BAD_MULT 0.8。SR以上(SR,SSR,UR,SEC)は苦手緩和 SR_BAD_MULT 0.95 / SR_HEAVY_BAD_MULT 0.9
  *                   得意系統: AFFINITY[type].good、SSR/UR/SEC はさらに AFFINITY_EXTRA[type].good2。苦手: AFFINITY[type].bad
- *   パワー補正 powerAdjust（重い地形のみ）: k=power/2000、mult<1 → 1-(1-mult)*(1-k)、mult>1 → mult+(mult-1)*k
- *   ドラゴン特例(type==='dragon'): 重い地形でも軽い地形の倍率を使い、パワー補正なし（スタミナ消費は通常の terrainMult で判定）
+ *   パワー補正 powerAdjust（重い地形のみ）: k=min(1, power/2000)、mult<1 → 1-(1-mult)*(1-k)、mult>1 → mult+(mult-1)*k
+ *   ドラゴン特例(type==='dragon'): 飛べるので重い地形の影響を半分だけ受ける（軽い倍率と本来の倍率の中間）、パワー補正なし（スタミナ消費は通常の terrainMult で判定）
  * [仕掛け gim]      hurdle: 得意型(smallCarn,ornitho,pterosaur,dragon)=1.0 / 苦手型(sauropod,ankylo,stego,marine)=0.86 / 他=0.93
- *                   slope : round((0.87+0.13*clamp(power,0,999)/999)*1000)/1000
+ *                   slope : round((0.87+0.13*clamp(power,0,1500)/1500)*1000)/1000
  * [速度]            v = speed*factor*cmult*gm*staMult(sta/staMax,guts)*dashMult*TRACK_TIME_K(1/38400)。factor=0.8..1.2、0.4秒ごとに再抽選
- * [スタミナ(レース中)] 毎レース満タン開始。消費 = STA_DRAIN 620 * 進んだ距離 * k、k: 苦手地形×1.3(STA_BAD_K) / 重い地形×1.2(STA_HEAVY_K) / ダッシュ中×2(STA_DASH_K)
- *   staMult: 残り50%以上は1.0、以下で 1-(STA_DROP_MAX 0.25 - STA_DROP_GUTS 0.13*guts/1000(guts は0..1000にクランプ))*((0.5-ratio)/0.5)
- * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ: げんき>=DASH_COST 200 かつ効果中でない時に
- *                   げんき-200、DASH_TIME 1秒間 速度×DASH_MULT 1.4（その間のレース中スタミナ消費×2）
+ * [スタミナ(レース中)] 毎レース満タン開始。消費 = STA_DRAIN 930 * 進んだ距離 * k、k: 苦手地形×1.3(STA_BAD_K) / 重い地形×1.2(STA_HEAVY_K) / ダッシュ中×2(STA_DASH_K)
+ *   staMult: 残り50%以上は1.0、以下で 1-(STA_DROP_MAX 0.25 - STA_DROP_GUTS 0.13*guts/1500(guts は0..1500にクランプ))*((0.5-ratio)/0.5)
+ * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ: げんき>=DASH_COST 300 かつ効果中でない時に
+ *                   げんき-300、DASH_TIME 1秒間 速度×DASH_MULT 1.4（その間のレース中スタミナ消費×2）
  *   ※ダッシュ規則はこのハーネスで固定: 「使用可能になったら即座に使う」（レース開始時に満タンなので開始直後に1回目）
  * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.5/UR1/SSR5/SR14/R30/N49.5 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
- *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+50/上級+100)を加算（速さのみ）
- * [難易度・賞金]    DIFFS: easy bonus0 prizes[300,200,120,80] / mid bonus50 [450,300,180,120] / hard bonus100 [600,400,240,160]
+ *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+250/上級+600)を加算（速さのみ）
+ * [難易度・賞金]    DIFFS: easy bonus0 len1.0 prizes[600,400,240,160] / mid bonus250 len1.15 [900,600,360,240] / hard bonus600 len1.3 [1200,800,480,320]（len=コースの長さ倍率: 速度は /len、スタミナ消費は ×len）
  * [順位/コイン]     4走者（レーンはシャッフルだが結果に無関係）。3体ゴールした時点でレース終了。finishTime昇順、未ゴールは Infinity 扱いで pos 降順。
  *                   コイン = prizes[順位-1]（順位=1..4）
  * [時間刻み]        実機は requestAnimationFrame の dt（上限0.1秒）。ここでは 60fps 相当の固定 dt=1/60 秒で再現（差異はこの1点）
@@ -78,9 +78,9 @@ const C = {
   ROLL_SPEED: { N: [-30, 30], R: [-30, 30], SR: [-40, 40], SSR: [-30, 50], UR: [-30, 50], SEC: [-30, 50] },
   RATES: [['SEC', 0.5], ['UR', 1], ['SSR', 5], ['SR', 14], ['R', 30], ['N', 49.5]],
   DIFFS: {
-    easy: { bonus: Number(process.env.B_EASY || 0), len: Number(process.env.L_EASY || 1.0), otherBonus: 0, prizes: [300, 200, 120, 80] },
-    mid: { bonus: Number(process.env.B_MID || 250), len: Number(process.env.L_MID || 1.15), otherBonus: 0, prizes: [450, 300, 180, 120] },
-    hard: { bonus: Number(process.env.B_HARD || 600), len: Number(process.env.L_HARD || 1.3), otherBonus: 0, prizes: [600, 400, 240, 160] }
+    easy: { bonus: Number(process.env.B_EASY || 0), len: Number(process.env.L_EASY || 1.0), prizes: [600, 400, 240, 160] },
+    mid: { bonus: Number(process.env.B_MID || 250), len: Number(process.env.L_MID || 1.15), prizes: [900, 600, 360, 240] },
+    hard: { bonus: Number(process.env.B_HARD || 600), len: Number(process.env.L_HARD || 1.3), prizes: [1200, 800, 480, 320] }
   },
   SEG_N: 6, TRACK_TIME_K: 1 / 38400,
   GOOD_MULT: 1.15, BAD_MULT: 0.9, HEAVY_GOOD_MULT: 1.25, HEAVY_BAD_MULT: 0.8,
@@ -176,10 +176,9 @@ function baseStat(dino, k) { return statBaseValues(dino)[k]; }
 const NO_TRANSFORM = !!process.env.NO_TRANSFORM;
 function effStat(dino, o, k) { return (NO_TRANSFORM ? dino[STAT_KEYS[k]] : baseStat(dino, k)) + (o.lv - 1) * C.LV_STEP + o.roll[k] + o.bonus; }
 function effStats(dino, o) { return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) }; }
-function cpuStats(dino, diffBonus, otherBonus) {
+function cpuStats(dino, diffBonus) {
   const st = effStats(dino, { lv: 1, bonus: 0, roll: newRoll(dino.rarity) });
   st.speed += diffBonus;
-  st.stamina += otherBonus; st.power += otherBonus; st.guts += otherBonus;
   return st;
 }
 
@@ -237,7 +236,11 @@ function powerAdjust(mult, power, heavy) {
 }
 function terrainMultP(dino, tid, power) {
   const t = TERRAINS[tid];
-  if (dino.type === 'dragon') return terrainMult(dino, tid, true);
+  if (dino.type === 'dragon') {
+    let x = terrainMult(dino, tid, true);
+    if (t && t.heavy) x = (x + terrainMult(dino, tid, false)) / 2;
+    return x;
+  }
   return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
 }
 function staDrain(dino, tid, dist, dashing) {
@@ -279,7 +282,7 @@ function runRace(my, diffId, useDash) {
   for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
   const myDino = DINO_BY_ID[my.id];
   const myStats = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
-  const runners = [{ dino: myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus, diff.otherBonus), me: false })));
+  const runners = [{ dino: myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus), me: false })));
   // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
   let meR = null;
@@ -356,12 +359,11 @@ function selfCheck() {
     const harness = [d.rarity, d.speed, d.stamina, d.power, d.guts, d.type];
     check('基礎値 ' + id, eq(got, expect[id]) && eq(harness, expect[id]), 'src=' + JSON.stringify(got) + ' harness=' + JSON.stringify(harness));
   }
-  // 難易度別: 賞金・CPU補正
+  // 難易度別: 賞金・CPU補正・コースの長さ倍率（現行の本体は otherBonus を廃止し len 形式）
   for (const k of ['easy', 'mid', 'hard']) {
-    const m = SRC.match(new RegExp(k + ":\\s*\\{ id: '" + k + "',[^\\n]*?bonus: (\\d+), otherBonus: (\\d+),\\s*prizes: \\[([^\\]]+)\\]"));
-    const got = m ? [Number(m[1]), arr(m[3])] : null;
-    const ob = m ? Number(m[2]) : null;
-    check('難易度 ' + k + ' (bonus, 賞金)', !!got && got[0] === C.DIFFS[k].bonus && eq(got[1], C.DIFFS[k].prizes), 'src=' + JSON.stringify(got) + ' harness=' + JSON.stringify([C.DIFFS[k].bonus, C.DIFFS[k].prizes]));
+    const m = SRC.match(new RegExp(k + ":\\s*\\{ id: '" + k + "',[^\\n]*?bonus: (\\d+),\\s*len: ([0-9.]+),\\s*prizes: \\[([^\\]]+)\\]"));
+    const got = m ? [Number(m[1]), Number(m[2]), arr(m[3])] : null;
+    check('難易度 ' + k + ' (bonus, len, 賞金)', !!got && got[0] === C.DIFFS[k].bonus && got[1] === C.DIFFS[k].len && eq(got[2], C.DIFFS[k].prizes), 'src=' + JSON.stringify(got) + ' harness=' + JSON.stringify([C.DIFFS[k].bonus, C.DIFFS[k].len, C.DIFFS[k].prizes]));
   }
   // 単純定数
   const consts = ['SEG_N', 'GOOD_MULT', 'BAD_MULT', 'HEAVY_GOOD_MULT', 'HEAVY_BAD_MULT', 'SR_BAD_MULT', 'SR_HEAVY_BAD_MULT',
@@ -393,11 +395,11 @@ function selfCheck() {
   // 計算式の存在確認（ソース中に同じ式があること）
   const formulas = [
     ['実効ステータス式', /base \+ \(o\.lv - 1\) \* LV_STEP \+ \(o\.roll \? o\.roll\[k\] : 0\) \+ o\.bonus/],
-    ['CPU補正（速さ＋他ステータス）', /st\.speed \+= diffBonus;/],
-    ['ドラゴン特例', /dino\.type === 'dragon'\) return terrainMult\(dino, tid, true\)/],
+    ['CPU補正（速さのみ）', /st\.speed \+= diffBonus;/],
+    ['ドラゴン特例', /if \(dino\.type === 'dragon'\) \{\s*x = terrainMult\(dino, tid, true\);/],
     ['速度式', /r\.speed \* r\.factor \* r\.cmult \* gm \* staMult\(r\.sta \/ r\.staMax, r\.st\.guts\) \* m \* TRACK_TIME_K/],
     ['ダッシュ発動条件', /t < dashUntil \|\| stamina < DASH_COST/],
-    ['げんき回復', /stamina = Math\.min\(staMax, stamina \+ STAMINA_REGEN \* dt\)/],
+    ['げんき回復', /stamina = Math\.max\(stamina, Math\.min\(staMax, stamina \+ STAMINA_REGEN \* cbx\.regen \* dt\)\)/],
     ['コイン付与', /state\.coins \+= prizes\[myRank - 1\]/],
     ['レース終了=3体ゴール', /finishedCount < runners\.length - 1/]
   ];
@@ -428,11 +430,11 @@ function main() {
   console.log('\n--- 使用した定数 ---');
   console.log('レベル補正 +' + C.LV_STEP + '/Lv、かぶり +' + C.DUP_BONUS + '/回 上限+' + C.MAX_BONUS + '、個体差 速さ=' + JSON.stringify(C.ROLL_SPEED) + ' 他=-50..50');
   console.log('区間数=' + C.SEG_N + '、TRACK_TIME_K=1/38400、速度=speed*factor(0.8-1.2/0.4s)*地形*仕掛け*スタミナ*ダッシュ');
-  console.log('地形: 得意 軽' + C.GOOD_MULT + '/重' + C.HEAVY_GOOD_MULT + '、苦手 軽' + C.BAD_MULT + '/重' + C.HEAVY_BAD_MULT + '、SR以上の苦手 軽' + C.SR_BAD_MULT + '/重' + C.SR_HEAVY_BAD_MULT + '、重い地形はパワー補正 k=power/2000、ドラゴンは重い地形も軽扱い');
-  console.log('仕掛け: hurdle 得意型1.0/苦手型' + C.HURDLE_MULT_BAD + '/他' + C.HURDLE_MULT_MID + '、slope 0.87+0.13*power/999');
-  console.log('スタミナ: 消費' + C.STA_DRAIN + '*距離*(苦手x' + C.STA_BAD_K + ' 重いx' + C.STA_HEAVY_K + ' ダッシュx' + C.STA_DASH_K + ')、50%未満で最大-' + C.STA_DROP_MAX + '(ガッツ1000で-' + (C.STA_DROP_MAX - C.STA_DROP_GUTS) + ')');
+  console.log('地形: 得意 軽' + C.GOOD_MULT + '/重' + C.HEAVY_GOOD_MULT + '、苦手 軽' + C.BAD_MULT + '/重' + C.HEAVY_BAD_MULT + '、SR以上の苦手 軽' + C.SR_BAD_MULT + '/重' + C.SR_HEAVY_BAD_MULT + '、重い地形はパワー補正 k=min(1,power/2000)、ドラゴンは重い地形の影響を半分だけ受ける');
+  console.log('仕掛け: hurdle 得意型1.0/苦手型' + C.HURDLE_MULT_BAD + '/他' + C.HURDLE_MULT_MID + '、slope 0.87+0.13*power/1500');
+  console.log('スタミナ: 消費' + C.STA_DRAIN + '*距離*(苦手x' + C.STA_BAD_K + ' 重いx' + C.STA_HEAVY_K + ' ダッシュx' + C.STA_DASH_K + ')、50%未満で最大-' + C.STA_DROP_MAX + '(ガッツ1500で-' + (C.STA_DROP_MAX - C.STA_DROP_GUTS) + ')');
   console.log('ダッシュ: x' + C.DASH_MULT + ' を' + C.DASH_TIME + '秒、げんきコスト' + C.DASH_COST + '、げんき回復' + C.STAMINA_REGEN + '/秒（上限=スタミナ実効値）');
-  console.log('難易度: ' + Object.keys(C.DIFFS).map(k => k + ' CPU速さ+' + C.DIFFS[k].bonus + ' 賞金' + JSON.stringify(C.DIFFS[k].prizes)).join(' / '));
+  console.log('難易度: ' + Object.keys(C.DIFFS).map(k => k + ' CPU速さ+' + C.DIFFS[k].bonus + ' 長さx' + C.DIFFS[k].len + ' 賞金' + JSON.stringify(C.DIFFS[k].prizes)).join(' / '));
   console.log('CPU: 3体、レア度抽選 ' + C.RATES.map(x => x[0] + x[1] + '%').join(' ') + ' → 同レア度から一様、Lv1・かぶり0・個体差抽選');
 
   console.log('\n--- セルフチェック（index.html のソース文字列と照合） ---');
