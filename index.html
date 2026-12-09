@@ -4654,7 +4654,7 @@
     this.fierce = !sil && (dino.type === 'bigCarn' || dino.type === 'smallCarn');   // 肉食は目つきを鋭く
     this.ivory = sil ? '#1a1a1a' : '#f3ecd2';
     this.carn = dino.type === 'bigCarn' || dino.type === 'smallCarn';   // 肉食（シルエットでも牙・ツメを描く）
-    // 鋭い版（第2段）：SSR／UR は全種、SR は半分（idから決める）、R・N は丸い版のまま。型紙（TPL）が p.edge = p.er で有効にする（手描き層は常に丸いまま）
+    // 鋭い版（第2段）：SSR／UR／SEC は全種、SR は半分（idから決める）、R・N は丸い版のまま。型紙（TPL）は各関数内で、手描き層（DRAW）は dinoSVG の呼び出し側で p.edge = p.er を有効にする
     var hs = 0; for (var hi = 0; hi < dino.id.length; hi++) hs = (hs * 31 + dino.id.charCodeAt(hi)) % 9973;
     this.er = dino.rarity === 'SSR' || dino.rarity === 'UR' || dino.rarity === 'SEC' || (dino.rarity === 'SR' && hs % 2 === 0);
     this.edge = false;
@@ -8127,6 +8127,7 @@
   });
   function dinoSVG(dino, silhouette, run, shiny) {
     var p = new Pen(dino, silhouette, run, shiny);
+    p.edge = p.er;   // 第2段：手描き層（DRAW）でも高レア度は鋭い版の部品（トゲ・爪が棒にならないように。TPL 層は各関数内で同じ指定をしており二重でも無害）
     var draw = DRAW[dino.id];
     var body = draw ? draw(p) : '';
     var s = sizeScale(dino);
@@ -8153,7 +8154,9 @@
       defs = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">' +
         cols.map(function (c, i) { return '<stop offset="' + (i / 6).toFixed(2) + '" stop-color="' + c + '"/>'; }).join('') + '</linearGradient></defs>';
     }
-    var raw = draw(new Pen(dino, true, false, false));
+    var ap = new Pen(dino, true, false, false);
+    ap.edge = ap.er;   // オーラの輪郭も本体と同じ鋭い版で揃える
+    var raw = draw(ap);
     // 輪郭の太らせ：各図形の自前の stroke を外してグループの stroke を継承させ、線（polyline）は太さを足す
     var lay = function (w, op) {
       var t = raw.replace(/<(path|ellipse|polygon|circle|rect)\b[^>]*>/g, function (m) { return m.replace(/ stroke(-width|-linejoin)?="[^"]*"/g, ''); })
