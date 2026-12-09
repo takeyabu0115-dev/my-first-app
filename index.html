@@ -5008,40 +5008,47 @@
       if (!p.sil) s += '<path d="M59 36 Q48 22 40 6" fill="none" stroke="' + p.dk + '" stroke-width="1.1" opacity="0.5"/>';
       return s;
     },
-    griffin: function (p) { // グリフィン：わしの頭と大きな層翼、ライオンの体。前脚=ワシのタロン／後脚=ライオンの脚をはっきり描き分ける
-      var mane = p.sil ? '#1a1a1a' : '#f3ecd2';
-      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
+    griffin: function (p) { // グリフィン：ワシの頭・翼・前脚（鉤爪）とライオンの胴・後脚・尾。翼は羽根の層で大きく
       var s = '';
-      // 奥の翼（大きく掲げる。暗めで奥行き）
-      s += p.path('M 56 39 L 40 0 Q 46 9 51 5 Q 55 15 61 12 Q 63 22 69 22 Q 65 33 62 44 Z', p.dk, true);
-      if (!p.sil) s += '<path d="M56 39 L40 0 M56 39 L51 5 M56 39 L61 12 M56 39 L69 22" fill="none" stroke="' + p.c + '" stroke-width="0.9" opacity="0.5"/>';
-      // 奥の脚（後脚=ライオンの脚、前脚=ワシの細い脚＋タロン）
-      s += p.leg4(36, 52, 5, p.dk, 'lgB');
-      s += '<g class="lgB">' + p.line('59,52 60,62 61,71', p.dk, 4.5) + p.birdFoot(61, 71, 2.2, p.dk) + '</g>';
-      // ライオンのしっぽ（上へ巻き上げ、先端に大きな房）
-      s += p.path('M30 44 Q14 42 8 30 Q7 27 10 28 Q16 38 32 40 Z', p.c, true);
-      s += p.ell(9, 26, 5.5, 7, p.dk, 20, true);
-      s += p.ell(8, 23, 2.6, 3.6, p.c, 20, false);
-      // 体
-      s += p.ell(46, 48, 21, 11, p.c, -2, true) + p.shadeBody(46, 48, 21, 11, -2);
-      if (!p.sil) s += p.stripes(46, 46, 14, 10, 4, -2);
-      // 首の羽毛（層を増やす）
-      s += p.path('M60 42 Q66 30 72 22 L86 26 Q82 42 70 54 Z', mane, true);
-      if (!p.sil) s += '<path d="M64 40 L70 30 M68 46 L75 34 M72 50 L79 38 M63 34 L68 26 M66 52 L72 44"' + bone + '/>';
-      // わしの頭・後ろへ流れる耳羽/冠羽・鉤くちばし
-      s += p.path('M74 26 L76 15 Q78 10 86 10 L92 12 Q95 14 94 19 L93 26 Q86 29 78 28 Z', mane, true);
-      s += p.path('M77 13 L74 3 L84 10 Z', p.dk, true);
-      s += p.path('M76 15 Q68 10 62 12 Q68 15 72 19 Z', mane, true);
-      s += p.path('M92 13 Q104 14 105 22 Q104 31 97 28 Q100 23 92 23 Z', p.sil ? '#1a1a1a' : '#ffb62e', true);
-      s += p.sharpEye(85, 18, 3.0);
-      // 手前の翼（現行より大きく立派に。風切羽の層）
-      s += p.path('M 50 43 L 16 2 Q 24 10 30 6 Q 34 16 41 12 Q 44 22 51 19 Q 51 30 58 38 Q 54 41 50 43 Z', p.lt, true);
-      if (!p.sil) s += '<path d="M50 43 L16 2 M50 43 L30 6 M50 43 L41 12 M50 43 L51 19 M47 34 Q38 30 28 20 M49 38 Q42 35 34 27" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.55"/>';
-      s += p.path('M50 43 L26 12 Q33 16 38 13 Q41 21 47 19 Q47 28 52 33 Q50 39 50 43 Z', p.c, false, ' opacity="0.55"');
-      // 手前の脚（後脚=ライオンの太い脚、前脚=ワシの脚＋大きなタロン。付け根に羽毛のスカート）
-      s += p.leg4(30, 52, 6, p.c, 'lgA');
-      s += p.path('M59 50 L72 50 L69 57 L66 52 L63 57 L60 52 Z', mane, true);
-      s += '<g class="lgA">' + p.line('65,52 66,62 67,71', p.c, 5.5) + p.birdFoot(67, 71, 2.7, p.c) + '</g>';
+      // 奥の翼（暗め・小さめ）
+      s += p.path('M58 34 Q46 16 38 2 Q37 0 39 1 Q50 10 62 26 Z', p.dk, true);
+      s += p.path('M59 35 Q50 22 44 10 Q43 8 45 9 Q53 17 62 27 Z', p.dk, false);
+      s += p.path('M60 36 Q54 26 50 16 Q49 14 51 15 Q56 22 62 28 Z', p.dk, false);
+      // 奥の後脚（ライオン脚）
+      s += p.leg2(38, 48, 5, p.dk, 'lgB', 6);
+      // 尾（ライオンの尾。後ろで大きくカーブし、先端に房）
+      s += p.path('M36 38 Q24 30 16 30 Q12 30 14 34 Q22 40 30 44 Q38 46 38 40 Z', p.c, true);
+      s += p.path('M18 24 Q10 22 6 28 Q3 33 8 35 Q14 37 18 32 Q19 27 18 24 Z', p.dk, true);
+      // 胴（ライオンの胴。胸は深く、腰は丸く）
+      s += p.path('M32 42 Q36 32 52 29 Q70 27 80 31 Q88 34 86 44 Q84 53 70 56 Q50 59 38 54 Q31 51 32 42 Z', p.c, true);
+      // 胸〜首の羽毛（スカラップの重なり）
+      if (!p.sil) s += '<path d="M74 34 Q79 38 83 37 M71 41 Q76 45 81 44 M69 48 Q74 52 79 51" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.5"/>';
+      // 手前の後脚（ライオン脚＋肉球の指）
+      s += p.leg2(44, 50, 7, p.c, 'lgA', 8);
+      if (!p.sil) s += '<path d="M40 73 L40 69 M45 73.5 L45 69.5 M50 73 L50 69" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
+      // 前脚（ワシの脚。羽毛の腿＋鉤爪）
+      s += p.path('M68 46 Q76 46 77 54 L79 62 Q80 67 76 67 L73 67 Q70 66 69 58 L68 51 Z', p.lt, true);
+      s += p.line('73,66 69,72', p.dk, 2.4);
+      s += p.birdFoot(69, 72, 4.6, p.dk);
+      // 首（胴の前から頭へ続く羽毛の帯）
+      s += p.path('M74 34 Q82 30 85 22 L88 14 Q89 10 93 10 L97 15 Q95 24 89 31 Q82 38 76 40 Q72 38 74 34 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M79 35 Q84 30 86 24 M82 38 Q87 33 89 27" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.45"/>';
+      // 頭の後ろの羽根飾り（後ろへ流れる羽根1束）
+      s += p.path('M90 9 Q84 -2 70 -3 Q78 2 79 6 Q73 5 67 8 Q77 11 85 13 Z', p.lt, true);
+      // 頭（ワシの頭。鉤状の大きなくちばし）
+      s += p.path('M82 16 Q83 7 92 5 Q100 3 105 8 L104 14 Q102 20 94 21 Q85 22 82 16 Z', p.lt, true);
+      s += p.path('M101 6 L113 10 Q114 12 111 13 L103 13 L108 16 L101 16 Z', p.sil ? '#1a1a1a' : '#f39c12', true);
+      s += p.sharpEye(94, 10.5, 3.2);
+      // 首の羽根クレスト（後ろ縁に小さな羽根の連なり）
+      s += p.spike('86,15 82,9', 1.4) + p.spike('84,22 79,17', 1.4) + p.spike('82,29 77,25', 1.4);
+      // 手前の翼（大きく広げる羽根の層。土台は輪郭つき、上の層は塗りのみ）
+      s += p.path('M58 38 Q40 34 24 24 Q20 22 24 19 Q42 14 62 30 Z', p.c, true);
+      s += p.path('M58 37 Q34 26 18 8 L16 4 Q19 3 21 4 Q40 12 63 29 Z', p.c, true);
+      s += p.path('M59 36 Q38 14 26 -6 L25 -10 Q28 -10 30 -8 Q48 0 64 27 Z', p.c, true);
+      s += p.path('M60 35 Q42 16 32 -2 Q30 -5 34 -4 Q50 4 63 26 Z', p.lt, false);
+      s += p.path('M61 34 Q48 12 42 -6 Q40 -9 43 -7 Q54 2 64 24 Z', p.lt, false);
+      s += p.path('M62 34 Q55 16 51 0 Q50 -3 52 -1 Q58 8 64 23 Z', p.sh, false);
+      if (!p.sil) s += '<path d="M60 37 Q50 24 42 10 M58 38 Q46 30 34 24" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.45"/>';
       return s;
     },
     cerberus: function (p) { // ケルベロス：三つ首の番犬。各頭に逆立つ毛並みと湾曲した角・作り込んだ首輪・筋肉質な体・炎の尾先
