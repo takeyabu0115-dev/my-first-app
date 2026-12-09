@@ -3693,7 +3693,7 @@
     if (d.desc) return d.desc;
     var sz = d.size ? String(d.size) : '';
     var s1 = eraRuby(d.era) + 'に ' + fg('生', 'い') + 'きていた、' + (sz ? sizeRuby(d.size) + 'の' : '') + (DESC_TYPE[d.type] || (fg('生', 'い') + 'き' + fg('物', 'もの'))) + '。';
-    var v = [d.speed, d.stamina, d.power, d.guts], mi = 0;
+    var v = [baseStat(d, 0), baseStat(d, 1), baseStat(d, 2), baseStat(d, 3)], mi = 0;
     for (var i = 1; i < 4; i++) if (v[i] > v[mi]) mi = i;
     var h = 0;
     for (var j = 0; j < d.id.length; j++) h = (h * 31 + d.id.charCodeAt(j)) >>> 0;
@@ -3701,12 +3701,12 @@
   }
 
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
-  var MAX_BONUS = 100;
+  var MAX_BONUS = 150;
   var MAXED_DUP_COINS = { N: 60, R: 100, SR: 200, SSR: 400, UR: 1000, SEC: 2000 };   // 上限が最大の種へのかぶり救済（count 12 から）
-  var DUP_BONUS = 20;
+  var DUP_BONUS = 30;
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200];   // 所持数の節目（ボーナス＝節目×10コイン）
   var MILESTONE_COIN = 10;
-  var LV_STEP = 10;   // 1レベルあたりの上昇（全ステータス）
+  var LV_STEP = 15;   // 1レベルあたりの上昇（全ステータス。2026-12-09 ステータス作り替えで 10→15）
   var MAX_LV = 10;          // 基本のレベル上限（進化の条件もこれ）
   var EVOLVE_LV = 10;       // 進化に必要なレベル（上限が伸びても変わらない）
   var CAP_BREAK_MAX = 5;    // 限界突破（かぶり）で伸びる上限の最大（Lv10→Lv15）
@@ -3724,10 +3724,12 @@
     return cap >= MAX_LV + CAP_BREAK_MAX ? 0 : (cap - MAX_LV + CAP_BREAK_FROM + 2) - Math.max(1, Math.floor(Number(o.count)) || 1);
   }
   function expNeed(lv) { return lv * 20; }
+  // len＝コースの長さの倍率（2026-12-09 追加）：初級は従来の長さ（×1.0）、中級・上級は長め。長いほどスタミナが効き、ダッシュ等の時間制の効果は相対的に小さくなる。大会はランクの diff の len を使う。捕獲は初級扱い
+  // bonus（CPUの速さへの絶対値加算）も 2026-12-09 のステータス作り替えに合わせてベンチで再調整：easy 0 / mid 250 / hard 600
   var DIFFS = {
-    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 10,   prizes: [600, 400, 240, 160],  exps: [30, 20, 15, 10] },
-    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 70,  prizes: [900, 600, 360, 240], exps: [45, 30, 25, 15] },
-    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 180, prizes: [1200, 800, 480, 320], exps: [60, 40, 30, 20] }
+    easy: { id: 'easy', ruby: '<span class="fg">初級<span class="r">しょきゅう</span></span>', bonus: 0,   len: 1.0,  prizes: [600, 400, 240, 160],  exps: [30, 20, 15, 10] },
+    mid:  { id: 'mid',  ruby: '<span class="fg">中級<span class="r">ちゅうきゅう</span></span>', bonus: 250, len: 1.15, prizes: [900, 600, 360, 240], exps: [45, 30, 25, 15] },
+    hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 600, len: 1.3,  prizes: [1200, 800, 480, 320], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
   // CAPTURE-START
@@ -3736,7 +3738,7 @@
   var CAP_WEIGHTS = [ { r: 'N', p: 48 }, { r: 'R', p: 34 }, { r: 'SR', p: 14 }, { r: 'SSR', p: 4 } ];
   var CAP_UNREG_W = 4;
   var CAP_DAILY_W = 2;   // きょうのイチオシの種は、同じレア度の中で出やすさ×2（未登録なら 4×2＝8）。出現の重みだけ。乱数の回数は変えない   // 同じレア度の中で、未登録の種は登録ずみの種の4倍えらばれやすい
-  var CAP_BONUS = 30;    // 初級ボーナスに足す分（初級10＋30＝40。中級70より弱い）
+  var CAP_BONUS = 50;    // 初級ボーナスに足す分（初級0＋50＝50。中級250より弱い）
   var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
   var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
   // rnd は 0以上1未満の乱数を返す関数。exclude は同じレースで出た種。registered は登録ずみの種ID
@@ -3788,11 +3790,11 @@
   // ===== 階級と大会 =====
   var RANKS = [
     { name: 'ひよこ', bonus: 0, diff: 'easy' },
-    { name: 'ブロンズ', bonus: 40, diff: 'easy' },
-    { name: 'シルバー', bonus: 80, diff: 'mid' },
-    { name: 'ゴールド', bonus: 120, diff: 'mid' },
-    { name: 'プラチナ', bonus: 170, diff: 'hard' },
-    { name: 'チャンピオン', bonus: 230, diff: 'hard' }
+    { name: 'ブロンズ', bonus: 250, diff: 'easy' },
+    { name: 'シルバー', bonus: 320, diff: 'mid' },
+    { name: 'ゴールド', bonus: 400, diff: 'mid' },
+    { name: 'プラチナ', bonus: 520, diff: 'hard' },
+    { name: 'チャンピオン', bonus: 700, diff: 'hard' }
   ];
   var RANK_MAX = RANKS.length - 1;
   var TOUR_RACES = 3, TOUR_WIN_PTS = 12;
@@ -4234,8 +4236,8 @@
             rl = validRoll(rl, 10);
             if (rl) rl = rl.map(function (v) { return v * 10; });
           }
-          // かぶりボーナスは「（持っている数−1）×2」で計算し直す（下がることはない）
-          b = Math.max(b, Math.min(MAX_BONUS, (c - 1) * DUP_BONUS));   // 新体系：1回+20、上限+100
+          // かぶりボーナスは「（持っている数−1）×DUP_BONUS」で計算し直す（下がることはない）
+          b = Math.max(b, Math.min(MAX_BONUS, (c - 1) * DUP_BONUS));   // 1回+30、上限+150（2026-12-09 拡大。既存セーブも読み込み時に新しい値へ引き上がる）
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
@@ -8173,10 +8175,66 @@
   // ===== 共通 =====
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-  // 実効ステータス：基礎値 ＋ (Lv−1)×10 ＋ 個体差 ＋ かぶりボーナス（全ステータス）。持っていない恐竜（CPU）は基礎値のまま
+  // 実効ステータス：基礎値 ＋ (Lv−1)×15 ＋ 個体差 ＋ かぶりボーナス（全ステータス）。持っていない恐竜（CPU）は基礎値のまま
   var STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
+  // ===== 基礎ステータスの変換（2026-12-09：帯の拡大＋特化型。DINOS の生データは書き換えず、基礎値はここで一元変換する。適用順序＝帯換算→偏差・傾き→クランプ→Lv・個体差・かぶり加算。CPU速さ補正 DIFFS/RANKS/CAP_BONUS と固定値定数（STA_DRAIN 等）も新スケールに合わせて再調整済み）=====
+  // 変更A：レア度の帯を広げる。旧帯の中での位置（割合）を保ったまま、新しい帯へ線形に写す。旧帯の min/max は DINOS データの実測値（レア度×ステータス別）
+  var STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
+  // 変更B-2：タイプごとの「型」の傾き [速さ, スタミナ, パワー, ガッツ]（その種の平均に対する割合、最大±8%。4値の合計は0＝ゼロサムで、種の合計は変わらない）
+  var STAT_TYPE_TILT = {
+    bigCarn:   [ 0.05, -0.06,  0.08, -0.07],   // 大型肉食：パワーと速さで押し切る。ねばりは弱め
+    smallCarn: [ 0.08, -0.03, -0.08,  0.03],   // 小型肉食：とにかく速い。パワーはない
+    sauropod:  [-0.08,  0.08,  0.06, -0.06],   // 竜脚類：鈍足だが体力とパワーの塊
+    ceratops:  [-0.08, -0.05,  0.07,  0.06],   // 角竜：突進のパワーと根性。速さは苦手
+    stego:     [-0.08,  0.00,  0.05,  0.03],   // 剣竜：鈍足。板とトゲのパワー・ガッツ型
+    ankylo:    [-0.08,  0.05,  0.01,  0.02],   // 鎧竜：一番鈍足だがタフでねばる
+    ornitho:   [ 0.08,  0.02, -0.08, -0.02],   // 鳥脚類：走るのが仕事。速さ特化
+    pterosaur: [ 0.08, -0.08, -0.01,  0.01],   // 翼竜：速いが体力がない（飛ぶタイプ）
+    marine:    [-0.03,  0.08,  0.03, -0.08],   // 海の生き物：長く泳げる体力型。ガッツは弱め
+    dragon:    [ 0.05, -0.05,  0.08, -0.08]    // SEC：速さとパワー寄りの別格（高さは帯で担保）
+  };
+  var STAT_SPREAD_K = 1.5;    // 変更B-1：種内の4ステータスの開き（平均からの偏差）を1.5倍に広げる（帯の中に収まるよう後段で帯クランプ）
+  var STAT_FLOOR = 100;       // 変換後の下限（これより小さくしない）
+  var STAT_SPEED_FLOOR_RATIO = 0.65;   // 速さの下限：種平均の65%（極端に遅い種でレース時間が伸びすぎないため）
+  var _oldBandCache = null;
+  function oldBandOf(rarity) {   // 旧帯の実測 min/max（レア度ごと・ステータス別に1回だけ測る）
+    if (!_oldBandCache) {
+      _oldBandCache = {};
+      DINOS.forEach(function (d) {
+        var b = _oldBandCache[d.rarity];
+        if (!b) { b = _oldBandCache[d.rarity] = [null, null, null, null]; }
+        for (var k = 0; k < 4; k++) {
+          var v = d[STAT_KEYS[k]], c = b[k];
+          if (!c) b[k] = { min: v, max: v };
+          else { if (v < c.min) c.min = v; if (v > c.max) c.max = v; }
+        }
+      });
+    }
+    return _oldBandCache[rarity] || _oldBandCache.N;
+  }
+  var _statBaseCache = {};
+  function statBaseValues(dino) {   // 変換後の基礎値 [速さ, スタミナ, パワー, ガッツ]（種ごとに1回だけ計算）
+    var hit = _statBaseCache[dino.id];
+    if (hit) return hit;
+    var ob = oldBandOf(dino.rarity), nb = STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N;
+    var v = STAT_KEYS.map(function (key, k) {   // 変更A：帯の写し替え
+      var o = ob[k], t = o.max > o.min ? (dino[key] - o.min) / (o.max - o.min) : 0.5;
+      return nb[0] + t * (nb[1] - nb[0]);
+    });
+    var mean = (v[0] + v[1] + v[2] + v[3]) / 4;
+    var tilt = STAT_TYPE_TILT[dino.type] || [0, 0, 0, 0];
+    var out = v.map(function (x, k) {   // 変更B：偏差の拡大＋型の傾き（どちらも合計不変）→ 帯の中へクランプ＋下限
+      var y = mean + (x - mean) * STAT_SPREAD_K + tilt[k] * mean;
+      return Math.max(STAT_FLOOR, Math.round(Math.min(nb[1], Math.max(nb[0], y))));
+    });
+    var spFloor = Math.max(nb[0], Math.round(mean * STAT_SPEED_FLOOR_RATIO));   // 速さの下限（帯の下限と種平均の65%の大きい方。帯の上限は超えない）
+    if (out[0] < spFloor) out[0] = spFloor;
+    _statBaseCache[dino.id] = out;
+    return out;
+  }
+  function baseStat(dino, k) { return statBaseValues(dino)[k]; }
   function effStat(dino, o, k) {
-    var base = dino[STAT_KEYS[k]];
+    var base = baseStat(dino, k);
     if (!o) return base;
     return base + (o.lv - 1) * LV_STEP + (o.roll ? o.roll[k] : 0) + o.bonus;
   }
@@ -8503,7 +8561,7 @@
       return true;
     });
     if (f.sort === 'speed') {
-      list = list.map(function (d, i) { return [d, i]; }).sort(function (x, y) { return (y[0].speed - x[0].speed) || (x[1] - y[1]); }).map(function (x) { return x[0]; });
+      list = list.map(function (d, i) { return [d, i]; }).sort(function (x, y) { return (baseStat(y[0], 0) - baseStat(x[0], 0)) || (x[1] - y[1]); }).map(function (x) { return x[0]; });
     } else if (f.sort === 'name') {
       var named = list.filter(function (d) { return dexStage(d, owned, reg, seen) !== 'none'; }), rest = list.filter(function (d) { return dexStage(d, owned, reg, seen) === 'none'; });
       named = named.map(function (d, i) { return [d, i]; }).sort(function (x, y) { return toKata(x[0].name).localeCompare(toKata(y[0].name), 'ja') || (x[1] - y[1]); }).map(function (x) { return x[0]; });
@@ -8628,7 +8686,7 @@
       rows += '<tr><td>レベル</td><td><b>' + o.lv + '</b>' + (o.lv >= lvCap(o) ? '（さいだい）' : '') + '</td></tr>' +
         '<tr><td>つぎのレベルまで</td><td>' + toNextHTML(o) + '</td></tr>' +
         '<tr><td>' + fg('上限', 'じょうげん') + '</td><td>' + capNoteHTML(o) + '</td></tr>' +
-        '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + st.speed + '<div class="speed-break">（もとの' + fg('速', 'はや') + 'さ ' + d.speed +
+        '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + st.speed + '<div class="speed-break">（もとの' + fg('速', 'はや') + 'さ ' + baseStat(d, 0) +
         '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) * LV_STEP + '　' + fg('個体差', 'こたいさ') + ' ' + signed(o.roll[0]) + '）</div></td></tr>';
     }
     rows += '<tr><td>スタミナ</td><td>' + st.stamina + '</td></tr>' +
@@ -9544,8 +9602,8 @@
     return HURDLE_MULT_MID;
   }
   function slopeMult(power) {
-    var p = power < 0 ? 0 : (power > 999 ? 999 : power);
-    return Math.round((0.87 + 0.13 * (p / 999)) * 1000) / 1000;
+    var p = power < 0 ? 0 : (power > 1500 ? 1500 : power);
+    return Math.round((0.87 + 0.13 * (p / 1500)) * 1000) / 1000;
   }
   function gimOf(c, si) { return (c.gim && c.gim[si]) || null; }
   function gimMult(kind, dino, power) {
@@ -9626,7 +9684,7 @@
   var course = null;
 
   // ダッシュ
-  var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 200;
+  var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 300;
   var STAMINA_REGEN = 60;  // げんきの上限は その恐竜のスタミナ（実効値）
   // とくぎ（1レースに1回）。レースごとの状態だけで、セーブには入れない
   var SK_SPEED_MULT = 1.2, SK_SPEED_TIME = 3, SK_STA_RATE = 0.2, SK_GENKI_RATE = 0.5, SK_DASH_PLUS_K = 1.2, SK_GUARD_TIME = 5, SK_SPURT_MULT = 1.3, SK_SPURT_REMAIN = 0.25;
@@ -9986,7 +10044,7 @@
   // パワー：重い地形でだけ効く。ペナルティをやわらげ、ボーナスを少し伸ばす（実効パワー1000でペナルティ半分）
   function powerAdjust(mult, power, heavy) {
     if (!heavy) return mult;
-    var k = power / 2000;
+    var k = Math.min(1, power / 2000);   // k>1 で苦手地形が得意より速くなる逆転を防ぐ
     if (mult < 1) return 1 - (1 - mult) * (1 - k);
     if (mult > 1) return mult + (mult - 1) * k;
     return mult;
@@ -10003,8 +10061,8 @@
     if (x < 1 && traitTerrOK(trait, tid)) return 1;
     return x;
   }
-  // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ1000で中立コースのゴール時に約38%残る
-  var STA_DRAIN = 620;         // 距離1.0あたりの基本消費（スタミナ値の単位）
+  // スタミナ消費（レース中）：走った距離に応じて減る。実効スタミナ1500で中立コース（長さ×1.0）のゴール時に約38%残る計算（消費はコースの長さ倍率にも比例）
+  var STA_DRAIN = 930;         // 距離1.0あたりの基本消費（スタミナ値の単位。2026-12-09 ステータスの新スケールに合わせて 620→930）
   var STA_BAD_K = 1.3, STA_HEAVY_K = 1.2, STA_DASH_K = 2;
   function staDrain(dino, tid, dist, dashing, trait) {
     var t = TERRAINS[tid], k = 1;
@@ -10019,8 +10077,8 @@
   function staMult(ratio, guts) {
     if (ratio >= 0.5) return 1;
     var x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
-    var g = guts < 0 ? 0 : (guts > 1000 ? 1000 : guts);
-    return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1000) * x;
+    var g = guts < 0 ? 0 : (guts > 1500 ? 1500 : guts);
+    return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1500) * x;
   }
   // ===== チームコンボ（パーティー3体の組み合わせボーナス）=====
   // 判定は純関数（乱数・時刻・セーブに依存しない）。効果はレースごとの計算だけで、セーブには入れない。CPUには付けない
@@ -10989,6 +11047,7 @@
     function step(dt) {
       var prevT = t;
       t += dt;
+      var lenM = curDiff().len || 1;   // コースの長さの倍率（難易度ごと）。進む速さとスタミナ消費の両方に効く
       stamina = Math.max(stamina, Math.min(staMax, stamina + STAMINA_REGEN * cbx.regen * dt));   // staMax 頭打ちは従来どおり（バトンのオーバーヒール分は削らない）
       runners.forEach(function (r) {
         if (r.finishTime !== null) return;
@@ -11023,10 +11082,10 @@
         }
         if (prevT < r.fx.guardUntil && r.cmult < 1) r.cmult = 1;   // ちけいつよし
         var gm = gimMult(gimOf(course, r.seg), r.dino, r.st.power);   // 仕掛け：いま走っている恐竜のタイプ・パワーで決まる
-        var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K;
+        var v = r.speed * r.factor * r.cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * TRACK_TIME_K / lenM;
         var np = r.pos + v * dt;
         var dd = (np >= 1 ? 1 : np) - r.pos;
-        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing, r.trait) * (r.me ? cbx.sta : 1));
+        r.sta = Math.max(0, r.sta - staDrain(r.dino, course.segs[r.seg], dd, dashing, r.trait) * lenM * (r.me ? cbx.sta : 1));
         r.vNow = v;   // 見た目用（走りアニメの強さ）。計算には使わない
         if (np >= 1) {
           r.finishTime = prevT + (1 - r.pos) / v;
