@@ -2388,7 +2388,7 @@
     { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#c9953a' },
     { id: 'cerberus', name: 'ケルベロス', rarity: 'SEC', era: '伝説', size: '約5m', speed: 990, type: 'dragon', color: '#503a5e' },
     { id: 'kirin', name: 'キリン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 975, type: 'dragon', color: '#8aa83c' },
-    { id: 'nessie', name: 'ネッシー', rarity: 'SEC', era: '伝説', size: '約9m', speed: 960, type: 'dragon', color: '#3f6f6a' },
+    { id: 'jormungandr', name: 'ヨルムンガンド', rarity: 'SEC', era: '伝説', size: '約40,000km', speed: 960, type: 'dragon', color: '#3f6f6a' },
     { id: 'hydra', name: 'ヒドラ', rarity: 'SEC', era: '伝説', size: '約10m', speed: 980, type: 'dragon', color: '#4c7a3f' },
     { id: 'fenrir', name: 'フェンリル', rarity: 'SEC', era: '伝説', size: '約6m', speed: 995, type: 'dragon', color: '#5a6270' }
   ];
@@ -3630,7 +3630,7 @@
     griffin: [960, 997, 985],  // SEC：速さ972（DINOS側）
     cerberus: [970, 999, 960], // SEC：速さ990（DINOS側）
     kirin: [990, 955, 999],    // SEC：速さ975（DINOS側）
-    nessie: [985, 970, 975],   // SEC：速さ960（DINOS側）
+    jormungandr: [985, 970, 975],   // SEC：速さ960（DINOS側）
     hydra: [995, 985, 965],    // SEC：速さ980（DINOS側）
     fenrir: [965, 980, 990]    // SEC：速さ995（DINOS側）
   };
@@ -3669,7 +3669,7 @@
     'グリフィン': fg('伝説', 'でんせつ') + 'の ' + fg('生', 'い') + 'き' + fg('物', 'もの') + '。ワシの ' + fg('頭', 'あたま') + 'と ' + fg('翼', 'つばさ') + '、ライオンの ' + fg('体', 'からだ') + 'を ' + fg('持', 'も') + 'つ、' + fg('宝物', 'たからもの') + 'を ' + fg('守', 'まも') + 'る ' + fg('番人', 'ばんにん') + '。',
     'ケルベロス': fg('伝説', 'でんせつ') + 'の ' + fg('三', 'み') + 'つ' + fg('首', 'くび') + 'の ' + fg('番犬', 'ばんけん') + '。' + fg('冥界', 'めいかい') + 'の ' + fg('門', 'もん') + 'を ' + fg('守', 'まも') + 'り、3つの ' + fg('頭', 'あたま') + 'で どこから ' + fg('来', 'き') + 'ても ' + fg('見逃', 'みのが') + 'さない。',
     'キリン': fg('伝説', 'でんせつ') + 'の ' + fg('聖獣', 'せいじゅう') + '。やさしい ' + fg('心', 'こころ') + 'の ' + fg('持', 'も') + 'ち' + fg('主', 'ぬし') + 'で、' + fg('平和', 'へいわ') + 'な ' + fg('世', 'よ') + 'の' + fg('中', 'なか') + 'にだけ ' + fg('姿', 'すがた') + 'を あらわすと ' + fg('言', 'い') + 'われる。',
-    'ネッシー': fg('伝説', 'でんせつ') + 'の ' + fg('湖', 'みずうみ') + 'の ' + fg('主', 'ぬし') + '。' + fg('長', 'なが') + 'い ' + fg('首', 'くび') + 'を ' + fg('水', 'みず') + 'から ' + fg('出', 'だ') + 'す' + fg('姿', 'すがた') + 'が、' + fg('遠', 'とお') + 'くの ' + fg('湖', 'みずうみ') + 'で ' + fg('目撃', 'もくげき') + 'されたと ' + fg('言', 'い') + 'われる。',
+    'ヨルムンガンド': fg('伝説', 'でんせつ') + 'の ' + fg('海', 'うみ') + 'の ' + fg('大蛇', 'おおへび') + '。' + fg('体', 'からだ') + 'が ' + fg('長', 'なが') + 'すぎて、' + fg('世界', 'せかい') + 'を ぐるっと ' + fg('一周', 'いっしゅう') + 'してしまうほど ' + fg('大', 'おお') + 'きいと ' + fg('言', 'い') + 'い' + fg('伝', 'つた') + 'えられている。',
     'ヒドラ': fg('伝説', 'でんせつ') + 'の ' + fg('多頭', 'たとう') + 'の ' + fg('大蛇', 'おおへび') + '。' + fg('頭', 'あたま') + 'を ' + fg('切', 'き') + 'っても 2つに ' + fg('増', 'ふ') + 'える、' + fg('不死身', 'ふじみ') + 'の ' + fg('体', 'からだ') + 'を ' + fg('持', 'も') + 'つ。',
     'フェンリル': fg('伝説', 'でんせつ') + 'の ' + fg('巨大', 'きょだい') + 'な オオカミ。' + fg('神々', 'かみがみ') + 'でも ' + fg('縛', 'しば') + 'れない ほどの ちからを ' + fg('持', 'も') + 'つと ' + fg('言', 'い') + 'い' + fg('伝', 'つた') + 'えられている。'
   };
@@ -4196,6 +4196,15 @@
     if (!raw) return defaultState();
     try {
       var d = JSON.parse(raw);
+      // SEC差し替え移行（2026-12-09）：旧id 'nessie' を 'jormungandr' に付け替える。idをキーにする全ストアが対象（検証より前に生データへ適用）
+      if (d && typeof d === 'object') {
+        var migObj = function (o) { if (o && typeof o === 'object' && !Array.isArray(o) && Object.prototype.hasOwnProperty.call(o, 'nessie')) { o.jormungandr = o.nessie; delete o.nessie; } };
+        var migArr = function (a) { if (Array.isArray(a)) for (var i = 0; i < a.length; i++) { if (a[i] === 'nessie') a[i] = 'jormungandr'; migArr(a[i]); } };
+        migObj(d.owned); migObj(d.registered); migObj(d.seen); migObj(d.secFirst);
+        if (d.raceStats) migObj(d.raceStats.byDino);
+        migArr(d.registered); migArr(d.seen); migArr(d.favorites); migArr(d.party); migArr(d.partyPresets);
+        if (d.selectedId === 'nessie') d.selectedId = 'jormungandr';
+      }
       var s = defaultState();
       s.mig2000 = false;
       s.mig5000 = false;
@@ -5100,30 +5109,41 @@
       s += p.ell(32.5, 75, 3.4, 2, p.dk, 0, false) + p.ell(68.5, 75, 3.4, 2, p.dk, 0, false);
       return s;
     },
-    nessie: function (p) { // ネッシー：湖から出る長い首・背中のこぶ・水
-      var s = '', wt = p.sil ? '#1a1a1a' : '#5fb4d6', wt2 = p.sil ? '#1a1a1a' : '#bfe6f5';
-      function stroke(d, col, w) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"'); }
-      // しっぽの先
-      s += stroke('M26 62 Q14 58 8 48', p.dk, 7.5) + stroke('M26 62 Q14 58 8 48', p.c, 5.5);
-      // こぶ
-      s += p.ell(36, 62, 11, 9, p.c, 0, true) + p.ell(58, 58, 14, 12, p.c, 0, true);
-      s += p.ell(58, 62, 11, 6, p.lt, 0, false, ' opacity="0.8"');
-      // 長い首と頭（骨格・位置は維持）：丸い楕円をやめ、額を平たくアゴ先だけわずかに角ばらせた多角形に
-      var nk = 'M66 56 Q80 52 80 34 Q80 20 92 20';
-      s += stroke(nk, p.dk, 9) + stroke(nk, p.c, 6.8);
-      s += p.path('M90 22 L90.4 16.2 L93 13.8 L99 13.8 L102 16 L102.2 19.8 L100.2 23.4 L94 24.2 L90.8 23 Z', p.c, true);
-      s += p.path('M99 16.8 L106.5 16.8 L108.2 19.8 L107 22 L99.5 22.8 Z', p.c, true);
-      s += p.ell(105.8, 19.4, 0.9, 0.8, p.dk);
-      // 頭の小さいトゲ2本：細く少し長くし、先を後ろへわずかに寝かせて締める
-      s += p.spike('92,15 90.4,7.4', 1.3) + p.spike('96,14 96.4,6.8', 1.3);
-      // 目つき：穏やかな湖の生き物なので sharpEye の吊り眉は使わず、丸目はそのままに、穏やかに弧を描く上まぶたのラインでだけ締める（キリン方式）
-      s += p.eye(97, 17.5, 1.8);
-      if (!p.sil) s += p.path('M93.4 15.4 Q97 13.9 100.6 15.6', 'none', false, ' stroke="' + p.dk + '" stroke-width="1" stroke-linecap="round"');
-      // 水面（体の下を隠す）とさざ波・しぶき
-      s += p.path('M0 66 Q10 62 20 66 T40 66 T60 66 T80 66 T100 66 T120 66 L120 80 L0 80 Z', wt, false, ' opacity="0.92"');
-      s += p.path('M0 66 Q10 62 20 66 T40 66 T60 66 T80 66 T100 66 T120 66', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"');
-      s += p.path('M10 72 Q18 69 26 72 M60 73 Q68 70 76 73 M92 70 Q98 68 104 70', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.2" opacity="0.8"');
-      s += p.path('M76 62 Q82 58 88 62', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"') + p.ell(78, 58, 1.2, 1.2, wt2) + p.ell(86, 57, 1, 1, wt2) + p.ell(92, 60, 1.2, 1.2, wt2);
+    jormungandr: function (p) { // ヨルムンガンド：世界を一周する海の大蛇。脚のない太いうねる体・S字の首・トゲのたてがみを持つ竜頭
+      var s = '', wt = p.sil ? '#1a1a1a' : '#5fb4d6', wt2 = p.sil ? '#1a1a1a' : '#bfe6f5',
+        tg = p.sil ? '#1a1a1a' : '#e2483d';
+      function stroke(d, col, w, extra) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"' + (extra || '')); }
+      // 体：地面に沿ってうねり、首でS字に持ち上がる太い胴（中心線を太いストロークで描く。底は y=76）
+      var bd = 'M8 66 Q22 56 36 62 Q50 68 62 62 Q74 56 76 42 Q77 28 86 18';
+      s += stroke(bd, p.dk, 15.5) + stroke(bd, p.c, 13);
+      // 腹側の明るい帯
+      s += stroke('M12 70 Q24 62 37 67 Q50 72 61 67', p.lt, 3.6, ' opacity="0.75"');
+      // うろこ（胴の上面に弧の列）
+      if (!p.sil) {
+        s += '<path d="M18 60 q3 3.4 6 0 M27 57.5 q3 3.4 6 0 M37 59 q3 3.4 6 0 M47 63 q3 3.4 6 0 M57 62 q3 3.4 6 0 M66 55 q3 3.2 6 0 M71 44 q3 3 6 0 M73 33 q3 3 6 0" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"/>';
+      }
+      // 背のトゲ列（胴から首まで。濃色の三角トゲ）
+      s += p.path('M13.5 57 L15 49 L18.5 56 Z', p.dk, true) + p.path('M24.5 53 L26 45 L29.5 52 Z', p.dk, true) + p.path('M36.5 55 L38 47 L41.5 54 Z', p.dk, true) + p.path('M48.5 59 L50 51 L53.5 58 Z', p.dk, true) + p.path('M60.5 56 L62.5 48 L65.5 55 Z', p.dk, true) + p.path('M68.5 44 L68 36 L72.5 42 Z', p.dk, true) + p.path('M69.5 32 L68 24.5 L73 30 Z', p.dk, true);
+      // 尾の先のヒレ
+      s += p.path('M10 62 Q0 56 1 44 Q6 52 8 50 Q9 42 15 38 Q14 52 13 62 Z', p.lt, true);
+      // 首の後ろのトゲのたてがみ（ヒレ状）
+      s += p.path('M74 30 Q66 26 65 18 Q70 20 72 18 Q71 10 76 6 Q76 16 78 24 Z', p.lt, true);
+      // 竜頭（角ばった頭＋長い口先）
+      s += p.path('M79 21 L80.5 12.5 L86 8.5 L94 9.5 L97.5 13.5 L95.5 19.5 L88 22.5 L80.5 22 Z', p.c, true);
+      s += p.path('M92 11.5 L104 12.5 L107.5 16.5 L104.5 20.5 L92 19.5 Z', p.c, true);
+      s += p.ell(105, 16.8, 1, 0.9, p.dk);
+      s += p.fang(100, 19.8, 2.8) + p.fang(105, 19.5, 2.2);
+      // 二股の舌
+      s += stroke('M107 18.5 Q113 20 117 17.5 M113.5 19.3 L117.5 21.5', tg, 1.3);
+      // 頭のトゲ（後ろへ流れる2本。濃色）
+      s += p.path('M83 10 L75.5 3 L87 6.5 Z', p.dk, true) + p.path('M88.5 9 L86.5 1.8 L93.5 6 Z', p.dk, true);
+      // 目（大蛇の迫力。肉食系なので鋭い目）
+      s += p.sharpEye(90.5, 13.5, 2.7);
+      // 水面と波紋・しぶき（体の底を水に沈める）
+      s += p.path('M0 70 Q10 66 20 70 T40 70 T60 70 T80 70 T100 70 T120 70 L120 80 L0 80 Z', wt, false, ' opacity="0.9"');
+      s += p.path('M0 70 Q10 66 20 70 T40 70 T60 70 T80 70 T100 70 T120 70', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"');
+      s += p.path('M8 75 Q16 72.5 24 75 M52 76 Q60 73.5 68 76 M94 74 Q100 72 106 74', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.2" opacity="0.8"');
+      s += p.ell(30, 65, 1.2, 1.2, wt2) + p.ell(70, 60, 1.1, 1.1, wt2) + p.ell(80, 52, 1.2, 1.2, wt2);
       return s;
     },
     hydra: function (p) { // ヒドラ：多頭の大蛇。5本の首と5つの蛇の頭
@@ -9542,7 +9562,7 @@
     griffin:  { kind: 'chase',      name: 'かぜの つめあと' },
     cerberus: { kind: 'slowRival',  name: 'じごくの ほえごえ' },
     kirin:    { kind: 'staRecover', name: 'せいなる ひかり' },
-    nessie:   { kind: 'slowRival',  name: 'みずの うず' },
+    jormungandr: { kind: 'slowRival',  name: 'みずの うず' },
     hydra:    { kind: 'staDrain',   name: 'どくの きば' },
     fenrir:   { kind: 'slowRival',  name: 'こおりの キバ' },
     // UR 40種
