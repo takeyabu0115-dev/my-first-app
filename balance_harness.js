@@ -396,7 +396,7 @@ function selfCheck() {
   const formulas = [
     ['実効ステータス式', /base \+ \(o\.lv - 1\) \* LV_STEP \+ \(o\.roll \? o\.roll\[k\] : 0\) \+ o\.bonus/],
     ['CPU補正（速さのみ）', /st\.speed \+= diffBonus;/],
-    ['ドラゴン特例', /if \(dino\.type === 'dragon'\) \{\s*x = terrainMult\(dino, tid, true\);/],
+    ['ドラゴン特例', /if \(dino\.type === 'dragon'\) \{\s*x = terrainMult\(dino, tid, true(?:, rar)?\);/],
     ['速度式', /r\.speed \* r\.factor \* r\.cmult \* gm \* staMult\(r\.sta \/ r\.staMax, r\.st\.guts\) \* m \* TRACK_TIME_K/],
     ['ダッシュ発動条件', /t < dashUntil \|\| stamina < DASH_COST/],
     ['げんき回復', /stamina = Math\.max\(stamina, Math\.min\(staMax, stamina \+ STAMINA_REGEN \* cbx\.regen \* dt\)\)/],
