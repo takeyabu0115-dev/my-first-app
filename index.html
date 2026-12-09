@@ -4923,138 +4923,141 @@
   // 恐竜ごとの絵（特徴を大げさに描く）
   var DRAW = {
     // ===== 超隠し（SEC）=====
-    dragon: function (p) { // ドラゴン：大きなコウモリ翼（膜と指骨・スカラップ・2枚の重なり）・首〜背〜尾の連続クレスト・節のある腹板・スペード型の尾フィン
+    dragon: function (p) { // ドラゴン：西洋ドラゴン。長い体＋長いS字の首＋大きなコウモリ翼＋節のある腹板＋スペード尾
       var fl = p.sil ? '#1a1a1a' : '#ff5a1f', fl2 = p.sil ? '#1a1a1a' : '#ffd23f', tg = p.sil ? '#1a1a1a' : '#e2483d';
-      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
       var s = '';
-      // 奥の翼（小さめ・暗めで奥行き）
-      s += p.path('M56 38 L42 0 Q48 10 52 6 Q55 16 60 13 Q62 22 67 21 Q64 32 62 42 Z', p.dk, true);
-      if (!p.sil) s += '<path d="M56 38 L42 0 M56 38 L52 6 M56 38 L60 13 M56 38 L67 21" fill="none" stroke="' + p.c + '" stroke-width="0.9" opacity="0.5"/>';
-      s += p.leg2(60, 50, 5, p.dk, 'lgB', 6);
-      // しっぽ（長く、先端はスペード型フィン。背トゲを尾まで続ける）
-      s += p.path('M42 40 Q24 42 14 52 Q10 56 8 55 Q18 63 30 55 Q40 51 46 54 Z', p.c, true);
-      s += p.path('M13 50 L4 40 Q1 46 3 52 L1 58 Q7 57 10 60 Q11 54 13 50 Z', fl, true);
-      s += p.path('M10 51 L6 46 Q5 51 7 55 Q9 53 10 51 Z', fl2, false);
-      s += p.path('M36 43 L33 37 L39 40 Z', p.dk, true) + p.path('M27 47 L23 42 L30 44 Z', p.dk, true) + p.path('M19 52 L15 48 L21 49 Z', p.dk, true);
-      // 奥の腕（前腕＋手）
-      s += p.path('M58 40 Q65 42 66 51 L71 60 Q73 63 70 64 L67 65 Q64 64 63 58 L61 49 Q58 44 58 40 Z', p.dk, true);
-      s += p.spike('66,64 68,68', 1.0) + p.spike('70,63 73,66', 1.0);
-      // 体・背のトゲ・おなか
-      s += p.ell(53, 45, 21, 10, p.c, -6, true) + p.shadeBody(53, 45, 21, 10, -6);
-      s += p.spike('40,36 38,29', 1.8) + p.spike('47,34 46,26', 1.8) + p.spike('54,33 54,25', 1.8) + p.spike('61,34 63,27', 1.8);
-      // 腹板（クリーム色の節。首から腹まで）
+      // 奥の翼（小さめ・暗め）
+      s += p.path('M58 34 L44 -4 Q50 6 54 2 Q57 12 62 9 Q64 18 69 17 Q66 28 64 38 Z', p.dk, true);
+      if (!p.sil) s += '<path d="M58 34 L44 -4 M58 34 L54 2 M58 34 L62 9 M58 34 L69 17" fill="none" stroke="' + p.c + '" stroke-width="0.9" opacity="0.5"/>';
+      // 奥の後脚
+      s += p.leg2(38, 48, 5, p.dk, 'lgB', 6);
+      // 尾（長く左下へ流し、先端はスペード型フィン。背トゲを尾まで続ける）
+      s += p.path('M36 40 Q18 42 8 52 Q4 57 8 58 Q20 62 34 54 Q42 49 44 52 L44 44 Z', p.c, true);
+      s += p.path('M11 49 L2 38 Q-1 45 1 51 L-1 59 Q6 58 9 62 Q10 55 11 49 Z', fl, true);
+      s += p.path('M9 51 L5 45 Q4 50 6 55 Q8 53 9 51 Z', fl2, false);
+      s += p.spike('30,42 27,36', 1.7) + p.spike('21,46 17,41', 1.7) + p.spike('14,51 10,47', 1.5);
+      // 体（長く低い胴。背はなだらか、腹は重く、後ろ脚の腿を張る）
+      s += p.path('M34 38 Q48 31 66 33 Q80 34 84 40 Q85 48 76 53 Q56 59 40 54 Q31 50 32 43 Z', p.c, true);
+      // 背のクレスト（首まで連続するトゲ列）
+      s += p.spike('40,35 38,28', 1.9) + p.spike('48,33 47,25', 1.9) + p.spike('56,32 56,24', 1.9) + p.spike('63,32 64,25', 1.8);
+      // 腹板（クリーム色の節。腹から首の前縁へ）
       if (!p.sil) {
-        s += p.path('M44 52 Q54 58 66 52 Q58 55 50 54 Z', '#f6dd8a', false, ' opacity="0.9"');
-        s += '<path d="M49 53.5 Q50 50 49 47 M56 54.5 Q57 51 56 48 M63 53 Q64 50 63 47" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
+        s += p.path('M42 53 Q56 58 72 53 Q64 55 54 55 Q47 54 42 53 Z', '#f6dd8a', false, ' opacity="0.9"');
+        s += '<path d="M48 54 Q49 51 48 48 M55 55.5 Q56 52 55 49 M62 55 Q63 52 62 49 M69 53.5 Q70 51 69 48" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
       }
-      // 首（S字）と首のトゲ・腹板の続き
-      s += p.path('M62 40 Q74 38 78 26 L90 30 Q86 44 68 54 Z', p.c, true);
-      s += p.spike('68,35 64,29', 1.6) + p.spike('73,31 70,24', 1.6);
-      if (!p.sil) s += '<path d="M72 47 Q76 44 79 39 M75 51 Q80 47 83 41" fill="none" stroke="#f6dd8a" stroke-width="1.6" opacity="0.85"/>';
-      // 角（頭の後ろから後ろへ流れる三日月形）＋耳状の突起
-      s += p.path('M88 13 Q76 2 63 2 Q74 7 81 16 Z', p.ivory, true);
-      s += p.path('M95 12 Q86 3 76 3 Q84 8 89 15 Z', p.ivory, true);
-      s += p.path('M86 16 L80 10 L88 10 Z', p.c, true);
-      // 頭（上の頭＋下アゴの2枚構成。口は1本の線＋牙2本＋舌）
-      s += p.path('M84 30 L85 18 Q87 12 95 11 L107 14 Q113 16 112 21 L111 25 Q104 28 95 27 L87 28 Z', p.c, true);
-      s += p.path('M90 29 L110 26.5 Q111 28 108 30 L93 32 Q89 31 90 29 Z', p.c, true);
-      if (!p.sil) s += '<path d="M96 27.5 L110 25.5" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.8"/>';
-      s += p.fang(101, 27, 2.8) + p.fang(107, 26, 2.4);
-      if (!p.sil) s += p.path('M104 28.5 Q108 31 112 29.5 Q109 28 108 26.8 Z', tg, false);
-      if (!p.sil) s += '<circle cx="107" cy="19" r="1.1" fill="' + p.dk + '"/>';
-      // 目（鋭い目パーツ）
-      s += p.sharpEye(94, 19, 3.2);
-      // 手前の翼（大きく広げる。膜の張り・指骨の筋・縁のスカラップ）
-      s += p.path('M54 40 L18 0 Q26 10 32 5 Q35 16 42 11 Q45 22 52 18 Q51 30 58 40 Z', p.lt, true);
-      if (!p.sil) s += '<path d="M54 40 L18 0 M54 40 L32 5 M54 40 L42 11 M54 40 L52 18 M50 33 Q40 30 30 22" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.55"/>';
-      // 手前の脚＋ツメ（筋肉の陰影）
-      s += p.leg2(48, 50, 7, p.c, 'lgA', 8);
-      if (!p.sil) s += '<path d="M44 56 Q48 60 47 66" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.5"/>';
-      s += p.spike('45,74 48,76', 1.2) + p.spike('50,74 53,76', 1.2) + p.spike('55,74 58,76', 1.2);
-      // 手前の腕（肩→ひじ→前腕→手。ツメ3本）
-      s += p.path('M61 40 Q69 42 70 52 L76 62 Q78 66 74 67 L70 68 Q67 67 66 60 L64 50 Q61 45 61 40 Z', p.c, true);
-      if (!p.sil) s += '<path d="M65 57 Q70 59 74 64" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
-      s += p.spike('69,67 71,71', 1.1) + p.spike('73,67 76,70', 1.1) + p.spike('76,65 80,67', 1.1);
+      // 手前の後脚（腿の筋肉＋爪）
+      s += p.leg2(44, 50, 7.5, p.c, 'lgA', 8);
+      s += p.claw(41, 74, 5, 2, 2.6) + p.claw(46, 74.5, 5, 2, 2.6) + p.claw(51, 74, 4, 2.5, 2.4);
+      // 首（長いS字の帯。胸から頭まで）
+      s += p.path('M70 38 Q82 34 87 24 L92 12 Q93 8 97 8 L101 14 Q98 26 90 34 Q81 42 72 45 Q68 42 70 38 Z', p.c, true);
+      s += p.spike('81,32 77,26', 1.6) + p.spike('87,23 84,16', 1.6) + p.spike('90,15 88,8', 1.5);
+      if (!p.sil) s += '<path d="M78 40 Q84 34 87 27 M81 43 Q88 36 91 29" fill="none" stroke="#f6dd8a" stroke-width="1.6" opacity="0.85"/>';
+      // 角（額から後ろへ流れる長い三日月2本）＋耳状の突起
+      s += p.path('M95 9 Q86 0 72 2 Q82 4 88 12 Z', p.ivory, true);
+      s += p.path('M100 10 Q93 3 83 4 Q90 6 93 12 Z', p.ivory, true);
+      s += p.path('M92 13 L85 7 L93 6 Z', p.c, true);
+      // 頭（長い顔。上の頭＋開いた下アゴ＋牙＋舌）
+      s += p.path('M90 16 L93 8 Q96 4 102 5 L112 8 Q117 10 116 15 L115 19 Q108 22 99 20 L92 21 Z', p.c, true);
+      s += p.path('M94 21 L114 18 Q116 21 112 23 L97 24 Q93 23 94 21 Z', p.c, true);
+      s += p.fang(105, 19.5, 2.8) + p.fang(111, 18.5, 2.4);
+      if (!p.sil) s += p.path('M106 21 Q110 24 115 22 Q111 20 110 19 Z', tg, false);
+      s += p.sharpEye(98, 11, 3.2);
+      if (!p.sil) s += '<circle cx="112" cy="12" r="1" fill="' + p.dk + '"/>';
+      // 手前の翼（大きく広げる。指骨の筋と深いスカラップ）
+      s += p.path('M56 36 L16 -6 Q24 4 30 -1 Q34 10 41 5 Q44 16 51 11 Q50 24 58 36 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M56 36 L16 -6 M56 36 L30 -1 M56 36 L41 5 M56 36 L51 11 M52 29 Q42 26 32 18" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.55"/>';
+      // 手前の前脚（肩→前腕→手。爪3本）
+      s += p.path('M66 42 Q74 44 75 54 L80 64 Q82 68 78 69 L74 70 Q71 69 70 61 L68 51 Q65 46 66 42 Z', p.c, true);
+      s += p.claw(71, 69, 5, 3, 2.2) + p.claw(76, 69.5, 5, 2.5, 2.2) + p.claw(80, 67, 4, 3.5, 2);
       return s;
     },
-    phoenix: function (p) { // フェニックス：炎の不死鳥。脚で立って走る姿勢・炎の羽の層の翼・渦巻く炎の尾羽・炎の冠羽・クリーム金の胸
+    phoenix: function (p) { // フェニックス：炎の不死鳥。飛ぶ姿。細身の体＋長く立てた首＋画面いっぱいの炎の翼と尾羽
       var f1 = p.sil ? '#1a1a1a' : '#ff3d1f', f2 = p.sil ? '#1a1a1a' : '#ffb21f', f3 = p.sil ? '#1a1a1a' : '#fff0a0';
+      var fd = p.sil ? '#1a1a1a' : '#c22a10';
       var bk = p.sil ? '#1a1a1a' : '#ffd23f';
       var s = '';
-      // 尾羽：後ろへ流れる炎状の尾羽が渦を巻く（主役要素。赤→橙→金の層）
-      s += p.path('M34 36 Q16 26 6 30 Q0 32 4 38 Q6 32 12 34 Q8 42 16 44 Q26 46 36 42 Z', f1, true);
-      s += p.path('M33 44 Q14 40 4 48 Q-1 52 4 56 Q6 50 12 52 Q10 60 18 60 Q28 60 36 50 Z', f2, true);
-      s += p.path('M35 50 Q22 58 12 58 Q6 58 8 64 Q16 68 26 62 Q34 57 37 52 Z', f1, true);
-      s += p.path('M34 41 Q22 36 14 40 Q20 44 26 43 Q22 47 28 47 Q32 45 34 41 Z', f3, false);
-      // 奥の脚（後ろへ蹴る）
-      s += p.line('44,52 36,64 38,72', p.dk, 2.6);
-      s += p.birdFoot(38, 72, 3.6, p.dk);
-      // 体（前傾の走る姿勢。胸を張って首を持ち上げる）
-      s += p.path('M28 42 Q32 30 48 27 Q64 25 74 30 Q84 22 88 14 L97 16 Q92 23 90 29 Q87 42 74 49 Q58 57 42 54 Q29 52 28 42 Z', p.c, true);
-      // 胸の明るい羽（クリーム〜金）と羽のうろこ
-      if (!p.sil) {
-        s += p.path('M58 52 Q70 52 76 44 Q68 46 62 44 Q64 49 58 52 Z', f3, false, ' opacity="0.95"');
-        s += '<path d="M62 38 Q66 41 70 39 M59 43 Q63 46 67 44 M66 33 Q70 35 73 33" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.55"/>';
-      }
-      // 手前の脚（前へ踏み出す。接地 y=76）
-      s += p.path('M56 48 Q55 54 59 58 Q63 54 62 48 Z', p.c, true);
-      s += p.line('59,57 62,66 61,73', p.dk, 2.8);
-      s += p.birdFoot(61, 73, 4.2, p.dk);
-      // 翼：大きく掲げた炎の羽の層（下の羽根から順に。先端は炎状にほつれる）
-      s += p.path('M58 38 Q38 36 24 28 Q21 26 25 23 Q42 24 62 33 Z', f1, true);
-      s += p.path('M58 37 Q34 30 20 18 Q17 15 21 13 Q40 20 63 31 Z', f1, true);
-      s += p.path('M59 36 Q36 20 24 5 Q21 2 25 2 Q42 13 64 29 Z', f1, true);
-      s += p.path('M60 35 Q44 16 36 -1 Q34 -3 37 -2 Q48 12 65 28 Z', f1, true);
-      s += p.path('M60 36 Q44 25 34 12 Q32 10 35 10 Q46 16 63 29 Z', f2);
-      s += p.path('M61 35 Q50 21 44 7 Q43 5 45 6 Q52 15 64 27 Z', f2);
-      s += p.path('M62 35 Q55 25 51 14 Q50 12 52 13 Q57 20 64 27 Z', f3);
-      s += p.path('M63 36 Q55 19 45 3 Q43 1 46 2 Q53 13 65 26 Z', f2, true);
-      // 頭の炎の冠羽（後ろへ流れる3本の炎）
-      s += p.path('M95 9 Q88 -3 68 -1 Q75 3 73 7 Q65 5 57 10 Q71 11 78 14 Q85 18 94 15 Z', f1, true);
-      s += p.path('M92 10 Q86 3 75 4 Q80 7 81 10 Q76 9 70 11 Q79 14 90 13 Z', f2);
-      s += p.path('M90 8 Q84 2 76 1 Q84 5 86 9 Z', f3, false);
-      // 頭（気品ある上向きの顔。小さく角ばらせる）
-      s += p.path('M87 14 Q88 5 97 4 Q103 4 106 8 L105 13 Q104 19 97 20 Q89 20 87 14 Z', p.c, true);
-      // くちばし（短く鋭く、下向きの鉤）
-      s += p.path('M102 7 L116 10 L105 13 L111 15 L102 15 Z', bk, true);
-      // 目（鋭い目パーツ）
-      s += p.sharpEye(97, 10.5, 3.2);
+      // 尾羽：体の後ろから下へ長く流れる炎のリボン6本（画面下端まで。先端は渦巻き）
+      s += p.path('M40 42 Q22 44 6 52 Q0 55 3 48 Q16 38 38 36 Z', f1, true);
+      s += p.path('M40 45 Q22 52 8 62 Q2 66 5 58 Q20 46 38 39 Z', f2, true);
+      s += p.path('M41 47 Q26 56 12 68 Q6 73 8 64 Q22 50 38 41 Z', f1, true);
+      s += p.path('M42 48 Q30 60 18 74 Q13 79 13 69 Q26 54 38 43 Z', f2, true);
+      s += p.path('M43 49 Q36 62 30 75 Q27 79 26 70 Q34 56 39 45 Z', f1, false);
+      s += p.path('M39 44 Q28 47 17 53 Q27 43 38 39 Z', f3, false);
+      // 奥の翼（暗め・小さめ。炎の羽3枚）
+      s += p.path('M62 28 Q58 12 52 0 Q51 -2 53 -1 Q62 8 66 22 Z', fd, true);
+      s += p.path('M63 29 Q60 18 56 8 Q55 6 57 7 Q63 15 67 23 Z', fd, false);
+      s += p.path('M64 30 Q62 22 60 15 Q59 13 61 14 Q64 20 67 25 Z', fd, false);
+      // 体（細身・水平。腹は浅く）
+      s += p.path('M36 47 Q40 38 56 34 Q72 31 80 34 Q86 37 84 43 Q81 50 68 53 Q50 56 40 53 Q35 51 36 47 Z', p.c, true);
+      if (!p.sil) s += p.path('M54 53 Q64 55 71 49 Q63 51 57 50 Z', f3, false, ' opacity="0.9"');
+      // 首（細く長いS字。体から頭まで一続きの帯）
+      s += p.path('M72 38 Q83 31 88 20 L92 10 Q93 6 97 6 L100 12 Q98 22 92 30 Q85 39 76 44 Q71 42 72 38 Z', p.c, true);
+      if (!p.sil) s += '<path d="M80 34 Q86 28 89 20" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.45"/>';
+      // 脚（後ろへ流して垂らす）
+      s += p.line('50,55 44,63', p.dk, 2.2);
+      s += p.birdFoot(44, 63, 3.2, p.dk);
+      s += p.line('59,54 54,64', p.dk, 2.6);
+      s += p.birdFoot(54, 64, 3.8, p.dk);
+      // 冠羽（頭の後ろから後ろへ長く流れる炎）
+      s += p.path('M94 4 Q84 -7 68 -8 Q76 -2 75 2 Q84 0 94 4 Z', f1, true);
+      s += p.path('M93 8 Q82 0 66 1 Q74 4 74 7 Q82 6 93 8 Z', f2, false);
+      s += p.path('M92 11 Q84 6 72 8 Q80 10 84 12 Q88 13 92 11 Z', f1, false);
+      // 頭（小さめ・細長い。首の先端）
+      s += p.path('M91 11 L94 5 Q97 2 101 3 L107 6 Q108 8 106 10 L104 13 Q100 16 95 15 Q92 14 91 11 Z', p.c, true);
+      s += p.path('M104 5 L113 8 L105 10 L109 13 L103 12 Z', bk, true);
+      s += p.sharpEye(97, 8, 2.6);
+      // 手前の翼（肩から上・後ろへ画面いっぱいに広げる。土台3枚は輪郭つき、上の層は塗りのみ）
+      s += p.path('M56 38 Q38 36 20 28 Q16 26 20 23 Q40 18 60 30 Z', f1, true);
+      s += p.path('M56 37 Q32 26 14 8 L12 4 Q15 3 17 4 Q38 12 62 29 Z', f1, true);
+      s += p.path('M57 36 Q36 12 24 -8 L23 -12 Q26 -12 28 -10 Q48 0 64 26 Z', f1, true);
+      s += p.path('M58 35 Q40 16 30 -2 Q28 -5 32 -4 Q48 4 62 27 Z', f2, false);
+      s += p.path('M59 34 Q46 12 40 -6 Q38 -9 41 -7 Q53 2 63 25 Z', f2, false);
+      s += p.path('M60 34 Q52 16 48 0 Q47 -3 49 -1 Q56 8 63 24 Z', f3, false);
+      s += p.path('M61 35 Q56 14 51 -6 Q50 -9 52 -7 Q58 4 64 23 Z', f2, false);
+      if (!p.sil) s += '<path d="M59 36 Q48 22 40 6" fill="none" stroke="' + p.dk + '" stroke-width="1.1" opacity="0.5"/>';
       return s;
     },
-    griffin: function (p) { // グリフィン：わしの頭と大きな層翼、ライオンの体。前脚=ワシのタロン／後脚=ライオンの脚をはっきり描き分ける
-      var mane = p.sil ? '#1a1a1a' : '#f3ecd2';
-      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
+    griffin: function (p) { // グリフィン：ワシの頭・翼・前脚（鉤爪）とライオンの胴・後脚・尾。翼は羽根の層で大きく
       var s = '';
-      // 奥の翼（大きく掲げる。暗めで奥行き）
-      s += p.path('M 56 39 L 40 0 Q 46 9 51 5 Q 55 15 61 12 Q 63 22 69 22 Q 65 33 62 44 Z', p.dk, true);
-      if (!p.sil) s += '<path d="M56 39 L40 0 M56 39 L51 5 M56 39 L61 12 M56 39 L69 22" fill="none" stroke="' + p.c + '" stroke-width="0.9" opacity="0.5"/>';
-      // 奥の脚（後脚=ライオンの脚、前脚=ワシの細い脚＋タロン）
-      s += p.leg4(36, 52, 5, p.dk, 'lgB');
-      s += '<g class="lgB">' + p.line('59,52 60,62 61,71', p.dk, 4.5) + p.birdFoot(61, 71, 2.2, p.dk) + '</g>';
-      // ライオンのしっぽ（上へ巻き上げ、先端に大きな房）
-      s += p.path('M30 44 Q14 42 8 30 Q7 27 10 28 Q16 38 32 40 Z', p.c, true);
-      s += p.ell(9, 26, 5.5, 7, p.dk, 20, true);
-      s += p.ell(8, 23, 2.6, 3.6, p.c, 20, false);
-      // 体
-      s += p.ell(46, 48, 21, 11, p.c, -2, true) + p.shadeBody(46, 48, 21, 11, -2);
-      if (!p.sil) s += p.stripes(46, 46, 14, 10, 4, -2);
-      // 首の羽毛（層を増やす）
-      s += p.path('M60 42 Q66 30 72 22 L86 26 Q82 42 70 54 Z', mane, true);
-      if (!p.sil) s += '<path d="M64 40 L70 30 M68 46 L75 34 M72 50 L79 38 M63 34 L68 26 M66 52 L72 44"' + bone + '/>';
-      // わしの頭・後ろへ流れる耳羽/冠羽・鉤くちばし
-      s += p.path('M74 26 L76 15 Q78 10 86 10 L92 12 Q95 14 94 19 L93 26 Q86 29 78 28 Z', mane, true);
-      s += p.path('M77 13 L74 3 L84 10 Z', p.dk, true);
-      s += p.path('M76 15 Q68 10 62 12 Q68 15 72 19 Z', mane, true);
-      s += p.path('M92 13 Q104 14 105 22 Q104 31 97 28 Q100 23 92 23 Z', p.sil ? '#1a1a1a' : '#ffb62e', true);
-      s += p.sharpEye(85, 18, 3.0);
-      // 手前の翼（現行より大きく立派に。風切羽の層）
-      s += p.path('M 50 43 L 16 2 Q 24 10 30 6 Q 34 16 41 12 Q 44 22 51 19 Q 51 30 58 38 Q 54 41 50 43 Z', p.lt, true);
-      if (!p.sil) s += '<path d="M50 43 L16 2 M50 43 L30 6 M50 43 L41 12 M50 43 L51 19 M47 34 Q38 30 28 20 M49 38 Q42 35 34 27" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.55"/>';
-      s += p.path('M50 43 L26 12 Q33 16 38 13 Q41 21 47 19 Q47 28 52 33 Q50 39 50 43 Z', p.c, false, ' opacity="0.55"');
-      // 手前の脚（後脚=ライオンの太い脚、前脚=ワシの脚＋大きなタロン。付け根に羽毛のスカート）
-      s += p.leg4(30, 52, 6, p.c, 'lgA');
-      s += p.path('M59 50 L72 50 L69 57 L66 52 L63 57 L60 52 Z', mane, true);
-      s += '<g class="lgA">' + p.line('65,52 66,62 67,71', p.c, 5.5) + p.birdFoot(67, 71, 2.7, p.c) + '</g>';
+      // 奥の翼（暗め・小さめ）
+      s += p.path('M58 34 Q46 16 38 2 Q37 0 39 1 Q50 10 62 26 Z', p.dk, true);
+      s += p.path('M59 35 Q50 22 44 10 Q43 8 45 9 Q53 17 62 27 Z', p.dk, false);
+      s += p.path('M60 36 Q54 26 50 16 Q49 14 51 15 Q56 22 62 28 Z', p.dk, false);
+      // 奥の後脚（ライオン脚）
+      s += p.leg2(38, 48, 5, p.dk, 'lgB', 6);
+      // 尾（ライオンの尾。後ろで大きくカーブし、先端に房）
+      s += p.path('M36 38 Q24 30 16 30 Q12 30 14 34 Q22 40 30 44 Q38 46 38 40 Z', p.c, true);
+      s += p.path('M18 24 Q10 22 6 28 Q3 33 8 35 Q14 37 18 32 Q19 27 18 24 Z', p.dk, true);
+      // 胴（ライオンの胴。胸は深く、腰は丸く）
+      s += p.path('M32 42 Q36 32 52 29 Q70 27 80 31 Q88 34 86 44 Q84 53 70 56 Q50 59 38 54 Q31 51 32 42 Z', p.c, true);
+      // 胸〜首の羽毛（スカラップの重なり）
+      if (!p.sil) s += '<path d="M74 34 Q79 38 83 37 M71 41 Q76 45 81 44 M69 48 Q74 52 79 51" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.5"/>';
+      // 手前の後脚（ライオン脚＋肉球の指）
+      s += p.leg2(44, 50, 7, p.c, 'lgA', 8);
+      if (!p.sil) s += '<path d="M40 73 L40 69 M45 73.5 L45 69.5 M50 73 L50 69" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
+      // 前脚（ワシの脚。羽毛の腿＋鉤爪）
+      s += p.path('M68 46 Q76 46 77 54 L79 62 Q80 67 76 67 L73 67 Q70 66 69 58 L68 51 Z', p.lt, true);
+      s += p.line('73,66 69,72', p.dk, 2.4);
+      s += p.birdFoot(69, 72, 4.6, p.dk);
+      // 首（胴の前から頭へ続く羽毛の帯）
+      s += p.path('M74 34 Q82 30 85 22 L88 14 Q89 10 93 10 L97 15 Q95 24 89 31 Q82 38 76 40 Q72 38 74 34 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M79 35 Q84 30 86 24 M82 38 Q87 33 89 27" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.45"/>';
+      // 頭の後ろの羽根飾り（後ろへ流れる羽根1束）
+      s += p.path('M90 9 Q84 -2 70 -3 Q78 2 79 6 Q73 5 67 8 Q77 11 85 13 Z', p.lt, true);
+      // 頭（ワシの頭。鉤状の大きなくちばし）
+      s += p.path('M82 16 Q83 7 92 5 Q100 3 105 8 L104 14 Q102 20 94 21 Q85 22 82 16 Z', p.lt, true);
+      s += p.path('M101 6 L113 10 Q114 12 111 13 L103 13 L108 16 L101 16 Z', p.sil ? '#1a1a1a' : '#f39c12', true);
+      s += p.sharpEye(94, 10.5, 3.2);
+      // 首の羽根クレスト（後ろ縁に小さな羽根の連なり）
+      s += p.spike('86,15 82,9', 1.4) + p.spike('84,22 79,17', 1.4) + p.spike('82,29 77,25', 1.4);
+      // 手前の翼（大きく広げる羽根の層。土台は輪郭つき、上の層は塗りのみ）
+      s += p.path('M58 38 Q40 34 24 24 Q20 22 24 19 Q42 14 62 30 Z', p.c, true);
+      s += p.path('M58 37 Q34 26 18 8 L16 4 Q19 3 21 4 Q40 12 63 29 Z', p.c, true);
+      s += p.path('M59 36 Q38 14 26 -6 L25 -10 Q28 -10 30 -8 Q48 0 64 27 Z', p.c, true);
+      s += p.path('M60 35 Q42 16 32 -2 Q30 -5 34 -4 Q50 4 63 26 Z', p.lt, false);
+      s += p.path('M61 34 Q48 12 42 -6 Q40 -9 43 -7 Q54 2 64 24 Z', p.lt, false);
+      s += p.path('M62 34 Q55 16 51 0 Q50 -3 52 -1 Q58 8 64 23 Z', p.sh, false);
+      if (!p.sil) s += '<path d="M60 37 Q50 24 42 10 M58 38 Q46 30 34 24" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.45"/>';
       return s;
     },
     cerberus: function (p) { // ケルベロス：三つ首の番犬。各頭に逆立つ毛並みと湾曲した角・作り込んだ首輪・筋肉質な体・炎の尾先
@@ -5082,11 +5085,11 @@
         return g;
       }
       // 奥の脚と尾（長く、先端は炎）
-      s += p.leg4(36, 54, 5, p.dk, 'lgB') + p.leg4(60, 54, 5, p.dk, 'lgB');
+      s += p.leg2(36, 52, 6, p.dk, 'lgB', 7) + p.leg2(58, 52, 6, p.dk, 'lgF', 7);
       s += p.path('M28 44 Q12 40 8 24 Q7 21 10 22 Q16 34 32 38 Z', p.c, true);
       s += p.path('M9 23 Q3 16 6 8 Q9 13 11 11 Q11 5 16 2 Q16 12 14 19 Q12 24 9 23 Z', sd, true);
       // 体・背の逆立つ毛並み・筋肉の陰影
-      s += p.ell(46, 50, 21, 11, p.c, -2, true) + p.shadeBody(46, 50, 21, 11, -2);
+      s += p.path('M28 45 Q30 36 46 34 Q62 33 66 41 Q68 49 61 55 Q46 61 33 57 Q26 53 28 45 Z', p.c, true);
       s += p.path('M27 43 L29 34 L33 41 L37 31 L41 39 L46 30 L50 38 L55 31 L58 39 L63 34 L64 44 Q46 37 27 43 Z', p.dk, true);
       if (!p.sil) s += '<path d="M58 46 Q63 50 62 56 M32 47 Q28 52 30 57" fill="none" stroke="' + p.dk + '" stroke-width="1.1" opacity="0.55"/>';
       // 3本の首（上・中・下）と3つの頭
@@ -5100,62 +5103,61 @@
         s += p.line('64,38 69,33', '#1a1a1a', 3.4) + p.line('71,45 77,42', '#1a1a1a', 3.4) + p.line('68,54 74,56', '#1a1a1a', 3.4);
       }
       // 手前の脚（太く、大きな爪）
-      s += p.leg4(30, 54, 6, p.c, 'lgA') + p.leg4(66, 54, 6, p.c, 'lgA');
+      s += p.leg2(33, 52, 7.5, p.c, 'lgB', 8) + p.leg2(60, 52, 7.5, p.c, 'lgF', 8);
       s += p.path('M25.5 75.5 L28.5 72.5 L29.5 75.5 Z', p.ivory, true) + p.path('M31 75.5 L33.5 72.8 L34.3 75.5 Z', p.ivory, true) + p.path('M61.5 75.5 L64.5 72.5 L65.5 75.5 Z', p.ivory, true) + p.path('M67 75.5 L69.5 72.8 L70.3 75.5 Z', p.ivory, true);
       return s;
     },
-    kirin: function (p) { // キリン：聖獣。大きな1本角・流れる金のたてがみとひげ・炎の文様・渦巻く尾・密なうろこ
-      var s = '', gold = p.sil ? '#1a1a1a' : '#f2cf5a', gold2 = p.sil ? '#1a1a1a' : '#ffe89a',
-        fl = p.sil ? '#1a1a1a' : '#e2483d', fl2 = p.sil ? '#1a1a1a' : '#ff8a3c';
-      function stroke(d, col, w) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"'); }
-      // 奥の脚（細く、ひづめ）
-      s += p.leg4(38, 52, 3.6, p.dk, 'lgB') + p.leg4(62, 52, 3.6, p.dk, 'lgB');
-      // 尾：流れて先端が渦巻く炎の形
-      s += p.path('M28 42 Q12 40 5 50 Q2 58 8 62 Q15 65 18 58 Q19.5 52 13 51 Q19 47 25 49 Q30 47 33 44 Z', p.lt, true);
-      s += p.path('M12 54 Q9 58 12 60 Q15 61 15.5 57 Q15.8 54 12 54 Z', gold, true);
-      // 体＋うろこ（少し大きく密に。上の段には金のハイライト）
-      s += p.ell(48, 46, 21, 10.5, p.c, -2, true) + p.shadeBody(48, 46, 21, 10.5, -2);
+    kirin: function (p) { // キリン（麒麟）：聖獣。長い首と気高い顔、大きな金の角、流れる金のたてがみと口ひげ・あごひげ、うろこの体、肩と腿の炎文様、渦巻く炎の尾
+      var g1 = p.sil ? '#1a1a1a' : '#ffb21f', g2 = p.sil ? '#1a1a1a' : '#ff8a1f', fl = p.sil ? '#1a1a1a' : '#ff5a1f', fl2 = p.sil ? '#1a1a1a' : '#ffd23f';
+      var s = '';
+      // 奥の脚（細身）
+      s += p.path('M33 44 L39 44 L40 68 L34 68 Z', p.dk, true);
+      s += p.path('M63 44 L69 44 L70 68 L64 68 Z', p.dk, true);
+      // 尾（渦巻く炎形。外側の渦＋内側の炎の舌）
+      s += p.path('M34 38 Q16 36 10 48 Q6 58 14 62 Q24 65 26 56 Q27 49 20 49 Q26 44 32 46 Q38 44 38 40 Z', p.c, true);
+      s += p.path('M19 51 Q15 54 16 58 Q17 61 19 59 Q21 56 19 51 Z', fl, false);
+      // 体（背はなだらかに弧を描き、腹は締める。うろこは密に）
+      s += p.path('M32 40 Q36 31 54 29 Q72 28 80 33 Q86 37 82 46 Q78 54 60 56 Q42 57 34 50 Q30 46 32 40 Z', p.c, true);
+      if (!p.sil) s += '<path d="M38 44 Q44 41 50 44 Q56 41 62 44 M36 49 Q42 46 48 49 Q54 46 60 49 M40 39 Q46 36 52 39 Q58 36 64 39 M64 49 Q70 46 76 49" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.5"/>';
+      // 炎文様（肩と腿に赤〜橙の炎）
+      s += p.path('M72 38 Q78 30 76 40 Q80 34 80 44 Q74 46 71 44 Z', fl, true);
+      s += p.path('M74 40 Q76 36 76 41 Q77 39 78 42 Q76 43 74 40 Z', fl2, false);
+      s += p.path('M38 40 Q32 32 34 42 Q30 36 30 46 Q36 48 39 46 Z', fl, true);
+      s += p.path('M35 42 Q33 38 34 43 Q33 41 32 44 Q34 45 35 42 Z', fl2, false);
+      // 手前の脚（細身＋偶蹄のひづめ）
+      s += p.path('M39 46 L47 46 L48 68 L40 68 Z', p.c, true);
+      s += p.path('M40 68 L48 68 L48 74 L40 74 Z', p.dk, true);
+      if (!p.sil) s += '<path d="M44 68 L44 74" stroke="#1a1a1a" stroke-width="0.9" opacity="0.5"/>';
+      s += p.path('M69 46 L77 46 L78 68 L70 68 Z', p.c, true);
+      s += p.path('M70 68 L78 68 L78 74 L70 74 Z', p.dk, true);
+      if (!p.sil) s += '<path d="M74 68 L74 74" stroke="#1a1a1a" stroke-width="0.9" opacity="0.5"/>';
+      // 首（長く立ち上がる帯）
+      s += p.path('M68 36 Q78 30 83 20 L88 10 Q89 6 93 6 L97 11 Q95 21 89 29 Q81 38 72 42 Q67 40 68 36 Z', p.c, true);
+      if (!p.sil) s += '<path d="M74 36 Q80 30 84 22 M77 39 Q83 33 87 25" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.4"/>';
+      // たてがみ（首の後ろに流れる金の炎の層3枚）
+      s += p.path('M85 9 Q76 3 66 5 Q74 7 76 11 Q84 12 85 9 Z', g1, true);
+      s += p.path('M83 16 Q75 11 65 13 Q73 15 75 18 Q82 19 83 16 Z', g2, false);
+      s += p.path('M81 24 Q74 20 65 22 Q72 24 74 27 Q80 27 81 24 Z', g1, false);
+      s += p.path('M78 32 Q72 29 64 31 Q71 33 73 35 Q78 35 78 32 Z', g2, false);
+      // 角（額から大きく立ち上がる金の1本角。炎状の枝つき）
+      s += p.path('M89 8 Q84 -3 77 -11 Q76 -12 78 -11 Q88 -6 94 1 Q97 4 96 7 Q93 9 89 8 Z', g1, true);
+      s += p.path('M91 5 Q87 -2 82 -7 Q88 -3 92 2 Z', g2, false);
+      s += p.path('M97 6 Q95 -2 90 -7 Q95 -4 98 1 Z', g1, true);
+      // 耳（小さく後ろへ流す）
+      s += p.path('M89 7 L83 4 L89 2 L93 5 Z', p.c, true);
+      // 頭（長い気高い顔。鼻先へすぼまる）
+      s += p.path('M86 12 L90 5 Q94 2 99 4 L108 8 Q112 10 111 14 L109 17 Q103 20 95 19 L88 18 Z', p.c, true);
+      if (!p.sil) s += '<circle cx="106" cy="12" r="1" fill="' + p.dk + '"/>';
+      // 口ひげ（鼻先から後ろへ流れる2本）＋あごひげ
       if (!p.sil) {
-        var i, j, x, y;
-        for (j = 0; j < 4; j++) for (i = 0; i < 7; i++) {
-          x = 31.5 + i * 5.2 + (j % 2) * 2.6; y = 39.5 + j * 4.1;
-          s += '<path d="M' + x + ' ' + y + ' q2.6 3.4 5.2 0" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.65"/>';
-          if (j < 2) s += '<path d="M' + x + ' ' + (y - 1.1) + ' q2.6 3 5.2 0" fill="none" stroke="' + gold + '" stroke-width="0.7" opacity="0.75"/>';
-        }
+        s += '<path d="M106 15 Q97 19 89 18 M107 17 Q99 22 92 22" fill="none" stroke="' + g2 + '" stroke-width="1.2"/>';
+        s += p.path('M96 19 Q95 24 97 27 Q99 23 98.5 19 Z', g1, false);
+      } else {
+        s += p.path('M96 19 Q94 25 97 29 Q100 24 99 19 Z', p.c, false);
       }
-      // 炎の文様（肩と腿。シルエット時は単色）
-      s += p.path('M61 51 Q58.5 43 62 36.5 Q63.2 41.5 65 40.5 Q65.2 35.5 68.5 32.5 Q69.8 40 68.8 46.5 Q67.8 51.5 64 52.5 Z', fl, true);
-      s += p.path('M63.5 48 Q62.5 43 64.5 39.5 Q65.4 43 67 42 Q67.4 46 66 49.5 Z', fl2, false);
-      s += p.path('M33 52 Q30.5 45 34 39 Q35 43.5 37 42.5 Q37.2 38 40 35.5 Q41 42 40.2 47.5 Q39.4 52 36 53 Z', fl, true);
-      s += p.path('M35.5 49.5 Q34.8 45 36.5 42 Q37.2 45.2 38.6 44.2 Q38.8 47.5 37.8 50.5 Z', fl2, false);
-      // たてがみ：首の後ろへ大きく流れる炎状の毛束（金→薄金の重なり）
-      s += p.path('M73 13 Q57 13 59 24 Q52 24 55 33 Q48 35 54 43 Q61 41 66 33 Q71 24 73 13 Z', gold, true);
-      s += p.path('M71 17 Q62 18 63 25 Q58 26 60 32 Q56 34 59 39 Q64 36 67 29 Q70 22 71 17 Z', gold2, false);
-      // 首（S字を少し立てて胸を張る）
-      s += p.path('M60 42 Q68 31 72 16 L84 18 Q84 36 72 54 Q64 50 60 42 Z', p.c, true);
-      // あごの下のたてがみ房
-      s += p.path('M82 22 Q75 29 77 37 Q83 32 86 28 Q90 32 92 25 Q88 23.5 87.5 21 Z', gold, true);
-      // 頭（竜のような長い顔。額は平たくアゴ先は角ばらせる）
-      s += p.path('M78 12.5 L84 9.8 L89.5 11.2 L91.2 15 L89.8 20 L85 22.6 L79.2 21 L76.8 16.5 Z', p.c, true);
-      s += p.path('M88 13.5 L99 14.5 L102 19.5 L98.5 24 L88 22 Z', p.c, true);
-      s += p.ell(100, 19, 1.4, 1.2, p.dk);
-      // 口ひげ：鼻先から後ろへ流れる2本
-      s += stroke('M100 21.5 Q89 27 79 25 Q71 23.5 67 27', gold, 1.7) + stroke('M99 23.5 Q91 28 84 27.5', gold, 1.2);
-      // あごひげ
-      s += p.path('M88 24 Q86.5 30.5 90 34 Q93.5 29.5 95.5 24.5 Z', gold, true);
-      // 角：額から後ろへ流れる大きな1本角（金）＋根元の小さい枝
-      s += p.path('M86.5 11.5 Q75 -1.5 55.5 -0.5 Q68 4.5 78.5 13.5 Z', gold, true);
-      s += p.path('M80.5 6.5 Q77 1.5 71.5 0.5 Q76.5 4 79 8.5 Z', gold, true);
-      // 耳（角の根元の後ろ）
-      s += p.path('M90.5 10.5 L97 4 L98 11.5 Z', p.c, true);
-      // 目：聖獣の威厳。吊り眉は使わず、丸目＋少し重い上まぶたの弧＋金の眉房
-      s += p.path('M84.5 10.8 Q79 6.5 74.5 8.5 Q80 11.5 85 12.5 Z', gold, true);
-      s += p.eye(87, 14, 2);
-      if (!p.sil) s += p.path('M82.8 11.2 Q87 9.4 91.2 11.4', 'none', false, ' stroke="' + p.dk + '" stroke-width="1.3" stroke-linecap="round"');
-      // 手前の脚（ひづめ＋関節の金の毛房）
-      s += p.leg4(32, 52, 4.2, p.c, 'lgA') + p.leg4(68, 52, 4.2, p.c, 'lgA');
-      s += p.path('M28.5 63 L35.5 63 L33.8 68.5 L32.2 65 L30.5 68.5 Z', gold, true) + p.path('M64.5 63 L71.5 63 L69.8 68.5 L68.2 65 L66.5 68.5 Z', gold, true);
-      s += p.ell(32.5, 75, 3.4, 2, p.dk, 0, false) + p.ell(68.5, 75, 3.4, 2, p.dk, 0, false);
+      // 目（丸目＋上まぶたライン。穏やかな聖獣の目）
+      s += '<circle cx="95" cy="10" r="2.4" fill="#fff"/><circle cx="95.5" cy="10.3" r="1.4" fill="#20301c"/>';
+      if (!p.sil) s += '<path d="M92 7.5 Q95 6 98 7.5" fill="none" stroke="' + p.dk + '" stroke-width="1"/>';
       return s;
     },
     jormungandr: function (p) { // ヨルムンガンド：世界を一周する海の大蛇。脚のない太いうねる体・S字の首・トゲのたてがみを持つ竜頭
@@ -5232,9 +5234,9 @@
       // しっぽ
       s += stroke('M30 60 Q14 66 6 56 Q4 52 8 50', p.dk, 8) + stroke('M30 60 Q14 66 6 56 Q4 52 8 50', p.c, 6);
       // 脚（短い）
-      s += p.leg4(36, 62, 5, p.dk, 'lgB') + p.leg4(62, 62, 5, p.dk, 'lgB');
+      s += p.leg2(36, 58, 6, p.dk, 'lgB', 6) + p.leg2(58, 58, 6, p.dk, 'lgF', 6);
       // 体（うろこの弧で密度を上げる）
-      s += p.ell(46, 58, 21, 10, p.c, 0, true) + p.shadeBody(46, 58, 21, 10, 0);
+      s += p.path('M26 55 Q28 45 46 43 Q64 42 68 49 Q70 57 61 62 Q44 67 31 63 Q24 60 26 55 Z', p.c, true);
       if (!p.sil) {
         s += p.stripes(46, 56, 14, 9, 5, 0);
         s += '<path d="M33 54 q2.6 3.2 5.2 0 M40 52.5 q2.6 3.2 5.2 0 M47 52.5 q2.6 3.2 5.2 0 M54 54 q2.6 3.2 5.2 0 M36 59 q2.6 3.2 5.2 0 M43 59.5 q2.6 3.2 5.2 0 M50 59 q2.6 3.2 5.2 0" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
@@ -5248,54 +5250,45 @@
       // 背のトゲクレスト（手前の首2本と体の付け根）
       s += p.path('M55 33 L52 26 L58.5 29.5 Z', p.dk, true) + p.path('M63 25 L61.5 18 L67.5 21.5 Z', p.dk, true) + p.path('M71 42 L70 35 L76 38.5 Z', p.dk, true) + p.path('M42 40 L39 33 L45.5 36.5 Z', p.dk, true);
       necks.forEach(function (n, i) { s += hd(n[1], n[2], n[3], i); });
-      s += p.leg4(30, 62, 5.5, p.c, 'lgA') + p.leg4(66, 62, 5.5, p.c, 'lgA');
+      s += p.leg2(32, 58, 6.5, p.c, 'lgB', 7) + p.leg2(60, 58, 6.5, p.c, 'lgF', 7);
       return s;
     },
-    fenrir: function (p) { // フェンリル：巨大なオオカミ。炎のように流れる大きな層たてがみ・シアンに光る目と耳元の炎・複数脚の足枷と切れた大きな鎖・太い尾
-      var s = '', fur = p.sil ? '#1a1a1a' : p.lt, cyn = p.sil ? '#1a1a1a' : '#57e6ff',
-        chn = p.sil ? '#1a1a1a' : '#9aa0a8', chn2 = p.sil ? '#1a1a1a' : '#6f747c';
-      function ring(x, y) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="3.6" ry="2.6" fill="none" stroke="' + chn + '" stroke-width="2"/>'; }
-      // 奥の脚＋足枷
-      s += p.leg4(36, 52, 5, p.dk, 'lgB') + p.leg4(62, 52, 5, p.dk, 'lgB');
-      if (!p.sil) { s += ring(62, 68); s += ring(36, 68); } else { s += '<ellipse cx="62" cy="68" rx="3.6" ry="2.6" fill="none" stroke="#1a1a1a" stroke-width="2"/><ellipse cx="36" cy="68" rx="3.6" ry="2.6" fill="none" stroke="#1a1a1a" stroke-width="2"/>'; }
-      // 尾：太くふさふさで上へ反る。毛束の層
-      s += p.path('M30 42 Q10 40 2 22 Q1 16 7 19 Q6 12 13 12 Q16 20 24 24 Q16 30 34 34 Z', p.c, true);
-      s += p.path('M6 22 Q10 28 18 28 M10 16 Q14 22 22 24', 'none', false, ' stroke="' + fur + '" stroke-width="2" opacity="0.8"');
-      // 体と背中の毛並み＋腹下の毛束
-      s += p.ell(46, 46, 22, 11, p.c, -3, true) + p.shadeBody(46, 46, 22, 11, -3);
-      s += p.path('M26 38 L30 29 L34 37 L39 27 L43 36 L49 27 L52 36 L58 29 L60 38 Z', p.dk, true);
-      s += p.path('M28 55 L31 61 L35 56 L39 62 L43 56 L47 61 L50 55 Q39 58 28 55 Z', p.dk, true);
-      // たてがみ：頭〜首〜胸へ炎のように流れる大きな毛並み（濃→本体→薄の3層）
-      s += p.path('M84 34 L74 14 L70 24 L62 8 L60 22 L50 12 L54 28 L44 22 L52 36 L46 42 L58 44 L56 56 L68 50 L72 60 L78 48 L84 50 Z', p.dk, true);
-      s += p.path('M84 35 L76 19 L71 27 L65 14 L62 26 L55 17 L57 30 L50 25 L55 37 L51 42 L60 43 L59 52 L68 47 L71 55 L76 46 L83 47 Z', p.c, true);
-      s += p.path('M82 36 L77 25 L73 30 L69 21 L66 30 L62 24 L63 33 L58 29 L61 38 L65 40 L64 47 L70 43 L72 48 L76 42 L81 43 Z', fur, false);
-      // 頭：黒く角ばった装甲感の顔・鋭い耳と後ろへ流れる角状の毛・長い口と牙
-      s += p.path('M75 22 L83 17 L93 19 L95 25 L91 33 L79 34 L74 28 Z', p.c, true);
-      s += p.path('M76 21 L84 16.5 L93 18.5 L94 22 L76 25 Z', p.dk, false);
-      s += p.path('M88 20 L105 23 L111 26 L110 30 L89 32 Z', p.c, true);
-      s += p.path('M90 32 L108 30 L107 35 L97 38 L89 36 Z', p.dk, true);
-      s += p.ell(109, 26.5, 2, 1.6, p.sil ? '#1a1a1a' : '#111');
-      s += p.fang(94, 31.2, 2.2) + p.fang(100, 31, 3.4) + p.fang(105, 30.4, 2.6);
-      s += p.path('M76 22 L72 6 L85 17 Z', p.c, true) + p.path('M83 18 L87 3 L92 19 Z', p.c, true);
-      s += p.path('M77 20 L75.5 11 L81 18 Z', p.dk, false);
-      // 後ろへ流れる角状の毛（耳の後ろ）
-      s += p.path('M74 14 Q64 8 58 10 Q66 13 70 18 Z', fur, true);
-      // 目：シアンに光る目＋耳元から立ち上るシアンの炎
-      s += p.sharpEye(87, 24, 3);
-      if (!p.sil) {
-        s += '<circle cx="87" cy="24" r="1.6" fill="' + cyn + '"/>';
-        s += p.path('M74 8 Q70 2 66 4 Q69 6 69.5 9 Q72 6 74 8 Z', cyn, false, ' opacity="0.9"');
-        s += p.path('M89 4 Q87 -1 83 1 Q86 3 86.5 6 Q88.5 4 89 4 Z', cyn, false, ' opacity="0.8"');
-      }
-      // 手前の脚＋足枷＋ちぎれた鎖（大きな輪が弧を描いて垂れる）
-      s += p.leg4(30, 52, 6, p.c, 'lgA') + p.leg4(66, 52, 6, p.c, 'lgA');
-      s += ring(66, 68) + ring(30, 68);
-      s += '<ellipse cx="58" cy="73" rx="3.4" ry="2.4" fill="none" stroke="' + chn2 + '" stroke-width="1.9" transform="rotate(24 58 73)"/>' +
-        '<ellipse cx="50" cy="75.5" rx="3.4" ry="2.4" fill="none" stroke="' + chn + '" stroke-width="1.9" transform="rotate(-14 50 75.5)"/>' +
-        '<ellipse cx="42" cy="74" rx="3.4" ry="2.4" fill="none" stroke="' + chn2 + '" stroke-width="1.9" transform="rotate(28 42 74)"/>' +
-        '<ellipse cx="35" cy="70.5" rx="3.2" ry="2.3" fill="none" stroke="' + chn + '" stroke-width="1.9" transform="rotate(-20 35 70.5)"/>';
-      // 大きな爪
-      s += p.path('M24.5 75.5 L27.5 72.3 L28.6 75.5 Z', p.ivory, true) + p.path('M30.5 75.5 L33.2 72.5 L34.2 75.5 Z', p.ivory, true) + p.path('M60.5 75.5 L63.5 72.3 L64.6 75.5 Z', p.ivory, true) + p.path('M66.5 75.5 L69.2 72.5 L70.2 75.5 Z', p.ivory, true);
+    fenrir: function (p) { // フェンリル：巨狼。角ばった頭と長い口先、層になった黒いたてがみ板、筋肉質の脚、太く長い尾、グレイプニルの鎖
+      var eye = p.sil ? '#1a1a1a' : '#7fe7ff', ch = p.sil ? '#1a1a1a' : '#9aa3ad', chd = p.sil ? '#1a1a1a' : '#5f686f';
+      var s = '';
+      // 奥の脚
+      s += p.leg2(36, 46, 5.5, p.dk, 'lgB', 7);
+      s += p.leg2(64, 46, 5.5, p.dk, 'lgF', 7);
+      // 尾（太く長く、後ろへ大きく反る。下縁は毛の房でギザギザに）
+      s += p.path('M36 34 Q16 24 4 30 Q0 33 5 36 L9 33 L11 40 L16 35 L19 43 L25 38 L28 45 Q34 46 37 42 Z', p.c, true);
+      if (!p.sil) s += '<path d="M30 33 Q18 27 8 31" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.5"/>';
+      // 体（筋肉質。胸は深く、背はまっすぐ、腰は引き締める）
+      s += p.path('M32 40 Q34 30 52 28 Q72 27 82 31 Q88 34 86 44 Q84 53 68 56 Q46 58 36 52 Q30 48 32 40 Z', p.c, true);
+      if (!p.sil) s += '<path d="M40 50 Q52 53 66 51" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.35"/>';
+      // 背の毛束（短いトゲの連なり。たてがみへ続く）
+      s += p.path('M44 29 L42 23 L48 27 Z', p.dk, true) + p.path('M54 28 L53 21 L59 26 Z', p.dk, true);
+      // 手前の脚（筋肉質＋爪）
+      s += p.leg2(42, 48, 7, p.c, 'lgB', 8);
+      s += p.leg2(70, 48, 7, p.c, 'lgF', 8);
+      s += p.claw(38, 74, 5, 2, 2.4) + p.claw(43, 74.5, 5, 2, 2.4) + p.claw(66, 74, 5, 2, 2.4) + p.claw(71, 74.5, 5, 2, 2.4);
+      // たてがみ（首〜胸に重なる角ばった板3枚。星型の塊にしない）
+      s += p.path('M64 26 L74 20 L78 26 L86 20 L88 30 L94 28 L90 38 L94 40 L86 46 L88 52 L78 52 L76 58 L68 50 L60 50 L64 40 L58 34 L64 32 Z', p.dk, true);
+      s += p.path('M70 32 L78 27 L81 33 L87 30 L85 38 L88 40 L81 44 L82 49 L75 47 L73 52 L69 45 L64 44 L67 37 L63 33 Z', p.sh, false);
+      // 首の鎖（グレイプニル。首に巻く帯＋ちぎれた端）
+      s += p.path('M80 26 L90 21 L93 27 L83 32 Z', chd, true);
+      // 耳（大きく尖らせる2枚）
+      s += p.path('M86 12 L84 0 L92 6 L94 12 Z', p.c, true);
+      s += p.path('M96 11 L98 -1 L104 7 L103 14 Z', p.c, true);
+      // 頭（角ばった頭蓋＋長い口先。少し開いたアゴと牙）
+      s += p.path('M84 16 L88 7 Q92 3 100 4 L112 8 L116 13 L114 18 L100 20 L88 21 Z', p.c, true);
+      s += p.path('M90 21 L112 18 Q115 21 111 23 L94 24 Q89 23 90 21 Z', p.c, true);
+      s += p.fang(104, 19.5, 3) + p.fang(110, 18.5, 2.6);
+      if (!p.sil) s += '<circle cx="111" cy="11" r="1" fill="' + p.dk + '"/>';
+      s += '<path d="M94 10 L102 9 L99 13.5 L94.5 13 Z" fill="' + eye + '"/>';
+      // 脚の鎖（前脚の足首に輪＋垂れるリンク2つ）
+      s += '<ellipse cx="72" cy="66" rx="5" ry="3" fill="none" stroke="' + ch + '" stroke-width="2"/>';
+      s += '<ellipse cx="80" cy="71" rx="3.6" ry="2.4" fill="none" stroke="' + chd + '" stroke-width="1.7" transform="rotate(30 80 71)"/>';
+      s += '<ellipse cx="86" cy="74" rx="3.4" ry="2.2" fill="none" stroke="' + ch + '" stroke-width="1.7" transform="rotate(55 86 74)"/>';
       return s;
     },
     // ===== 大型肉食 =====
