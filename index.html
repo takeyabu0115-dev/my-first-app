@@ -4914,58 +4914,52 @@
   // 恐竜ごとの絵（特徴を大げさに描く）
   var DRAW = {
     // ===== 超隠し（SEC）=====
-    dragon: function (p) { // ドラゴン：大きなコウモリ翼（膜と指骨・スカラップ・2枚の重なり）・首〜背〜尾の連続クレスト・節のある腹板・スペード型の尾フィン
+    dragon: function (p) { // ドラゴン：西洋ドラゴン。長い体＋長いS字の首＋大きなコウモリ翼＋節のある腹板＋スペード尾
       var fl = p.sil ? '#1a1a1a' : '#ff5a1f', fl2 = p.sil ? '#1a1a1a' : '#ffd23f', tg = p.sil ? '#1a1a1a' : '#e2483d';
-      var bone = ' fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.6"';
       var s = '';
-      // 奥の翼（小さめ・暗めで奥行き）
-      s += p.path('M56 38 L42 0 Q48 10 52 6 Q55 16 60 13 Q62 22 67 21 Q64 32 62 42 Z', p.dk, true);
-      if (!p.sil) s += '<path d="M56 38 L42 0 M56 38 L52 6 M56 38 L60 13 M56 38 L67 21" fill="none" stroke="' + p.c + '" stroke-width="0.9" opacity="0.5"/>';
-      s += p.leg2(60, 50, 5, p.dk, 'lgB', 6);
-      // しっぽ（長く、先端はスペード型フィン。背トゲを尾まで続ける）
-      s += p.path('M42 40 Q24 42 14 52 Q10 56 8 55 Q18 63 30 55 Q40 51 46 54 Z', p.c, true);
-      s += p.path('M13 50 L4 40 Q1 46 3 52 L1 58 Q7 57 10 60 Q11 54 13 50 Z', fl, true);
-      s += p.path('M10 51 L6 46 Q5 51 7 55 Q9 53 10 51 Z', fl2, false);
-      s += p.path('M36 43 L33 37 L39 40 Z', p.dk, true) + p.path('M27 47 L23 42 L30 44 Z', p.dk, true) + p.path('M19 52 L15 48 L21 49 Z', p.dk, true);
-      // 奥の腕（前腕＋手）
-      s += p.path('M58 40 Q65 42 66 51 L71 60 Q73 63 70 64 L67 65 Q64 64 63 58 L61 49 Q58 44 58 40 Z', p.dk, true);
-      s += p.spike('66,64 68,68', 1.0) + p.spike('70,63 73,66', 1.0);
-      // 体・背のトゲ・おなか
-      s += p.ell(53, 45, 21, 10, p.c, -6, true) + p.shadeBody(53, 45, 21, 10, -6);
-      s += p.spike('40,36 38,29', 1.8) + p.spike('47,34 46,26', 1.8) + p.spike('54,33 54,25', 1.8) + p.spike('61,34 63,27', 1.8);
-      // 腹板（クリーム色の節。首から腹まで）
+      // 奥の翼（小さめ・暗め）
+      s += p.path('M58 34 L44 -4 Q50 6 54 2 Q57 12 62 9 Q64 18 69 17 Q66 28 64 38 Z', p.dk, true);
+      if (!p.sil) s += '<path d="M58 34 L44 -4 M58 34 L54 2 M58 34 L62 9 M58 34 L69 17" fill="none" stroke="' + p.c + '" stroke-width="0.9" opacity="0.5"/>';
+      // 奥の後脚
+      s += p.leg2(38, 48, 5, p.dk, 'lgB', 6);
+      // 尾（長く左下へ流し、先端はスペード型フィン。背トゲを尾まで続ける）
+      s += p.path('M36 40 Q18 42 8 52 Q4 57 8 58 Q20 62 34 54 Q42 49 44 52 L44 44 Z', p.c, true);
+      s += p.path('M11 49 L2 38 Q-1 45 1 51 L-1 59 Q6 58 9 62 Q10 55 11 49 Z', fl, true);
+      s += p.path('M9 51 L5 45 Q4 50 6 55 Q8 53 9 51 Z', fl2, false);
+      s += p.spike('30,42 27,36', 1.7) + p.spike('21,46 17,41', 1.7) + p.spike('14,51 10,47', 1.5);
+      // 体（長く低い胴。背はなだらか、腹は重く、後ろ脚の腿を張る）
+      s += p.path('M34 38 Q48 31 66 33 Q80 34 84 40 Q85 48 76 53 Q56 59 40 54 Q31 50 32 43 Z', p.c, true);
+      // 背のクレスト（首まで連続するトゲ列）
+      s += p.spike('40,35 38,28', 1.9) + p.spike('48,33 47,25', 1.9) + p.spike('56,32 56,24', 1.9) + p.spike('63,32 64,25', 1.8);
+      // 腹板（クリーム色の節。腹から首の前縁へ）
       if (!p.sil) {
-        s += p.path('M44 52 Q54 58 66 52 Q58 55 50 54 Z', '#f6dd8a', false, ' opacity="0.9"');
-        s += '<path d="M49 53.5 Q50 50 49 47 M56 54.5 Q57 51 56 48 M63 53 Q64 50 63 47" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
+        s += p.path('M42 53 Q56 58 72 53 Q64 55 54 55 Q47 54 42 53 Z', '#f6dd8a', false, ' opacity="0.9"');
+        s += '<path d="M48 54 Q49 51 48 48 M55 55.5 Q56 52 55 49 M62 55 Q63 52 62 49 M69 53.5 Q70 51 69 48" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
       }
-      // 首（S字）と首のトゲ・腹板の続き
-      s += p.path('M62 40 Q74 38 78 26 L90 30 Q86 44 68 54 Z', p.c, true);
-      s += p.spike('68,35 64,29', 1.6) + p.spike('73,31 70,24', 1.6);
-      if (!p.sil) s += '<path d="M72 47 Q76 44 79 39 M75 51 Q80 47 83 41" fill="none" stroke="#f6dd8a" stroke-width="1.6" opacity="0.85"/>';
-      // 角（頭の後ろから後ろへ流れる三日月形）＋耳状の突起
-      s += p.path('M88 13 Q76 2 63 2 Q74 7 81 16 Z', p.ivory, true);
-      s += p.path('M95 12 Q86 3 76 3 Q84 8 89 15 Z', p.ivory, true);
-      s += p.path('M86 16 L80 10 L88 10 Z', p.c, true);
-      // 頭（上の頭＋下アゴの2枚構成。口は1本の線＋牙2本＋舌）
-      s += p.path('M84 30 L85 18 Q87 12 95 11 L107 14 Q113 16 112 21 L111 25 Q104 28 95 27 L87 28 Z', p.c, true);
-      s += p.path('M90 29 L110 26.5 Q111 28 108 30 L93 32 Q89 31 90 29 Z', p.c, true);
-      if (!p.sil) s += '<path d="M96 27.5 L110 25.5" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.8"/>';
-      s += p.fang(101, 27, 2.8) + p.fang(107, 26, 2.4);
-      if (!p.sil) s += p.path('M104 28.5 Q108 31 112 29.5 Q109 28 108 26.8 Z', tg, false);
-      if (!p.sil) s += '<circle cx="107" cy="19" r="1.1" fill="' + p.dk + '"/>';
-      // 目（鋭い目パーツ）
-      s += p.sharpEye(94, 19, 3.2);
-      // 手前の翼（大きく広げる。膜の張り・指骨の筋・縁のスカラップ）
-      s += p.path('M54 40 L18 0 Q26 10 32 5 Q35 16 42 11 Q45 22 52 18 Q51 30 58 40 Z', p.lt, true);
-      if (!p.sil) s += '<path d="M54 40 L18 0 M54 40 L32 5 M54 40 L42 11 M54 40 L52 18 M50 33 Q40 30 30 22" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.55"/>';
-      // 手前の脚＋ツメ（筋肉の陰影）
-      s += p.leg2(48, 50, 7, p.c, 'lgA', 8);
-      if (!p.sil) s += '<path d="M44 56 Q48 60 47 66" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.5"/>';
-      s += p.spike('45,74 48,76', 1.2) + p.spike('50,74 53,76', 1.2) + p.spike('55,74 58,76', 1.2);
-      // 手前の腕（肩→ひじ→前腕→手。ツメ3本）
-      s += p.path('M61 40 Q69 42 70 52 L76 62 Q78 66 74 67 L70 68 Q67 67 66 60 L64 50 Q61 45 61 40 Z', p.c, true);
-      if (!p.sil) s += '<path d="M65 57 Q70 59 74 64" fill="none" stroke="' + p.dk + '" stroke-width="0.9" opacity="0.6"/>';
-      s += p.spike('69,67 71,71', 1.1) + p.spike('73,67 76,70', 1.1) + p.spike('76,65 80,67', 1.1);
+      // 手前の後脚（腿の筋肉＋爪）
+      s += p.leg2(44, 50, 7.5, p.c, 'lgA', 8);
+      s += p.claw(41, 74, 5, 2, 2.6) + p.claw(46, 74.5, 5, 2, 2.6) + p.claw(51, 74, 4, 2.5, 2.4);
+      // 首（長いS字の帯。胸から頭まで）
+      s += p.path('M70 38 Q82 34 87 24 L92 12 Q93 8 97 8 L101 14 Q98 26 90 34 Q81 42 72 45 Q68 42 70 38 Z', p.c, true);
+      s += p.spike('81,32 77,26', 1.6) + p.spike('87,23 84,16', 1.6) + p.spike('90,15 88,8', 1.5);
+      if (!p.sil) s += '<path d="M78 40 Q84 34 87 27 M81 43 Q88 36 91 29" fill="none" stroke="#f6dd8a" stroke-width="1.6" opacity="0.85"/>';
+      // 角（額から後ろへ流れる長い三日月2本）＋耳状の突起
+      s += p.path('M95 9 Q86 0 72 2 Q82 4 88 12 Z', p.ivory, true);
+      s += p.path('M100 10 Q93 3 83 4 Q90 6 93 12 Z', p.ivory, true);
+      s += p.path('M92 13 L85 7 L93 6 Z', p.c, true);
+      // 頭（長い顔。上の頭＋開いた下アゴ＋牙＋舌）
+      s += p.path('M90 16 L93 8 Q96 4 102 5 L112 8 Q117 10 116 15 L115 19 Q108 22 99 20 L92 21 Z', p.c, true);
+      s += p.path('M94 21 L114 18 Q116 21 112 23 L97 24 Q93 23 94 21 Z', p.c, true);
+      s += p.fang(105, 19.5, 2.8) + p.fang(111, 18.5, 2.4);
+      if (!p.sil) s += p.path('M106 21 Q110 24 115 22 Q111 20 110 19 Z', tg, false);
+      s += p.sharpEye(98, 11, 3.2);
+      if (!p.sil) s += '<circle cx="112" cy="12" r="1" fill="' + p.dk + '"/>';
+      // 手前の翼（大きく広げる。指骨の筋と深いスカラップ）
+      s += p.path('M56 36 L16 -6 Q24 4 30 -1 Q34 10 41 5 Q44 16 51 11 Q50 24 58 36 Z', p.lt, true);
+      if (!p.sil) s += '<path d="M56 36 L16 -6 M56 36 L30 -1 M56 36 L41 5 M56 36 L51 11 M52 29 Q42 26 32 18" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.55"/>';
+      // 手前の前脚（肩→前腕→手。爪3本）
+      s += p.path('M66 42 Q74 44 75 54 L80 64 Q82 68 78 69 L74 70 Q71 69 70 61 L68 51 Q65 46 66 42 Z', p.c, true);
+      s += p.claw(71, 69, 5, 3, 2.2) + p.claw(76, 69.5, 5, 2.5, 2.2) + p.claw(80, 67, 4, 3.5, 2);
       return s;
     },
     phoenix: function (p) { // フェニックス：炎の不死鳥。飛ぶ姿。細身の体＋長く立てた首＋画面いっぱいの炎の翼と尾羽
