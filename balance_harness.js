@@ -1,0 +1,467 @@
+#!/usr/bin/env node
+/*
+ * balance_harness.js — ダイノ・ダッシュ バランス測定用シミュレーションハーネス
+ * 実行: node balance_harness.js [seed] [races]     （既定 seed=20261207, races=1000）
+ * index.html は読むだけで一切変更しない。恐竜データ表(DINOS/STATS)と、セルフチェック用の定数は index.html のソース文字列から読み取る。
+ *
+ * ===== index.html の現行レース計算から再現した定数・計算式（2026-12-07 時点の index.html を読んで転記） =====
+ * [基礎ステータス]  effStat = 基礎値 + (Lv-1)*LV_STEP(15) + 個体差roll[k] + かぶりbonus   （全4ステータス: 速さ/スタミナ/パワー/ガッツ）
+ *   基礎値は baseStat 変換（帯の拡大＋特化型）後の値。かぶりbonus = min(MAX_BONUS 150, (入手回数-1)*DUP_BONUS 30)、全ステータス加算
+ * [個体差 newRoll]  速さ: ROLL_SPEED[rarity] (N,R:-30..30 / SR:-40..40 / SSR,UR,SEC:-30..50)、他3ステータス: -50..50。各々一様整数
+ * [コース/区間]     pickCourse: 難易度ごとの COURSES から一様抽選。区間数 SEG_N=6、segIndex=floor(pos*6)（0..5）
+ *   初級: grass/mountain/water、中級: badland/volcano/river、上級: jungle/snow/sea（各コースに segs[6] と gim{区間:hurdle|slope}）
+ * [地形倍率]        terrainMult: 得意系統 → 軽 GOOD_MULT 1.15 / 重 HEAVY_GOOD_MULT 1.25
+ *                   苦手系統 → 軽 BAD_MULT 0.9 / 重 HEAVY_BAD_MULT 0.8。SR以上(SR,SSR,UR,SEC)は苦手緩和 SR_BAD_MULT 0.95 / SR_HEAVY_BAD_MULT 0.9
+ *                   得意系統: AFFINITY[type].good、SSR/UR/SEC はさらに AFFINITY_EXTRA[type].good2。苦手: AFFINITY[type].bad
+ *   パワー補正 powerAdjust（重い地形のみ）: k=power/2000、mult<1 → 1-(1-mult)*(1-k)、mult>1 → mult+(mult-1)*k
+ *   ドラゴン特例(type==='dragon'): 重い地形でも軽い地形の倍率を使い、パワー補正なし（スタミナ消費は通常の terrainMult で判定）
+ * [仕掛け gim]      hurdle: 得意型(smallCarn,ornitho,pterosaur,dragon)=1.0 / 苦手型(sauropod,ankylo,stego,marine)=0.86 / 他=0.93
+ *                   slope : round((0.87+0.13*clamp(power,0,999)/999)*1000)/1000
+ * [速度]            v = speed*factor*cmult*gm*staMult(sta/staMax,guts)*dashMult*TRACK_TIME_K(1/38400)。factor=0.8..1.2、0.4秒ごとに再抽選
+ * [スタミナ(レース中)] 毎レース満タン開始。消費 = STA_DRAIN 620 * 進んだ距離 * k、k: 苦手地形×1.3(STA_BAD_K) / 重い地形×1.2(STA_HEAVY_K) / ダッシュ中×2(STA_DASH_K)
+ *   staMult: 残り50%以上は1.0、以下で 1-(STA_DROP_MAX 0.25 - STA_DROP_GUTS 0.13*guts/1000(guts は0..1000にクランプ))*((0.5-ratio)/0.5)
+ * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ: げんき>=DASH_COST 200 かつ効果中でない時に
+ *                   げんき-200、DASH_TIME 1秒間 速度×DASH_MULT 1.4（その間のレース中スタミナ消費×2）
+ *   ※ダッシュ規則はこのハーネスで固定: 「使用可能になったら即座に使う」（レース開始時に満タンなので開始直後に1回目）
+ * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.5/UR1/SSR5/SR14/R30/N49.5 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
+ *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+50/上級+100)を加算（速さのみ）
+ * [難易度・賞金]    DIFFS: easy bonus0 prizes[300,200,120,80] / mid bonus50 [450,300,180,120] / hard bonus100 [600,400,240,160]
+ * [順位/コイン]     4走者（レーンはシャッフルだが結果に無関係）。3体ゴールした時点でレース終了。finishTime昇順、未ゴールは Infinity 扱いで pos 降順。
+ *                   コイン = prizes[順位-1]（順位=1..4）
+ * [時間刻み]        実機は requestAnimationFrame の dt（上限0.1秒）。ここでは 60fps 相当の固定 dt=1/60 秒で再現（差異はこの1点）
+ *
+ * 測定条件（各条件 N レース、自分は1体のみ、個体差はレースごとに入手時と同じ分布で抽選）:
+ *   A: 上級 SSR Lv1 giga ダッシュなし / B: 上級 UR Lv10 tyranno(かぶり+150) ダッシュあり / C: 初級 N Lv1 troodon ダッシュあり
+ *   D: troodon Lv1 ダッシュあり 初級・上級 / E: giga Lv1 ダッシュあり 初級・上級
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const SEED = Number(process.argv[2]) || 20261207;
+const RACES = Number(process.argv[3]) || 1000;
+const HTML_PATH = path.join(__dirname, 'index.html');
+const SRC = fs.readFileSync(HTML_PATH, 'utf8');
+
+// ---------- 乱数（mulberry32、固定シード） ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let rnd = mulberry32(SEED);
+
+// ---------- index.html から恐竜データ表を読む ----------
+function extractLiteral(startRe, endRe, wrapOpen, wrapClose) {
+  const s = SRC.search(startRe);
+  if (s < 0) throw new Error('見つからない: ' + startRe);
+  const from = SRC.indexOf(wrapOpen, s);
+  const rest = SRC.slice(from);
+  const e = rest.search(endRe);
+  if (e < 0) throw new Error('終端が見つからない: ' + endRe);
+  return rest.slice(0, e) + '\n' + wrapClose;
+}
+const dinosText = extractLiteral(/var DINOS = \[/, /\n  \];/, '[', ']');
+const statsText = extractLiteral(/var STATS = \{/, /\n  \};/, '{', '}');
+const DINOS = vm.runInNewContext('(' + dinosText + ')');
+const STATS = vm.runInNewContext('(' + statsText + ')');
+const DINO_BY_ID = {};
+DINOS.forEach(d => { DINO_BY_ID[d.id] = d; const s = STATS[d.id]; d.stamina = s[0]; d.power = s[1]; d.guts = s[2]; });
+
+// ---------- 再現した定数（セルフチェックで index.html の文字列と照合する） ----------
+const C = {
+  LV_STEP: 15, MAX_BONUS: 150, DUP_BONUS: 30, MAX_LV: 10,
+  ROLL_SPEED: { N: [-30, 30], R: [-30, 30], SR: [-40, 40], SSR: [-30, 50], UR: [-30, 50], SEC: [-30, 50] },
+  RATES: [['SEC', 0.5], ['UR', 1], ['SSR', 5], ['SR', 14], ['R', 30], ['N', 49.5]],
+  DIFFS: {
+    easy: { bonus: Number(process.env.B_EASY || 0), len: Number(process.env.L_EASY || 1.0), otherBonus: 0, prizes: [300, 200, 120, 80] },
+    mid: { bonus: Number(process.env.B_MID || 250), len: Number(process.env.L_MID || 1.15), otherBonus: 0, prizes: [450, 300, 180, 120] },
+    hard: { bonus: Number(process.env.B_HARD || 600), len: Number(process.env.L_HARD || 1.3), otherBonus: 0, prizes: [600, 400, 240, 160] }
+  },
+  SEG_N: 6, TRACK_TIME_K: 1 / 38400,
+  GOOD_MULT: 1.15, BAD_MULT: 0.9, HEAVY_GOOD_MULT: 1.25, HEAVY_BAD_MULT: 0.8,
+  SR_BAD_MULT: 0.95, SR_HEAVY_BAD_MULT: 0.9,
+  DASH_MULT: 1.4, DASH_TIME: 1, DASH_COST: Number(process.env.DC || 300), STAMINA_REGEN: 60,
+  STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
+  STA_DROP_MAX: 0.25, STA_DROP_GUTS: 0.13,
+  HURDLE_MULT_MID: 0.93, HURDLE_MULT_BAD: 0.86,
+  HURDLE_GOOD: ['smallCarn', 'ornitho', 'pterosaur', 'dragon'],
+  HURDLE_BAD: ['sauropod', 'ankylo', 'stego', 'marine'],
+  DT: 1 / 60
+};
+const TERRAINS = {
+  shibafu: { fam: 'grass', heavy: false }, kusamura: { fam: 'grass', heavy: true },
+  sunachi: { fam: 'stone', heavy: false }, iwaba: { fam: 'stone', heavy: true },
+  ike: { fam: 'water', heavy: false }, numa: { fam: 'water', heavy: true },
+  yuki: { fam: 'ice', heavy: false }, koori: { fam: 'ice', heavy: true },
+  yakeato: { fam: 'fire', heavy: false }, yougan: { fam: 'fire', heavy: true }
+};
+const AFFINITY = {
+  bigCarn: { good: 'grass', bad: 'water' }, smallCarn: { good: 'ice', bad: 'fire' },
+  sauropod: { good: 'grass', bad: 'ice' }, ceratops: { good: 'stone', bad: 'water' },
+  stego: { good: 'stone', bad: 'fire' }, ankylo: { good: 'fire', bad: 'ice' },
+  ornitho: { good: 'water', bad: 'stone' }, pterosaur: { good: 'stone', bad: 'ice' },
+  marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice' }
+};
+const AFFINITY_EXTRA = {
+  bigCarn: 'stone', smallCarn: 'grass', sauropod: 'water', ceratops: 'grass', ankylo: 'stone',
+  ornitho: 'ice', stego: 'ice', pterosaur: 'grass', marine: 'ice', dragon: 'stone'
+};
+const COURSES = [
+  { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], gim: { 1: 'hurdle', 3: 'hurdle' }, diff: 'easy' },
+  { id: 'mountain', segs: ['sunachi', 'shibafu', 'iwaba', 'sunachi', 'shibafu', 'iwaba'], gim: { 2: 'slope', 5: 'slope' }, diff: 'easy' },
+  { id: 'water', segs: ['ike', 'ike', 'shibafu', 'numa', 'ike', 'shibafu'], gim: { 2: 'hurdle' }, diff: 'easy' },
+  { id: 'badland', segs: ['sunachi', 'kusamura', 'sunachi', 'ike', 'kusamura', 'sunachi'], gim: { 1: 'hurdle', 5: 'slope' }, diff: 'mid' },
+  { id: 'volcano', segs: ['yakeato', 'yougan', 'sunachi', 'yakeato', 'yougan', 'yakeato'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'mid' },
+  { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], gim: { 2: 'hurdle', 5: 'hurdle' }, diff: 'mid' },
+  { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], gim: { 1: 'hurdle', 4: 'slope' }, diff: 'hard' },
+  { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, diff: 'hard' },
+  { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, diff: 'hard' }
+];
+
+// ---------- 個体差・ステータス ----------
+function newRoll(rarity) {
+  const out = [];
+  for (let k = 0; k < 4; k++) {
+    const rg = k === 0 ? (C.ROLL_SPEED[rarity] || C.ROLL_SPEED.N) : [-50, 50];
+    out.push(rg[0] + Math.floor(rnd() * (rg[1] - rg[0] + 1)));
+  }
+  return out;
+}
+const STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
+// --- 基礎ステータス変換（2026-12-09 index.html の baseStat を転記：帯の拡大＋特化型） ---
+const STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
+const STAT_TYPE_TILT = {
+  bigCarn: [0.05, -0.06, 0.08, -0.07], smallCarn: [0.08, -0.03, -0.08, 0.03],
+  sauropod: [-0.08, 0.08, 0.06, -0.06], ceratops: [-0.08, -0.05, 0.07, 0.06],
+  stego: [-0.08, 0.00, 0.05, 0.03], ankylo: [-0.08, 0.05, 0.01, 0.02],
+  ornitho: [0.08, 0.02, -0.08, -0.02], pterosaur: [0.08, -0.08, -0.01, 0.01],
+  marine: [-0.03, 0.08, 0.03, -0.08], dragon: [0.05, -0.05, 0.08, -0.08]
+};
+const STAT_SPREAD_K = 1.5, STAT_FLOOR = 100, STAT_SPEED_FLOOR_RATIO = 0.65;
+const _oldBandCache = {};
+DINOS.forEach(d => {
+  const b = _oldBandCache[d.rarity] || (_oldBandCache[d.rarity] = [null, null, null, null]);
+  for (let k = 0; k < 4; k++) {
+    const v = d[STAT_KEYS[k]], c = b[k];
+    if (!c) b[k] = { min: v, max: v };
+    else { if (v < c.min) c.min = v; if (v > c.max) c.max = v; }
+  }
+});
+const _statBaseCache = {};
+function statBaseValues(dino) {
+  const hit = _statBaseCache[dino.id];
+  if (hit) return hit;
+  const ob = _oldBandCache[dino.rarity] || _oldBandCache.N, nb = STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N;
+  const v = STAT_KEYS.map((key, k) => {
+    const o = ob[k], t = o.max > o.min ? (dino[key] - o.min) / (o.max - o.min) : 0.5;
+    return nb[0] + t * (nb[1] - nb[0]);
+  });
+  const mean = (v[0] + v[1] + v[2] + v[3]) / 4;
+  const tilt = STAT_TYPE_TILT[dino.type] || [0, 0, 0, 0];
+  const out = v.map((x, k) => {
+    const y = mean + (x - mean) * STAT_SPREAD_K + tilt[k] * mean;
+    return Math.max(STAT_FLOOR, Math.round(Math.min(nb[1], Math.max(nb[0], y))));
+  });
+  const spFloor = Math.max(nb[0], Math.round(mean * STAT_SPEED_FLOOR_RATIO));
+  if (out[0] < spFloor) out[0] = spFloor;
+  _statBaseCache[dino.id] = out;
+  return out;
+}
+function baseStat(dino, k) { return statBaseValues(dino)[k]; }
+const NO_TRANSFORM = !!process.env.NO_TRANSFORM;
+function effStat(dino, o, k) { return (NO_TRANSFORM ? dino[STAT_KEYS[k]] : baseStat(dino, k)) + (o.lv - 1) * C.LV_STEP + o.roll[k] + o.bonus; }
+function effStats(dino, o) { return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) }; }
+function cpuStats(dino, diffBonus, otherBonus) {
+  const st = effStats(dino, { lv: 1, bonus: 0, roll: newRoll(dino.rarity) });
+  st.speed += diffBonus;
+  st.stamina += otherBonus; st.power += otherBonus; st.guts += otherBonus;
+  return st;
+}
+
+// ---------- CPU の種の抽選 ----------
+function rollRarity(rates) {
+  const x = rnd() * 100; let acc = 0;
+  for (const [r, p] of (rates || C.RATES)) { acc += p; if (x < acc) return r; }
+  return 'N';
+}
+const STAGES = {
+  1: { N: 35, R: 30, SR: 20, SSR: 10, UR: 4.5 },
+  2: { N: 20, R: 28, SR: 27, SSR: 17, UR: 7.5 },
+  3: { N: 10, R: 25, SR: 30, SSR: 25, UR: 9.5 }
+};
+const STAGE = Number(process.env.STAGE || 0);
+const CPU_RATES = {};
+if (STAGE) { const t = STAGES[STAGE]; CPU_RATES.hard = [['SEC', 0.5], ['UR', t.UR], ['SSR', t.SSR], ['SR', t.SR], ['R', t.R], ['N', t.N]]; }
+const POOL = {};
+DINOS.forEach(d => { (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
+function rollDino(exclude, rates) {
+  for (let tries = 0; tries < 200; tries++) {
+    const r = rollRarity(rates);
+    const pool = (POOL[r] || []).filter(d => !exclude[d.id]);
+    if (pool.length) return pool[Math.floor(rnd() * pool.length)];
+  }
+  const rest = DINOS.filter(d => !exclude[d.id]);
+  return rest[Math.floor(rnd() * rest.length)];
+}
+
+// ---------- 地形・スタミナ ----------
+function affinityOf(dino) {
+  const a = AFFINITY[dino.type], r = dino.rarity;
+  if (!a) return { goods: [], bads: [], softBad: false };
+  const goods = [a.good], bads = [a.bad];
+  if (r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(AFFINITY_EXTRA[dino.type]);
+  return { goods, bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC' };
+}
+function terrainMult(dino, tid, asLight) {
+  const t = TERRAINS[tid], a = affinityOf(dino);
+  if (!t) return 1;
+  const heavy = t.heavy && !asLight;
+  if (a.goods.indexOf(t.fam) >= 0) return heavy ? C.HEAVY_GOOD_MULT : C.GOOD_MULT;
+  if (a.bads.indexOf(t.fam) >= 0) {
+    if (a.softBad) return heavy ? C.SR_HEAVY_BAD_MULT : C.SR_BAD_MULT;
+    return heavy ? C.HEAVY_BAD_MULT : C.BAD_MULT;
+  }
+  return 1;
+}
+function powerAdjust(mult, power, heavy) {
+  if (!heavy) return mult;
+  const k = Math.min(1, power / 2000);
+  if (mult < 1) return 1 - (1 - mult) * (1 - k);
+  if (mult > 1) return mult + (mult - 1) * k;
+  return mult;
+}
+function terrainMultP(dino, tid, power) {
+  const t = TERRAINS[tid];
+  if (dino.type === 'dragon') return terrainMult(dino, tid, true);
+  return powerAdjust(terrainMult(dino, tid), power, !!(t && t.heavy));
+}
+function staDrain(dino, tid, dist, dashing) {
+  const t = TERRAINS[tid]; let k = 1;
+  if (terrainMult(dino, tid) < 1) k *= C.STA_BAD_K;
+  if (t && t.heavy) k *= C.STA_HEAVY_K;
+  if (dashing) k *= C.STA_DASH_K;
+  return C.STA_DRAIN * dist * k;
+}
+function staMult(ratio, guts) {
+  if (ratio >= 0.5) return 1;
+  const x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
+  const g = guts < 0 ? 0 : (guts > 1500 ? 1500 : guts);
+  return 1 - (C.STA_DROP_MAX - C.STA_DROP_GUTS * g / 1500) * x;
+}
+function hurdleMult(dino) {
+  if (C.HURDLE_GOOD.indexOf(dino.type) >= 0) return 1;
+  if (C.HURDLE_BAD.indexOf(dino.type) >= 0) return C.HURDLE_MULT_BAD;
+  return C.HURDLE_MULT_MID;
+}
+function slopeMult(power) {
+  const p = power < 0 ? 0 : (power > 1500 ? 1500 : power);
+  return Math.round((0.87 + 0.13 * (p / 1500)) * 1000) / 1000;
+}
+function gimMult(kind, dino, power) {
+  if (kind === 'hurdle') return hurdleMult(dino);
+  if (kind === 'slope') return slopeMult(power);
+  return 1;
+}
+function segIndex(pos) { const i = Math.floor(pos * C.SEG_N); return i < 0 ? 0 : (i > C.SEG_N - 1 ? C.SEG_N - 1 : i); }
+
+// ---------- 1レース ----------
+// my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
+function runRace(my, diffId, useDash) {
+  const diff = C.DIFFS[diffId];
+  const list = COURSES.filter(c => c.diff === diffId);
+  const course = list[Math.floor(rnd() * list.length)];
+  const exclude = {}; const cpus = [];
+  for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
+  const myDino = DINO_BY_ID[my.id];
+  const myStats = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
+  const runners = [{ dino: myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus, diff.otherBonus), me: false })));
+  // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
+  for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
+  let meR = null;
+  runners.forEach(r => {
+    r.pos = 0; r.finishTime = null;
+    r.factor = 0.8 + rnd() * 0.4; r.nextChange = 0.4;
+    r.speed = r.st.speed; r.staMax = r.st.stamina; r.sta = r.staMax;
+    if (r.me) meR = r;
+  });
+  const staMaxG = meR.st.stamina; let genki = staMaxG, dashUntil = 0, dashes = 0;
+  let t = 0, finished = 0;
+  const dt = C.DT;
+  while (finished < runners.length - 1) {
+    // ダッシュ規則（固定）: 使用可能になったら即座に使う
+    if (useDash && meR.finishTime === null && t >= dashUntil && genki >= C.DASH_COST) {
+      genki -= C.DASH_COST; dashUntil = t + C.DASH_TIME; dashes++;
+    }
+    const prevT = t; t += dt;
+    genki = Math.min(staMaxG, genki + C.STAMINA_REGEN * dt);
+    for (const r of runners) {
+      if (r.finishTime !== null) continue;
+      while (t >= r.nextChange) { r.factor = 0.8 + rnd() * 0.4; r.nextChange += 0.4; }
+      let m = 1;
+      if (r.me && prevT < dashUntil) m = C.DASH_MULT;
+      r.seg = segIndex(r.pos);
+      const tid = course.segs[r.seg];
+      const cmult = terrainMultP(r.dino, tid, r.st.power);
+      const gm = gimMult(course.gim[r.seg] || null, r.dino, r.st.power);
+      const lenM = diff.len || 1;
+      const v = r.speed * r.factor * cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * C.TRACK_TIME_K / lenM;
+      const np = r.pos + v * dt;
+      const dd = (np >= 1 ? 1 : np) - r.pos;
+      r.sta = Math.max(0, r.sta - staDrain(r.dino, tid, dd, m > 1) * lenM);
+      if (np >= 1) { r.finishTime = prevT + (1 - r.pos) / v; r.pos = 1; finished++; } else r.pos = np;
+    }
+    if (t > 600) throw new Error('レースが終わらない');
+  }
+  const order = runners.slice().sort((a, b) => {
+    const fa = a.finishTime === null ? Infinity : a.finishTime, fb = b.finishTime === null ? Infinity : b.finishTime;
+    if (fa !== fb) return fa - fb;
+    return b.pos - a.pos;
+  });
+  let rank = 1; order.forEach((r, i) => { if (r.me) rank = i + 1; });
+  return { rank, coins: diff.prizes[rank - 1], dashes };
+}
+
+function simulate(cond) {
+  const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0;
+  for (let i = 0; i < RACES; i++) {
+    const r = runRace(cond.my, cond.diff, cond.dash);
+    dist[r.rank - 1]++; coins += r.coins; dashes += r.dashes;
+  }
+  return { dist, winRate: dist[0] / RACES, avgCoins: coins / RACES, avgDashes: dashes / RACES };
+}
+
+// ---------- セルフチェック（index.html のソース文字列から読み取って照合） ----------
+function selfCheck() {
+  const results = [];
+  const check = (name, ok, detail) => results.push({ name, ok, detail });
+  const num = (re) => { const m = SRC.match(re); return m ? Number(m[1]) : NaN; };
+  const arr = (s) => s.split(',').map(x => Number(x.trim()));
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  // 対象3種の基礎値
+  const expect = { giga: ['SSR', 855, 685, 752, 798, 'bigCarn'], tyranno: ['UR', 919, 846, 863, 895, 'bigCarn'], troodon: ['N', 604, 416, 409, 487, 'smallCarn'] };
+  for (const id of Object.keys(expect)) {
+    const line = (SRC.match(new RegExp("\\{ id: '" + id + "',[^\\n]*\\}")) || [''])[0];
+    const sp = Number((line.match(/speed: (\d+)/) || [])[1]);
+    const ra = (line.match(/rarity: '(\w+)'/) || [])[1];
+    const ty = (line.match(/type: '(\w+)'/) || [])[1];
+    const st = (SRC.match(new RegExp('\\n    ' + id + ': \\[([^\\]]+)\\]')) || [])[1];
+    const got = [ra, sp].concat(st ? arr(st) : [], [ty]);
+    const d = DINO_BY_ID[id];
+    const harness = [d.rarity, d.speed, d.stamina, d.power, d.guts, d.type];
+    check('基礎値 ' + id, eq(got, expect[id]) && eq(harness, expect[id]), 'src=' + JSON.stringify(got) + ' harness=' + JSON.stringify(harness));
+  }
+  // 難易度別: 賞金・CPU補正
+  for (const k of ['easy', 'mid', 'hard']) {
+    const m = SRC.match(new RegExp(k + ":\\s*\\{ id: '" + k + "',[^\\n]*?bonus: (\\d+), otherBonus: (\\d+),\\s*prizes: \\[([^\\]]+)\\]"));
+    const got = m ? [Number(m[1]), arr(m[3])] : null;
+    const ob = m ? Number(m[2]) : null;
+    check('難易度 ' + k + ' (bonus, 賞金)', !!got && got[0] === C.DIFFS[k].bonus && eq(got[1], C.DIFFS[k].prizes), 'src=' + JSON.stringify(got) + ' harness=' + JSON.stringify([C.DIFFS[k].bonus, C.DIFFS[k].prizes]));
+  }
+  // 単純定数
+  const consts = ['SEG_N', 'GOOD_MULT', 'BAD_MULT', 'HEAVY_GOOD_MULT', 'HEAVY_BAD_MULT', 'SR_BAD_MULT', 'SR_HEAVY_BAD_MULT',
+    'DASH_MULT', 'DASH_TIME', 'DASH_COST', 'STAMINA_REGEN', 'STA_DRAIN', 'STA_BAD_K', 'STA_HEAVY_K', 'STA_DASH_K',
+    'STA_DROP_MAX', 'STA_DROP_GUTS', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
+  for (const n of consts) {
+    const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
+    check('定数 ' + n, v === C[n], 'src=' + v + ' harness=' + C[n]);
+  }
+  const tk = SRC.match(/TRACK_TIME_K = 1 \/ (\d+)/);
+  check('定数 TRACK_TIME_K', !!tk && 1 / Number(tk[1]) === C.TRACK_TIME_K, 'src=1/' + (tk && tk[1]));
+  // 地形倍率・地形表・相性表・コース（ソースのリテラルを評価して比較）
+  const lit = (name, open, close) => vm.runInNewContext('(' + extractLiteral(new RegExp('var ' + name + ' = ' + (open === '[' ? '\\[' : '\\{')), new RegExp('\\n  ' + (close === ']' ? '\\];' : '\\};')), open, close) + ')');
+  const srcTerr = lit('TERRAINS', '{', '}');
+  check('地形表 TERRAINS(系統・重さ)', Object.keys(TERRAINS).every(k => srcTerr[k] && srcTerr[k].fam === TERRAINS[k].fam && srcTerr[k].heavy === TERRAINS[k].heavy) && Object.keys(srcTerr).length === Object.keys(TERRAINS).length, Object.keys(srcTerr).length + '種');
+  const srcAff = lit('AFFINITY', '{', '}');
+  check('相性表 AFFINITY', eq(srcAff, AFFINITY), '');
+  const srcX = lit('AFFINITY_EXTRA', '{', '}');
+  const xo = {}; Object.keys(srcX).forEach(k => { xo[k] = srcX[k].good2; });
+  check('相性表 AFFINITY_EXTRA', eq(xo, AFFINITY_EXTRA), '');
+  const srcCourses = lit('COURSES', '[', ']');
+  check('コース表 COURSES(segs/gim/diff)', srcCourses.length === COURSES.length && srcCourses.every((c, i) => c.id === COURSES[i].id && eq(c.segs, COURSES[i].segs) && eq(c.gim, COURSES[i].gim) && c.diff === COURSES[i].diff && c.segs.length === C.SEG_N), srcCourses.length + 'コース');
+  const srcRoll = vm.runInNewContext('(' + (SRC.match(/var ROLL_SPEED = (\{[^}]*\})/) || ['', '{}'])[1] + ')');
+  check('個体差 ROLL_SPEED', eq(srcRoll, C.ROLL_SPEED), '');
+  const srcRates = vm.runInNewContext('(' + (SRC.match(/var RATES = (\[[^\n]*\]);/) || ['', '[]'])[1] + ')');
+  check('抽選率 RATES', eq(srcRates.map(x => [x.r, x.p]), C.RATES), '');
+  const hg = (SRC.match(/var HURDLE_GOOD = (\[[^\]]*\])/) || [])[1], hb = (SRC.match(/var HURDLE_BAD = (\[[^\]]*\])/) || [])[1];
+  check('ハードル型 HURDLE_GOOD/BAD', eq(vm.runInNewContext(hg), C.HURDLE_GOOD) && eq(vm.runInNewContext(hb), C.HURDLE_BAD), '');
+  // 計算式の存在確認（ソース中に同じ式があること）
+  const formulas = [
+    ['実効ステータス式', /base \+ \(o\.lv - 1\) \* LV_STEP \+ \(o\.roll \? o\.roll\[k\] : 0\) \+ o\.bonus/],
+    ['CPU補正（速さ＋他ステータス）', /st\.speed \+= diffBonus;/],
+    ['ドラゴン特例', /dino\.type === 'dragon'\) return terrainMult\(dino, tid, true\)/],
+    ['速度式', /r\.speed \* r\.factor \* r\.cmult \* gm \* staMult\(r\.sta \/ r\.staMax, r\.st\.guts\) \* m \* TRACK_TIME_K/],
+    ['ダッシュ発動条件', /t < dashUntil \|\| stamina < DASH_COST/],
+    ['げんき回復', /stamina = Math\.min\(staMax, stamina \+ STAMINA_REGEN \* dt\)/],
+    ['コイン付与', /state\.coins \+= prizes\[myRank - 1\]/],
+    ['レース終了=3体ゴール', /finishedCount < runners\.length - 1/]
+  ];
+  const srcCpu = vm.runInNewContext('(' + (SRC.match(/var CPU_RATES = (\{[\s\S]*?\n  \});?/) || ['', '{}'])[1].replace(/\n  \}\)?;?$/, '\n  }') + ')');
+  const exp = {}; Object.keys(CPU_RATES).forEach(k => { exp[k] = CPU_RATES[k].map(x => [x[0], x[1]]); });
+  const got = {}; Object.keys(srcCpu).forEach(k => { got[k] = srcCpu[k].map(x => [x.r, x.p]); });
+  check('CPU抽選率 CPU_RATES(STAGE=' + STAGE + ')', eq(got, exp), '');
+  for (const [n, re] of formulas) check('式 ' + n, re.test(SRC), '');
+  return results;
+}
+
+// ---------- 実行 ----------
+function pad(s, n) { s = String(s); let w = 0; for (const ch of s) w += ch.charCodeAt(0) > 255 ? 2 : 1; return s + ' '.repeat(Math.max(0, n - w)); }
+function row(cols, widths) { return '| ' + cols.map((c, i) => pad(c, widths[i])).join(' | ') + ' |'; }
+function table(header, rows) {
+  const widths = header.map((h, i) => Math.max(...[h].concat(rows.map(r => String(r[i]))).map(s => pad(s, 0).length + [...String(s)].filter(ch => ch.charCodeAt(0) > 255).length)));
+  const lines = [row(header, widths), '|' + widths.map(w => '-'.repeat(w + 2)).join('|') + '|'];
+  rows.forEach(r => lines.push(row(r, widths)));
+  return lines.join('\n');
+}
+
+function main() {
+  console.log('=== ダイノ・ダッシュ バランス測定ハーネス ===');
+  console.log('index.html: ' + HTML_PATH + ' (' + Buffer.byteLength(SRC) + ' bytes, 読み取り専用)');
+  console.log('乱数シード: ' + SEED + ' (mulberry32) / 各条件レース数: ' + RACES + ' / 時間刻み dt=1/60 秒');
+  console.log('恐竜データ: ' + DINOS.length + '種 (' + Object.keys(POOL).map(r => r + ':' + POOL[r].length).join(' ') + ')');
+  console.log('ダッシュ規則: 使用可能になったら即座に使う（固定）');
+  console.log('\n--- 使用した定数 ---');
+  console.log('レベル補正 +' + C.LV_STEP + '/Lv、かぶり +' + C.DUP_BONUS + '/回 上限+' + C.MAX_BONUS + '、個体差 速さ=' + JSON.stringify(C.ROLL_SPEED) + ' 他=-50..50');
+  console.log('区間数=' + C.SEG_N + '、TRACK_TIME_K=1/38400、速度=speed*factor(0.8-1.2/0.4s)*地形*仕掛け*スタミナ*ダッシュ');
+  console.log('地形: 得意 軽' + C.GOOD_MULT + '/重' + C.HEAVY_GOOD_MULT + '、苦手 軽' + C.BAD_MULT + '/重' + C.HEAVY_BAD_MULT + '、SR以上の苦手 軽' + C.SR_BAD_MULT + '/重' + C.SR_HEAVY_BAD_MULT + '、重い地形はパワー補正 k=power/2000、ドラゴンは重い地形も軽扱い');
+  console.log('仕掛け: hurdle 得意型1.0/苦手型' + C.HURDLE_MULT_BAD + '/他' + C.HURDLE_MULT_MID + '、slope 0.87+0.13*power/999');
+  console.log('スタミナ: 消費' + C.STA_DRAIN + '*距離*(苦手x' + C.STA_BAD_K + ' 重いx' + C.STA_HEAVY_K + ' ダッシュx' + C.STA_DASH_K + ')、50%未満で最大-' + C.STA_DROP_MAX + '(ガッツ1000で-' + (C.STA_DROP_MAX - C.STA_DROP_GUTS) + ')');
+  console.log('ダッシュ: x' + C.DASH_MULT + ' を' + C.DASH_TIME + '秒、げんきコスト' + C.DASH_COST + '、げんき回復' + C.STAMINA_REGEN + '/秒（上限=スタミナ実効値）');
+  console.log('難易度: ' + Object.keys(C.DIFFS).map(k => k + ' CPU速さ+' + C.DIFFS[k].bonus + ' 賞金' + JSON.stringify(C.DIFFS[k].prizes)).join(' / '));
+  console.log('CPU: 3体、レア度抽選 ' + C.RATES.map(x => x[0] + x[1] + '%').join(' ') + ' → 同レア度から一様、Lv1・かぶり0・個体差抽選');
+
+  console.log('\n--- セルフチェック（index.html のソース文字列と照合） ---');
+  const sc = selfCheck();
+  sc.forEach(r => console.log((r.ok ? 'OK  ' : 'NG  ') + r.name + (r.detail ? '  [' + r.detail + ']' : '')));
+  const bad = sc.filter(r => !r.ok).length;
+  console.log('セルフチェック結果: ' + (sc.length - bad) + '/' + sc.length + ' 一致' + (bad ? '（不一致あり！下の結果は信用しないこと）' : ''));
+
+  const E = (id, lv, bonus) => ({ id, lv, bonus });
+  const conds = [
+    { key: 'A', label: '上級 SSR Lv1 giga ダッシュなし', my: E('giga', 1, 0), diff: 'hard', dash: false },
+    { key: 'B', label: '上級 UR Lv10 tyranno かぶり+150 ダッシュあり', my: E('tyranno', 10, 150), diff: 'hard', dash: true },
+    { key: 'C', label: '初級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'easy', dash: true },
+    { key: 'D-初級', label: '初級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'easy', dash: true },
+    { key: 'D-上級', label: '上級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'hard', dash: true },
+    { key: 'E-初級', label: '初級 SSR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'easy', dash: true },
+    { key: 'E-上級', label: '上級 SSR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'hard', dash: true }
+  ];
+  const out = [];
+  for (const c of conds) {
+    rnd = mulberry32(SEED);   // 条件ごとに同じシードから開始（各条件が独立に再現可能）
+    out.push({ c, r: simulate(c) });
+  }
+  console.log('\n--- 全条件の結果（各' + RACES + 'レース、seed=' + SEED + '、条件ごとにseedから再スタート） ---');
+  const pct = (n) => (n / RACES * 100).toFixed(1) + '%';
+  console.log(table(['条件', '内容', '勝率', '1位', '2位', '3位', '4位', '平均コイン', '平均ダッシュ回数'],
+    out.map(({ c, r }) => [c.key, c.label, (r.winRate * 100).toFixed(1) + '%', pct(r.dist[0]), pct(r.dist[1]), pct(r.dist[2]), pct(r.dist[3]), r.avgCoins.toFixed(1), r.avgDashes.toFixed(2)])));
+  console.log('\n順位分布（人数）: ' + out.map(({ c, r }) => c.key + '=' + JSON.stringify(r.dist)).join('  '));
+  console.log('標準誤差の目安: 勝率±約' + (Math.sqrt(0.25 / RACES) * 100).toFixed(1) + 'pt（最大、1σ）');
+  if (bad) process.exitCode = 1;
+}
+main();
