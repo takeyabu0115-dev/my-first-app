@@ -582,7 +582,7 @@
   .skip-btn { background: #00897b; box-shadow: 0 5px 0 #004d40; margin-top: 8px; }
   body.race-live .skip-btn { box-shadow: 0 3px 0 #004d40; margin-top: 4px; }
   .ff-btn:active:not(:disabled) { box-shadow: 0 1px 0 #1a237e; }
-  .spd-row { display: flex; justify-content: flex-end; margin: 6px 0 0; }
+  .spd-row { position: absolute; top: 4px; right: 20px; z-index: 4; margin: 0; }
   .spd-btn { font: inherit; font-size: 14px; font-weight: bold; color: #fff; background: #3949ab; border: 0; border-radius: 16px; padding: 6px 14px; min-height: 36px; cursor: pointer; box-shadow: 0 3px 0 #1a237e; }
   .spd-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a237e; }
   /* R7: レース中だけ1画面に収める（表示だけ。計算には関与しない）。body.race-live はレース開始〜結果確定の間だけ付く */
@@ -610,7 +610,7 @@
   body.race-live .track .lane { flex: 1 1 0; min-height: 0; height: auto; margin: 2px 0; }
   body.race-live .lane .label { font-size: 10px; line-height: 1.3; }
   body.race-live .runner svg { width: 46px; margin-left: 12px; max-height: 100%; }
-  body.race-live .spd-row { margin: 0 0 3px; }
+  body.race-live .spd-row { top: 3px; }
   body.race-live .spd-btn { min-height: 28px; padding: 2px 12px; font-size: 13px; }
   body.race-live .dash-area { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
   body.race-live .dash-area > * { grid-column: 1 / -1; }
@@ -10457,13 +10457,13 @@
       segMapHTML(course, false, 'segMap') +
       '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track">' + farViewHTML(course.id) + '<div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
+      '<div class="spd-row" id="spdRow"><button class="spd-btn" id="spdBtn" type="button">はやさ ×1</button></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
           '<span class="label" id="lbl' + i + '">' + labelHTML(r, mk) + '</span>' +
           '<div class="runner" id="runner' + i + '">' + dinoSVG(r.dino, false, true, r.shiny) + '</div></div>';
       }).join('') + '</div>' +
-      '<div class="spd-row" id="spdRow"><button class="spd-btn" id="spdBtn" type="button">はやさ ×1</button></div>' +
       '<div class="dash-area">' +
         '<div class="gauge-label" style="margin-top:14px">' + fg('スタミナ', 'すたみな') + '<span id="staPct"></span></div>' +
         '<div class="gauge"><div class="gauge-fill sta-fill" id="staFill"></div></div>' +
