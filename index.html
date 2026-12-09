@@ -2408,7 +2408,8 @@
     { id: 'kirin', name: 'キリン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 975, type: 'dragon', color: '#8aa83c' },
     { id: 'jormungandr', name: 'ヨルムンガンド', rarity: 'SEC', era: '伝説', size: '約40,000km', speed: 960, type: 'dragon', color: '#3f6f6a' },
     { id: 'hydra', name: 'ヒドラ', rarity: 'SEC', era: '伝説', size: '約10m', speed: 980, type: 'dragon', color: '#4c7a3f' },
-    { id: 'fenrir', name: 'フェンリル', rarity: 'SEC', era: '伝説', size: '約6m', speed: 995, type: 'dragon', color: '#5a6270' }
+    { id: 'fenrir', name: 'フェンリル', rarity: 'SEC', era: '伝説', size: '約6m', speed: 995, type: 'dragon', color: '#5a6270' },
+    { id: 'kraken', name: 'クラーケン', rarity: 'SEC', era: '伝説', size: '約30m', speed: 965, type: 'dragon', color: '#8a3b4a' }
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
@@ -3650,7 +3651,8 @@
     kirin: [990, 955, 999],    // SEC：速さ975（DINOS側）
     jormungandr: [985, 970, 975],   // SEC：速さ960（DINOS側）
     hydra: [995, 985, 965],    // SEC：速さ980（DINOS側）
-    fenrir: [965, 980, 990]    // SEC：速さ995（DINOS側）
+    fenrir: [965, 980, 990],   // SEC：速さ995（DINOS側）
+    kraken: [990, 995, 960]    // SEC：速さ965（DINOS側）
   };
   DINOS.forEach(function (d) {
     var s = STATS[d.id];
@@ -5303,6 +5305,60 @@
       return s;
     },
     // ===== 大型肉食 =====
+    kraken: function (p) { // クラーケン：深海の巨大イカ。大きな外套（頭）のドームと、うねる8本の腕＋2本の長い触手、吸盤が目印
+      var s = '', wt = p.sil ? '#1a1a1a' : '#5fb4d6', wt2 = p.sil ? '#1a1a1a' : '#bfe6f5';
+      function stroke(d, col, w, extra) { return p.path(d, 'none', false, ' stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"' + (extra || '')); }
+      function arm(d) { return stroke(d, p.dk, 8.2) + stroke(d, p.c, 6.2); }   // 腕：濃色の縁＋本体色の太いストローク
+      // 2本の長い触手（細く長く伸び、先端にへら状のふくらみ）
+      s += stroke('M74 52 Q48 44 26 50 Q14 53 8 60', p.dk, 4.6) + stroke('M74 52 Q48 44 26 50 Q14 53 8 60', p.c, 3.2);
+      s += p.ell(7.5, 61.5, 5.5, 2.8, p.c, -28, true);
+      s += stroke('M78 56 Q56 56 38 64 Q26 69 18 68', p.dk, 4.6) + stroke('M78 56 Q56 56 38 64 Q26 69 18 68', p.c, 3.2);
+      s += p.ell(16.5, 68, 5.5, 2.8, p.c, -12, true);
+      // 8本の腕（頭の付け根から左と下へうねって広がる）
+      s += arm('M72 50 Q52 40 34 42 Q24 43 18 38');
+      s += arm('M70 54 Q50 50 34 54 Q24 57 16 54');
+      s += arm('M72 58 Q54 60 40 66 Q30 70 22 68');
+      s += arm('M78 60 Q64 68 52 72 Q44 74 38 72');
+      s += arm('M86 60 Q78 70 70 74 Q64 76 58 74');
+      s += arm('M94 58 Q92 68 88 74 Q85 77 81 75');
+      // 吸盤（手前の腕に明るい丸の列。シルエットでは描かない）
+      if (!p.sil) {
+        s += p.ell(58, 47, 1.15, 1.15, p.lt) + p.ell(48, 45.5, 1.05, 1.05, p.lt) + p.ell(38, 46.5, 0.95, 0.95, p.lt) + p.ell(28, 49, 0.85, 0.85, p.lt);
+        s += p.ell(56, 57.5, 1.15, 1.15, p.lt) + p.ell(45, 60, 1.05, 1.05, p.lt) + p.ell(35, 63.5, 0.95, 0.95, p.lt);
+        s += p.ell(66, 66, 1.1, 1.1, p.lt) + p.ell(56, 70.5, 1.0, 1.0, p.lt);
+      }
+      // 外套（頭）のヒレ（上部の左右に張り出す三角ヒレ）
+      s += p.path('M72 22 Q56 18 48 26 Q58 28 64 32 Q70 30 72 22 Z', p.dk, true);
+      s += p.path('M102 20 Q114 14 120 20 Q112 24 108 30 Q102 28 102 20 Z', p.dk, true);
+      // 外套（頭）：大きなドーム。頂点はやや後ろに尖り、前（右）へ丸く張る
+      s += p.path('M64 52 Q60 30 70 16 Q78 5 88 6 Q100 8 105 22 Q110 36 106 52 Q96 58 84 58 Q72 58 64 52 Z', p.c, true);
+      // 外套の模様（濃色の弧と斑点）
+      if (!p.sil) {
+        s += '<path d="M70 30 Q84 22 98 28 M72 40 Q84 34 96 38" fill="none" stroke="' + p.dk + '" stroke-width="1.6" opacity="0.45"/>';
+        s += p.ell(78, 20, 1.6, 1.1, p.dk) + p.ell(92, 16, 1.3, 0.95, p.dk) + p.ell(99, 32, 1.2, 0.9, p.dk);
+      }
+      // 奥側の目（小さく・濃色寄り）
+      s += p.ell(80, 40, 3.1, 3.1, p.dk);
+      // 手前の大きな目（イカの巨大な目：白目＋大きな瞳＋光）
+      if (!p.sil) {
+        s += p.ell(95, 38, 5.4, 5.4, '#ffffff');
+        s += p.ell(96, 38.5, 3.1, 3.1, '#241a20');
+        s += p.ell(97.2, 36.8, 1.05, 1.05, '#ffffff');
+      } else {
+        s += p.ell(95, 38, 5.4, 5.4, p.dk);
+      }
+      // 目の上の稜線（迫力の眉）
+      s += stroke('M87 31 Q95 28.4 103 31.5', p.dk, 1.7);
+      // くちばし（頭の下の小さな三角）
+      s += p.path('M86 57 L92 57 L89 62.5 Z', p.dk, true);
+      // 水面と波紋（体の底を水に沈める。シルエットでは描かない）
+      if (!p.sil) {
+        s += p.path('M0 72 Q10 68 20 72 T40 72 T60 72 T80 72 T100 72 T120 72 L120 80 L0 80 Z', wt, false, ' opacity="0.9"');
+        s += p.path('M0 72 Q10 68 20 72 T40 72 T60 72 T80 72 T100 72 T120 72', 'none', false, ' stroke="' + wt2 + '" stroke-width="1.6"');
+        s += p.ell(30, 63, 1.15, 1.15, wt2) + p.ell(52, 58, 1.05, 1.05, wt2) + p.ell(112, 62, 1.15, 1.15, wt2);
+      }
+      return s;
+    },
     tyranno: function (p) { // 特大の四角い頭・太い首・ごく小さい腕
       return p.leg2(56, 48, 6, p.dk, 'lgB', 7) +
         p.path('M38 34 Q18 32 3 34 Q18 44 40 50 Z', p.c, true) +
@@ -9787,12 +9843,13 @@
     kirin:       { good: 'grass', good2: 'water', bad: 'fire'  },
     jormungandr: { good: 'water', good2: 'ice',   bad: 'fire'  },
     hydra:       { good: 'water', good2: 'grass', bad: 'fire'  },
-    fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  }
+    fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  },
+    kraken:      { good: 'water', good2: 'stone', bad: 'fire'  }
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
   var SEC_SUPER = {
     dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi',
-    kirin: 'shibafu', jormungandr: 'koori', hydra: 'numa', fenrir: 'yuki'
+    kirin: 'shibafu', jormungandr: 'koori', hydra: 'numa', fenrir: 'yuki', kraken: 'ike'
   };
   var SUPER_GOOD_MULT = 1.30;
   function isSuperGood(dino, tid) { return !!dino && dino.rarity === 'SEC' && SEC_SUPER[dino.id] === tid; }
@@ -9883,6 +9940,7 @@
     jormungandr: { kind: 'slowRival',  name: 'みずの うず' },
     hydra:    { kind: 'staDrain',   name: 'どくの きば' },
     fenrir:   { kind: 'slowRival',  name: 'こおりの キバ' },
+    kraken:   { kind: 'slowRival',  name: 'からみつく しょくしゅ' },
     // UR 40種
     tyranno:          { kind: 'slowRival',  name: 'おうさまの いかく' },
     tricera:          { kind: 'terrain',    name: 'さんぼんヅノの とっしん' },
