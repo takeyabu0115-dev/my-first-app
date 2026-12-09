@@ -654,7 +654,7 @@
   body.race-live .skill-btn.ready .si { font-size: inherit; }   /* R12: ready で文字が大きくなって高さが4px動くのを止める */
   body.race-live .skill-btn { box-sizing: border-box; height: 43px; overflow: hidden; }
   body.race-live .skill-btn { font-size: 11px; }
-  body.race-live .skill-info { font-size: 11px; line-height: 1.35; margin: 0 0 3px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.race-live .skill-info { font-size: 11px; line-height: 1.35; margin: 0 0 3px; padding: 1px 4px; }   /* 3つのとくぎ説明を改行で全部見せる（nowrap にすると2・3つ目が消えるため） */
   body.race-live .swap-terr { font-size: 11px; line-height: 1.4; margin: 8px 0 2px; }
   body.race-live .swap-btn { padding: 2px 6px; min-height: 40px; gap: 1px; }
   body.race-live .swap-btn .spct { font-size: 10px; line-height: 1.1; }
@@ -9674,6 +9674,19 @@
     marine:    { name: 'なみの あしどめ', kind: 'slowRival' },
     smallCarn: { name: 'ちょこまか まくり', kind: 'chase' }
   };
+  // 2・3つ目のとくぎ候補（タイプごとのテーマプール。kind 4種ずつ）。1つ目と kind が重ならないものから id ハッシュで決定的に2つ選ぶ
+  var SKILL_POOL_BY_TYPE = {
+    bigCarn:   ['slowRival', 'staDrain', 'chase', 'lastSpurt'],
+    smallCarn: ['chase', 'dashPlus', 'speedUp', 'slowRival'],
+    sauropod:  ['staRecover', 'genki', 'terrain', 'staDrain'],
+    ceratops:  ['terrain', 'staRecover', 'chase', 'speedUp'],
+    stego:     ['genki', 'staRecover', 'terrain', 'dashPlus'],
+    ankylo:    ['staRecover', 'terrain', 'genki', 'slowRival'],
+    ornitho:   ['speedUp', 'chase', 'dashPlus', 'genki'],
+    pterosaur: ['speedUp', 'dashPlus', 'chase', 'terrain'],
+    marine:    ['terrain', 'slowRival', 'staDrain', 'speedUp'],
+    dragon:    ['lastSpurt', 'staDrain', 'speedUp', 'slowRival']
+  };
   // 固有とくぎ（種ID → 名前つき）。効果は既存9種のどれか。レア度倍率は skK でそのまま掛かる
   var UNIQUE_SKILL = {
     // SEC 8種
@@ -9751,9 +9764,36 @@
     return SKILL_BY_TYPE[dino.type] || null;
   }
   function skillDesc(sk, dino) { return SKILL_KINDS[sk.kind].desc(skK(dino)); }
+  // 種IDの決定的ハッシュ（セーブに頼らず、同じ種はいつも同じ2・3つ目になる）
+  function skillHash(id) {
+    var h = 2166136261;
+    for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  // その子が持つとくぎ3つ。1つ目＝従来の skillOf、2・3つ目＝タイププールから1つ目と kind が重ならないものをハッシュで2つ（名前は kind の汎用名）
+  function skillsOf(dino) {
+    var first = skillOf(dino);
+    if (!first) return [];
+    var pool = SKILL_POOL_BY_TYPE[dino.type] || Object.keys(SKILL_KINDS);
+    var kinds = pool.filter(function (k) { return k !== first.kind; });
+    var out = [first];
+    if (kinds.length) {
+      var h = skillHash(dino.id), i1 = h % kinds.length;
+      out.push({ name: SKILL_KINDS[kinds[i1]].label, kind: kinds[i1] });
+      var rest = kinds.filter(function (k, ix) { return ix !== i1; });
+      if (rest.length) {
+        var k2 = rest[(h >>> 8) % rest.length];
+        out.push({ name: SKILL_KINDS[k2].label, kind: k2 });
+      }
+    }
+    return out;
+  }
   function skillDescHTML(dino) {
-    var sk = skillOf(dino);
-    return sk ? '<b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<div class="speed-break">' + esc(skillDesc(sk, dino)) + '</div>' : 'なし';
+    var sks = skillsOf(dino);
+    if (!sks.length) return 'なし';
+    return sks.map(function (sk) {
+      return '<b>' + esc(sk.name) + '</b>（' + esc(SKILL_KINDS[sk.kind].label) + '）<div class="speed-break">' + esc(skillDesc(sk, dino)) + '</div>';
+    }).join('');
   }
   function newFx() { return { speedUntil: 0, speedMult: SK_SPEED_MULT, guardUntil: 0, spurt: false, spurtMult: SK_SPURT_MULT, dashPlus: false, dashPlusK: SK_DASH_PLUS_K, cpuDashUntil: 0, cpuDashMult: 1, slowUntil: 0, slowMult: 1, chaseUntil: 0, chaseMult: 1 }; }
   // 使えるか（使用済みでなく、ラストスパートは残り25%以下のときだけ）
@@ -10624,7 +10664,7 @@
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
       var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
-      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false, trait: traitOf(state.owned[id]) };
+      return { dino: dn, st: st, sta: st.stamina, gen: st.stamina, ran: false, shiny: isShiny(id), skillUsed: false, usedKind: null, usedIx: -1, trait: traitOf(state.owned[id]) };
     });
     team[0].ran = true;
     var cur = 0;   // いま走っているメンバー
@@ -10651,6 +10691,7 @@
       r.seg = 0;
       r.staMax = r.st.stamina; r.sta = r.staMax; // レース中のスタミナ（毎レース全快）
       r.fx = newFx();
+      r.usedKind = null;
       if (!r.me) { r.skillUsed = false; r.skillWill = Math.random() < 0.8; r.skillAt = 0.35 + Math.random() * 0.25; }
       if (r.me) meRunner = r;
     });
@@ -10684,7 +10725,7 @@
         '<button class="dash-btn" id="dashBtn">ダッシュ！</button>' +
         '<div class="my-terr" id="myTerr"></div>' +
         (team.length > 1 ? '<div class="gauge-label lbl-swap">' + fg('交代', 'こうたい') + '（' + fg('位置', 'いち') + 'は そのまま・' + SWAP_CD + fg('秒', 'びょう') + 'は もどれない）</div><div class="swap-terr" id="swapTerr"></div><div class="swap-area" id="swapArea"></div>' : '') +
-        '<div class="gauge-label lbl-skill">とくぎ（1レースに 1かい）</div><div class="skill-info" id="skillInfo"></div><div class="skill-area" id="skillArea"></div>' +
+        '<div class="gauge-label lbl-skill">とくぎ（1人に 1レース 1かい・3つから えらぶ）</div><div class="skill-info" id="skillInfo"></div><div class="skill-area" id="skillArea"></div>' +
         '<button class="dash-btn ff-btn" id="ffBtn" style="display:none">▶▶ はやおくり</button>' +
         '<button class="dash-btn skip-btn" id="skipBtn" style="display:none">⏭ けっかへ とぶ</button>' +
       '</div>' +
@@ -10796,11 +10837,12 @@
     // とくぎボタン：走っているメンバーだけ押せる。使ったら二度と押せない
     var skillArea = $('skillArea'), skillKey = null;
     function say2(name, label, pers, none) { say('skill', { name: name, skill: label, pers: pers, none: none }, true); }
-    function useMySkill(i) {
+    function useMySkill(i, sIx) {
       var m = team[i];
-      var sk = skillOf(m.dino);
+      var sk = skillsOf(m.dino)[sIx];
       if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
+      m.usedKind = sk.kind; m.usedIx = sIx; meRunner.usedKind = sk.kind;   // 使った kind を記録（この子の残りのとくぎはこのレースでは使えない）
       var fxTargets = skillFxTargets(sk.kind, meRunner);
       var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.max(stamina, Math.min(staMax, stamina + staMax * rate)); }, kMult: cbx.k }, runners);
       skillFxShow(meRunner, sk, effective, fxTargets);
@@ -10808,31 +10850,43 @@
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
     }
-    // とくぎボタンの状態：y=つかえる／u=つかった／h=ひかえ／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし
-    function skillState(m, i, done) {
-      var sk = skillOf(m.dino);
-      if (m.skillUsed) return 'u';
+    // とくぎボタンの状態：y=つかえる／u=つかった（このボタン）／x=ほかを つかった／h=ひかえ／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし
+    function skillBtnState(m, i, sIx, done) {
+      if (m.skillUsed) return m.usedIx === sIx ? 'u' : 'x';
       if (i !== cur) return 'h';
       if (done) return 'd';
+      var sk = skillsOf(m.dino)[sIx];
       if (!sk) return 'n';
       return skillCanUse(sk.kind, meRunner.pos, false) ? 'y' : 'w';
     }
-    var SK_INFO = { y: 'つかえる！', u: 'もう つかった', h: '走っている子だけ', w: 'もうすこし まってね', d: 'ゴールした', n: 'とくぎ なし' };
+    var SK_INFO = { y: 'つかえる！', u: 'つかった！', x: 'もう つかえない', h: '走っている子だけ', w: 'もうすこし まってね', d: 'ゴールした', n: 'とくぎ なし' };
     function updateSkillUI() {
       var done = meRunner.finishTime !== null;
-      var key = team.map(function (m, i) { return skillState(m, i, done); }).join(',') + '|' + cur;
+      var key = team.map(function (m, i) {
+        return skillsOf(m.dino).map(function (sk, sIx) { return skillBtnState(m, i, sIx, done); }).join('') + (m.skillUsed ? 'U' : '');
+      }).join(',') + '|' + cur;
       if (key === skillKey) return;
       skillKey = key;
-      var cm = team[cur], csk = skillOf(cm.dino);
-      $('skillInfo').innerHTML = csk ? '<b>' + esc(csk.name) + '</b>：' + esc(skillDesc(csk, cm.dino)) : 'この子は とくぎが ないよ';
+      var cm = team[cur], csks = skillsOf(cm.dino);
+      $('skillInfo').innerHTML = csks.length ? csks.map(function (sk) {
+        return '<b>' + esc(sk.name) + '</b>：' + esc(skillDesc(sk, cm.dino));
+      }).join('<br>') : 'この子は とくぎが ないよ';
       skillArea.innerHTML = team.map(function (m, i) {
-        var sk = skillOf(m.dino), st = key.split('|')[0].split(',')[i];
-        return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + i + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sk ? sk.name : '') + '</span><span class="si">' + SK_INFO[st] + '</span></button>';
+        var sks = skillsOf(m.dino);
+        if (i !== cur) {   // ひかえは従来どおり1ボタン（名前＋3つのとくぎ名を小さく）
+          var hst = m.skillUsed ? 'u' : 'h';
+          return '<button class="skill-btn" data-i="' + i + '" data-st="' + hst + '" disabled><span class="sn">' + esc(m.dino.name) + '</span><span class="sk">' + esc(sks.map(function (s) { return s.name; }).join('・')) + '</span><span class="si">' + (m.skillUsed ? 'もう つかった' : SK_INFO[hst]) + '</span></button>';
+        }
+        if (!sks.length) return '<button class="skill-btn" data-i="' + i + '" data-st="n" disabled><span class="sn">' + esc(m.dino.name) + '</span><span class="sk"></span><span class="si">' + SK_INFO.n + '</span></button>';
+        return sks.map(function (sk, sIx) {   // 走っている子は3つ並べて、1つだけ選べる
+          var st = skillBtnState(m, i, sIx, done);
+          return '<button class="skill-btn' + (st === 'y' ? ' ready' : '') + '" data-i="' + i + '" data-k="' + sIx + '" data-st="' + st + '"' + (st === 'y' ? '' : ' disabled') + '><span class="sn">' + esc(sk.name) + '</span><span class="sk">' + esc(SKILL_KINDS[sk.kind].label) + '</span><span class="si">' + SK_INFO[st] + '</span></button>';
+        }).join('');
       }).join('');
     }
     skillArea.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.skill-btn') : null;
-      if (b && !b.disabled) { useMySkill(Number(b.getAttribute('data-i'))); skillKey = null; updateSkillUI(); }
+      if (b && !b.disabled) { useMySkill(Number(b.getAttribute('data-i')), Number(b.getAttribute('data-k'))); skillKey = null; updateSkillUI(); }
     });
     function swapTo(idx) {
       if (!racing || counting || idx === cur || !team[idx] || meRunner.finishTime !== null || t < swapReadyAt) return false;
@@ -10840,7 +10894,7 @@
       cur = idx;
       var m = team[idx];
       m.ran = true;
-      meRunner.dino = m.dino; meRunner.trait = m.trait; meRunner.shiny = m.shiny; meRunner.st = m.st; meRunner.speed = m.st.speed;   // 位置(pos)はそのまま引き継ぐ
+      meRunner.dino = m.dino; meRunner.trait = m.trait; meRunner.shiny = m.shiny; meRunner.st = m.st; meRunner.speed = m.st.speed; meRunner.usedKind = m.usedKind;   // 位置(pos)はそのまま引き継ぐ
       meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
       staMax = m.st.stamina; stamina = m.gen;
       dashUntil = 0;   // ダッシュ効果はここで終わる
@@ -10961,13 +11015,17 @@
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power, r.trait);
         if (r.me && cbx.fams.length && cbx.fams.indexOf(TERRAINS[course.segs[r.seg]].fam) >= 0) r.cmult = comboCmult(r.cmult);   // とくいそろいチーム（ちけいつよしの判定より前）
         if (!r.me && r.skillWill && !r.skillUsed) {
-          var csk = skillOf(r.dino);
-          if (csk && cpuSkillDue(csk.kind, r, r.skillAt, runners)) {
-            r.skillUsed = true;
-            var cTargets = skillFxTargets(csk.kind, r);
-            var cEff = skillFire(csk.kind, r, prevT, null, runners);
-            skillFxShow(r, csk, cEff, cTargets);
-            say2(r.dino.name, SKILL_KINDS[csk.kind].label);
+          var csks = skillsOf(r.dino);   // CPUも同じ3つを持ち、条件を満たした先頭の1つだけ使う（プレイヤーと対等に1回だけ）
+          for (var ci = 0; ci < csks.length; ci++) {
+            if (cpuSkillDue(csks[ci].kind, r, r.skillAt, runners)) {
+              r.skillUsed = true;
+              r.usedKind = csks[ci].kind;
+              var cTargets = skillFxTargets(csks[ci].kind, r);
+              var cEff = skillFire(csks[ci].kind, r, prevT, null, runners);
+              skillFxShow(r, csks[ci], cEff, cTargets);
+              say2(r.dino.name, SKILL_KINDS[csks[ci].kind].label);
+              break;
+            }
           }
         }
         if (prevT < r.fx.guardUntil && r.cmult < 1) r.cmult = 1;   // ちけいつよし
