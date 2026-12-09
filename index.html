@@ -9793,8 +9793,8 @@
   }
   // ===== チームコンボ（パーティー3体の組み合わせボーナス）=====
   // 判定は純関数（乱数・時刻・セーブに依存しない）。効果はレースごとの計算だけで、セーブには入れない。CPUには付けない
-  var CB_SAME_SPEED = 1.02, CB_REGEN = 1.25, CB_GOOD_PLUS = 0.05, CB_CMULT_MAX = 1.30, CB_VARIETY_STA = 0.90, CB_LEGEND_K = 1.10;
-  var CB_SPEEDTEAM_MULT = 1.05, CB_SPEEDTEAM_TIME = 3, CB_SPEED_CAP = 1.07, CB_BATON_RATE = 0.15;
+  var CB_SAME_SPEED = 1.01, CB_REGEN = 1.05, CB_GOOD_PLUS = 0.05, CB_CMULT_MAX = 1.30, CB_VARIETY_STA = 0.90, CB_LEGEND_K = 1.10;
+  var CB_SPEEDTEAM_MULT = 1.03, CB_SPEEDTEAM_TIME = 3, CB_SPEED_CAP = 1.07, CB_BATON_RATE = 0.15, CB_BATON_CAP = 1.15;   // バトンタッチだけは staMax の 1.15倍まで（オーバーヒール）許す
   var FAM_NAME = { grass: 'くさ', stone: 'いわ', water: 'みず', ice: 'こおり', fire: 'ほのお' };
   function cbPct(x) { return Math.round(x * 100) + '％'; }
   function allSame(ds, f) { return f(ds[0]) === f(ds[1]) && f(ds[1]) === f(ds[2]); }
@@ -10574,7 +10574,7 @@
       var sk = skillOf(m.dino);
       if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
-      var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.min(staMax, stamina + staMax * rate); }, kMult: cbx.k }, runners);
+      var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.max(stamina, Math.min(staMax, stamina + staMax * rate)); }, kMult: cbx.k }, runners);
       snd.dash();
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
@@ -10630,7 +10630,7 @@
       say('swap', { name: m.dino.name }, true);
       if (!comboBatonUsed && team.length >= 2) {   // バトンタッチ：最初の交代の1回だけ、出てきた子のげんき +15%
         comboBatonUsed = true;
-        stamina = Math.min(staMax, stamina + staMax * CB_BATON_RATE);
+        stamina = Math.min(staMax * CB_BATON_CAP, stamina + staMax * CB_BATON_RATE);   // 通常の回復・ダッシュ等は staMax 頭打ちのまま
         say('combo', { name: 'バトンタッチ', member: m.dino.name }, true);
       }
       return true;
@@ -10670,7 +10670,7 @@
     }
     function updateDashUI() {
       var dashing = t < dashUntil;
-      gaugeFill.style.width = (stamina / staMax * 100) + '%';
+      gaugeFill.style.width = Math.min(100, stamina / staMax * 100) + '%';   // オーバーヒール中も表示は100％で丸める
       gaugeFill.classList.toggle('low', stamina < DASH_COST);
       var sr = Math.max(0, meRunner.sta / meRunner.staMax);
       staFill.style.width = (sr * 100) + '%';
@@ -10713,7 +10713,7 @@
     function step(dt) {
       var prevT = t;
       t += dt;
-      stamina = Math.min(staMax, stamina + STAMINA_REGEN * cbx.regen * dt);
+      stamina = Math.max(stamina, Math.min(staMax, stamina + STAMINA_REGEN * cbx.regen * dt));   // staMax 頭打ちは従来どおり（バトンのオーバーヒール分は削らない）
       runners.forEach(function (r) {
         if (r.finishTime !== null) return;
         while (t >= r.nextChange) {
