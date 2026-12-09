@@ -9571,8 +9571,23 @@
     dragon:    { good2: 'stone' }
   };
   var SR_BAD_MULT = 0.95, SR_HEAVY_BAD_MULT = 0.9; // SR以上：苦手をやわらげる
+  // SECは種ごとに地形適性を分ける（2026-12-09 拓也の決定）。得意は2系統とも最初から持つ。SEC以外には一切影響しない
+  var SEC_AFFINITY = {
+    dragon:      { good: 'fire',  good2: 'stone', bad: 'ice'   },
+    phoenix:     { good: 'fire',  good2: 'grass', bad: 'water' },
+    griffin:     { good: 'stone', good2: 'grass', bad: 'fire'  },
+    cerberus:    { good: 'fire',  good2: 'stone', bad: 'water' },
+    kirin:       { good: 'grass', good2: 'water', bad: 'fire'  },
+    jormungandr: { good: 'water', good2: 'ice',   bad: 'fire'  },
+    hydra:       { good: 'water', good2: 'grass', bad: 'fire'  },
+    fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  }
+  };
   // その恐竜のレア度を反映した得意・苦手の系統。SRは苦手が弱まり、SSRは さらに得意2つ、URは得意2つ＋苦手1つ（SRと同じ緩和）
   function affinityOf(dino) {
+    if (dino.rarity === 'SEC' && SEC_AFFINITY[dino.id]) {
+      var sa = SEC_AFFINITY[dino.id];
+      return { goods: [sa.good, sa.good2], bads: [sa.bad], softBad: true };
+    }
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
     var goods = [a.good], bads = [a.bad];
