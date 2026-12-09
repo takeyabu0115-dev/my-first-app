@@ -9652,7 +9652,7 @@
   // 編成の組み合わせボーナス（チームコンボ）。いまのパーティーの発動中コンボを名前＋説明で出す
   function partyComboList() {
     var ids = state.party.filter(function (id) { return state.owned[id]; });
-    return teamCombos(ids.map(function (id) { return DINO_BY_ID[id]; }), ids.map(function (id) { return effStats(DINO_BY_ID[id], state.owned[id]); }));
+    return teamCombos(ids.map(function (id) { return DINO_BY_ID[id]; }), ids.map(function (id) { return effStats(DINO_BY_ID[id], state.owned[id]); }), ids.map(function (id) { return effRarity(DINO_BY_ID[id], state.owned[id]); }));
   }
   function renderPartyCombo() {
     var box = $('partyCombo');
@@ -10589,18 +10589,18 @@
   var CB_SPEEDTEAM_MULT = 1.03, CB_SPEEDTEAM_TIME = 3, CB_SPEED_CAP = 1.07, CB_BATON_RATE = 0.15, CB_BATON_CAP = 1.15;   // バトンタッチだけは staMax の 1.15倍まで（オーバーヒール）許す
   var FAM_NAME = { grass: 'くさ', stone: 'いわ', water: 'みず', ice: 'こおり', fire: 'ほのお' };
   function cbPct(x) { return Math.round(x * 100) + '％'; }
-  function allSame(ds, f) { return f(ds[0]) === f(ds[1]) && f(ds[1]) === f(ds[2]); }
+  function allSame(ds, f) { return f(ds[0], 0) === f(ds[1], 1) && f(ds[1], 1) === f(ds[2], 2); }
   var COMBOS = [
     { id: 'sameType', name: 'おそろいチーム',
       test: function (ds) { return allSame(ds, function (d) { return d.type; }) ? {} : null; },
       desc: function () { return 'タイプが みんな おなじ！ はやさ ＋' + cbPct(CB_SAME_SPEED - 1); } },
     { id: 'sameRarity', name: 'レアどおりチーム',
-      test: function (ds) { return allSame(ds, function (d) { return d.rarity; }) ? {} : null; },
+      test: function (ds, sts, effs) { return allSame(ds, function (d, i) { return effs ? effs[i] : d.rarity; }) ? {} : null; },
       desc: function () { return 'レアどが みんな おなじ！ げんきが ' + cbPct(CB_REGEN - 1) + ' はやく たまる'; } },
     { id: 'goodMatch', name: 'とくいそろいチーム',
-      test: function (ds) {
-        var fams = affinityOf(ds[0]).goods.filter(function (f, i, a) { return a.indexOf(f) === i; }).filter(function (f) {
-          return affinityOf(ds[1]).goods.indexOf(f) >= 0 && affinityOf(ds[2]).goods.indexOf(f) >= 0;
+      test: function (ds, sts, effs) {
+        var fams = affinityOf(ds[0], effs ? effs[0] : null).goods.filter(function (f, i, a) { return a.indexOf(f) === i; }).filter(function (f) {
+          return affinityOf(ds[1], effs ? effs[1] : null).goods.indexOf(f) >= 0 && affinityOf(ds[2], effs ? effs[2] : null).goods.indexOf(f) >= 0;
         });
         return fams.length ? { fams: fams } : null;
       },
@@ -10609,7 +10609,7 @@
       test: function (ds) { return ds[0].type !== ds[1].type && ds[1].type !== ds[2].type && ds[0].type !== ds[2].type ? {} : null; },
       desc: function () { return 'タイプが みんな ちがう！ スタミナが ' + cbPct(1 - CB_VARIETY_STA) + ' へりにくい'; } },
     { id: 'legend', name: 'でんせつチーム',
-      test: function (ds) { return ds.some(function (d) { return d.rarity === 'SEC'; }) ? {} : null; },
+      test: function (ds, sts, effs) { return ds.some(function (d, i) { return (effs ? effs[i] : d.rarity) === 'SEC'; }) ? {} : null; },
       desc: function () { return 'ひみつの なかまが いる！ とくぎの こうかが ＋' + cbPct(CB_LEGEND_K - 1); } },
     { id: 'speedTeam', name: 'スピードチーム',
       test: function (ds, sts) {
@@ -10617,13 +10617,13 @@
       },
       desc: function () { return 'みんな はやさが いちばん たかい！ スタートから ' + CB_SPEEDTEAM_TIME + 'びょうかん はやさ ＋' + cbPct(CB_SPEEDTEAM_MULT - 1); } }
   ];
-  // 発動中の静的コンボ（COMBOS の定義順）。3体そろったときだけ。sts は effStats の配列（省略時は基礎値）
-  function teamCombos(dinos, sts) {
+  // 発動中の静的コンボ（COMBOS の定義順）。3体そろったときだけ。sts は effStats の配列（省略時は基礎値）。effs は実効レア度の配列（ほしあげ反映。省略時は元のレア度で判定＝従来どおり）
+  function teamCombos(dinos, sts, effs) {
     if (!dinos || dinos.length !== 3) return [];
     var ss = sts && sts.length === 3 ? sts : dinos.map(function (d) { return effStats(d, null); });
     var out = [];
     COMBOS.forEach(function (def) {
-      var data = def.test(dinos, ss);
+      var data = def.test(dinos, ss, effs || null);
       if (data) out.push({ def: def, data: data });
     });
     return out;
@@ -11247,7 +11247,7 @@
     // 自分の恐竜のダッシュ状態
     var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
     // チームコンボ：判定は純関数。係数はこのクロージャに持つ（meRunner.fx に入れると交代で消えるため）。CPUには付けない
-    var combos = teamCombos(team.map(function (m) { return m.dino; }), team.map(function (m) { return m.st; }));
+    var combos = teamCombos(team.map(function (m) { return m.dino; }), team.map(function (m) { return m.st; }), team.map(function (m) { return effRarity(m.dino, state.owned[m.dino.id]); }));
     var cbx = comboRaceFx(combos), comboBatonUsed = false;
     var swapReadyAt = 0, dashMulCur = DASH_MULT;   // この時刻（レース内の秒）になるまで交代できない
 
