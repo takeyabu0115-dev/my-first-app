@@ -5244,51 +5244,42 @@
       s += p.leg4(30, 62, 5.5, p.c, 'lgA') + p.leg4(66, 62, 5.5, p.c, 'lgA');
       return s;
     },
-    fenrir: function (p) { // フェンリル：巨大なオオカミ。炎のように流れる大きな層たてがみ・シアンに光る目と耳元の炎・複数脚の足枷と切れた大きな鎖・太い尾
-      var s = '', fur = p.sil ? '#1a1a1a' : p.lt, cyn = p.sil ? '#1a1a1a' : '#57e6ff',
-        chn = p.sil ? '#1a1a1a' : '#9aa0a8', chn2 = p.sil ? '#1a1a1a' : '#6f747c';
-      function ring(x, y) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="3.6" ry="2.6" fill="none" stroke="' + chn + '" stroke-width="2"/>'; }
-      // 奥の脚＋足枷
-      s += p.leg4(36, 52, 5, p.dk, 'lgB') + p.leg4(62, 52, 5, p.dk, 'lgB');
-      if (!p.sil) { s += ring(62, 68); s += ring(36, 68); } else { s += '<ellipse cx="62" cy="68" rx="3.6" ry="2.6" fill="none" stroke="#1a1a1a" stroke-width="2"/><ellipse cx="36" cy="68" rx="3.6" ry="2.6" fill="none" stroke="#1a1a1a" stroke-width="2"/>'; }
-      // 尾：太くふさふさで上へ反る。毛束の層
-      s += p.path('M30 42 Q10 40 2 22 Q1 16 7 19 Q6 12 13 12 Q16 20 24 24 Q16 30 34 34 Z', p.c, true);
-      s += p.path('M6 22 Q10 28 18 28 M10 16 Q14 22 22 24', 'none', false, ' stroke="' + fur + '" stroke-width="2" opacity="0.8"');
-      // 体と背中の毛並み＋腹下の毛束
-      s += p.ell(46, 46, 22, 11, p.c, -3, true) + p.shadeBody(46, 46, 22, 11, -3);
-      s += p.path('M26 38 L30 29 L34 37 L39 27 L43 36 L49 27 L52 36 L58 29 L60 38 Z', p.dk, true);
-      s += p.path('M28 55 L31 61 L35 56 L39 62 L43 56 L47 61 L50 55 Q39 58 28 55 Z', p.dk, true);
-      // たてがみ：頭〜首〜胸へ炎のように流れる大きな毛並み（濃→本体→薄の3層）
-      s += p.path('M84 34 L74 14 L70 24 L62 8 L60 22 L50 12 L54 28 L44 22 L52 36 L46 42 L58 44 L56 56 L68 50 L72 60 L78 48 L84 50 Z', p.dk, true);
-      s += p.path('M84 35 L76 19 L71 27 L65 14 L62 26 L55 17 L57 30 L50 25 L55 37 L51 42 L60 43 L59 52 L68 47 L71 55 L76 46 L83 47 Z', p.c, true);
-      s += p.path('M82 36 L77 25 L73 30 L69 21 L66 30 L62 24 L63 33 L58 29 L61 38 L65 40 L64 47 L70 43 L72 48 L76 42 L81 43 Z', fur, false);
-      // 頭：黒く角ばった装甲感の顔・鋭い耳と後ろへ流れる角状の毛・長い口と牙
-      s += p.path('M75 22 L83 17 L93 19 L95 25 L91 33 L79 34 L74 28 Z', p.c, true);
-      s += p.path('M76 21 L84 16.5 L93 18.5 L94 22 L76 25 Z', p.dk, false);
-      s += p.path('M88 20 L105 23 L111 26 L110 30 L89 32 Z', p.c, true);
-      s += p.path('M90 32 L108 30 L107 35 L97 38 L89 36 Z', p.dk, true);
-      s += p.ell(109, 26.5, 2, 1.6, p.sil ? '#1a1a1a' : '#111');
-      s += p.fang(94, 31.2, 2.2) + p.fang(100, 31, 3.4) + p.fang(105, 30.4, 2.6);
-      s += p.path('M76 22 L72 6 L85 17 Z', p.c, true) + p.path('M83 18 L87 3 L92 19 Z', p.c, true);
-      s += p.path('M77 20 L75.5 11 L81 18 Z', p.dk, false);
-      // 後ろへ流れる角状の毛（耳の後ろ）
-      s += p.path('M74 14 Q64 8 58 10 Q66 13 70 18 Z', fur, true);
-      // 目：シアンに光る目＋耳元から立ち上るシアンの炎
-      s += p.sharpEye(87, 24, 3);
-      if (!p.sil) {
-        s += '<circle cx="87" cy="24" r="1.6" fill="' + cyn + '"/>';
-        s += p.path('M74 8 Q70 2 66 4 Q69 6 69.5 9 Q72 6 74 8 Z', cyn, false, ' opacity="0.9"');
-        s += p.path('M89 4 Q87 -1 83 1 Q86 3 86.5 6 Q88.5 4 89 4 Z', cyn, false, ' opacity="0.8"');
-      }
-      // 手前の脚＋足枷＋ちぎれた鎖（大きな輪が弧を描いて垂れる）
-      s += p.leg4(30, 52, 6, p.c, 'lgA') + p.leg4(66, 52, 6, p.c, 'lgA');
-      s += ring(66, 68) + ring(30, 68);
-      s += '<ellipse cx="58" cy="73" rx="3.4" ry="2.4" fill="none" stroke="' + chn2 + '" stroke-width="1.9" transform="rotate(24 58 73)"/>' +
-        '<ellipse cx="50" cy="75.5" rx="3.4" ry="2.4" fill="none" stroke="' + chn + '" stroke-width="1.9" transform="rotate(-14 50 75.5)"/>' +
-        '<ellipse cx="42" cy="74" rx="3.4" ry="2.4" fill="none" stroke="' + chn2 + '" stroke-width="1.9" transform="rotate(28 42 74)"/>' +
-        '<ellipse cx="35" cy="70.5" rx="3.2" ry="2.3" fill="none" stroke="' + chn + '" stroke-width="1.9" transform="rotate(-20 35 70.5)"/>';
-      // 大きな爪
-      s += p.path('M24.5 75.5 L27.5 72.3 L28.6 75.5 Z', p.ivory, true) + p.path('M30.5 75.5 L33.2 72.5 L34.2 75.5 Z', p.ivory, true) + p.path('M60.5 75.5 L63.5 72.3 L64.6 75.5 Z', p.ivory, true) + p.path('M66.5 75.5 L69.2 72.5 L70.2 75.5 Z', p.ivory, true);
+    fenrir: function (p) { // フェンリル：巨狼。角ばった頭と長い口先、層になった黒いたてがみ板、筋肉質の脚、太く長い尾、グレイプニルの鎖
+      var eye = p.sil ? '#1a1a1a' : '#7fe7ff', ch = p.sil ? '#1a1a1a' : '#9aa3ad', chd = p.sil ? '#1a1a1a' : '#5f686f';
+      var s = '';
+      // 奥の脚
+      s += p.leg2(36, 46, 5.5, p.dk, 'lgB', 7);
+      s += p.leg2(64, 46, 5.5, p.dk, 'lgF', 7);
+      // 尾（太く長く、後ろへ大きく反る。下縁は毛の房でギザギザに）
+      s += p.path('M36 34 Q16 24 4 30 Q0 33 5 36 L9 33 L11 40 L16 35 L19 43 L25 38 L28 45 Q34 46 37 42 Z', p.c, true);
+      if (!p.sil) s += '<path d="M30 33 Q18 27 8 31" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.5"/>';
+      // 体（筋肉質。胸は深く、背はまっすぐ、腰は引き締める）
+      s += p.path('M32 40 Q34 30 52 28 Q72 27 82 31 Q88 34 86 44 Q84 53 68 56 Q46 58 36 52 Q30 48 32 40 Z', p.c, true);
+      if (!p.sil) s += '<path d="M40 50 Q52 53 66 51" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.35"/>';
+      // 背の毛束（短いトゲの連なり。たてがみへ続く）
+      s += p.path('M44 29 L42 23 L48 27 Z', p.dk, true) + p.path('M54 28 L53 21 L59 26 Z', p.dk, true);
+      // 手前の脚（筋肉質＋爪）
+      s += p.leg2(42, 48, 7, p.c, 'lgB', 8);
+      s += p.leg2(70, 48, 7, p.c, 'lgF', 8);
+      s += p.claw(38, 74, 5, 2, 2.4) + p.claw(43, 74.5, 5, 2, 2.4) + p.claw(66, 74, 5, 2, 2.4) + p.claw(71, 74.5, 5, 2, 2.4);
+      // たてがみ（首〜胸に重なる角ばった板3枚。星型の塊にしない）
+      s += p.path('M64 26 L74 20 L78 26 L86 20 L88 30 L94 28 L90 38 L94 40 L86 46 L88 52 L78 52 L76 58 L68 50 L60 50 L64 40 L58 34 L64 32 Z', p.dk, true);
+      s += p.path('M70 32 L78 27 L81 33 L87 30 L85 38 L88 40 L81 44 L82 49 L75 47 L73 52 L69 45 L64 44 L67 37 L63 33 Z', p.sh, false);
+      // 首の鎖（グレイプニル。首に巻く帯＋ちぎれた端）
+      s += p.path('M80 26 L90 21 L93 27 L83 32 Z', chd, true);
+      // 耳（大きく尖らせる2枚）
+      s += p.path('M86 12 L84 0 L92 6 L94 12 Z', p.c, true);
+      s += p.path('M96 11 L98 -1 L104 7 L103 14 Z', p.c, true);
+      // 頭（角ばった頭蓋＋長い口先。少し開いたアゴと牙）
+      s += p.path('M84 16 L88 7 Q92 3 100 4 L112 8 L116 13 L114 18 L100 20 L88 21 Z', p.c, true);
+      s += p.path('M90 21 L112 18 Q115 21 111 23 L94 24 Q89 23 90 21 Z', p.c, true);
+      s += p.fang(104, 19.5, 3) + p.fang(110, 18.5, 2.6);
+      if (!p.sil) s += '<circle cx="111" cy="11" r="1" fill="' + p.dk + '"/>';
+      s += '<path d="M94 10 L102 9 L99 13.5 L94.5 13 Z" fill="' + eye + '"/>';
+      // 脚の鎖（前脚の足首に輪＋垂れるリンク2つ）
+      s += '<ellipse cx="72" cy="66" rx="5" ry="3" fill="none" stroke="' + ch + '" stroke-width="2"/>';
+      s += '<ellipse cx="80" cy="71" rx="3.6" ry="2.4" fill="none" stroke="' + chd + '" stroke-width="1.7" transform="rotate(30 80 71)"/>';
+      s += '<ellipse cx="86" cy="74" rx="3.4" ry="2.2" fill="none" stroke="' + ch + '" stroke-width="1.7" transform="rotate(55 86 74)"/>';
       return s;
     },
     // ===== 大型肉食 =====
