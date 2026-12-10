@@ -9323,12 +9323,18 @@
     }).join('');
   }
   // 進化の実行。成功すると結果、できないとき null。元の種の記録は消え、進化先へ引き継ぐ（進化先が既にいればかぶり処理）
+  // おもいでの引き継ぎ：進化・合体で、元の子の「たいかい優勝」を結果の子へ引き継ぐ
+  function carryMemory(fromIds, toId) {
+    if (!state.memories || typeof state.memories !== 'object') return;
+    for (var i = 0; i < fromIds.length; i++) { var m = state.memories[fromIds[i]]; if (m && m.tour === true) { state.memories[toId] = { tour: true }; return; } }
+  }
   function doEvolve(id) {
     if (racing || busy) return null;
     var to = evolveTarget(id), o = state.owned[id];
     if (!to || !o || o.lv < EVOLVE_LV) return null;
     var res = { from: id, to: to, merged: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0, piece: 0 };
     var pAt = state.party.indexOf(id), fAt = state.favorites.indexOf(id), t = state.owned[to];
+    carryMemory([id], to);
     delete state.owned[id];
     state.registered[to] = true;
     if (!t) {
@@ -9399,6 +9405,7 @@
     state.party = state.party.filter(function (id) { return id !== a && id !== b; });
     state.favorites = state.favorites.filter(function (id) { return id !== a && id !== b; });
     var d = pickFuseResult(a, b, type), o = state.owned[d.id];
+    carryMemory([a, b], d.id);
     state.registered[d.id] = true;
     var res = { dino: d, from: [a, b], isNew: false, shiny: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0, piece: 0 };
     if (!o) {
