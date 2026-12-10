@@ -926,7 +926,7 @@
     <div class="pslots" id="partySlots"></div>
     <p class="note" id="partyMsg" role="status"></p>
     <div class="party-sec" id="partyCombo"></div>
-    <p class="note" style="margin:2px 0 0">メンバーを <b><span class="fg">長押<span class="r">ながお</span></span>し</b>すると、その<span class="fg">子<span class="r">こ</span></span>の <span class="fg">地形<span class="r">ちけい</span></span>そうせい（とくい・にがて）が <span class="fg">見<span class="r">み</span></span>られるよ</p>
+    <p class="note" style="margin:2px 0 0">メンバーを <b><span class="fg">長押<span class="r">ながお</span></span>し</b>すると、その<span class="fg">子<span class="r">こ</span></span>の <span class="fg">地形<span class="r">ちけい</span></span>の とくい・にがてが <span class="fg">見<span class="r">み</span></span>られるよ</p>
     <div class="party-sec" id="presetBox"></div>
     <div class="party-picker" id="partyPicker" hidden>
       <p class="note" id="partyPickTitle"></p>
@@ -9758,9 +9758,9 @@
     var ids = state.party.filter(function (id) { return state.owned[id]; });
     box.innerHTML = '<h3>チームコンボ</h3>' + comboHintHTML(partyComboList(), ids);
   }
-  // 1体ごとの地形そうせい詳細（パーティーのメンバーを長押しで開く）。判定はレース画面と同基準（実効パワー・特性の実を反映）
+  // 1体ごとの地形のとくい・にがて詳細（パーティーのメンバーを長押しで開く）。判定はレース画面と同基準（実効パワー・特性の実を反映）
   var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan'];
-  // 地形そうせいを系統（くさ／いし／みず／こおり／ひ）ごとに ◎○△ー で出す（もんすたあレース式）。判定は詳細モーダルと同じ terrainMultP
+  // 地形のとくい・にがてを系統（くさ／いし／みず／こおり／ひ）ごとに ◎○△ー で出す（もんすたあレース式）。判定は詳細モーダルと同じ terrainMultP
   var TERR_FAMS = [['grass', 'くさ'], ['stone', 'いし'], ['water', 'みず'], ['ice', 'こおり'], ['fire', 'ひ']];
   function terrMarksHTML(d, o) {
     var st = effStats(d, o), tr = traitOf(o), er = effRarity(d, o);
@@ -9782,14 +9782,14 @@
       var byFruit = tr && base < 1 && x === 1;
       return '<tr><td style="text-align:left">' + TERRAINS[tid].ruby + (TERRAINS[tid].heavy ? ' ★' : '') + '</td><td>' + mk + '</td><td>×' + x.toFixed(2) + (byFruit ? '<div class="speed-break">' + fg('実', 'み') + 'の おかげで ふつう</div>' : '') + '</td></tr>';
     }).join('');
-    $('modal').innerHTML = '<h3>' + esc(d.name) + ' の ' + fg('地形', 'ちけい') + 'そうせい</h3>' +
-      '<table class="terr-detail">' + rows + '</table>' +
+    $('modal').innerHTML = '<h3>' + esc(d.name) + ' の ' + fg('地形', 'ちけい') + 'の とくい・にがて</h3>' +
+      '<table class="terr-detail"><tr><th style="text-align:left">' + fg('地形', 'ちけい') + '</th><th>とくい・にがて</th><th>はやさ</th></tr>' + rows + '</table>' +
       '<p class="note">★は ' + fg('効果', 'こうか') + 'が ' + fg('大', 'おお') + 'きい ' + fg('重', 'おも') + 'い ' + fg('地形', 'ちけい') + '。×の ' + fg('数', 'かず') + 'が ' + fg('大', 'おお') + 'きいほど はやいよ</p>' +
       '<button class="bigbtn green" id="terrClose">とじる</button>';
     $('modalBg').classList.add('show');
     $('terrClose').addEventListener('click', closeModal);
   }
-  // メンバーの長押し（550ms）で地形そうせいを開く。直後のクリック（スロット選択）は飲み込む
+  // メンバーの長押し（550ms）で地形のとくい・にがてを開く。直後のクリック（スロット選択）は飲み込む
   var slotPressTimer = null, slotLongAt = 0;
   $('partySlots').addEventListener('pointerdown', function (e) {
     var sl = e.target.closest ? e.target.closest('.pslot[data-slot]') : null;
