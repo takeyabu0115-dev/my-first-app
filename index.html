@@ -3997,7 +3997,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {} }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {} }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -4398,6 +4398,8 @@
         s.lastDaily = d.lastDaily;
         var ds = Math.floor(Number(d.dailyStreak));
         s.dailyStreak = (ds >= 1 && ds <= 99999) ? ds : 1;
+        var dl = Math.floor(Number(d.dailyLevel));
+        s.dailyLevel = (dl >= 1 && dl <= 6) ? dl : Math.min(6, s.dailyStreak);   // 旧セーブは連続日数から金額の段階を引き継ぐ
       }
       sanitizeTitles(s, d);
       s.mig999 = true;
@@ -4673,8 +4675,10 @@
   function dailyOffer() {
     var t = todayStr();
     if (state.lastDaily === t) return null;
-    var streak = (state.lastDaily && state.lastDaily === yesterdayStr(t)) ? state.dailyStreak + 1 : 1;
-    return { today: t, streak: streak, coins: dailyAmount(streak) };
+    var cont = !!(state.lastDaily && state.lastDaily === yesterdayStr(t));
+    var streak = cont ? state.dailyStreak + 1 : 1;   // 称号用の連続日数は正しく数える
+    var level = !state.lastDaily ? 1 : (cont ? Math.min(6, (state.dailyLevel || 1) + 1) : Math.max(1, (state.dailyLevel || 1) - 1));   // 金額は休んでも1段階だけ下がる
+    return { today: t, streak: streak, level: level, coins: dailyAmount(level) };
   }
 
   var state = loadState();
@@ -8619,9 +8623,15 @@
     return 'N';
   }
   // 天井：UR以上が出ていない連続数が89なら次はURで確定（SECにはしない）
+  var GACHA_UNREG_W = 2;   // ガチャ：同じレア度の中で未登録は2倍えらばれやすい（レア度確率と天井は不変）
+  function gachaPick(pool) {
+    var sum = 0, ws = pool.map(function (d) { var w = state.registered[d.id] === true ? 1 : GACHA_UNREG_W; sum += w; return w; });
+    var x = Math.random() * sum;
+    for (var i = 0; i < pool.length; i++) { x -= ws[i]; if (x < 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
   function rollUR() {
-    var pool = DINOS.filter(function (d) { return d.rarity === 'UR'; });
-    return pool[Math.floor(Math.random() * pool.length)];
+    return gachaPick(DINOS.filter(function (d) { return d.rarity === 'UR'; }));
   }
   function renderPity() {
     $('pityLine').innerHTML = 'つぎの URかくてい まで あと ' + (PITY_MAX + 1 - state.gachaPity) + fg('回', 'かい');
@@ -8633,7 +8643,7 @@
       var r = rollRarity();
       if (noSec && r === 'SEC') continue;
       var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && d.id !== 'kouryu'; });   // 黄龍はガチャからは出ない（9種コンプリートの特別加入のみ）
-      if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length) return noSec ? pool[Math.floor(Math.random() * pool.length)] : gachaPick(pool);
     }
     var rest = DINOS.filter(function (d) { return !exclude[d.id] && d.id !== 'kouryu' && !(noSec && d.rarity === 'SEC'); });
     return rest.length ? rest[Math.floor(Math.random() * rest.length)] : undefined;
@@ -11920,8 +11930,8 @@
     var m = $('modal');
     m.innerHTML =
       '<h3>🎁 きょうのボーナス！</h3>' +
-      '<p class="note"><b>' + o.streak + '</b>' + fg('日', 'にち') + 'つづけて ログイン！</p>' +
-      '<p class="note">きょうは <b>' + o.coins + '</b> コインもらえるよ。' + (o.coins >= DAILY_MAX ? '（これが いちばん おおきいよ！）' : fg('明日', 'あした') + 'も' + fg('来', 'く') + 'ると もっと ふえるよ。') + '</p>' +
+      (o.streak > 1 ? '<p class="note"><b>' + o.streak + '</b>' + fg('日', 'にち') + 'つづけて ログイン！</p>' : '<p class="note">きょうも あそびに きてくれて ありがとう！</p>') +
+      '<p class="note">きょうは <b>' + o.coins + '</b> コインもらえるよ。' + (o.coins >= DAILY_MAX ? '（これが いちばん おおきいよ！）' : 'また あそびに きたときに もらえるよ。') + '</p>' +
       '<button class="bigbtn" id="dailyGet">コインをうけとる</button>';
     $('modalBg').classList.add('show');
     $('dailyGet').addEventListener('click', function () {
@@ -11930,6 +11940,7 @@
         state.coins += cur.coins;
         state.lastDaily = cur.today;
         state.dailyStreak = cur.streak;
+        state.dailyLevel = cur.level;
         var newD = claimTitles(state);
         saveState();
         renderCoins();
@@ -12003,7 +12014,7 @@
     if (racing || busy) return;
     $('modal').innerHTML =
       '<h3>でる きょうりゅう</h3>' +
-      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>同じ恐竜がかぶると全ステータス+30（最大+150）<br>✨ いろちがいは ' + (dexDoneHas('main') ? '8%（ずかんかんせいで アップ中！）' : '3%（ずかんを ぜんぶ うめると 8%に アップ！）') + '</p>' +
+      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>まだ ずかんに いない子は すこし でやすいよ<br>同じ恐竜がかぶると全ステータス+30（最大+150）<br>✨ いろちがいは ' + (dexDoneHas('main') ? '8%（ずかんかんせいで アップ中！）' : '3%（ずかんを ぜんぶ うめると 8%に アップ！）') + '</p>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
