@@ -287,13 +287,13 @@
   .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
   .pslot .pxp .prog-bar { height: 6px; }
   .pskill { font-size: 11px; margin-top: 4px; text-align: left; line-height: 1.4; }
-  .pterr { margin-top: 5px; display: flex; justify-content: center; gap: 5px; line-height: 1.25; }
+  .pterr { margin-top: 5px; display: flex; justify-content: center; gap: 3px; line-height: 1.25; }
   .pterr .tm { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .pterr .tic { width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
-  .pterr .tic svg { width: 12px; height: 12px; display: block; }
+  .pterr .tic { width: 15px; height: 15px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .pterr .tic svg { width: 11px; height: 11px; display: block; }
   .party-item .pterr .tic svg { width: 9px; height: 9px; }
   .pterr .tic.grass { background: #58a447; } .pterr .tic.stone { background: #9a7d5f; } .pterr .tic.water { background: #3f8fd2; } .pterr .tic.ice { background: #79c7d8; } .pterr .tic.fire { background: #e2574c; } .pterr .tic.forest { background: #2e7d32; } .pterr .tic.swamp { background: #7a6a53; } .pterr .tic.wind { background: #5aa7d6; }
-  .pterr .tm b { font-size: 11px; line-height: 1.2; }
+  .pterr .tm b { font-size: 10px; line-height: 1.2; }
   .pterr .tm.super b { color: #d9930d; }
   .pterr .tm.good b { color: #2e9e4f; }
   .pterr .tm.bad b { color: #d9534f; }
@@ -3998,12 +3998,13 @@
     sabaku:  { name: 'さばくごえの実',       kana: 'さばくごえの', desc: '「すなち」「やけあと」「ようがん」が にがてでも ふつうに はしれる', terr: ['sunachi', 'yakeato', 'yougan'] },
     yuki:    { name: 'ゆきごえの実',         kana: 'ゆきごえの', desc: '「ゆき」「こおり」が にがてでも ふつうに はしれる', terr: ['yuki', 'koori'] },
     iwa:     { name: 'いわごえの実',         kana: 'いわごえの', desc: '「いわば」「すなち」が にがてでも ふつうに はしれる', terr: ['iwaba', 'sunachi'] },
+    kaze:    { name: 'かぜごえの実',         kana: 'かぜごえの', desc: '「こうげん」「あらし」が にがてでも ふつうに はしれる', terr: ['kougen', 'arashi'] },
     start:   { name: 'スタートダッシュの実', kana: 'スタートダッシュの', desc: 'スタートから 3びょうかん はやさ ＋10%' },
     stamina: { name: 'スタミナながもちの実', kana: 'スタミナながもちの', desc: 'スタミナが へるのが 15%ゆっくりに なる' },
     spurt:   { name: 'ラストスパートの実',   kana: 'ラストスパートの', desc: 'さいごの くかん（6こめ）で はやさ ＋8%' },
     dash:    { name: 'ダッシュじょうずの実', kana: 'ダッシュじょうずの', desc: 'ダッシュの のびが おおきくなる（さいだい ＋20% → ＋27%）' }
   };
-  var FRUIT_ORDER = ['mizu', 'sabaku', 'yuki', 'iwa', 'start', 'stamina', 'spurt', 'dash'];
+  var FRUIT_ORDER = ['mizu', 'sabaku', 'yuki', 'iwa', 'kaze', 'start', 'stamina', 'spurt', 'dash'];
   var START_FRUIT_MULT = 1.10, START_FRUIT_TIME = 3, STAMINA_FRUIT_K = 0.85, SPURT_FRUIT_MULT = 1.08, DASH_FRUIT_K = 1.375;   // ダッシュじょうずの実：1回ごとのアップと上限が 1.375ばい（＋5%→＋6.9%、上限 ＋20%→＋27.5%）
   function fruitNameHTML(id) { return FRUITS[id] ? FRUITS[id].kana + fg('実', 'み') : ''; }
   function traitOf(o) { return (o && typeof o.trait === 'string' && FRUITS.hasOwnProperty(o.trait)) ? o.trait : null; }
@@ -9312,7 +9313,7 @@
   }
   function setFavBtn(btn, id) { btn.outerHTML = favBtnHTML(id); $('favBtn').addEventListener('click', function () { if (toggleFav(id)) { setFavBtn(this, id); renderDex(); } }); }
   function signed(n) { return (n >= 0 ? '＋' : '−') + Math.abs(n); }
-  var FAM_RUBY = { grass: fg('草', 'くさ'), stone: fg('石', 'いし'), water: fg('水', 'みず'), ice: fg('氷', 'こおり'), fire: fg('火', 'ひ') };
+  var FAM_RUBY = { grass: fg('草', 'くさ'), stone: fg('石', 'いし'), water: fg('水', 'みず'), ice: fg('氷', 'こおり'), fire: fg('火', 'ひ'), wind: fg('風', 'かぜ') };
   function famListHTML(list) { return list.map(function (f) { return FAM_RUBY[f]; }).join('・'); }
   var guideOpen = false;
   function closeModal() { dexDetailId = null; if (flushDexQueue()) return; $('modalBg').classList.remove('show'); }
@@ -10730,7 +10731,7 @@
   // 判定は純関数（乱数・時刻・セーブに依存しない）。効果はレースごとの計算だけで、セーブには入れない。CPUには付けない
   var CB_SAME_SPEED = 1.01, CB_REGEN = 1.05, CB_GOOD_PLUS = 0.05, CB_CMULT_MAX = 1.30, CB_VARIETY_STA = 0.90, CB_LEGEND_K = 1.10;
   var CB_SPEEDTEAM_MULT = 1.03, CB_SPEEDTEAM_TIME = 3, CB_SPEED_CAP = 1.07, CB_BATON_RATE = 0.15, CB_BATON_CAP = 1.15;   // バトンタッチだけは staMax の 1.15倍まで（オーバーヒール）許す
-  var FAM_NAME = { grass: 'くさ', stone: 'いわ', water: 'みず', ice: 'こおり', fire: 'ほのお' };
+  var FAM_NAME = { grass: 'くさ', stone: 'いわ', water: 'みず', ice: 'こおり', fire: 'ほのお', wind: 'かぜ' };
   function cbPct(x) { return Math.round(x * 100) + '％'; }
   function allSame(ds, f) { return f(ds[0], 0) === f(ds[1], 1) && f(ds[1], 1) === f(ds[2], 2); }
   var COMBOS = [
