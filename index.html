@@ -292,7 +292,7 @@
   .pterr .tic { width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
   .pterr .tic svg { width: 12px; height: 12px; display: block; }
   .party-item .pterr .tic svg { width: 9px; height: 9px; }
-  .pterr .tic.grass { background: #58a447; } .pterr .tic.stone { background: #9a7d5f; } .pterr .tic.water { background: #3f8fd2; } .pterr .tic.ice { background: #79c7d8; } .pterr .tic.fire { background: #e2574c; } .pterr .tic.forest { background: #2e7d32; } .pterr .tic.swamp { background: #7a6a53; }
+  .pterr .tic.grass { background: #58a447; } .pterr .tic.stone { background: #9a7d5f; } .pterr .tic.water { background: #3f8fd2; } .pterr .tic.ice { background: #79c7d8; } .pterr .tic.fire { background: #e2574c; } .pterr .tic.forest { background: #2e7d32; } .pterr .tic.swamp { background: #7a6a53; } .pterr .tic.wind { background: #5aa7d6; }
   .pterr .tm b { font-size: 11px; line-height: 1.2; }
   .pterr .tm.super b { color: #d9930d; }
   .pterr .tm.good b { color: #2e9e4f; }
@@ -532,6 +532,10 @@
   .t-river .lane { background-color: #6fc0dc; background-image: repeating-linear-gradient(100deg, rgba(255,255,255,.32) 0 14px, transparent 14px 34px), repeating-linear-gradient(175deg, rgba(20,90,130,.18) 0 2px, transparent 2px 12px); }
   .t-jungle { background: #2e7d32; }
   .t-jungle .lane { background-color: #4a9a45; background-image: radial-gradient(circle at 15% 30%, rgba(20,80,25,.5) 5px, transparent 6px), radial-gradient(circle at 55% 70%, rgba(20,80,25,.45) 6px, transparent 7px), radial-gradient(circle at 85% 25%, rgba(110,190,80,.5) 4px, transparent 5px); background-size: 75px 40px; }
+  .t-sky { background: #9fd3f2; }
+  .t-sky .lane { background-color: #cfeaf9; background-image: repeating-linear-gradient(176deg, rgba(255,255,255,.7) 0 2px, transparent 2px 14px), radial-gradient(ellipse at 30% 60%, rgba(255,255,255,.9) 8px, transparent 11px); background-size: auto, 90px 40px; }
+  .track.v-arashi .scenery { filter: brightness(.7) saturate(.85) contrast(1.1); }
+  .track.v-arashi .lane { background-color: #7f9bb3; background-image: repeating-linear-gradient(168deg, rgba(255,255,255,.55) 0 2px, transparent 2px 9px), radial-gradient(ellipse at 60% 50%, rgba(40,60,90,.35) 9px, transparent 13px); background-size: auto, 70px 40px; }
   .t-snow { background: #cfe3f1; }
   .t-snow .lane { background-color: #f4fafe; background-image: radial-gradient(circle at 20% 30%, rgba(120,160,200,.45) 2px, transparent 3px), radial-gradient(circle at 60% 70%, rgba(120,160,200,.4) 2px, transparent 3px), radial-gradient(circle at 85% 20%, rgba(255,255,255,1) 3px, transparent 4px); background-size: 55px 40px; }
   .t-sea { background: #1b6fb8; }
@@ -551,6 +555,8 @@
   .seg.f-ice.heavy { background: #e8f6fc; color: #0d3a5c; box-shadow: inset 0 0 0 2px #5aa9d0; }
   .seg.f-fire { background: #f08a3c; }
   .seg.f-fire.heavy { background: #b3221a; }
+  .seg.f-wind { background: #8fcdf0; color: #0d3a5c; text-shadow: 0 0 2px #fff; }
+  .seg.f-wind.heavy { background: #3f7fae; color: #fff; }
   .seg .hv { position: absolute; top: 1px; right: 3px; font-size: 11px; line-height: 1; color: #ffd54f; text-shadow: 0 0 2px #000; }
   .track.v-koori .scenery { filter: hue-rotate(12deg) saturate(1.8) brightness(.92); }
   .track.v-koori .lane { background-color: #b9e4f5; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 4px, transparent 4px 18px), radial-gradient(circle at 30% 50%, rgba(90,160,210,.35) 6px, transparent 8px); }
@@ -9766,9 +9772,9 @@
     box.innerHTML = '<h3>チームコンボ</h3>' + comboHintHTML(partyComboList(), ids);
   }
   // 1体ごとの地形のとくい・にがて詳細（パーティーのメンバーを長押しで開く）。判定はレース画面と同基準（実効パワー・特性の実を反映）
-  var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan'];
+  var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan', 'kougen', 'arashi'];
   // 地形のとくい・にがてを系統（くさ／いし／みず／こおり／ひ）ごとに ◎○△ー で出す（もんすたあレース式）。判定は詳細モーダルと同じ terrainMultP
-  var TERR_FAMS = [['grass', 'くさ'], ['stone', 'いし'], ['water', 'みず'], ['ice', 'こおり'], ['fire', 'ひ']];
+  var TERR_FAMS = [['grass', 'くさ'], ['stone', 'いし'], ['water', 'みず'], ['ice', 'こおり'], ['fire', 'ひ'], ['wind', 'かぜ']];
   // 系統アイコン（自作SVG。絵文字は端末で見た目が変わるので使わない）
   var TERR_ICONS = {
     grass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C6 16 5 9 12 3 C19 9 18 16 12 21 Z M12 21 C12 15 12 10 12 6" fill="#fff"/><path d="M12 21 C12 15 12 10 12 6" stroke="#58a447" stroke-width="1.6" fill="none"/></svg>',
@@ -9776,6 +9782,7 @@
     water: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 C12 3 6 10.2 6 14 A6 6 0 0 0 18 14 C18 10.2 12 3 12 3 Z" fill="#fff"/><ellipse cx="10" cy="15.5" rx="1.6" ry="2.4" fill="#3f8fd2" opacity=".5"/></svg>',
     ice: '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 V21 M4.5 7.5 L19.5 16.5 M19.5 7.5 L4.5 16.5"/></g><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 3 L9.8 5.6 M12 3 L14.2 5.6 M12 21 L9.8 18.4 M12 21 L14.2 18.4"/></g></svg>',
     fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 C10.2 6.6 5.8 9.2 5.8 13.6 A6.2 6.2 0 0 0 18.2 13.6 C18.2 9.2 13.8 6.6 12 2.8 Z" fill="#fff"/><path d="M12 21.4 A3.4 3.4 0 0 1 8.6 18 C8.6 15.8 10.8 14.4 12 12.4 C13.2 14.4 15.4 15.8 15.4 18 A3.4 3.4 0 0 1 12 21.4 Z" fill="#e2574c" opacity=".65"/></svg>',
+    wind: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 9 H14 A3 3 0 1 0 11 6"/><path d="M3 14 H18 A3 3 0 1 1 15 17"/><path d="M3 19 H9"/></g></svg>',
     forest: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L18 11 H15.4 L20 17 H4 L8.6 11 H6 Z" fill="#fff"/><rect x="11" y="17" width="2" height="4" fill="#fff"/></svg>',
     swamp: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="8.4" ry="4.6" fill="#fff"/><circle cx="9" cy="10.6" r="2" fill="#fff"/><circle cx="14.6" cy="8.8" r="1.4" fill="#fff"/></svg>'
   };
@@ -10178,7 +10185,8 @@
     { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], gim: { 2: 'hurdle', 5: 'hurdle' }, family: 'water', diff: 'mid', ruby: '<span class="fg">川<span class="r">かわ</span></span>' },
     { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], gim: { 1: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
     { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
-    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' }
+    { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' },
+    { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, family: 'wind', diff: 'mid', ruby: '<span class="fg">大空<span class="r">おおぞら</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
   // 特殊地形（仕掛け）：コースの gim = { 区間番号: 種類 }
@@ -10210,19 +10218,21 @@
     yuki:     { fam: 'ice',   heavy: false, scene: 'snow',     ruby: '<span class="fg">雪<span class="r">ゆき</span></span>' },
     koori:    { fam: 'ice',   heavy: true,  scene: 'snow',     ruby: '<span class="fg">氷<span class="r">こおり</span></span>' },
     yakeato:  { fam: 'fire',  heavy: false, scene: 'volcano',  ruby: '<span class="fg">焼<span class="r">や</span></span>け<span class="fg">跡<span class="r">あと</span></span>' },
-    yougan:   { fam: 'fire',  heavy: true,  scene: 'volcano',  ruby: '<span class="fg">溶岩<span class="r">ようがん</span></span>' }
+    yougan:   { fam: 'fire',  heavy: true,  scene: 'volcano',  ruby: '<span class="fg">溶岩<span class="r">ようがん</span></span>' },
+    kougen:   { fam: 'wind',  heavy: false, scene: 'sky',      ruby: '<span class="fg">高原<span class="r">こうげん</span></span>' },
+    arashi:   { fam: 'wind',  heavy: true,  scene: 'sky',      ruby: '<span class="fg">嵐<span class="r">あらし</span></span>' }
   };
   var AFFINITY = {
     bigCarn:   { good: 'grass', bad: 'water' },
     smallCarn: { good: 'ice',   bad: 'fire' },
-    sauropod:  { good: 'grass', bad: 'ice' },
+    sauropod:  { good: 'grass', bad: 'ice', bad2: 'wind' },
     ceratops:  { good: 'stone', bad: 'water' },
-    stego:     { good: 'stone', bad: 'fire' },
+    stego:     { good: 'stone', bad: 'fire', bad2: 'wind' },
     ankylo:    { good: 'fire',  bad: 'ice' },
     ornitho:   { good: 'water', bad: 'stone' },
-    pterosaur: { good: 'stone', bad: 'ice' },
+    pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
     marine:    { good: 'water', bad: 'fire' },
-    dragon:    { good: 'fire',  bad: 'ice' }
+    dragon:    { good: 'fire',  bad: 'ice', good3: 'wind' }
   };
   // レア度で広がる得意（SSR・URは good2 まで）
   var AFFINITY_EXTRA = {
@@ -10267,6 +10277,8 @@
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = rar || dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
     var goods = [a.good], bads = [a.bad];
+    if (a.good3) goods.push(a.good3);   // かぜ：全レア度で得意（空を飛ぶ組）
+    if (a.bad2) bads.push(a.bad2);      // かぜ：全レア度で苦手（背の帆・板が風を受ける組）
     if (r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(x.good2);
     return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC' };
   }
@@ -10590,6 +10602,10 @@
         '<rect y="35" width="360" height="5" fill="#fff"/>' +
         '<g fill="#fff" stroke="#b7cde0" stroke-width=".6"><circle cx="30" cy="8" r="1.6"/><circle cx="115" cy="14" r="1.6"/><circle cx="215" cy="6" r="1.6"/><circle cx="300" cy="10" r="1.6"/><circle cx="340" cy="4" r="1.6"/></g>' +
         '<path d="M140 35 l3 -8 l3 8 M146 35 l3 -6 l3 6" fill="#2e6b4a"/>';
+    } else if (id === 'sky') {
+      svg += '<rect width="360" height="40" fill="#8fd0f5"/><rect y="20" width="360" height="20" fill="#bfe4fa"/>' +
+        '<g fill="#fff"><ellipse cx="60" cy="12" rx="22" ry="6"/><ellipse cx="78" cy="9" rx="13" ry="5"/><ellipse cx="190" cy="22" rx="26" ry="7"/><ellipse cx="212" cy="18" rx="14" ry="5"/><ellipse cx="305" cy="10" rx="20" ry="6"/><ellipse cx="320" cy="7" rx="11" ry="4"/></g>' +
+        '<g fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"><path d="M8 28 H44 q5 0 5 -4"/><path d="M110 8 H150 q5 0 5 -4"/><path d="M250 30 H300 q5 0 5 -4"/><path d="M130 34 H170"/><path d="M20 20 H40"/></g>';
     } else if (id === 'sea') {
       svg += '<rect width="360" height="16" fill="#cfeeff"/><circle cx="50" cy="8" r="7" fill="#ffe066"/>' +
         '<ellipse cx="220" cy="7" rx="16" ry="4" fill="#fff"/>' +
@@ -10612,6 +10628,7 @@
     river:    { sky: ['#a9e0f7', '#e6f6ff'], far: { k: 'hill', c: '#9acb86', at: [[60, 18], [180, 22], [300, 16]] },                near: { k: 'town', c: '#6a7b8c', at: [[40, 14], [110, 18], [190, 12], [270, 16], [330, 12]] } },
     jungle:   { sky: ['#bfe8b0', '#eaf8dc'], far: { k: 'tree', c: '#4d9a4a', at: [[25, 16], [85, 18], [150, 15], [215, 18], [280, 16], [335, 15]] }, near: { k: 'tree', c: '#1f5f26', at: [[50, 22], [135, 24], [230, 21], [310, 23]] } },
     snow:     { sky: ['#cfe3f2', '#f3f9fd'], far: { k: 'peak', c: '#f4fbff', at: [[70, 26], [180, 30], [290, 24]] },                 near: { k: 'pine', c: '#2f6b55', at: [[30, 14], [90, 18], [160, 14], [230, 18], [300, 15]] } },
+    sky:      { sky: ['#7cc8f2', '#e8f6ff'], far: { k: 'hill', c: '#dff1fb', at: [[60, 10], [180, 12], [300, 9]] },                  near: { k: 'hill', c: '#ffffff', at: [[30, 6], [120, 8], [220, 6], [320, 7]] } },
     sea:      { sky: ['#bfe9ff', '#eaf8ff'], far: { k: 'hill', c: '#6f9bb8', at: [[80, 14], [260, 12]] },                            near: { k: 'sail', c: '#ffffff', at: [[50, 18], [150, 14], [250, 18], [320, 12]] } }
   };
   function fvShape(k, x, h, c, lava) {
@@ -10785,7 +10802,7 @@
     return h;
   }
   function trackClass(tid, gk) {
-    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' ? ' v-' + tid : '') + (gk ? ' g-' + gk : '');
+    return 'track t-' + TERRAINS[tid].scene + (tid === 'koori' || tid === 'yougan' || tid === 'arashi' ? ' v-' + tid : '') + (gk ? ' g-' + gk : '');
   }
   function segMapHTML(c, mini, id) {
     return '<div class="segmap' + (mini ? ' mini' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + c.segs.map(function (f, i) {

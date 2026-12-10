@@ -101,14 +101,15 @@ const TERRAINS = {
   sunachi: { fam: 'stone', heavy: false }, iwaba: { fam: 'stone', heavy: true },
   ike: { fam: 'water', heavy: false }, numa: { fam: 'water', heavy: true },
   yuki: { fam: 'ice', heavy: false }, koori: { fam: 'ice', heavy: true },
-  yakeato: { fam: 'fire', heavy: false }, yougan: { fam: 'fire', heavy: true }
+  yakeato: { fam: 'fire', heavy: false }, yougan: { fam: 'fire', heavy: true },
+  kougen: { fam: 'wind', heavy: false }, arashi: { fam: 'wind', heavy: true }
 };
 const AFFINITY = {
   bigCarn: { good: 'grass', bad: 'water' }, smallCarn: { good: 'ice', bad: 'fire' },
-  sauropod: { good: 'grass', bad: 'ice' }, ceratops: { good: 'stone', bad: 'water' },
-  stego: { good: 'stone', bad: 'fire' }, ankylo: { good: 'fire', bad: 'ice' },
-  ornitho: { good: 'water', bad: 'stone' }, pterosaur: { good: 'stone', bad: 'ice' },
-  marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice' }
+  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind' }, ceratops: { good: 'stone', bad: 'water' },
+  stego: { good: 'stone', bad: 'fire', bad2: 'wind' }, ankylo: { good: 'fire', bad: 'ice' },
+  ornitho: { good: 'water', bad: 'stone' }, pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
+  marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice', good3: 'wind' }
 };
 const AFFINITY_EXTRA = {
   bigCarn: 'stone', smallCarn: 'grass', sauropod: 'water', ceratops: 'grass', ankylo: 'stone',
@@ -123,7 +124,9 @@ const COURSES = [
   { id: 'river', segs: ['ike', 'numa', 'shibafu', 'ike', 'numa', 'shibafu'], gim: { 2: 'hurdle', 5: 'hurdle' }, diff: 'mid' },
   { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], gim: { 1: 'hurdle', 4: 'slope' }, diff: 'hard' },
   { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, diff: 'hard' },
-  { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, diff: 'hard' }
+  { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, diff: 'hard' },
+  // 新コース（かぜ系統）。既存条件A〜Hの乱数列・コース抽選を変えないため、通常の抽選には含めず cond.course で指定したときだけ使う（opt:true）
+  { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, diff: 'mid', opt: true }
 ];
 
 // ---------- 個体差・ステータス ----------
@@ -222,6 +225,8 @@ function affinityOf(dino) {
   const a = AFFINITY[dino.type], r = dino.rarity;
   if (!a) return { goods: [], bads: [], softBad: false };
   const goods = [a.good], bads = [a.bad];
+  if (a.good3) goods.push(a.good3);
+  if (a.bad2) bads.push(a.bad2);
   if (r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(AFFINITY_EXTRA[dino.type]);
   return { goods, bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC' };
 }
@@ -283,10 +288,10 @@ function segIndex(pos) { const i = Math.floor(pos * C.SEG_N); return i < 0 ? 0 :
 
 // ---------- 1レース ----------
 // my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
-function runRace(my, diffId, useDash) {
+function runRace(my, diffId, useDash, courseId) {
   const diff = C.DIFFS[diffId];
-  const list = COURSES.filter(c => c.diff === diffId);
-  const course = list[Math.floor(rnd() * list.length)];
+  const list = COURSES.filter(c => c.diff === diffId && !c.opt);
+  const course = courseId ? COURSES.find(c => c.id === courseId) : list[Math.floor(rnd() * list.length)];   // courseId 指定時は乱数を消費しない
   const exclude = {}; const cpus = [];
   for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
   const myDino = DINO_BY_ID[my.id];
@@ -375,7 +380,7 @@ function medianDino(rarity) {
 function simulate(cond) {
   const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0, swaps = 0;
   for (let i = 0; i < RACES; i++) {
-    const r = runRace(cond.my, cond.diff, cond.dash);
+    const r = runRace(cond.my, cond.diff, cond.dash, cond.course);
     dist[r.rank - 1]++; coins += r.coins; dashes += r.dashes; swaps += r.swaps;
   }
   return { dist, winRate: dist[0] / RACES, avgCoins: coins / RACES, avgDashes: dashes / RACES, avgSwaps: swaps / RACES };
@@ -525,6 +530,10 @@ function main() {
     { key: 'F-R', label: '初級 R中央値(' + MED.R.dino.id + ')x3 Lv1 交代+ダッシュ（参考）', my: T('R', 1), diff: 'easy', dash: true },
     { key: 'G', label: '初級 N中央値(' + MED.N.dino.id + ')x3 Lv10 交代+ダッシュ', my: T('N', 10), diff: 'easy', dash: true },
     { key: 'H', label: '中級 SR中央値(' + MED.SR.dino.id + ')x3 Lv1 交代+ダッシュ', my: T('SR', 1), diff: 'mid', dash: true }
+,
+    // 新コース sky（大空・かぜ系統）の追加測定。既存条件の番号・値には影響しない（sky は通常抽選に入らず course 指定のときだけ走る）
+    { key: 'I-R', label: '中級 大空 yi x3 Lv1 交代+ダッシュ', my: Object.assign(E('yi', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
+    { key: 'I-SR', label: '中級 大空 styraco x3 Lv1 交代+ダッシュ', my: Object.assign(E('styraco', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' }
   );
   const out = [];
   for (const c of conds) {
