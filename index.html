@@ -4211,6 +4211,24 @@
   ];
   var TITLE_BY_ID = {};
   TITLES.forEach(function (t) { TITLE_BY_ID[t.id] = t; });
+  function titleNameHTML(t) {
+    var h = {
+      first: 'はじめの' + fg('一歩', 'いっぽ'),
+      race50: 'レース' + fg('大好', 'だいす') + 'き',
+      win10: fg('優勝', 'ゆうしょう') + 'コレクター',
+      col500: fg('大', 'だい') + 'コレクター',
+      col1000: fg('全種制覇', 'ぜんしゅせいは'),
+      pity: fg('天井知', 'てんじょうし') + 'らず',
+      daily7: fg('常連', 'じょうれん') + 'さん'
+    };
+    return h[t.id] || esc(t.name);
+  }
+  function titleCondHTML(t) {
+    return esc(t.cond)
+      .replace(/回/g, fg('回', 'かい'))
+      .replace(/位/g, fg('位', 'い'))
+      .replace(/日/g, fg('日', 'にち'));
+  }
   // 新しく取れた称号のIDを返し、titlesGot に記録する（記録するので同じ称号を2回返さない）
   function claimTitles(st) {
     var fresh = [];
@@ -4221,7 +4239,7 @@
   }
   function titleBannerHTML(ids) {
     if (!ids || !ids.length) return '';
-    return '<div class="title-new">🏅 ' + fg('新', 'あたら') + 'しい しょうごうを ' + fg('手', 'て') + 'に' + fg('入', 'い') + 'れた！<br>' + ids.map(function (id) { return esc(TITLE_BY_ID[id].name); }).join('、') + '</div>';
+    return '<div class="title-new">🏅 ' + fg('新', 'あたら') + 'しい しょうごうを ' + fg('手', 'て') + 'に' + fg('入', 'い') + 'れた！<br>' + ids.map(function (id) { return titleNameHTML(TITLE_BY_ID[id]); }).join('、') + '</div>';
   }
   // 読み込み時の検証：実在して取得済みのIDだけ残す。つけている称号も取得済みのものだけ
   function sanitizeTitles(s, d) {
@@ -9985,7 +10003,7 @@
   function titleSpanHTML() {
     var t = TITLE_BY_ID[state.title];
     if (t && state.titlesGot.indexOf(t.id) < 0) t = null;
-    return '<span class="tname' + (t ? '' : ' none') + '">' + (t ? '🏅 ' + esc(t.name) : 'しょうごう なし') + '</span>';
+    return '<span class="tname' + (t ? '' : ' none') + '">' + (t ? '🏅 ' + titleNameHTML(t) : 'しょうごう なし') + '</span>';
   }
   function renderTitleLine() {
     var el = $('titleLine');
@@ -10004,8 +10022,8 @@
     TITLES.forEach(function (t) {
       var got = state.titlesGot.indexOf(t.id) >= 0, on = state.title === t.id;
       h += '<button class="title-item' + (got ? ' got' : '') + (on ? ' on' : '') + '" data-t="' + t.id + '"' + (got ? '' : ' disabled') + '>' +
-        '<span class="tn">' + (got ? '🏅 ' : '🔒 ') + esc(t.name) + (on ? '　（つけている）' : '') + '</span><br>' +
-        '<span class="tc">' + t.cond + (got ? '' : '　…まだ') + '</span></button>';
+        '<span class="tn">' + (got ? '🏅 ' : '🔒 ') + titleNameHTML(t) + (on ? '　（つけている）' : '') + '</span><br>' +
+        '<span class="tc">' + titleCondHTML(t) + (got ? '' : '　…まだ') + '</span></button>';
     });
     h += '<button class="bigbtn green" id="closeModal">とじる</button>';
     m.innerHTML = h;
@@ -10760,7 +10778,8 @@
   $('helpParty').addEventListener('click', function () {
     openHelp('？ パーティーの せつめい',
       '<p class="note">いまの ' + fg('編成', 'へんせい') + 'を チームに ほぞん／よびだしできるよ</p>' +
-      '<p class="note">ふたつの ' + fg('恐竜', 'きょうりゅう') + 'が いなくなって、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が うまれるよ</p>');
+      '<p class="note">ふたつの ' + fg('恐竜', 'きょうりゅう') + 'が いなくなって、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が うまれるよ</p>' +
+      '<p class="note">⭐ がったいでは ほしあげは なくなります。しんかでは そのまま つづくよ</p>');
   });
   function setDifficulty(k) {
     if (!DIFFS.hasOwnProperty(k) || racing) return;
