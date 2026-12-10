@@ -3978,10 +3978,10 @@
     start:   { name: 'スタートダッシュの実', kana: 'スタートダッシュの', desc: 'スタートから 3びょうかん はやさ ＋10%' },
     stamina: { name: 'スタミナながもちの実', kana: 'スタミナながもちの', desc: 'スタミナが へるのが 15%ゆっくりに なる' },
     spurt:   { name: 'ラストスパートの実',   kana: 'ラストスパートの', desc: 'さいごの くかん（6こめ）で はやさ ＋8%' },
-    dash:    { name: 'ダッシュじょうずの実', kana: 'ダッシュじょうずの', desc: 'ダッシュの はやさが 1.4ばい → 1.55ばい' }
+    dash:    { name: 'ダッシュじょうずの実', kana: 'ダッシュじょうずの', desc: 'ダッシュの のびが おおきくなる（さいだい ＋20% → ＋27%）' }
   };
   var FRUIT_ORDER = ['mizu', 'sabaku', 'yuki', 'iwa', 'start', 'stamina', 'spurt', 'dash'];
-  var START_FRUIT_MULT = 1.10, START_FRUIT_TIME = 3, STAMINA_FRUIT_K = 0.85, SPURT_FRUIT_MULT = 1.08, DASH_FRUIT_MULT = 1.55;
+  var START_FRUIT_MULT = 1.10, START_FRUIT_TIME = 3, STAMINA_FRUIT_K = 0.85, SPURT_FRUIT_MULT = 1.08, DASH_FRUIT_K = 1.375;   // ダッシュじょうずの実：1回ごとのアップと上限が 1.375ばい（＋5%→＋6.9%、上限 ＋20%→＋27.5%）
   function fruitNameHTML(id) { return FRUITS[id] ? FRUITS[id].kana + fg('実', 'み') : ''; }
   function traitOf(o) { return (o && typeof o.trait === 'string' && FRUITS.hasOwnProperty(o.trait)) ? o.trait : null; }
   function fruitCount(st, id) { return (st.fruits && st.fruits[id] | 0) || 0; }
@@ -10152,7 +10152,10 @@
   var course = null;
 
   // ダッシュ
-  var DASH_MULT = 1.4, DASH_TIME = 1, DASH_COST = 300;
+  // 自分のダッシュは「連打」：1回押すたびに速さ＋DASH_STEP が積み上がる（上限 DASH_CAP）。DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減って 0 に戻る。1回押すごとに げんき DASH_COST
+  var DASH_STEP = 0.05, DASH_CAP = 0.2, DASH_HOLD = 0.9, DASH_DECAY = 0.3, DASH_COST = 100;
+  // CPU のダッシュ（とくぎ経由）は従来のまま：速さ×DASH_MULT を DASH_TIME 秒
+  var DASH_MULT = 1.4, DASH_TIME = 1;
   var STAMINA_REGEN = 60;  // げんきの上限は その恐竜のスタミナ（実効値）
   // とくぎ（1レースに1回）。レースごとの状態だけで、セーブには入れない
   var SK_SPEED_MULT = 1.2, SK_SPEED_TIME = 3, SK_STA_RATE = 0.2, SK_GENKI_RATE = 0.5, SK_DASH_PLUS_K = 1.2, SK_GUARD_TIME = 5, SK_SPURT_MULT = 1.3, SK_SPURT_REMAIN = 0.25;
@@ -11245,11 +11248,11 @@
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
-    var staMax = meRunner.st.stamina, stamina = staMax, dashUntil = 0; // げんき（ダッシュ用）
+    var staMax = meRunner.st.stamina, stamina = staMax, dashBonus = 0, dashDecayAt = 0; // げんき（ダッシュ用）／ダッシュの積み上げ（0〜DASH_CAP）と次に減る時刻
     // チームコンボ：判定は純関数。係数はこのクロージャに持つ（meRunner.fx に入れると交代で消えるため）。CPUには付けない
     var combos = teamCombos(team.map(function (m) { return m.dino; }), team.map(function (m) { return m.st; }), team.map(function (m) { return effRarity(m.dino, state.owned[m.dino.id]); }));
     var cbx = comboRaceFx(combos), comboBatonUsed = false;
-    var swapReadyAt = 0, dashMulCur = DASH_MULT;   // この時刻（レース内の秒）になるまで交代できない
+    var swapReadyAt = 0;   // この時刻（レース内の秒）になるまで交代できない
 
     var body = $('raceBody');
     cmLastHTML = null;
@@ -11340,13 +11343,13 @@
     dashHandler = function (e) {
       if (e) e.preventDefault();
       if (!racing || counting || meRunner.finishTime !== null) return;
-      if (t < dashUntil || stamina < DASH_COST) return;
+      if (stamina < DASH_COST) return;
       stamina -= DASH_COST;
-      var plus = meRunner.fx.dashPlus;   // ダッシュきょうか：次の1回だけ強く長く
+      var plus = meRunner.fx.dashPlus;   // ダッシュきょうか：次の1回だけ 大きく積み上がり、長くもつ
       meRunner.fx.dashPlus = false;
-      var dashBase = meRunner.trait === 'dash' ? DASH_FRUIT_MULT : DASH_MULT;   // ダッシュじょうずの実：基本倍率を 1.4→1.55 に置き換える（上乗せではない）
-      dashMulCur = plus ? dashBase * meRunner.fx.dashPlusK : dashBase;
-      dashUntil = t + (plus ? DASH_TIME * meRunner.fx.dashPlusK : DASH_TIME);
+      var dk = meRunner.trait === 'dash' ? DASH_FRUIT_K : 1;   // ダッシュじょうずの実：1回ごとのアップと上限を大きくする
+      dashBonus = Math.min(DASH_CAP * dk, dashBonus + DASH_STEP * dk * (plus ? meRunner.fx.dashPlusK : 1));
+      dashDecayAt = t + DASH_HOLD * (plus ? meRunner.fx.dashPlusK : 1);
       missionAdd(state, 'dash5', 1, todayStr());
       weeklyAdd(state, 'wdash20', 1, todayStr());
       snd.dash();
@@ -11440,7 +11443,7 @@
       meRunner.dino = m.dino; meRunner.rar = m.rar; meRunner.trait = m.trait; meRunner.shiny = m.shiny; meRunner.st = m.st; meRunner.speed = m.st.speed; meRunner.usedKind = m.usedKind;   // 位置(pos)はそのまま引き継ぐ
       meRunner.staMax = m.st.stamina; meRunner.sta = m.sta;
       staMax = m.st.stamina; stamina = m.gen;
-      dashUntil = 0;   // ダッシュ効果はここで終わる
+      dashBonus = 0;   // ダッシュの積み上げはここで終わる
       var slowKeep = { u: meRunner.fx.slowUntil, m: meRunner.fx.slowMult };   // 相手のあしどめは 交代しても残る
       meRunner.fx = newFx();   // とくぎの効果もここで終わる（使用済みは team 側に残る）
       meRunner.fx.slowUntil = slowKeep.u; meRunner.fx.slowMult = slowKeep.m;
@@ -11495,7 +11498,7 @@
       }
     }
     function updateDashUI() {
-      var dashing = t < dashUntil;
+      var dashing = dashBonus > 0;
       gaugeFill.style.width = Math.min(100, stamina / staMax * 100) + '%';   // オーバーヒール中も表示は100％で丸める
       gaugeFill.classList.toggle('low', stamina < DASH_COST);
       var sr = Math.max(0, meRunner.sta / meRunner.staMax);
@@ -11540,6 +11543,10 @@
       var prevT = t;
       t += dt;
       var lenM = curDiff().len || 1;   // コースの長さの倍率（難易度ごと）。進む速さとスタミナ消費の両方に効く
+      while (dashBonus > 0 && prevT >= dashDecayAt) {   // 押さない時間が続くと、段階的に減って 0 に戻る
+        dashBonus = Math.max(0, Math.round((dashBonus - DASH_STEP * (meRunner.trait === 'dash' ? DASH_FRUIT_K : 1)) * 1e6) / 1e6);
+        dashDecayAt += DASH_DECAY;
+      }
       stamina = Math.max(stamina, Math.min(staMax, stamina + STAMINA_REGEN * cbx.regen * dt));   // staMax 頭打ちは従来どおり（バトンのオーバーヒール分は削らない）
       runners.forEach(function (r) {
         if (r.finishTime !== null) return;
@@ -11549,7 +11556,7 @@
         }
         var m = 1, dashing = false;
         if (r.me) {
-          if (prevT < dashUntil) { m = dashMulCur; dashing = true; }
+          if (dashBonus > 0) { m = 1 + dashBonus; dashing = true; }
         } else if (prevT < r.fx.cpuDashUntil) { m = r.fx.cpuDashMult; dashing = true; }
         m *= skillSpeedMult(r.fx, prevT);
         r.seg = segIndex(r.pos);
@@ -11729,7 +11736,7 @@
         var lx = Math.min(r.pos * width, Math.max(0, track.clientWidth - lbls[i].offsetWidth - 6));
         lbls[i].style.transform = 'translateX(' + lx + 'px)';
         // 伸び：スタート直後（約0.5秒）と、自分のダッシュ中だけ。見た目だけ
-        var st = !reduced && r.finishTime === null && (t < 0.5 || (r.me && t < dashUntil));
+        var st = !reduced && r.finishTime === null && (t < 0.5 || (r.me && dashBonus > 0));
         if (st !== !!r.stretching) { r.stretching = st; els[i].classList.toggle('stretch', st); }
         var rs = segIndex(r.pos);
         if (rs !== r.jumpSeg) {
