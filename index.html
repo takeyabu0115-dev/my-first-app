@@ -9132,12 +9132,12 @@
   // でかたヒント：未所持の種に、実際の入手経路だけを出す（SECはガチャのみ、黄龍は特別加入）
   var EVO_FROM = null;
   function dexRouteHTML(d) {
-    if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { EVO_FROM[EVOLVE[k]] = k; }); }
+    if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
     if (d.id === 'kouryu') return 'シークレット 9しゅを ぜんぶ あつめると なかまに なるよ';
     var parts = ['ガチャ'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) parts.push('ほかくレース');
     if (d.rarity !== 'SEC') parts.push('がったい');
-    if (EVO_FROM[d.id] && DINO_BY_ID[EVO_FROM[d.id]]) parts.push('しんか（' + esc(DINO_BY_ID[EVO_FROM[d.id]].name) + 'から）');
+    if (EVO_FROM[d.id]) parts.push('しんか（' + EVO_FROM[d.id].filter(function (x) { return DINO_BY_ID[x]; }).map(function (x) { return esc(DINO_BY_ID[x].name); }).join('／') + 'から）');
     return parts.join('／');
   }
   // おもいで（強さと無関係な個体の証）：はじめての1位＝種ごとの勝利数、たいかい優勝＝大会優勝時にパーティーだった記録、ほしあげ＝星1以上
@@ -9360,6 +9360,7 @@
       if (fAt >= 0) state.favorites[fAt] = to;
     } else {
       res.merged = true;
+      var srcTrait = traitOf(o); if (srcTrait && srcTrait !== traitOf(t)) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[srcTrait] = Math.min(999, fruitCount(state, srcTrait) + 1); }   // 統合で消える側の実は在庫へ戻す
       var carry2 = Math.min(starOf(DINO_BY_ID[id], o), starMax(DINO_BY_ID[to].rarity));   // 統合：星は両者の大きい方（かぶり処理より先に決める）
       if (carry2 > starOf(DINO_BY_ID[to], t)) t.star = carry2;
       var dup = applyDup(t, DINO_BY_ID[to]);
@@ -9413,6 +9414,7 @@
     if (!a || !b || a === b || !state.owned[a] || !state.owned[b] || state.coins < FUSE_COST) return null;
     if (!TYPE_LABEL.hasOwnProperty(type)) type = pickFuseType(a, b);
     state.coins -= FUSE_COST;
+    [a, b].forEach(function (pid) { var pt = traitOf(state.owned[pid]); if (pt) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[pt] = Math.min(999, fruitCount(state, pt) + 1); } });   // 親の実は在庫へ戻す（付け替えと同じ扱い）
     delete state.owned[a]; delete state.owned[b];
     state.party = state.party.filter(function (id) { return id !== a && id !== b; });
     state.favorites = state.favorites.filter(function (id) { return id !== a && id !== b; });
@@ -9602,7 +9604,7 @@
     }
     showConfirm('<h3>がったい</h3><p class="fuse-text">' + esc(da.name) + 'と ' + esc(db.name) + 'が いなくなるよ。<br>がったいする？</p>' +
       '<p class="fuse-text sub-type">' + esc(TYPE_LABEL[type]) + 'タイプの きょうりゅうが うまれるよ</p>' +
-      '<p class="note">このタイプで まだ ずかんに いない子：<b>' + DINOS.filter(function (x) { return x.type === type && x.rarity !== 'SEC' && !state.registered[x.id]; }).length + '</b>しゅ</p>' +
+      '<p class="note">このタイプで まだ ずかんに いない子：<b>' + DINOS.filter(function (x) { return x.type === type && x.rarity !== 'SEC' && !state.registered[x.id]; }).length + '</b>しゅ（でるとは かぎらないよ）</p>' +
       lossLine(a, da) + lossLine(b, db) +
       '<p class="note">' + FUSE_COST + 'コイン つかうよ</p>' +
       ((starOf(da, state.owned[a]) || starOf(db, state.owned[b])) ? '<p class="note" style="color:#b3261e;font-weight:bold">⭐ ほしあげは なくなります</p>' : ''),
