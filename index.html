@@ -287,6 +287,16 @@
   .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
   .pslot .pxp .prog-bar { height: 6px; }
   .pskill { font-size: 11px; margin-top: 4px; text-align: left; line-height: 1.4; }
+  .pterr { font-size: 11px; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 1px 7px; justify-content: center; line-height: 1.5; }
+  .pterr .tm { white-space: nowrap; color: #666; }
+  .pterr .tm b { font-size: 12px; }
+  .pterr .tm.super b { color: #d9930d; }
+  .pterr .tm.good b { color: #2e9e4f; }
+  .pterr .tm.bad b { color: #d9534f; }
+  .pterr .tm.even b { color: #bbb; }
+  .party-item .pstats { font-size: 9px; color: #444; line-height: 1.45; margin-top: 1px; }
+  .party-item .pterr { font-size: 9px; margin-top: 2px; gap: 0 4px; }
+  .party-item .pterr .tm b { font-size: 10px; }
   /* とくぎアコーディオン（名前だけ見せて、押したら説明が開く。パーティー画面と図鑑詳細で共用） */
   .sk-acc { margin: 3px 0; }
   .sk-toggle { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; background: #fff3e0; border: 2px solid #ffb74d; border-radius: 10px; padding: 4px 8px; cursor: pointer; }
@@ -9717,9 +9727,10 @@
           '<span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id), effRarity(d, o)) +
           '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ★</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + (starOf(d, o) ? ' <span class="star-mark">★×' + starOf(d, o) + '</span>' : '') + '</div>' +
+          '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
+          terrMarksHTML(d, o) +
           '<div class="pl">せいかく：' + esc(persOf(id, o)) + '</div>' +
           '<div class="pl pl-trait">とくいわざ：' + (traitOf(o) ? '<b>' + fruitNameHTML(traitOf(o)) + '</b>' : 'なし') + '</div>' +
-          '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
           '<div class="pskill">とくぎ：' + skillDescHTML(d, o) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
           (canEvolve(id) ? '<button class="pslot-evo" data-evo="' + id + '">✨ しんか</button>' : '') +
@@ -9749,6 +9760,18 @@
   }
   // 1体ごとの地形そうせい詳細（パーティーのメンバーを長押しで開く）。判定はレース画面と同基準（実効パワー・特性の実を反映）
   var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan'];
+  // 地形そうせいを系統（くさ／いし／みず／こおり／ひ）ごとに ◎○△ー で出す（もんすたあレース式）。判定は詳細モーダルと同じ terrainMultP
+  var TERR_FAMS = [['grass', 'くさ'], ['stone', 'いし'], ['water', 'みず'], ['ice', 'こおり'], ['fire', 'ひ']];
+  function terrMarksHTML(d, o) {
+    var st = effStats(d, o), tr = traitOf(o), er = effRarity(d, o);
+    return '<div class="pterr">' + TERR_FAMS.map(function (f) {
+      var tids = TERR_ORDER.filter(function (t) { return TERRAINS[t].fam === f[0]; });
+      var cls, mk;
+      if (tids.some(function (t) { return isSuperGood(d, t); })) { cls = 'super'; mk = '◎'; }
+      else { var x = terrainMultP(d, tids[0], st.power, tr, er); if (x > 1) { cls = 'good'; mk = '○'; } else if (x < 1) { cls = 'bad'; mk = '△'; } else { cls = 'even'; mk = 'ー'; } }
+      return '<span class="tm ' + cls + '">' + f[1] + '<b>' + mk + '</b></span>';
+    }).join('') + '</div>';
+  }
   function openTerrDetail(id) {
     var d = DINO_BY_ID[id], o = state.owned[id];
     if (!d || !o) return;
@@ -9828,7 +9851,8 @@
       return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d, o) +
         (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">★</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true, effRarity(d, o)) +
-        '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + '</div><div class="plv">レベル' + o.lv + (lvCap(o) > MAX_LV ? '／' + lvCap(o) : '') + '</div></button>';
+        '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + '</div><div class="plv">レベル' + o.lv + (lvCap(o) > MAX_LV ? '／' + lvCap(o) : '') + '</div>' +
+        (function () { var st2 = effStats(d, o); return '<div class="pstats">速' + st2.speed + ' ス' + st2.stamina + '<br>パ' + st2.power + ' ガ' + st2.guts + '</div>' + terrMarksHTML(d, o); })() + '</button>';
     }).join('') : '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>';
   }
   function renderTrain() {
