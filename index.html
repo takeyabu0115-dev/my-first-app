@@ -3747,6 +3747,10 @@
   }
 
   var RATES = [ { r: 'SEC', p: 0.5 }, { r: 'UR', p: 1 }, { r: 'SSR', p: 5 }, { r: 'SR', p: 14 }, { r: 'R', p: 30 }, { r: 'N', p: 49.5 } ];
+  // 通常レースの中級だけ、CPUの種のレア度抽選をガチャより高めにする（SECなし・合計100）。初級・上級・捕獲・大会はこの表を使わず RATES のまま
+  var CPU_RATES = {
+    mid: [ { r: 'UR', p: 4 }, { r: 'SSR', p: 10 }, { r: 'SR', p: 24 }, { r: 'R', p: 32 }, { r: 'N', p: 30 } ]
+  };
   var MAX_BONUS = 150;
   var MAXED_DUP_COINS = { N: 60, R: 100, SR: 200, SSR: 400, UR: 1000, SEC: 2000 };   // 上限が最大の種へのかぶり救済（count 12 から）
   var DUP_BONUS = 30;
@@ -8642,11 +8646,12 @@
     return '<div class="cc-compare">' + normal + shiny + '</div>';
   }
   function dexShinyBadge(o) { return (o && o.shiny === true) ? '<span class="dex-shiny-badge">✨いろちがい</span>' : ''; }
-  function rollRarity() {
+  function rollRarity(rates) {
+    rates = rates || RATES;
     var x = Math.random() * 100, acc = 0;
-    for (var i = 0; i < RATES.length; i++) {
-      acc += RATES[i].p;
-      if (x < acc) return RATES[i].r;
+    for (var i = 0; i < rates.length; i++) {
+      acc += rates[i].p;
+      if (x < acc) return rates[i].r;
     }
     return 'N';
   }
@@ -8665,10 +8670,11 @@
     $('pityLine').innerHTML = 'つぎの URかくてい まで あと ' + (PITY_MAX + 1 - state.gachaPity) + fg('回', 'かい');
   }
   // noSec=true（レースのCPU抽選用）：シークレットを候補から外す。ガチャは noSec を渡さない＝従来どおり
-  function rollDino(exclude, noSec) {
+  // rates（任意）：レア度の抽選表。省略時はガチャと同じ RATES
+  function rollDino(exclude, noSec, rates) {
     exclude = exclude || {};
     for (var tries = 0; tries < 200; tries++) {
-      var r = rollRarity();
+      var r = rollRarity(rates);
       if (noSec && r === 'SEC') continue;
       var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && d.id !== 'kouryu'; });   // 黄龍はガチャからは出ない（9種コンプリートの特別加入のみ）
       if (pool.length) return noSec ? pool[Math.floor(Math.random() * pool.length)] : gachaPick(pool);
@@ -10226,9 +10232,9 @@
   var AFFINITY = {
     bigCarn:   { good: 'grass', bad: 'water', good3: 'fire' },
     smallCarn: { good: 'ice',   bad: 'fire' },
-    sauropod:  { good: 'grass', bad: 'ice', bad2: 'wind' },
+    sauropod:  { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'water' },
     ceratops:  { good: 'stone', bad: 'water' },
-    stego:     { good: 'stone', bad: 'fire', bad2: 'wind' },
+    stego:     { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' },
     ankylo:    { good: 'fire',  bad: 'ice' },
     ornitho:   { good: 'water', bad: 'stone', good3: 'wind' },
     pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
@@ -10251,16 +10257,16 @@
   var SR_BAD_MULT = 0.95, SR_HEAVY_BAD_MULT = 0.9; // SR以上：苦手をやわらげる
   // SECは種ごとに地形適性を分ける（2026-12-09 拓也の決定）。得意は2系統とも最初から持つ。SEC以外には一切影響しない
   var SEC_AFFINITY = {
-    dragon:      { good: 'fire',  good2: 'stone', bad: 'ice'   },
-    phoenix:     { good: 'fire',  good2: 'grass', bad: 'water' },
-    griffin:     { good: 'stone', good2: 'grass', bad: 'fire'  },
+    dragon:      { good: 'fire',  good2: 'stone', bad: 'ice',   good3: 'wind' },
+    phoenix:     { good: 'fire',  good2: 'grass', bad: 'water', good3: 'wind' },
+    griffin:     { good: 'stone', good2: 'grass', bad: 'fire',  good3: 'wind' },
     cerberus:    { good: 'fire',  good2: 'stone', bad: 'water' },
     kirin:       { good: 'grass', good2: 'water', bad: 'fire'  },
     jormungandr: { good: 'water', good2: 'ice',   bad: 'fire'  },
     hydra:       { good: 'water', good2: 'grass', bad: 'fire'  },
     fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  },
     kraken:      { good: 'water', good2: 'stone', bad: 'fire'  },
-    kouryu:      { good: 'stone', good2: 'fire',  bad: 'water' }
+    kouryu:      { good: 'stone', good2: 'fire',  bad: 'water', good3: 'wind' }
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
   var SEC_SUPER = {
@@ -10273,7 +10279,8 @@
   function affinityOf(dino, rar) {   // rar＝実効レア度（所持個体のとき。省略は元のレア度）
     if (dino.rarity === 'SEC' && SEC_AFFINITY[dino.id]) {
       var sa = SEC_AFFINITY[dino.id];
-      return { goods: [sa.good, sa.good2], bads: [sa.bad], softBad: true };
+      var sg = [sa.good, sa.good2]; if (sa.good3) sg.push(sa.good3);
+      return { goods: sg, bads: [sa.bad], softBad: true };
     }
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = rar || dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
@@ -11346,7 +11353,8 @@
       if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude, true);
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
-        d = rollDino(ex2, true) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
+        var cpuRates = (!tourMode && curDiff().id === 'mid') ? CPU_RATES.mid : undefined;   // 通常レースの中級だけ専用のレア度表
+        d = rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
       }
       exclude[d.id] = true;
       cpus.push(d);

@@ -106,8 +106,8 @@ const TERRAINS = {
 };
 const AFFINITY = {
   bigCarn: { good: 'grass', bad: 'water', good3: 'fire' }, smallCarn: { good: 'ice', bad: 'fire' },
-  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind' }, ceratops: { good: 'stone', bad: 'water' },
-  stego: { good: 'stone', bad: 'fire', bad2: 'wind' }, ankylo: { good: 'fire', bad: 'ice' },
+  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'water' }, ceratops: { good: 'stone', bad: 'water' },
+  stego: { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' }, ankylo: { good: 'fire', bad: 'ice' },
   ornitho: { good: 'water', bad: 'stone', good3: 'wind' }, pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
   marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice', good3: 'wind' }
 };
@@ -207,6 +207,8 @@ const STAGES = {
 };
 const STAGE = Number(process.env.STAGE || 0);
 const CPU_RATES = {};
+// 通常レースの中級だけ専用のレア度表（本体 index.html の CPU_RATES.mid と同期。SECなし）。MID_RATES='N,R,SR,SSR,UR'(%) で候補を試せる（その間セルフチェックは不一致になる）
+{ const m = process.env.MID_RATES ? process.env.MID_RATES.split(',').map(Number) : [30, 32, 24, 10, 4]; CPU_RATES.mid = [['UR', m[4]], ['SSR', m[3]], ['SR', m[2]], ['R', m[1]], ['N', m[0]]]; }
 if (STAGE) { const t = STAGES[STAGE]; CPU_RATES.hard = [['SEC', 0.5], ['UR', t.UR], ['SSR', t.SSR], ['SR', t.SR], ['R', t.R], ['N', t.N]]; }
 const POOL = {};
 DINOS.forEach(d => { (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
