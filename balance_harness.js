@@ -33,6 +33,7 @@
  * 測定条件（各条件 N レース、自分は1体のみ、個体差はレースごとに入手時と同じ分布で抽選）:
  *   A: 上級 SSR Lv1 giga ダッシュなし / B: 上級 UR Lv10 tyranno(かぶり+150) ダッシュあり / C: 初級 N Lv1 troodon ダッシュあり
  *   D: troodon Lv1 ダッシュあり 初級・上級 / E: giga Lv1 ダッシュあり 初級・上級
+ *   F/G/H（標準条件・3体チーム＋交代）: 各レア度の中央値の種を自動選択（medianDino）。F=初級N Lv1 / F-R=初級R Lv1（参考）/ G=初級N Lv10 / H=中級SR Lv1。交代規則は runRace 内の注釈と出力を参照
  */
 'use strict';
 const fs = require('fs');
@@ -92,7 +93,8 @@ const C = {
   HURDLE_MULT_MID: 0.93, HURDLE_MULT_BAD: 0.86,
   HURDLE_GOOD: ['smallCarn', 'ornitho', 'pterosaur', 'dragon'],
   HURDLE_BAD: ['sauropod', 'ankylo', 'stego', 'marine'],
-  DT: 1 / 60
+  DT: 1 / 60,
+  SWAP_CD: 3, SWAP_TRIGGER: 0.35, CB_BATON_RATE: 0.15, CB_BATON_CAP: 1.15   // SWAP_CD/CB_BATON_* は index.html の SWAP_CD/CB_BATON_* と同値。SWAP_TRIGGER は本ハーネス独自の判断規則
 };
 const TERRAINS = {
   shibafu: { fam: 'grass', heavy: false }, kusamura: { fam: 'grass', heavy: true },
@@ -288,7 +290,10 @@ function runRace(my, diffId, useDash) {
   const exclude = {}; const cpus = [];
   for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
   const myDino = DINO_BY_ID[my.id];
-  const myStats = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
+  // チーム条件（my.team=3）: 同じ種を3体、各自の個体差を抽選（かぶり bonus・Lv は共通）。単体条件は従来どおり1回だけ抽選（乱数消費を変えない）
+  const team = [];
+  if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
+  const myStats = my.team ? team[0].st : effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
   const runners = [{ dino: myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus), me: false })));
   // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
@@ -299,7 +304,8 @@ function runRace(my, diffId, useDash) {
     r.speed = r.st.speed; r.staMax = r.st.stamina; r.sta = r.staMax;
     if (r.me) meR = r;
   });
-  const staMaxG = meR.st.stamina; let genki = staMaxG, dashBonus = 0, dashDecayAt = 0, dashes = 0, nextMash = 0;
+  let staMaxG = meR.st.stamina; let genki = staMaxG, dashBonus = 0, dashDecayAt = 0, dashes = 0, nextMash = 0;
+  let cur = 0, swapReadyAt = 0, swaps = 0, batonUsed = false;
   let t = 0, finished = 0;
   const dt = C.DT;
   while (finished < runners.length - 1) {
@@ -312,8 +318,23 @@ function runRace(my, diffId, useDash) {
       else press = dashBonus + C.DASH_STEP <= C.DASH_CAP + 1e-9 || t + dt >= dashDecayAt;
       if (press) { genki -= C.DASH_COST; dashBonus = Math.min(C.DASH_CAP, dashBonus + C.DASH_STEP); dashDecayAt = t + C.DASH_HOLD; dashes++; }
     }
+    // 交代（チーム条件のみ）。規則: 走者のスタミナ残量が SWAP_TRIGGER(35%) 未満、かつ t>=swapReadyAt のとき、控えのうち残量割合が最大の子
+    //   （同率なら番号の小さい方）へ交代。ただしその控えの残量割合が走者より大きいときだけ。休んでいる子のスタミナ/げんきは回復しない（実ゲーム通り）
+    if (team.length > 1 && meR.finishTime === null && t >= swapReadyAt && meR.sta / meR.staMax < C.SWAP_TRIGGER) {
+      let best = -1, bestRatio = -1;
+      team.forEach((m, i) => { if (i !== cur) { const q = m.sta / m.st.stamina; if (q > bestRatio) { bestRatio = q; best = i; } } });
+      if (best >= 0 && bestRatio > meR.sta / meR.staMax) {
+        team[cur].sta = meR.sta; team[cur].gen = genki;
+        cur = best; const m = team[cur];
+        meR.st = m.st; meR.speed = m.st.speed; meR.staMax = m.st.stamina; meR.sta = m.sta;
+        staMaxG = m.st.stamina; genki = m.gen;
+        dashBonus = 0;   // ダッシュの積み上げは終わる（とくぎは本ハーネスでは未モデル）
+        swapReadyAt = t + C.SWAP_CD; swaps++;
+        if (!batonUsed) { batonUsed = true; genki = Math.min(staMaxG * C.CB_BATON_CAP, genki + staMaxG * C.CB_BATON_RATE); }   // バトンタッチ（最初の交代の1回だけ げんき+15%、1.15倍まで）
+      }
+    }
     const prevT = t; t += dt;
-    genki = Math.min(staMaxG, genki + C.STAMINA_REGEN * dt);
+    genki = Math.max(genki, Math.min(staMaxG, genki + C.STAMINA_REGEN * dt));
     for (const r of runners) {
       if (r.finishTime !== null) continue;
       while (t >= r.nextChange) { r.factor = 0.8 + rnd() * 0.4; r.nextChange += 0.4; }
@@ -338,16 +359,26 @@ function runRace(my, diffId, useDash) {
     return b.pos - a.pos;
   });
   let rank = 1; order.forEach((r, i) => { if (r.me) rank = i + 1; });
-  return { rank, coins: diff.prizes[rank - 1], dashes, time: meR.finishTime };
+  return { rank, coins: diff.prizes[rank - 1], dashes, swaps, time: meR.finishTime };
+}
+
+// 中央値の種: レア度ごとに、全種の星0基礎値（statBaseValues、個体差0・Lv補正なし）の「速さ」の中央値を求め、速さがそれに最も近い種を1種選ぶ（同差なら DINOS の並び順で先）
+function medianDino(rarity) {
+  const ds = DINOS.filter(d => d.rarity === rarity);
+  const sp = ds.map(d => statBaseValues(d)[0]).sort((a, b) => a - b);
+  const n = sp.length, med = n % 2 ? sp[(n - 1) / 2] : (sp[n / 2 - 1] + sp[n / 2]) / 2;
+  let best = null, bd = Infinity;
+  ds.forEach(d => { const x = Math.abs(statBaseValues(d)[0] - med); if (x < bd) { bd = x; best = d; } });
+  return { dino: best, median: med, n };
 }
 
 function simulate(cond) {
-  const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0;
+  const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0, swaps = 0;
   for (let i = 0; i < RACES; i++) {
     const r = runRace(cond.my, cond.diff, cond.dash);
-    dist[r.rank - 1]++; coins += r.coins; dashes += r.dashes;
+    dist[r.rank - 1]++; coins += r.coins; dashes += r.dashes; swaps += r.swaps;
   }
-  return { dist, winRate: dist[0] / RACES, avgCoins: coins / RACES, avgDashes: dashes / RACES };
+  return { dist, winRate: dist[0] / RACES, avgCoins: coins / RACES, avgDashes: dashes / RACES, avgSwaps: swaps / RACES };
 }
 
 // ---------- セルフチェック（index.html のソース文字列から読み取って照合） ----------
@@ -483,6 +514,18 @@ function main() {
     { key: 'E-初級', label: '初級 SSR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'easy', dash: true },
     { key: 'E-上級', label: '上級 SSR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'hard', dash: true }
   ];
+  // 標準条件（3体チーム＋交代）。中央値の種は自動選択（ハードコードしない）
+  const MED = {}; ['N', 'R', 'SR'].forEach(r => { MED[r] = medianDino(r); });
+  console.log('\n--- 中央値の種（星0基礎値の速さの中央値に最も近い種） ---');
+  Object.keys(MED).forEach(r => { const m = MED[r], b = statBaseValues(m.dino).map(x => Math.round(x)); console.log(r + ': ' + m.dino.id + ' (' + m.dino.name + ') 基礎値[速/ス/パ/ガ]=' + JSON.stringify(b) + ' 中央値(速さ)=' + m.median.toFixed(1) + ' 母数' + m.n + '種'); });
+  console.log('交代規則: 走者のスタミナ残量<' + C.SWAP_TRIGGER * 100 + '%、かつ交代待ち(' + C.SWAP_CD + '秒)が明けたら、残量割合が最大の控え（走者より多い場合のみ）と交代。休み中は回復なし。最初の交代はバトンタッチ(げんき+15%)あり。ダッシュは毎回 opt 規則。とくぎ・コンボ・特性は未モデル');
+  const T = (r, lv) => Object.assign(E(MED[r].dino.id, lv, 0), { team: 3 });
+  conds.push(
+    { key: 'F', label: '初級 N中央値(' + MED.N.dino.id + ')x3 Lv1 交代+ダッシュ', my: T('N', 1), diff: 'easy', dash: true },
+    { key: 'F-R', label: '初級 R中央値(' + MED.R.dino.id + ')x3 Lv1 交代+ダッシュ（参考）', my: T('R', 1), diff: 'easy', dash: true },
+    { key: 'G', label: '初級 N中央値(' + MED.N.dino.id + ')x3 Lv10 交代+ダッシュ', my: T('N', 10), diff: 'easy', dash: true },
+    { key: 'H', label: '中級 SR中央値(' + MED.SR.dino.id + ')x3 Lv1 交代+ダッシュ', my: T('SR', 1), diff: 'mid', dash: true }
+  );
   const out = [];
   for (const c of conds) {
     rnd = mulberry32(SEED);   // 条件ごとに同じシードから開始（各条件が独立に再現可能）
@@ -490,8 +533,8 @@ function main() {
   }
   console.log('\n--- 全条件の結果（各' + RACES + 'レース、seed=' + SEED + '、条件ごとにseedから再スタート） ---');
   const pct = (n) => (n / RACES * 100).toFixed(1) + '%';
-  console.log(table(['条件', '内容', '勝率', '1位', '2位', '3位', '4位', '平均コイン', '平均ダッシュ回数'],
-    out.map(({ c, r }) => [c.key, c.label, (r.winRate * 100).toFixed(1) + '%', pct(r.dist[0]), pct(r.dist[1]), pct(r.dist[2]), pct(r.dist[3]), r.avgCoins.toFixed(1), r.avgDashes.toFixed(2)])));
+  console.log(table(['条件', '内容', '勝率', '1位', '2位', '3位', '4位', '平均コイン', '平均ダッシュ回数', '平均交代回数'],
+    out.map(({ c, r }) => [c.key, c.label, (r.winRate * 100).toFixed(1) + '%', pct(r.dist[0]), pct(r.dist[1]), pct(r.dist[2]), pct(r.dist[3]), r.avgCoins.toFixed(1), r.avgDashes.toFixed(2), c.my.team ? r.avgSwaps.toFixed(2) : '-'])));
   console.log('\n順位分布（人数）: ' + out.map(({ c, r }) => c.key + '=' + JSON.stringify(r.dist)).join('  '));
   console.log('標準誤差の目安: 勝率±約' + (Math.sqrt(0.25 / RACES) * 100).toFixed(1) + 'pt（最大、1σ）');
   if (bad) process.exitCode = 1;
