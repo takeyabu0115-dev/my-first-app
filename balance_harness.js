@@ -105,10 +105,10 @@ const TERRAINS = {
   kougen: { fam: 'wind', heavy: false }, arashi: { fam: 'wind', heavy: true }
 };
 const AFFINITY = {
-  bigCarn: { good: 'grass', bad: 'water' }, smallCarn: { good: 'ice', bad: 'fire' },
+  bigCarn: { good: 'grass', bad: 'water', good3: 'fire' }, smallCarn: { good: 'ice', bad: 'fire' },
   sauropod: { good: 'grass', bad: 'ice', bad2: 'wind' }, ceratops: { good: 'stone', bad: 'water' },
   stego: { good: 'stone', bad: 'fire', bad2: 'wind' }, ankylo: { good: 'fire', bad: 'ice' },
-  ornitho: { good: 'water', bad: 'stone' }, pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
+  ornitho: { good: 'water', bad: 'stone', good3: 'wind' }, pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
   marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice', good3: 'wind' }
 };
 const AFFINITY_EXTRA = {
