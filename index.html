@@ -287,16 +287,19 @@
   .pslot .pxp { margin-top: 3px; font-size: 10px; color: #555; }
   .pslot .pxp .prog-bar { height: 6px; }
   .pskill { font-size: 11px; margin-top: 4px; text-align: left; line-height: 1.4; }
-  .pterr { font-size: 11px; margin-top: 5px; display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; column-gap: 10px; row-gap: 1px; line-height: 1.5; }
-  .pterr .tm { white-space: nowrap; color: #666; }
-  .pterr .tm b { font-size: 12px; }
+  .pterr { margin-top: 5px; display: flex; justify-content: center; gap: 5px; line-height: 1.25; }
+  .pterr .tm { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .pterr .tic { width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .pterr .tic.grass { background: #58a447; } .pterr .tic.stone { background: #9a7d5f; } .pterr .tic.water { background: #3f8fd2; } .pterr .tic.ice { background: #79c7d8; } .pterr .tic.fire { background: #e2574c; } .pterr .tic.forest { background: #2e7d32; } .pterr .tic.swamp { background: #7a6a53; }
+  .pterr .tm b { font-size: 11px; line-height: 1.2; }
   .pterr .tm.super b { color: #d9930d; }
   .pterr .tm.good b { color: #2e9e4f; }
   .pterr .tm.bad b { color: #d9534f; }
-  .pterr .tm.even b { color: #bbb; }
+  .pterr .tm.even b { color: #c9c9c9; }
   .party-item .pstats { font-size: 9px; color: #444; line-height: 1.45; margin-top: 1px; }
-  .party-item .pterr { font-size: 9px; margin-top: 2px; column-gap: 4px; row-gap: 0; }
-  .party-item .pterr .tm b { font-size: 10px; }
+  .party-item .pterr { margin-top: 2px; gap: 3px; }
+  .party-item .pterr .tic { width: 13px; height: 13px; font-size: 8px; }
+  .party-item .pterr .tm b { font-size: 9px; }
   /* とくぎアコーディオン（名前だけ見せて、押したら説明が開く。パーティー画面と図鑑詳細で共用） */
   .sk-acc { margin: 3px 0; }
   .sk-toggle { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; background: #fff3e0; border: 2px solid #ffb74d; border-radius: 10px; padding: 4px 6px; cursor: pointer; min-height: 38px; }
@@ -9771,7 +9774,7 @@
       var cls, mk;
       if (tids.some(function (t) { return isSuperGood(d, t); })) { cls = 'super'; mk = '◎'; }
       else { var x = terrainMultP(d, tids[0], st.power, tr, er); if (x > 1) { cls = 'good'; mk = '○'; } else if (x < 1) { cls = 'bad'; mk = '△'; } else { cls = 'even'; mk = 'ー'; } }
-      return '<span class="tm ' + cls + '">' + f[1] + '<b>' + mk + '</b></span>';
+      return '<span class="tm ' + cls + '"><span class="tic ' + f[0] + '">' + f[1].charAt(0) + '</span><b>' + mk + '</b></span>';
     }).join('') + '</div>';
   }
   function openTerrDetail(id) {
