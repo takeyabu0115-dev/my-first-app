@@ -9069,7 +9069,8 @@
         '<tr><td>' + fg('大', 'おお') + 'きさ</td><td>' + sizeRuby(d.size) + '</td></tr>' +
         '<tr><td>◎とくい</td><td>' + famListHTML(afS.goods) + '</td></tr>' +
         '<tr><td>△にがて</td><td>' + (afS.bads.length ? famListHTML(afS.bads) : 'なし') + '</td></tr>' +
-        '<tr><td>ステータス・とくぎ</td><td>つかまえると わかるよ</td></tr>';
+        '<tr><td>ステータス・とくぎ</td><td>つかまえると わかるよ</td></tr>' +
+        '<tr><td>でかた</td><td>' + dexRouteHTML(d) + '</td></tr>';
       $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
         '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>' +
         '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + '</h3>' +
@@ -9106,7 +9107,7 @@
       (d.rarity === 'SEC' && SEC_SUPER[d.id] ? '<tr><td>◎超とくい</td><td>' + TERRAINS[SEC_SUPER[d.id]].ruby + ' ×1.30</td></tr>' : '') +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>' +
-      '<tr><td>おもいで</td><td>' + memoryHTML(id, o) + '</td></tr>';
+      '<tr><td>おもいで</td><td>' + memoryHTML(id, o) + '</td></tr>' + (gone ? '<tr><td>でかた</td><td>' + dexRouteHTML(d) + '</td></tr>' : '');
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
@@ -9127,6 +9128,17 @@
     if (evoTo) $('evoBtn').addEventListener('click', function () { openEvolveConfirm(id); });
     if ($('dexStarBtn')) $('dexStarBtn').addEventListener('click', function () { openStarUp(id); });
     $('traitBtn').addEventListener('click', function () { openTraitPicker(id, ''); });
+  }
+  // でかたヒント：未所持の種に、実際の入手経路だけを出す（SECはガチャのみ、黄龍は特別加入）
+  var EVO_FROM = null;
+  function dexRouteHTML(d) {
+    if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { EVO_FROM[EVOLVE[k]] = k; }); }
+    if (d.id === 'kouryu') return 'シークレット 9しゅを ぜんぶ あつめると なかまに なるよ';
+    var parts = ['ガチャ'];
+    if (CAP_RATE.hasOwnProperty(d.rarity)) parts.push('ほかくレース');
+    if (d.rarity !== 'SEC') parts.push('がったい');
+    if (EVO_FROM[d.id] && DINO_BY_ID[EVO_FROM[d.id]]) parts.push('しんか（' + esc(DINO_BY_ID[EVO_FROM[d.id]].name) + 'から）');
+    return parts.join('／');
   }
   // おもいで（強さと無関係な個体の証）：はじめての1位＝種ごとの勝利数、たいかい優勝＝大会優勝時にパーティーだった記録、ほしあげ＝星1以上
   function memoryHTML(id, o) {
@@ -9590,6 +9602,7 @@
     }
     showConfirm('<h3>がったい</h3><p class="fuse-text">' + esc(da.name) + 'と ' + esc(db.name) + 'が いなくなるよ。<br>がったいする？</p>' +
       '<p class="fuse-text sub-type">' + esc(TYPE_LABEL[type]) + 'タイプの きょうりゅうが うまれるよ</p>' +
+      '<p class="note">このタイプで まだ ずかんに いない子：<b>' + DINOS.filter(function (x) { return x.type === type && x.rarity !== 'SEC' && !state.registered[x.id]; }).length + '</b>しゅ</p>' +
       lossLine(a, da) + lossLine(b, db) +
       '<p class="note">' + FUSE_COST + 'コイン つかうよ</p>' +
       ((starOf(da, state.owned[a]) || starOf(db, state.owned[b])) ? '<p class="note" style="color:#b3261e;font-weight:bold">⭐ ほしあげは なくなります</p>' : ''),
