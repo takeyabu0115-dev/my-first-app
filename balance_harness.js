@@ -144,32 +144,38 @@ const STAT_TYPE_TILT = {
   marine: [-0.03, 0.08, 0.03, -0.08], dragon: [0.05, -0.05, 0.08, -0.08]
 };
 const STAT_SPREAD_K = 1.5, STAT_FLOOR = 100, STAT_SPEED_FLOOR_RATIO = 0.65;
-const _oldBandCache = {};
-DINOS.forEach(d => {
-  const b = _oldBandCache[d.rarity] || (_oldBandCache[d.rarity] = [null, null, null, null]);
-  for (let k = 0; k < 4; k++) {
-    const v = d[STAT_KEYS[k]], c = b[k];
-    if (!c) b[k] = { min: v, max: v };
-    else { if (v < c.min) c.min = v; if (v > c.max) c.max = v; }
-  }
-});
+// 旧帯は 2026-12-10 のレア度変更前の実測値で固定（index.html の STAT_OLD_BANDS と同じ。DINOS から測り直さない）。セルフチェックでソースと照合する
+const STAT_OLD_BANDS = {
+  N: [[400, 620], [400, 620], [400, 620], [400, 620]], R: [[480, 698], [480, 700], [480, 700], [480, 700]],
+  SR: [[560, 780], [560, 780], [560, 780], [560, 780]], SSR: [[640, 860], [640, 860], [640, 860], [640, 860]],
+  UR: [[720, 920], [720, 920], [720, 920], [720, 920]], SEC: [[960, 999], [960, 999], [955, 999], [960, 999]]
+};
+// 完全一致の解消（星0の基礎値のみ）：帯の端に張り付いた値を 順位×STAT_TIE_STEP だけ端から内側へ
+const STAT_TIE_STEP = 2;
+const STAT_TIE_RANK = {
+  turiasaurus: 0, chuanjiesaurus: 1, sauroposeidon: 2,
+  suuwassea: 0, dinheirosaurus: 1, giraffatitan: 2, alamosaurus: 3, patagosaurus: 4,
+  riojasaurus: 0, endoceras: 1, alvarezsaurus: 0, pelecanimimus: 1
+};
 const _statBaseCache = {};
 function statBaseValues(dino) {
   const hit = _statBaseCache[dino.id];
   if (hit) return hit;
-  const ob = _oldBandCache[dino.rarity] || _oldBandCache.N, nb = STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N;
+  const ob = STAT_OLD_BANDS[dino.rarity] || STAT_OLD_BANDS.N, nb = dino.id === 'kouryu' ? [1640, 1800] : (STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N);   // 黄龍の専用帯
   const v = STAT_KEYS.map((key, k) => {
-    const o = ob[k], t = o.max > o.min ? (dino[key] - o.min) / (o.max - o.min) : 0.5;
+    const o = ob[k], t = o[1] > o[0] ? Math.min(1, Math.max(0, (dino[key] - o[0]) / (o[1] - o[0]))) : 0.5;
     return nb[0] + t * (nb[1] - nb[0]);
   });
   const mean = (v[0] + v[1] + v[2] + v[3]) / 4;
   const tilt = STAT_TYPE_TILT[dino.type] || [0, 0, 0, 0];
-  const out = v.map((x, k) => {
+  let out = v.map((x, k) => {
     const y = mean + (x - mean) * STAT_SPREAD_K + tilt[k] * mean;
     return Math.max(STAT_FLOOR, Math.round(Math.min(nb[1], Math.max(nb[0], y))));
   });
   const spFloor = Math.max(nb[0], Math.round(mean * STAT_SPEED_FLOOR_RATIO));
   if (out[0] < spFloor) out[0] = spFloor;
+  const tr = STAT_TIE_RANK[dino.id];
+  if (tr) out = out.map(x => x <= nb[0] ? x + tr * STAT_TIE_STEP : (x >= nb[1] ? x - tr * STAT_TIE_STEP : x));
   _statBaseCache[dino.id] = out;
   return out;
 }
@@ -364,6 +370,22 @@ function selfCheck() {
     const d = DINO_BY_ID[id];
     const harness = [d.rarity, d.speed, d.stamina, d.power, d.guts, d.type];
     check('基礎値 ' + id, eq(got, expect[id]) && eq(harness, expect[id]), 'src=' + JSON.stringify(got) + ' harness=' + JSON.stringify(harness));
+  }
+  // 基礎値変換：旧帯の固定表・完全一致補正の表がソースと同じか／全種の星0基礎値がソースの実関数と一致するか／tクランプの存在
+  const srcOld = vm.runInNewContext('(' + extractLiteral(/var STAT_OLD_BANDS = \{/, /\n  \};/, '{', '}') + ')');
+  check('旧帯の固定表 STAT_OLD_BANDS', eq(srcOld, STAT_OLD_BANDS), '');
+  const srcTie = vm.runInNewContext('(' + extractLiteral(/var STAT_TIE_RANK = \{/, /\n  \};/, '{', '}') + ')');
+  check('完全一致補正 STAT_TIE_RANK', eq(srcTie, STAT_TIE_RANK) && num(/var STAT_TIE_STEP = ([0-9.]+)/) === STAT_TIE_STEP, Object.keys(srcTie).length + '種');
+  check('式 tのクランプ(0〜1)', /Math\.min\(1, Math\.max\(0, \(raws\[k\] - o\.min\) \/ \(o\.max - o\.min\)\)\)/.test(SRC), '');
+  {
+    const a0 = SRC.indexOf('  var STAT_KEYS = ['), b0 = SRC.indexOf('  // ===== ほしあげの基礎値');
+    const api = vm.runInNewContext(SRC.slice(a0, b0) + '\n;({ f: statBaseValues })', { DINOS: vm.runInNewContext('(' + dinosText + ')').map(d => { const s = STATS[d.id]; d.stamina = s[0]; d.power = s[1]; d.guts = s[2]; return d; }) });
+    const fresh = vm.runInNewContext('(' + dinosText + ')'); fresh.forEach(d => { const s = STATS[d.id]; d.stamina = s[0]; d.power = s[1]; d.guts = s[2]; });
+    const diff = fresh.filter(d => !eq(api.f(d), statBaseValues(DINO_BY_ID[d.id]))).map(d => d.id);
+    check('全' + fresh.length + '種の星0基礎値（ハーネス＝本体の実関数）', diff.length === 0, diff.length ? '不一致: ' + diff.slice(0, 8).join(',') : '一致');
+    const dup = {}; DINOS.forEach(d => { if (d.rarity !== 'SEC') { const k = d.rarity + ':' + statBaseValues(d).join('/'); (dup[k] = dup[k] || []).push(d.id); } });
+    const ties = Object.keys(dup).filter(k => dup[k].length > 1);
+    check('非SECの星0基礎値に完全一致なし', ties.length === 0, ties.map(k => dup[k].join('=')).join(' ; ') || 'なし');
   }
   // 難易度別: 賞金・CPU補正・コースの長さ倍率（現行の本体は otherBonus を廃止し len 形式）
   for (const k of ['easy', 'mid', 'hard']) {

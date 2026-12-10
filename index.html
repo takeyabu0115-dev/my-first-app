@@ -1316,7 +1316,7 @@
     { id: 'rhomaleosaurus', name: 'ロマレオサウルス', rarity: 'SR', era: 'ジュラ紀前期', size: '約7m', speed: 699, type: 'marine', color: '#5a6a7a' },
     { id: 'carno',     name: 'カルノタウルス',       rarity: 'R',   era: '白亜紀後期',   size: '約8m',   speed: 685, type: 'bigCarn',   color: '#b03a3a' },
     { id: 'dilo',      name: 'ディロフォサウルス',   rarity: 'R',   era: 'ジュラ紀前期', size: '約7m',   speed: 687, type: 'bigCarn',   color: '#c9a227' },
-    { id: 'parasau',   name: 'パラサウロロフス',     rarity: 'R',   era: '白亜紀後期',   size: '約9m',   speed: 679, type: 'ornitho',   color: '#4f8f5f' },
+    { id: 'parasau',   name: 'パラサウロロフス',     rarity: 'SR',  era: '白亜紀後期',   size: '約9m',   speed: 679, type: 'ornitho',   color: '#4f8f5f' },
     { id: 'pachy',     name: 'パキケファロサウルス', rarity: 'R',   era: '白亜紀後期',   size: '約4.5m', speed: 634, type: 'ornitho',   color: '#9b6fb0' },
     { id: 'iguano',    name: 'イグアノドン',         rarity: 'R',   era: '白亜紀前期',   size: '約10m',  speed: 605, type: 'ornitho',   color: '#5f7f9f' },
     { id: 'proto',     name: 'プロトケラトプス',     rarity: 'R',   era: '白亜紀後期',   size: '約2m',   speed: 519, type: 'ceratops',  color: '#c08a5a' },
@@ -2395,7 +2395,7 @@
     { id: 'promicroceras', name: 'プロミクロセラス', rarity: 'N', era: 'ジュラ紀前期', size: '約0.05m', speed: 537, type: 'marine', color: '#8a6a48' },
     { id: 'elrathia', name: 'エルラティア', rarity: 'N', era: 'カンブリア紀', size: '約0.05m', speed: 481, type: 'marine', color: '#5d5648' },
     { id: 'asaphus', name: 'アサフス', rarity: 'N', era: 'オルドビス紀', size: '約0.08m', speed: 459, type: 'marine', color: '#6b5a44' },
-    { id: 'phacops', name: 'ファコプス', rarity: 'N', era: 'デボン紀', size: '約0.06m', speed: 553, type: 'marine', color: '#71624e' },
+    { id: 'phacops', name: 'ファコプス', rarity: 'R', era: 'デボン紀', size: '約0.06m', speed: 553, type: 'marine', color: '#71624e' },
     { id: 'opabinia', name: 'オパビニア', rarity: 'N', era: 'カンブリア紀', size: '約0.07m', speed: 558, type: 'marine', color: '#7d7466' },
     { id: 'hallucigenia', name: 'ハルキゲニア', rarity: 'N', era: 'カンブリア紀', size: '約0.03m', speed: 551, type: 'marine', color: '#8a7a5c' },
     { id: 'wiwaxia', name: 'ウィワクシア', rarity: 'N', era: 'カンブリア紀', size: '約0.05m', speed: 417, type: 'marine', color: '#66705a' },
@@ -8385,28 +8385,34 @@
   var STAT_SPREAD_K = 1.5;    // 変更B-1：種内の4ステータスの開き（平均からの偏差）を1.5倍に広げる（帯の中に収まるよう後段で帯クランプ）
   var STAT_FLOOR = 100;       // 変換後の下限（これより小さくしない）
   var STAT_SPEED_FLOOR_RATIO = 0.65;   // 速さの下限：種平均の65%（極端に遅い種でレース時間が伸びすぎないため）
-  var _oldBandCache = null;
-  function oldBandOf(rarity) {   // 旧帯の実測 min/max（レア度ごと・ステータス別に1回だけ測る）
-    if (!_oldBandCache) {
-      _oldBandCache = {};
-      DINOS.forEach(function (d) {
-        var b = _oldBandCache[d.rarity];
-        if (!b) { b = _oldBandCache[d.rarity] = [null, null, null, null]; }
-        for (var k = 0; k < 4; k++) {
-          var v = d[STAT_KEYS[k]], c = b[k];
-          if (!c) b[k] = { min: v, max: v };
-          else { if (v < c.min) c.min = v; if (v > c.max) c.max = v; }
-        }
-      });
-    }
-    return _oldBandCache[rarity] || _oldBandCache.N;
+  // 旧帯（レア度×ステータス別の生データ min/max）は、2026-12-10 のレア度変更前（main 8016d21）の実測値で固定する。DINOS の顔ぶれから測り直さない（種のレア度を動かしても既存種の基礎値が動かないように）。[速さ, スタミナ, パワー, ガッツ] の [min,max]
+  var STAT_OLD_BANDS = {
+    N:   [[400, 620], [400, 620], [400, 620], [400, 620]],
+    R:   [[480, 698], [480, 700], [480, 700], [480, 700]],
+    SR:  [[560, 780], [560, 780], [560, 780], [560, 780]],
+    SSR: [[640, 860], [640, 860], [640, 860], [640, 860]],
+    UR:  [[720, 920], [720, 920], [720, 920], [720, 920]],
+    SEC: [[960, 999], [960, 999], [955, 999], [960, 999]]
+  };
+  function oldBandOf(rarity) {
+    var b = STAT_OLD_BANDS[rarity] || STAT_OLD_BANDS.N;
+    return b.map(function (mm) { return { min: mm[0], max: mm[1] }; });
   }
+  // 完全一致の解消（2026-12-10）：帯の端へのクランプで4値がまったく同じになる非SECの12種だけ、星0の基礎値で「帯の端から内側へ」寄せる。
+  // 値 = グループ内の順位(0〜4) × STAT_TIE_STEP（2）。帯の下端に張り付いた値は＋、上端に張り付いた値は−。生データは書き換えない。ほしあげ後の値には持ち込まない。順位は生データの4値合計が大きい順（同点は図鑑順）。
+  var STAT_TIE_STEP = 2;
+  var STAT_TIE_RANK = {
+    turiasaurus: 0, chuanjiesaurus: 1, sauroposeidon: 2,
+    suuwassea: 0, dinheirosaurus: 1, giraffatitan: 2, alamosaurus: 3, patagosaurus: 4,
+    riojasaurus: 0, endoceras: 1,
+    alvarezsaurus: 0, pelecanimimus: 1
+  };
   var _statBaseCache = {};
   // 基礎値の変換パイプライン本体（帯換算→偏差・傾き→クランプ→速さ下限）。raws＝その種の生データ（星上げ中は実効レア度コホートへ写し替えた生値）、rarity＝帯・旧帯の基準にするレア度
   function statBaseCompute(dino, rarity, raws) {
     var ob = oldBandOf(rarity), nb = dino.id === 'kouryu' ? [1640, 1800] : (STAT_NEW_BANDS[rarity] || STAT_NEW_BANDS.N);   // 黄龍は神枠：SEC帯（1400〜1560）のさらに上の専用帯
     var v = STAT_KEYS.map(function (key, k) {   // 変更A：帯の写し替え
-      var o = ob[k], t = o.max > o.min ? (raws[k] - o.min) / (o.max - o.min) : 0.5;
+      var o = ob[k], t = o.max > o.min ? Math.min(1, Math.max(0, (raws[k] - o.min) / (o.max - o.min))) : 0.5;   // t は0〜1にクランプ（帯の外の生データでも既存種の帯を動かさない）
       return nb[0] + t * (nb[1] - nb[0]);
     });
     var mean = (v[0] + v[1] + v[2] + v[3]) / 4;
@@ -8422,7 +8428,13 @@
   function statBaseValues(dino) {   // 変換後の基礎値 [速さ, スタミナ, パワー, ガッツ]（種ごとに1回だけ計算）
     var hit = _statBaseCache[dino.id];
     if (hit) return hit;
-    return (_statBaseCache[dino.id] = statBaseCompute(dino, dino.rarity, STAT_KEYS.map(function (key) { return dino[key]; })));
+    var out = statBaseCompute(dino, dino.rarity, STAT_KEYS.map(function (key) { return dino[key]; }));
+    var tr = STAT_TIE_RANK[dino.id];
+    if (tr) {   // 完全一致の解消：帯の端に張り付いた値だけ、端から内側へ 順位×STAT_TIE_STEP（星0のみ）
+      var tb = STAT_NEW_BANDS[dino.rarity];
+      out = out.map(function (x) { return x <= tb[0] ? x + tr * STAT_TIE_STEP : (x >= tb[1] ? x - tr * STAT_TIE_STEP : x); });
+    }
+    return (_statBaseCache[dino.id] = out);
   }
   function baseStat(dino, k) { return statBaseValues(dino)[k]; }
   // ===== ほしあげの基礎値（パーセンタイル保存）：元のレア度コホート内の順位 p を、実効レア度コホートの同順位の「生値」へ写し替え、既存の変換パイプラインに通す。乱数は使わない =====
