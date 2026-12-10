@@ -300,6 +300,7 @@ function gachaTeam(n, pick, lv) {
     return { dino: d, st, total: st.speed + st.stamina + st.power + st.guts };
   });
   if (pick === 'top') list.sort((a, b) => b.total - a.total);
+  else if (pick === 'top10rand') { list.sort((a, b) => b.total - a.total); const t10 = list.slice(0, 10); for (let k = t10.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = t10[k]; t10[k] = t10[j]; t10[j] = t; } return t10.slice(0, 3); }
   else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = list[k]; list[k] = list[j]; list[j] = t; }
   return list.slice(0, 3);
 }
@@ -562,7 +563,10 @@ function main() {
     { key: 'R-強-上級', label: '上級 ガチャ200回→強い順3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top', lv: 1 }, diff: 'hard', dash: true },
     { key: 'R-乱-初級', label: '初級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'easy', dash: true },
     { key: 'R-乱-中級', label: '中級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'mid', dash: true },
-    { key: 'R-乱-上級', label: '上級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'hard', dash: true }
+    { key: 'R-乱-上級', label: '上級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'hard', dash: true },
+    { key: 'R-中-初級', label: '初級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'easy', dash: true },
+    { key: 'R-中-中級', label: '中級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'mid', dash: true },
+    { key: 'R-中-上級', label: '上級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'hard', dash: true }
   );
   const out = [];
   const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;   // 測定を絞る用（例 ONLY='^(H|R-.*-中級)$'）。未指定なら全条件
