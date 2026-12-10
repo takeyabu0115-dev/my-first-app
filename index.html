@@ -168,8 +168,8 @@
   .dex-item { position: relative; }
   .dex-item .rar.dex-rar { position: absolute; top: 3px; left: 3px; z-index: 1; font-size: 10px; line-height: 14px; padding: 0 5px; border-radius: 7px; pointer-events: none; letter-spacing: 0; }
   .party-item .rar.dex-rar { left: 50%; transform: translateX(-50%); }
-  .fav-star { position: absolute; top: 0; right: 0; width: 40px; height: 40px; line-height: 40px; text-align: center; font-size: 28px; color: #b9b29a; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; user-select: none; }
-  .fav-star.on { color: #f5a623; text-shadow: 0 0 3px #fff; }
+  .fav-star { position: absolute; top: 2px; right: 2px; z-index: 2; width: 36px; height: 36px; line-height: 34px; text-align: center; font-size: 23px; color: #b9b29a; background: rgba(255,255,255,.94); border: 2px solid #d8d2ba; box-shadow: 0 1px 3px rgba(0,0,0,.25); cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .fav-star.on { color: #f5a623; background: #fff4d6; border-color: #f5a623; text-shadow: 0 0 3px #fff; }
   .fav-btn { display: block; width: 100%; min-height: 56px; margin: 0 0 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #5a4a1d; font-size: 20px; font-weight: bold; }
   .fav-btn.on { background: #fff4d6; border-color: #f5a623; color: #c97a10; }
   .pick .pfav { flex: none; color: #f5a623; font-size: 26px; line-height: 1; }
@@ -4221,7 +4221,7 @@
   }
   function titleBannerHTML(ids) {
     if (!ids || !ids.length) return '';
-    return '<div class="title-new">🏅 新しい しょうごうを 手に入れた！<br>' + ids.map(function (id) { return esc(TITLE_BY_ID[id].name); }).join('、') + '</div>';
+    return '<div class="title-new">🏅 ' + fg('新', 'あたら') + 'しい しょうごうを ' + fg('手', 'て') + 'に' + fg('入', 'い') + 'れた！<br>' + ids.map(function (id) { return esc(TITLE_BY_ID[id].name); }).join('、') + '</div>';
   }
   // 読み込み時の検証：実在して取得済みのIDだけ残す。つけている称号も取得済みのものだけ
   function sanitizeTitles(s, d) {
@@ -4634,7 +4634,7 @@
     });
     var all = dm.items.every(missionDone);
     h += '<div class="msn bonus' + (dm.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (all ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
-      (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '<br>🍎実 +1　⭐カケラ +' + SHARD_DAILY_ALL + '</button>') + '</div>';
+      (dm.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-m="bonus"' + (all ? '' : ' disabled') + '>うけとる +' + MISSION_BONUS + '<br>🍎' + fg('実', 'み') + ' +1　⭐カケラ +' + SHARD_DAILY_ALL + '</button>') + '</div>';
     var w = ensureWeekly(state, todayStr());
     h += '<h3 style="margin-top:16px">📅 ' + fg('今週', 'こんしゅう') + 'のミッション</h3><div class="note" style="margin:0">' + fg('月曜日', 'げつようび') + 'に あたらしく なるよ</div>';
     w.items.forEach(function (it, i) {
@@ -4645,7 +4645,7 @@
     });
     var wall = w.items.every(weeklyDone);
     h += '<div class="msn bonus' + (w.bonusClaimed ? ' got' : '') + '"><span class="mt">' + (wall ? '🌟 ' : '⬜ ') + fg('全部', 'ぜんぶ') + fg('達成', 'たっせい') + 'ボーナス</span>' +
-      (w.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-w="bonus"' + (wall ? '' : ' disabled') + '>うけとる +' + WEEKLY_BONUS_COIN + '<br>🍪おやつ +' + WEEKLY_BONUS_SNACKS + '　🍎実 +1　⭐カケラ +' + SHARD_WEEKLY_ALL + '</button>') + '</div>';
+      (w.bonusClaimed ? '<span class="mb">うけとりずみ</span>' : '<button class="msn-btn" data-w="bonus"' + (wall ? '' : ' disabled') + '>うけとる +' + WEEKLY_BONUS_COIN + '<br>🍪おやつ +' + WEEKLY_BONUS_SNACKS + '　🍎' + fg('実', 'み') + ' +1　⭐カケラ +' + SHARD_WEEKLY_ALL + '</button>') + '</div>';
     return h + '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
   }
 
@@ -10695,7 +10695,7 @@
     var h = '<div class="rank-card"><div class="rank-sub">' + fg('今', 'いま') + 'の' + fg('階級', 'かいきゅう') + '</div><div class="rank-big">' + esc(ri.name) + '</div>' +
       '<div class="rank-sub">🏆 トロフィー ' + (state.trophies | 0) + 'こ</div>';
     if (t) {
-      h += '<div class="rank-sub"><b>' + (t.n + 1) + '</b>' + fg('レース目', 'れーすめ') + '（ぜんぶで ' + TOUR_RACES + 'レース）　' + fg('合計', 'ごうけい') + ' <b>' + t.pts + '</b> ' + fg('点', 'てん') + '</div>' +
+      h += '<div class="rank-sub"><b>' + (t.n + 1) + '</b>レース' + fg('目', 'め') + '（ぜんぶで ' + TOUR_RACES + 'レース）　' + fg('合計', 'ごうけい') + ' <b>' + t.pts + '</b> ' + fg('点', 'てん') + '</div>' +
         '<button class="tour-quit" id="tourQuit">たいかいを やめる</button>';
     }
     return h + '</div>';
@@ -10710,7 +10710,7 @@
   function openTourModal(tr) {
     var m = $('modal'), ri = rankInfo(tr.rankBefore), h;
     if (!tr.done) {
-      h = '<h3>🏅 ' + esc(ri.name) + 'たいかい</h3><p class="note"><b>' + tr.race + '</b>' + fg('レース目', 'れーすめ') + 'が おわったよ！ +' + tr.gain + fg('点', 'てん') + '</p>' +
+      h = '<h3>🏅 ' + esc(ri.name) + 'たいかい</h3><p class="note"><b>' + tr.race + '</b>レース' + fg('目', 'め') + 'が おわったよ！ +' + tr.gain + fg('点', 'てん') + '</p>' +
         '<div class="rank-big">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '</div>' +
         '<p class="note">' + (tr.need > 0 ? fg('優勝', 'ゆうしょう') + 'まで あと <b>' + tr.need + '</b>' + fg('点', 'てん') : '<b>' + fg('優勝', 'ゆうしょう') + 'ライン とうたつ！</b>') + '（のこり ' + (TOUR_RACES - tr.race) + 'レース）</p>' +
         '<button class="bigbtn green" id="tourNext">' + fg('次', 'つぎ') + 'の レースへ</button><button class="tour-quit" id="tourQuit2">たいかいを やめる</button>';
@@ -10736,7 +10736,7 @@
     $('helpClose').addEventListener('click', closeModal);
   }
   function raceHelpHTML() {
-    var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな恐竜ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが高いほど、おそくなりにくいよ</p>';
+    var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
     if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
@@ -10777,7 +10777,7 @@
     html += '<div class="start-strip" id="startStrip"></div>';
     html += '<p class="note">' + fg('走', 'はし') + 'らせる' + fg('恐竜', 'きょうりゅう') + 'を ' + fg('3匹', 'さんびき') + 'までえらんでね。えらんだ' + fg('順番', 'じゅんばん') + 'に' + fg('走', 'はし') + 'るよ（' + fg('参加無料', 'さんかむりょう') + '）</p>';
     html += '<div class="rparty" id="raceParty"></div>';
-    html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>' + (tourMode ? 'スタート（' + ((state.tour ? state.tour.n : 0) + 1) + fg('レース目', 'れーすめ') + '）' : 'スタート') + '</button>';
+    html += '<button class="bigbtn green" id="startRace"' + (state.party.length ? '' : ' disabled') + '>' + (tourMode ? 'スタート（' + ((state.tour ? state.tour.n : 0) + 1) + 'レース' + fg('目', 'め') + '）' : 'スタート') + '</button>';
     body.innerHTML = html;
 
     if ($('diffRow')) $('diffRow').addEventListener('click', function (e) {
@@ -10983,11 +10983,11 @@
     if (currentPage === 'race') renderRaceSetup();
   }
   function resultHTML(res) {
-    var head = res.myRank + '位！' + (res.capMode ? '' : ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン');
+    var head = res.myRank + fg('位', 'い') + '！' + (res.capMode ? '' : ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン');
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + head + '</h3>' +
       captureHTML(res) + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
-        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + '位 ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.capMode ? '' : '<span>+' + res.prizes[i] + '</span>') + '</li>';
+        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + fg('位', 'い') + ' ' + esc(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.capMode ? '' : '<span>+' + res.prizes[i] + '</span>') + '</li>';
       }).join('') + '</ol>' +
       (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">もういっかい レース</button>') +
       res.grows.map(function (g) {
@@ -11267,7 +11267,7 @@
           '<div class="runner' + (r.dino.id === 'kouryu' ? ' fly' : '') + '" id="runner' + i + '">' + dinoSVG(r.dino, false, true, r.shiny) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
-        '<div class="gauge-label" style="margin-top:14px">' + fg('スタミナ', 'すたみな') + '<span id="staPct"></span></div>' +
+        '<div class="gauge-label" style="margin-top:14px">スタミナ<span id="staPct"></span></div>' +
         '<div class="gauge"><div class="gauge-fill sta-fill" id="staFill"></div></div>' +
         '<div class="gauge-label">げんきゲージ</div>' +
         '<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>' +
