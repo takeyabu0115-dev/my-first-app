@@ -8501,8 +8501,8 @@
   }
   // かぶり結果の1行（ガチャ・合体・進化・捕獲で共通）
   function dupLineHTML(r) {
-    if (r.bonusUp) return 'かぶり！全ステータス+' + r.bonusUp;
     var pc = r.piece ? '<br>⭐ ' + fg('専用', 'せんよう') + 'の ほしのカケラ +' + r.piece : '';
+    if (r.bonusUp) return 'かぶり！全ステータス+' + r.bonusUp + pc;
     if (r.capUp) return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'が レベル' + r.capUp + 'に あがった！' + pc;
     return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'は もう さいだいだ！' + (r.rescue ? ' かわりに ' + r.rescue + 'コイン もらったよ' : '') + pc;
   }
@@ -8633,8 +8633,8 @@
         res.maxed = true;
         if (lvCapOfCount(o.count) > lvCapOfCount(o.count - 1)) res.capUp = lvCap(o);   // 上限アップの判定は かぶり分（lvCapOfCount）同士で比べる（星を含めると誤検出する）
         else { res.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += res.rescue; }   // 上限が最大のあとのかぶりは救済コイン
-        res.piece = dupStarPiece(d, o);   // ほしあげの専用カケラ：add==0 のかぶりで +1（上記と併せて発生）
       }
+      res.piece = dupStarPiece(d, o);   // ほしあげの専用カケラ：3体目以降のかぶりで +1（ボーナス等と併せて発生）
     }
     maybeGrantKouryu();   // 黄龍：他のSEC 9種がそろったら特別加入
     return res;
@@ -9250,8 +9250,8 @@
       r.maxed = true;
       if (lvCapOfCount(o.count) > lvCapOfCount(o.count - 1)) r.capUp = lvCap(o);
       else { r.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += r.rescue; }
-      r.piece = dupStarPiece(d, o);
     }
+    r.piece = dupStarPiece(d, o);
     return r;
   }
   // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
@@ -9370,9 +9370,9 @@
   // 汎用カケラ「ほしのカケラ」の配布量（叩き台。最終調整は別途）
   var SHARD_DAILY_ALL = 1, SHARD_WEEKLY_ALL = 3, SHARD_MILESTONE = 1, SHARD_TOUR_WIN = 2;
   var shardNote = 0;   // 直前のミッションで受け取ったカケラ（画面表示用。セーブしない）
-  // かぶりで専用カケラが出るか：ボーナスが上限で add==0 になったかぶりのとき。元のレア度が UR／SEC、実効が UR に達した種は出ない
+  // かぶりで専用カケラが出るか：入手後の所持数が3体目以降のとき。元のレア度が UR／SEC、実効が UR に達した種は出ない
   function dupStarPiece(d, o) {
-    if (starMax(d.rarity) - starOf(d, o) <= 0) return 0;
+    if (!o || o.count < 3 || starMax(d.rarity) - starOf(d, o) <= 0) return 0;
     addStarPiece(d.id, 1);
     return 1;
   }
