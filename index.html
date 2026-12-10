@@ -177,7 +177,7 @@
   .title-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-size: 14px; }
   .title-line .tname { font-weight: bold; color: #7a4b00; background: #fff3c4; border: 2px solid #f5b800; border-radius: 999px; padding: 2px 12px; }
   .title-line .tname.none { color: #777; background: #f1f1f1; border-color: #ccc; font-weight: normal; }
-  .title-line button { min-height: 36px; padding: 2px 12px; border-radius: 10px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 13px; font-weight: bold; }
+  .title-line button { min-height: 44px; padding: 2px 12px; border-radius: 10px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 13px; font-weight: bold; }
   .title-item { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; border: 2px solid #ccc; background: #f1f1f1; color: #888; font-size: 14px; }
   .title-item .tn { font-weight: bold; font-size: 15px; }
   .title-item.got { background: #fff3c4; border-color: #f5b800; color: #5a3b00; }
@@ -3997,7 +3997,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {} }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {}, memories: {} }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -4337,6 +4337,10 @@
         if (first) s.party.push(first);
       }
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.registered);
+      s.memories = {};
+      if (d && d.memories && typeof d.memories === 'object' && !Array.isArray(d.memories)) {
+        Object.keys(d.memories).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && d.memories[id] && d.memories[id].tour === true) s.memories[id] = { tour: true }; });
+      }
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
       s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()));
       // とくいわざの実：既知の種類だけ、1〜999の整数。無い・変な値は空（移行フラグ不要：欠けていれば空として読む）
@@ -9101,7 +9105,8 @@
       '<tr><td>◎とくい</td><td>' + famListHTML(af.goods) + '</td></tr>' +
       (d.rarity === 'SEC' && SEC_SUPER[d.id] ? '<tr><td>◎超とくい</td><td>' + TERRAINS[SEC_SUPER[d.id]].ruby + ' ×1.30</td></tr>' : '') +
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
-      '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>';
+      '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>' +
+      '<tr><td>おもいで</td><td>' + memoryHTML(id, o) + '</td></tr>';
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
@@ -9123,6 +9128,16 @@
     if ($('dexStarBtn')) $('dexStarBtn').addEventListener('click', function () { openStarUp(id); });
     $('traitBtn').addEventListener('click', function () { openTraitPicker(id, ''); });
   }
+  // おもいで（強さと無関係な個体の証）：はじめての1位＝種ごとの勝利数、たいかい優勝＝大会優勝時にパーティーだった記録、ほしあげ＝星1以上
+  function memoryHTML(id, o) {
+    var rs = state.raceStats && state.raceStats.byDino && state.raceStats.byDino[id];
+    var items = [
+      { on: !!(rs && rs.wins >= 1), label: '🎀 はじめての 1い' },
+      { on: !!(state.memories && state.memories[id] && state.memories[id].tour), label: '🏆 たいかい ゆうしょう' },
+      { on: !!o && (o.star | 0) >= 1, label: '⭐ ほしあげ たっせい' }
+    ];
+    return items.map(function (m) { return '<span style="display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:999px;border:2px solid ' + (m.on ? '#f5a623;background:#fff4d6;color:#7a4b00;font-weight:bold' : '#ccc;background:#f1f1f1;color:#999') + '">' + m.label + '</span>'; }).join('');
+  }
   // 特性（とくいわざの実）：詳細の1行と、実をつかう／かえる／はずす画面
   function traitCellHTML(o) {
     var tr = traitOf(o);
@@ -9138,8 +9153,8 @@
     var h = '<h3>' + esc(d.name) + ' の とくいわざ</h3>' +
       '<p class="note trait-confirm" role="alert" style="font-size:16px;margin:8px 0 12px">' +
       (k === null
-        ? 'いまの <b>' + fruitNameHTML(cur) + '</b> が きえるよ。もとの 実は もどらないよ。いい？'
-        : 'いまの <b>' + fruitNameHTML(cur) + '</b> が きえて、<b>' + fruitNameHTML(k) + '</b> に かわるよ。もとの 実は もどらないよ。いい？') +
+        ? 'いまの <b>' + fruitNameHTML(cur) + '</b> を はずすよ。実は てもとに もどるよ。いい？'
+        : 'いまの <b>' + fruitNameHTML(cur) + '</b> から <b>' + fruitNameHTML(k) + '</b> に かえるよ。もとの 実は てもとに もどるよ。いい？') +
       '</p>' +
       '<button class="bigbtn" id="traitYes">かえる</button>' +
       '<button class="bigbtn green" id="traitNo">やめる</button>';
@@ -9147,7 +9162,7 @@
     $('modalBg').classList.add('show');
     $('traitNo').addEventListener('click', function () { openTraitPicker(id, ''); });
     $('traitYes').addEventListener('click', function () {
-      if (setTrait(id, k)) openTraitPicker(id, k === null ? 'とくいわざを はずしたよ' : fruitNameHTML(k) + ' を つかったよ！');
+      if (setTrait(id, k)) openTraitPicker(id, k === null ? 'とくいわざを はずしたよ（実は もどったよ）' : fruitNameHTML(k) + ' を つかったよ！');
       else openTraitPicker(id, '');
     });
   }
@@ -9157,14 +9172,14 @@
     var cur = traitOf(o);
     var h = '<h3>' + esc(d.name) + ' の とくいわざ</h3>' +
       '<p class="note" style="margin:0 0 6px">いま：' + (cur ? '<b>' + fruitNameHTML(cur) + '</b>' : 'なし') + '<br>' +
-      '実を つかうと その子の とくいわざに なるよ（1つだけ）。かえても もとの 実は もどらないよ。</p>' +
+      '実を つかうと その子の とくいわざに なるよ（1つだけ）。かえたり はずしたりしても、もとの 実は てもとに もどるよ。</p>' +
       (msg ? '<p class="note trait-msg" role="status">' + msg + '</p>' : '') +
       '<div class="fruit-list">' + FRUIT_ORDER.map(function (k) {
         var n = fruitCount(state, k), same = cur === k;
         return '<button class="fruit-btn' + (same ? ' on' : '') + '" data-fruit="' + k + '"' + (n < 1 || same || racing || busy ? ' disabled' : '') + '>' +
           '<span class="fn">' + fruitNameHTML(k) + '</span><span class="fc">×' + n + '</span><span class="fd">' + esc(FRUITS[k].desc) + '</span></button>';
       }).join('') + '</div>' +
-      (cur ? '<button class="fruit-off" id="traitOff"' + (racing || busy ? ' disabled' : '') + '>はずす（実は もどらないよ）</button>' : '') +
+      (cur ? '<button class="fruit-off" id="traitOff"' + (racing || busy ? ' disabled' : '') + '>はずす（実は もどるよ）</button>' : '') +
       '<button class="bigbtn green" id="traitBack">もどる</button>';
     $('modal').innerHTML = h;
     $('modalBg').classList.add('show');
@@ -9181,17 +9196,19 @@
       });
     });
   }
-  // 特性の付けかえ。k=実のID（在庫が1つ減る。前の特性は消えて戻らない）／null＝はずす（実は戻らない）。コインは使わない
+  // 特性の付けかえ。k=実のID（在庫が1つ減る）／null＝はずす。どちらも前の実は在庫へ戻る。コインは使わない
   function setTrait(id, k) {
     var o = state.owned[id];
     if (racing || busy || !o) return false;
-    if (k === null) { if (!traitOf(o)) return false; delete o.trait; }
+    var cur = traitOf(o);
+    if (k === null) { if (!cur) return false; delete o.trait; }
     else {
-      if (!FRUITS.hasOwnProperty(k) || fruitCount(state, k) < 1 || traitOf(o) === k) return false;
+      if (!FRUITS.hasOwnProperty(k) || fruitCount(state, k) < 1 || cur === k) return false;
       state.fruits[k] = fruitCount(state, k) - 1;
       if (state.fruits[k] <= 0) delete state.fruits[k];
       o.trait = k;
     }
+    if (cur && cur !== k) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[cur] = Math.min(999, fruitCount(state, cur) + 1); }
     saveState();
     if (typeof renderParty === 'function' && currentPage === 'party') renderParty();
     return true;
@@ -11881,6 +11898,7 @@
     if (myRank === 1) weeklyAdd(state, 'wwin3', 1, mt);
     if (grows.some(function (g) { return g.ups > 0; })) weeklyAdd(state, 'wlvup3', 1, mt);
     var tr = tourMode ? tourAdvance(state, myRank) : null;
+    if (tr && tr.done && tr.won) { if (!state.memories || typeof state.memories !== 'object') state.memories = {}; state.party.forEach(function (pid) { state.memories[pid] = { tour: true }; }); }
     if (tr && tr.won) weeklyAdd(state, 'wtour1', 1, mt);
     var newTitles = claimTitles(state);
     saveState();
