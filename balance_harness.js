@@ -20,9 +20,9 @@
  * [速度]            v = speed*factor*cmult*gm*staMult(sta/staMax,guts)*dashMult*TRACK_TIME_K(1/38400)。factor=0.8..1.2、0.4秒ごとに再抽選
  * [スタミナ(レース中)] 毎レース満タン開始。消費 = STA_DRAIN 930 * 進んだ距離 * k、k: 苦手地形×1.3(STA_BAD_K) / 重い地形×1.2(STA_HEAVY_K) / ダッシュ中×2(STA_DASH_K)
  *   staMult: 残り50%以上は1.0、以下で 1-(STA_DROP_MAX 0.25 - STA_DROP_GUTS 0.13*guts/1500(guts は0..1500にクランプ))*((0.5-ratio)/0.5)
- * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ: げんき>=DASH_COST 300 かつ効果中でない時に
- *                   げんき-300、DASH_TIME 1秒間 速度×DASH_MULT 1.4（その間のレース中スタミナ消費×2）
- *   ※ダッシュ規則はこのハーネスで固定: 「使用可能になったら即座に使う」（レース開始時に満タンなので開始直後に1回目）
+ * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ(連打、2026-12-10): 1回押すごとに げんき-DASH_COST 100、速度ボーナス+DASH_STEP 0.05（上限 DASH_CAP 0.20＝最大×1.20）。
+ *                   DASH_HOLD 0.9秒 押さないと DASH_DECAY 0.3秒ごとに-0.05 で 0 に戻る。ボーナスが付いている間はレース中スタミナ消費×2。げんき<DASH_COST なら押せない。CPU のダッシュ(とくぎ経由)は従来のまま
+ *   ※ダッシュ規則はこのハーネスで固定: 'opt'(=dash:true) 上限まで積んだら減り始める直前にだけ押し足す／'mash' 0.125秒ごとに押し続ける（測定用。条件表は opt）
  * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.5/UR1/SSR5/SR14/R30/N49.5 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
  *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+250/上級+600)を加算（速さのみ）
  * [難易度・賞金]    DIFFS: easy bonus0 len1.0 prizes[600,400,240,160] / mid bonus250 len1.15 [900,600,360,240] / hard bonus600 len1.3 [1200,800,480,320]（len=コースの長さ倍率: 速度は /len、スタミナ消費は ×len）
@@ -85,7 +85,8 @@ const C = {
   SEG_N: 6, TRACK_TIME_K: 1 / 38400,
   GOOD_MULT: 1.15, BAD_MULT: 0.9, HEAVY_GOOD_MULT: 1.25, HEAVY_BAD_MULT: 0.8,
   SR_BAD_MULT: 0.95, SR_HEAVY_BAD_MULT: 0.9,
-  DASH_MULT: 1.4, DASH_TIME: 1, DASH_COST: Number(process.env.DC || 300), STAMINA_REGEN: 60,
+  DASH_STEP: 0.05, DASH_CAP: 0.2, DASH_HOLD: 0.9, DASH_DECAY: 0.3, DASH_COST: Number(process.env.DC || 100),
+  DASH_MULT: 1.4, DASH_TIME: 1, STAMINA_REGEN: 60,
   STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
   STA_DROP_MAX: 0.25, STA_DROP_GUTS: 0.13,
   HURDLE_MULT_MID: 0.93, HURDLE_MULT_BAD: 0.86,
@@ -292,13 +293,18 @@ function runRace(my, diffId, useDash) {
     r.speed = r.st.speed; r.staMax = r.st.stamina; r.sta = r.staMax;
     if (r.me) meR = r;
   });
-  const staMaxG = meR.st.stamina; let genki = staMaxG, dashUntil = 0, dashes = 0;
+  const staMaxG = meR.st.stamina; let genki = staMaxG, dashBonus = 0, dashDecayAt = 0, dashes = 0, nextMash = 0;
   let t = 0, finished = 0;
   const dt = C.DT;
   while (finished < runners.length - 1) {
-    // ダッシュ規則（固定）: 使用可能になったら即座に使う
-    if (useDash && meR.finishTime === null && t >= dashUntil && genki >= C.DASH_COST) {
-      genki -= C.DASH_COST; dashUntil = t + C.DASH_TIME; dashes++;
+    // ダッシュ規則（連打モデル）。useDash: false=押さない / true または 'opt'=最適（上限まで積んだら、減り始める直前にだけ押し足す）/ 'mash'=0.125秒ごと（秒8回）に押し続ける
+    // 押せる条件はげんき>=DASH_COST。押すと +DASH_STEP（上限 DASH_CAP）、DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減る
+    while (dashBonus > 0 && t >= dashDecayAt) { dashBonus = Math.max(0, Math.round((dashBonus - C.DASH_STEP) * 1e6) / 1e6); dashDecayAt += C.DASH_DECAY; }
+    if (useDash && meR.finishTime === null && genki >= C.DASH_COST) {
+      let press = false;
+      if (useDash === 'mash') { if (t >= nextMash) { press = true; nextMash = t + 0.125; } }
+      else press = dashBonus + C.DASH_STEP <= C.DASH_CAP + 1e-9 || t + dt >= dashDecayAt;
+      if (press) { genki -= C.DASH_COST; dashBonus = Math.min(C.DASH_CAP, dashBonus + C.DASH_STEP); dashDecayAt = t + C.DASH_HOLD; dashes++; }
     }
     const prevT = t; t += dt;
     genki = Math.min(staMaxG, genki + C.STAMINA_REGEN * dt);
@@ -306,7 +312,7 @@ function runRace(my, diffId, useDash) {
       if (r.finishTime !== null) continue;
       while (t >= r.nextChange) { r.factor = 0.8 + rnd() * 0.4; r.nextChange += 0.4; }
       let m = 1;
-      if (r.me && prevT < dashUntil) m = C.DASH_MULT;
+      if (r.me && dashBonus > 0) m = 1 + dashBonus;
       r.seg = segIndex(r.pos);
       const tid = course.segs[r.seg];
       const cmult = terrainMultP(r.dino, tid, r.st.power);
@@ -326,7 +332,7 @@ function runRace(my, diffId, useDash) {
     return b.pos - a.pos;
   });
   let rank = 1; order.forEach((r, i) => { if (r.me) rank = i + 1; });
-  return { rank, coins: diff.prizes[rank - 1], dashes };
+  return { rank, coins: diff.prizes[rank - 1], dashes, time: meR.finishTime };
 }
 
 function simulate(cond) {
@@ -367,7 +373,7 @@ function selfCheck() {
   }
   // 単純定数
   const consts = ['SEG_N', 'GOOD_MULT', 'BAD_MULT', 'HEAVY_GOOD_MULT', 'HEAVY_BAD_MULT', 'SR_BAD_MULT', 'SR_HEAVY_BAD_MULT',
-    'DASH_MULT', 'DASH_TIME', 'DASH_COST', 'STAMINA_REGEN', 'STA_DRAIN', 'STA_BAD_K', 'STA_HEAVY_K', 'STA_DASH_K',
+    'DASH_STEP', 'DASH_CAP', 'DASH_HOLD', 'DASH_DECAY', 'DASH_MULT', 'DASH_TIME', 'DASH_COST', 'STAMINA_REGEN', 'STA_DRAIN', 'STA_BAD_K', 'STA_HEAVY_K', 'STA_DASH_K',
     'STA_DROP_MAX', 'STA_DROP_GUTS', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
   for (const n of consts) {
     const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
@@ -398,7 +404,9 @@ function selfCheck() {
     ['CPU補正（速さのみ）', /st\.speed \+= diffBonus;/],
     ['ドラゴン特例', /if \(dino\.type === 'dragon'\) \{\s*x = terrainMult\(dino, tid, true(?:, rar)?\);/],
     ['速度式', /r\.speed \* r\.factor \* r\.cmult \* gm \* staMult\(r\.sta \/ r\.staMax, r\.st\.guts\) \* m \* TRACK_TIME_K/],
-    ['ダッシュ発動条件', /t < dashUntil \|\| stamina < DASH_COST/],
+    ['ダッシュ発動条件', /if \(stamina < DASH_COST\) return;/],
+    ['ダッシュ積み上げ', /dashBonus = Math\.min\(DASH_CAP \* dk, dashBonus \+ DASH_STEP \* dk \* \(plus \? meRunner\.fx\.dashPlusK : 1\)\)/],
+    ['ダッシュ速度', /m = 1 \+ dashBonus/],
     ['げんき回復', /stamina = Math\.max\(stamina, Math\.min\(staMax, stamina \+ STAMINA_REGEN \* cbx\.regen \* dt\)\)/],
     ['コイン付与', /state\.coins \+= prizes\[myRank - 1\]/],
     ['レース終了=3体ゴール', /finishedCount < runners\.length - 1/]
@@ -426,14 +434,14 @@ function main() {
   console.log('index.html: ' + HTML_PATH + ' (' + Buffer.byteLength(SRC) + ' bytes, 読み取り専用)');
   console.log('乱数シード: ' + SEED + ' (mulberry32) / 各条件レース数: ' + RACES + ' / 時間刻み dt=1/60 秒');
   console.log('恐竜データ: ' + DINOS.length + '種 (' + Object.keys(POOL).map(r => r + ':' + POOL[r].length).join(' ') + ')');
-  console.log('ダッシュ規則: 使用可能になったら即座に使う（固定）');
+  console.log('ダッシュ規則: 連打モデル（条件の dash: true=最適に押す）');
   console.log('\n--- 使用した定数 ---');
   console.log('レベル補正 +' + C.LV_STEP + '/Lv、かぶり +' + C.DUP_BONUS + '/回 上限+' + C.MAX_BONUS + '、個体差 速さ=' + JSON.stringify(C.ROLL_SPEED) + ' 他=-50..50');
   console.log('区間数=' + C.SEG_N + '、TRACK_TIME_K=1/38400、速度=speed*factor(0.8-1.2/0.4s)*地形*仕掛け*スタミナ*ダッシュ');
   console.log('地形: 得意 軽' + C.GOOD_MULT + '/重' + C.HEAVY_GOOD_MULT + '、苦手 軽' + C.BAD_MULT + '/重' + C.HEAVY_BAD_MULT + '、SR以上の苦手 軽' + C.SR_BAD_MULT + '/重' + C.SR_HEAVY_BAD_MULT + '、重い地形はパワー補正 k=min(1,power/2000)、ドラゴンは重い地形の影響を半分だけ受ける');
   console.log('仕掛け: hurdle 得意型1.0/苦手型' + C.HURDLE_MULT_BAD + '/他' + C.HURDLE_MULT_MID + '、slope 0.87+0.13*power/1500');
   console.log('スタミナ: 消費' + C.STA_DRAIN + '*距離*(苦手x' + C.STA_BAD_K + ' 重いx' + C.STA_HEAVY_K + ' ダッシュx' + C.STA_DASH_K + ')、50%未満で最大-' + C.STA_DROP_MAX + '(ガッツ1500で-' + (C.STA_DROP_MAX - C.STA_DROP_GUTS) + ')');
-  console.log('ダッシュ: x' + C.DASH_MULT + ' を' + C.DASH_TIME + '秒、げんきコスト' + C.DASH_COST + '、げんき回復' + C.STAMINA_REGEN + '/秒（上限=スタミナ実効値）');
+  console.log('ダッシュ（連打）: 1回+' + C.DASH_STEP + '（上限+' + C.DASH_CAP + '）、' + C.DASH_HOLD + '秒 無入力で' + C.DASH_DECAY + '秒ごとに-' + C.DASH_STEP + '、げんきコスト' + C.DASH_COST + '/回、げんき回復' + C.STAMINA_REGEN + '/秒（上限=スタミナ実効値）');
   console.log('難易度: ' + Object.keys(C.DIFFS).map(k => k + ' CPU速さ+' + C.DIFFS[k].bonus + ' 長さx' + C.DIFFS[k].len + ' 賞金' + JSON.stringify(C.DIFFS[k].prizes)).join(' / '));
   console.log('CPU: 3体、レア度抽選 ' + C.RATES.map(x => x[0] + x[1] + '%').join(' ') + ' → 同レア度から一様、Lv1・かぶり0・個体差抽選');
 
