@@ -106,7 +106,7 @@ const TERRAINS = {
 };
 const AFFINITY = {
   bigCarn: { good: 'grass', bad: 'water', good3: 'fire' }, smallCarn: { good: 'ice', bad: 'fire' },
-  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'water' }, ceratops: { good: 'stone', bad: 'water' },
+  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'fire' }, ceratops: { good: 'stone', bad: 'water' },
   stego: { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' }, ankylo: { good: 'fire', bad: 'ice' },
   ornitho: { good: 'water', bad: 'stone', good3: 'wind' }, pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
   marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice', good3: 'wind' }
