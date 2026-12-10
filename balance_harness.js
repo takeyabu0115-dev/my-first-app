@@ -286,6 +286,22 @@ function gimMult(kind, dino, power) {
 }
 function segIndex(pos) { const i = Math.floor(pos * C.SEG_N); return i < 0 ? 0 : (i > C.SEG_N - 1 ? C.SEG_N - 1 : i); }
 
+
+// 現実的な編成: ガチャを n 回引き（RATES、同種はかぶり→bonus=min(150,(回数-1)*30)）、手持ちから3体を選ぶ。
+// pick='top': 実効4ステ合計（Lv・個体差・かぶり込み）が大きい順に3体（最強が先頭＝最初の走者）。pick='random': 手持ちの種から一様に3体（重複なし）
+function gachaTeam(n, pick, lv) {
+  const own = {};
+  for (let i = 0; i < n; i++) { const d = rollDino({}, null); own[d.id] = (own[d.id] || 0) + 1; }
+  const list = Object.keys(own).map(id => {
+    const d = DINO_BY_ID[id];
+    const st = effStats(d, { lv, bonus: Math.min(C.MAX_BONUS, (own[id] - 1) * C.DUP_BONUS), roll: newRoll(d.rarity) });
+    return { dino: d, st, total: st.speed + st.stamina + st.power + st.guts };
+  });
+  if (pick === 'top') list.sort((a, b) => b.total - a.total);
+  else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = list[k]; list[k] = list[j]; list[j] = t; }
+  return list.slice(0, 3);
+}
+
 // ---------- 1レース ----------
 // my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
 function runRace(my, diffId, useDash, courseId) {
@@ -294,12 +310,15 @@ function runRace(my, diffId, useDash, courseId) {
   const course = courseId ? COURSES.find(c => c.id === courseId) : list[Math.floor(rnd() * list.length)];   // courseId 指定時は乱数を消費しない
   const exclude = {}; const cpus = [];
   for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
-  const myDino = DINO_BY_ID[my.id];
+  const myDino = my.gacha ? null : DINO_BY_ID[my.id];
   // チーム条件（my.team=3）: 同じ種を3体、各自の個体差を抽選（かぶり bonus・Lv は共通）。単体条件は従来どおり1回だけ抽選（乱数消費を変えない）
   const team = [];
-  if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
-  const myStats = my.team ? team[0].st : effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
-  const runners = [{ dino: myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus), me: false })));
+  // 現実的な編成条件（my.gacha=引く回数、my.pick='top'|'random'）: ガチャを引いて手持ちを作り、強い順（実効4ステ合計）またはランダムで3体選ぶ。各自 Lv・個体差・かぶりbonus を持つ
+  const gTeam = my.gacha ? gachaTeam(my.gacha, my.pick, my.lv) : null;
+  if (gTeam) { gTeam.forEach(m => team.push({ dino: m.dino, st: m.st, sta: m.st.stamina, gen: m.st.stamina })); }
+  else if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
+  const myStats = team.length ? team[0].st : effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
+  const runners = [{ dino: gTeam ? gTeam[0].dino : myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus), me: false })));
   // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
   let meR = null;
@@ -331,6 +350,7 @@ function runRace(my, diffId, useDash, courseId) {
       if (best >= 0 && bestRatio > meR.sta / meR.staMax) {
         team[cur].sta = meR.sta; team[cur].gen = genki;
         cur = best; const m = team[cur];
+        if (m.dino) meR.dino = m.dino;
         meR.st = m.st; meR.speed = m.st.speed; meR.staMax = m.st.stamina; meR.sta = m.sta;
         staMaxG = m.st.stamina; genki = m.gen;
         dashBonus = 0;   // ダッシュの積み上げは終わる（とくぎは本ハーネスでは未モデル）
@@ -533,10 +553,19 @@ function main() {
 ,
     // 新コース sky（大空・かぜ系統）の追加測定。既存条件の番号・値には影響しない（sky は通常抽選に入らず course 指定のときだけ走る）
     { key: 'I-R', label: '中級 大空 yi x3 Lv1 交代+ダッシュ', my: Object.assign(E('yi', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
-    { key: 'I-SR', label: '中級 大空 styraco x3 Lv1 交代+ダッシュ', my: Object.assign(E('styraco', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' }
+    { key: 'I-SR', label: '中級 大空 styraco x3 Lv1 交代+ダッシュ', my: Object.assign(E('styraco', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
+    // 現実的な編成（2026-12 追加・今後の標準）: ガチャ200回→強い順3体(top)／ランダム3体(rnd)、Lv1、交代+ダッシュ。初級・中級・上級
+    { key: 'R-強-初級', label: '初級 ガチャ200回→強い順3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top', lv: 1 }, diff: 'easy', dash: true },
+    { key: 'R-強-中級', label: '中級 ガチャ200回→強い順3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top', lv: 1 }, diff: 'mid', dash: true },
+    { key: 'R-強-上級', label: '上級 ガチャ200回→強い順3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top', lv: 1 }, diff: 'hard', dash: true },
+    { key: 'R-乱-初級', label: '初級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'easy', dash: true },
+    { key: 'R-乱-中級', label: '中級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'mid', dash: true },
+    { key: 'R-乱-上級', label: '上級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'hard', dash: true }
   );
   const out = [];
+  const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;   // 測定を絞る用（例 ONLY='^(H|R-.*-中級)$'）。未指定なら全条件
   for (const c of conds) {
+    if (ONLY && !ONLY.test(c.key)) continue;
     rnd = mulberry32(SEED);   // 条件ごとに同じシードから開始（各条件が独立に再現可能）
     out.push({ c, r: simulate(c) });
   }
