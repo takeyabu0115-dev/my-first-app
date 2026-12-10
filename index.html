@@ -290,6 +290,8 @@
   .pterr { margin-top: 5px; display: flex; justify-content: center; gap: 5px; line-height: 1.25; }
   .pterr .tm { display: flex; flex-direction: column; align-items: center; gap: 0; }
   .pterr .tic { width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .pterr .tic svg { width: 12px; height: 12px; display: block; }
+  .party-item .pterr .tic svg { width: 9px; height: 9px; }
   .pterr .tic.grass { background: #58a447; } .pterr .tic.stone { background: #9a7d5f; } .pterr .tic.water { background: #3f8fd2; } .pterr .tic.ice { background: #79c7d8; } .pterr .tic.fire { background: #e2574c; } .pterr .tic.forest { background: #2e7d32; } .pterr .tic.swamp { background: #7a6a53; }
   .pterr .tm b { font-size: 11px; line-height: 1.2; }
   .pterr .tm.super b { color: #d9930d; }
@@ -9375,7 +9377,7 @@
       if (fAt >= 0) state.favorites[fAt] = to;
     } else {
       res.merged = true;
-      var srcTrait = traitOf(o); if (srcTrait && srcTrait !== traitOf(t)) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[srcTrait] = Math.min(999, fruitCount(state, srcTrait) + 1); }   // 統合で消える側の実は在庫へ戻す
+      var srcTrait = traitOf(o); if (srcTrait) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[srcTrait] = Math.min(999, fruitCount(state, srcTrait) + 1); }   // 統合で消える側の実は在庫へ戻す
       var carry2 = Math.min(starOf(DINO_BY_ID[id], o), starMax(DINO_BY_ID[to].rarity));   // 統合：星は両者の大きい方（かぶり処理より先に決める）
       if (carry2 > starOf(DINO_BY_ID[to], t)) t.star = carry2;
       var dup = applyDup(t, DINO_BY_ID[to]);
@@ -9767,14 +9769,24 @@
   var TERR_ORDER = ['shibafu', 'kusamura', 'sunachi', 'iwaba', 'ike', 'numa', 'yuki', 'koori', 'yakeato', 'yougan'];
   // 地形のとくい・にがてを系統（くさ／いし／みず／こおり／ひ）ごとに ◎○△ー で出す（もんすたあレース式）。判定は詳細モーダルと同じ terrainMultP
   var TERR_FAMS = [['grass', 'くさ'], ['stone', 'いし'], ['water', 'みず'], ['ice', 'こおり'], ['fire', 'ひ']];
+  // 系統アイコン（自作SVG。絵文字は端末で見た目が変わるので使わない）
+  var TERR_ICONS = {
+    grass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C6 16 5 9 12 3 C19 9 18 16 12 21 Z M12 21 C12 15 12 10 12 6" fill="#fff"/><path d="M12 21 C12 15 12 10 12 6" stroke="#58a447" stroke-width="1.6" fill="none"/></svg>',
+    stone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 L7 9 L13 5 L20 9 L21 18 Z" fill="#fff"/><path d="M7 9 L12 18 L13 5" stroke="#9a7d5f" stroke-width="1.2" fill="none" opacity=".55"/></svg>',
+    water: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 C12 3 6 10.2 6 14 A6 6 0 0 0 18 14 C18 10.2 12 3 12 3 Z" fill="#fff"/><ellipse cx="10" cy="15.5" rx="1.6" ry="2.4" fill="#3f8fd2" opacity=".5"/></svg>',
+    ice: '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 V21 M4.5 7.5 L19.5 16.5 M19.5 7.5 L4.5 16.5"/></g><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M12 3 L9.8 5.6 M12 3 L14.2 5.6 M12 21 L9.8 18.4 M12 21 L14.2 18.4"/></g></svg>',
+    fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 C10.2 6.6 5.8 9.2 5.8 13.6 A6.2 6.2 0 0 0 18.2 13.6 C18.2 9.2 13.8 6.6 12 2.8 Z" fill="#fff"/><path d="M12 21.4 A3.4 3.4 0 0 1 8.6 18 C8.6 15.8 10.8 14.4 12 12.4 C13.2 14.4 15.4 15.8 15.4 18 A3.4 3.4 0 0 1 12 21.4 Z" fill="#e2574c" opacity=".65"/></svg>',
+    forest: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L18 11 H15.4 L20 17 H4 L8.6 11 H6 Z" fill="#fff"/><rect x="11" y="17" width="2" height="4" fill="#fff"/></svg>',
+    swamp: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="8.4" ry="4.6" fill="#fff"/><circle cx="9" cy="10.6" r="2" fill="#fff"/><circle cx="14.6" cy="8.8" r="1.4" fill="#fff"/></svg>'
+  };
   function terrMarksHTML(d, o) {
     var st = effStats(d, o), tr = traitOf(o), er = effRarity(d, o);
     return '<div class="pterr">' + TERR_FAMS.map(function (f) {
       var tids = TERR_ORDER.filter(function (t) { return TERRAINS[t].fam === f[0]; });
       var cls, mk;
       if (tids.some(function (t) { return isSuperGood(d, t); })) { cls = 'super'; mk = '◎'; }
-      else { var x = terrainMultP(d, tids[0], st.power, tr, er); if (x > 1) { cls = 'good'; mk = '○'; } else if (x < 1) { cls = 'bad'; mk = '△'; } else { cls = 'even'; mk = 'ー'; } }
-      return '<span class="tm ' + cls + '"><span class="tic ' + f[0] + '">' + f[1].charAt(0) + '</span><b>' + mk + '</b></span>';
+      else { var xs = tids.map(function (t) { return terrainMultP(d, t, st.power, tr, er); }); if (xs.some(function (x) { return x < 1; })) { cls = 'bad'; mk = '△'; } else if (xs.every(function (x) { return x > 1; })) { cls = 'good'; mk = '○'; } else { cls = 'even'; mk = 'ー'; } }
+      return '<span class="tm ' + cls + '"><span class="tic ' + f[0] + '">' + (TERR_ICONS[f[0]] || f[1].charAt(0)) + '</span><b>' + mk + '</b></span>';
     }).join('') + '</div>';
   }
   function openTerrDetail(id) {
