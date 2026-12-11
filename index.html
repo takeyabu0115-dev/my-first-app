@@ -8622,7 +8622,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-page') === name);
     });
-    if (name === 'gacha') { renderFavPins(); renderDailyPick(); }
+    if (name === 'gacha') { renderFavPins(); renderDailyPick(); renderNextFun(); }
     if (name === 'dex') { resetDexFilter(); renderDex(); }
     if (name === 'race') { pickCourse(); renderRaceSetup(); }
     if (name === 'party') { resetPartyUI(); renderParty(); }
@@ -12230,6 +12230,7 @@
     if (!got) return;
     saveState();
     renderCoins();
+    renderNextFun();
     snd.coin();
     $('modal').innerHTML = missionListHTML();
     $('closeModal').addEventListener('click', closeModal);
