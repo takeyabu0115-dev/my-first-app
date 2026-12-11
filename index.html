@@ -388,7 +388,7 @@
   .modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal h3 { margin: 10px 0 6px; font-size: 20px; }
   .trait-btn { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 2px solid #f5a623; border-radius: 10px; background: #fff4d6; color: #7a4b00; font-size: 15px; font-weight: bold; }
-  .fuse-new { position: absolute; bottom: 2px; left: 2px; z-index: 2; padding: 1px 6px; border-radius: 999px; background: #ffef9e; border: 2px solid #e0a800; color: #7a4b00; font-size: 11px; font-weight: bold; }
+  .fuse-new { position: absolute; bottom: 2px; left: 2px; z-index: 2; padding: 2px 7px; border-radius: 999px; background: #ffef9e; border: 2px solid #e0a800; color: #7a4b00; font-size: 12px; font-weight: bold; }
   .route-btn { display: inline-block; margin: 2px 4px 2px 0; padding: 8px 12px; min-height: 44px; border: 2px solid #7fb069; border-radius: 999px; background: #eef7e6; color: #2b2b2b; font-size: 14px; font-weight: bold; cursor: pointer; }
   .fruit-list { display: grid; gap: 6px; margin-bottom: 8px; }
   .fruit-btn { display: grid; grid-template-columns: 1fr auto; text-align: left; min-height: 44px; padding: 14px 10px 4px; border: 2px solid #f5a623; border-radius: 10px; background: #fff; color: #5a4a1d; }
@@ -9901,7 +9901,7 @@
         }
       });
     }
-    $('partyPickTitle').innerHTML = (partyMode.t === 'fuse' ? 'がったいする ' : partyMode.t === 'train' ? 'そだてる ' : (add ? 'パーティーに いれる ' : (partyMode.i + 1) + 'ばんめに いれる ')) + fg('恐竜', 'きょうりゅう') + 'を えらんでね' + (fuseNewSet ? '<br>✨の こは、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が でるかも！' : '');
+    $('partyPickTitle').innerHTML = (partyMode.t === 'fuse' ? 'がったいする ' : partyMode.t === 'train' ? 'そだてる ' : (add ? 'パーティーに いれる ' : (partyMode.i + 1) + 'ばんめに いれる ')) + fg('恐竜', 'きょうりゅう') + 'を えらんでね' + (fuseNewSet && Object.keys(fuseNewSet).length ? '<br>✨の こは、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が でるかも！' : '');
     var list = list0;
     $('partyFound').innerHTML = list.length + fg('匹', 'ひき');
     $('partyList').innerHTML = list.length ? list.map(function (d) {
@@ -10860,7 +10860,7 @@
         if (dupR) hints.push('あと1びき レアど' + dupR + 'で『レアどおりチーム』！');
       }
       if (!comboHas(cs, 'variety') && new Set(ds.map(function (d) { return d.type; })).size === 2) hints.push('タイプを 3しゅるいに すると『いろいろチーム』！');
-      if (!comboHas(cs, 'legend') && Object.keys(state.owned).some(function (id) { return DINO_BY_ID[id] && DINO_BY_ID[id].rarity === 'SEC'; })) hints.push('SECの なかまを いれると『でんせつチーム』！');
+      if (!comboHas(cs, 'legend') && Object.keys(state.owned).some(function (id) { return DINO_BY_ID[id] && DINO_BY_ID[id].rarity === 'SEC'; })) hints.unshift('SECの なかまを いれると『でんせつチーム』！');
       hints.slice(0, 2).forEach(function (t) { h += '<div class="combo-row note">💡 ' + t + '</div>'; });
     } else if (!cs.length) {
       var hasSec = DINOS.some(function (d) { return d.rarity === 'SEC' && state.registered[d.id] === true; });
