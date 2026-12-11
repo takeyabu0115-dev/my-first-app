@@ -267,6 +267,10 @@
   .tool-btn { position: relative; flex: 1; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 15px; font-weight: bold; }
   .tool-btn .badge { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #e53935; color: #fff; font-size: 13px; text-align: center; box-shadow: 0 0 0 2px #fff; }
   #pityLine { margin: 2px 0 6px; line-height: 1.6; }
+  .next-fun { margin: 0 0 6px; padding: 4px 10px; border: 2px solid #f5b800; border-radius: 10px; background: #fffbe6; font-size: 12px; line-height: 1.6; color: #5a4a1d; }
+  .next-fun[hidden] { display: none; }
+  .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; }
+  .next-fun .nf-i { font-weight: bold; }
 
   /* パーティー画面 */
   .start-strip { margin: 2px 0 4px; }
@@ -865,6 +869,7 @@
       <button class="tool-btn" id="ratesOpen">でる きょうりゅう</button>
     </div>
     <p class="note" id="pityLine"></p>
+    <div class="next-fun" id="nextFun" hidden></div>
     <div class="egg-area" id="eggArea">
       <svg class="egg" id="egg" viewBox="0 0 120 150">
         <defs>
@@ -8672,6 +8677,59 @@
   }
   function renderPity() {
     $('pityLine').innerHTML = 'つぎの URかくてい まで あと ' + (PITY_MAX + 1 - state.gachaPity) + fg('回', 'かい');
+    renderNextFun();
+  }
+  // ===== つぎの おたのしみ：あと少しで起きることを近い順に最大3件（表示専用。セーブ・状態は一切変えない） =====
+  // 各候補は {near, html}。near は「残り÷全体」のおおよその割合（小さいほど近い）
+  function nextFunItems() {
+    var out = [], have = regCount(state), i;
+    // 1) ずかんの節目（MILESTONES：コイン＝節目×10＋おやつ1＋ほしのカケラ）
+    var nm = null, pm = 0;
+    for (i = 0; i < MILESTONES.length; i++) { if (MILESTONES[i] > have) { nm = MILESTONES[i]; break; } pm = MILESTONES[i]; }
+    if (nm !== null) out.push({ near: (nm - have) / (nm - pm), html: 'ずかん あと ' + (nm - have) + fg('種', 'しゅ') + 'で ' + nm + fg('種', 'しゅ') + 'ボーナス（' + (nm * MILESTONE_COIN) + 'コイン＋⭐）' });
+    // 1b) ずかんかんせい（通常種すべて。dexDone 'main'）：残りが少ないときだけ
+    if (!dexDoneHas('main')) {
+      var rest = 0;
+      DINOS.forEach(function (d) { if (d.rarity !== 'SEC' && state.registered[d.id] !== true) rest++; });
+      if (rest > 0 && rest <= 30) out.push({ near: rest / 30, html: 'ずかん あと ' + rest + fg('種', 'しゅ') + 'で ずかん' + fg('完成', 'かんせい') + '！（' + DEX_MAIN_COIN + 'コイン）' });
+    }
+    // 2) デイリー／ウィークリー：全部たっせいまでの残り件数
+    var dm = ensureMissions(state, todayStr()), dl = dm.items.filter(function (it) { return !missionDone(it); }).length;
+    if (dl > 0) out.push({ near: dl / dm.items.length, html: fg('今日', 'きょう') + 'の ミッション あと ' + dl + fg('件', 'けん') + 'で ぜんぶ たっせい！（⭐カケラ +' + SHARD_DAILY_ALL + '）' });
+    var wk = ensureWeekly(state, todayStr()), wl = wk.items.filter(function (it) { return !weeklyDone(it); }).length;
+    if (wl > 0) out.push({ near: wl / wk.items.length, html: fg('今週', 'こんしゅう') + 'の ミッション あと ' + wl + fg('件', 'けん') + 'で ぜんぶ たっせい！（⭐カケラ +' + SHARD_WEEKLY_ALL + '）' });
+    // 3) ほしあげ：starUpInfo の3条件（レベル・なかよし・カケラ）の不足割合の合計が一番小さい1体。不足が2つまでのものだけ
+    var best = null;
+    Object.keys(state.owned).forEach(function (id) {
+      var inf = starUpInfo(id);
+      if (!inf) return;
+      var cap = lvCap(inf.o), c = [];
+      if (!inf.lvOk) c.push({ f: (cap - inf.o.lv) / cap, t: 'レベルが あと ' + (cap - inf.o.lv) });
+      if (!inf.raceOk) c.push({ f: (inf.needRaces - inf.races) / inf.needRaces, t: 'レースが あと ' + (inf.needRaces - inf.races) + fg('回', 'かい') });
+      if (!inf.costOk) c.push({ f: (inf.useShard - inf.shards) / inf.cost, t: 'ほしのカケラが あと ' + (inf.useShard - inf.shards) + 'こ' });
+      if (c.length > 2) return;
+      var sum = 0, near = c[0] || { f: 0, t: '' };
+      c.forEach(function (x) { sum += x.f; if (x.f < near.f) near = x; });
+      if (!best || sum < best.sum) best = { sum: sum, inf: inf, near: near, n: c.length };
+    });
+    if (best) {
+      var nm2 = esc(best.inf.d.name);
+      out.push({ near: best.sum, html: best.n === 0 ? '⭐ ' + nm2 + ' が ほしあげ できるよ！' : '⭐ ' + nm2 + ' の ほしあげまで ' + best.near.t });
+    }
+    // 4) 黄龍：他のSEC 9種をそろえると加入（maybeGrantKouryu）。SECを1種でも持っているときだけ。残り5種以上は後回し
+    if (state.registered['kouryu'] !== true) {
+      var got = KOURYU_OTHERS.filter(function (id) { return state.registered[id] === true; }).length, left = KOURYU_OTHERS.length - got;
+      if (got > 0 && left > 0) out.push({ near: left >= 5 ? 1 + left : left / KOURYU_OTHERS.length, html: 'あと ' + left + fg('種', 'しゅ') + ' SECを あつめると なかまが ふえるよ' });
+    }
+    out.sort(function (a, b) { return a.near - b.near; });
+    return out.slice(0, 3);
+  }
+  function renderNextFun() {
+    var el = $('nextFun');
+    if (!el || !state) return;
+    var items = nextFunItems();
+    el.hidden = !items.length;
+    el.innerHTML = items.length ? '<div class="nf-h">✨ つぎの おたのしみ</div>' + items.map(function (x) { return '<div class="nf-i">' + x.html + '</div>'; }).join('') : '';
   }
   // noSec=true（レースのCPU抽選用）：シークレットを候補から外す。ガチャは noSec を渡さない＝従来どおり
   // rates（任意）：レア度の抽選表。省略時はガチャと同じ RATES
