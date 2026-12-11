@@ -916,7 +916,7 @@
       <input type="search" class="dex-search" id="dexSearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
       <div class="dex-row" data-key="rarity">
         <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
-        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
+        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="SEC">シークレット</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
       </div>
       <div class="dex-row" data-key="terr">
         <div class="dex-row-label">とくいな<span class="fg">地形<span class="r">ちけい</span></span></div>
@@ -956,7 +956,7 @@
         <input type="search" class="dex-search" id="partySearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
         <div class="dex-row" data-key="rarity">
           <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
-          <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
+          <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="SEC">シークレット</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
         </div>
         <div class="dex-row" data-key="fav">
           <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
@@ -8929,7 +8929,7 @@
     var list = dinos.filter(function (d) {
       var o = !!owned[d.id], r = !!(reg[d.id] || owned[d.id]);
       if (d.rarity === 'SEC' && !r) return false;            // 未登録シークレットは対象外（？？？枠で扱う）
-      if (f.rarity !== 'all' && d.rarity !== f.rarity && !(f.rarity === 'UR' && d.rarity === 'SEC')) return false;   // UR＝UR以上（登録済みSECも含む）
+      if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
       if (f.terr && f.terr !== 'all' && affinityOf(d).goods.indexOf(f.terr) < 0) return false;   // とくいな地形（good2含む実効の得意で判定）
       if (f.own === 'have' && !o) return false;
       var stg = dexStage(d, owned, reg, seen);
