@@ -920,7 +920,7 @@
       </div>
       <div class="dex-row" data-key="fav">
         <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
-        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="fav">★ お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>りだけ</button>
+        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="fav">♥ お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>りだけ</button>
       </div>
       <div class="dex-row" data-key="sort">
         <div class="dex-row-label"><span class="fg">並<span class="r">なら</span></span>び<span class="fg">替<span class="r">か</span></span>え</div>
@@ -952,7 +952,7 @@
         </div>
         <div class="dex-row" data-key="fav">
           <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
-          <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="fav">★ お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>りだけ</button>
+          <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="fav">♥ お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>りだけ</button>
         </div>
       </div>
       <div class="dex-found" id="partyFound"></div>
@@ -4633,7 +4633,7 @@
     el.innerHTML = favs.map(function (id) {
       var d = DINO_BY_ID[id], lv = Math.floor(Number(state.owned[id].lv)) || 1;
       return '<button type="button" data-id="' + id + '" aria-label="' + esc(d.name) + ' レベル' + lv + '">' + dinoSVG(d, false, false, isShiny(id)) +
-        '<span class="fp-t"><span class="fp-n">★' + esc(d.name) + '</span>Lv' + lv + '</span></button>';
+        '<span class="fp-t"><span class="fp-n">♥' + esc(d.name) + '</span>Lv' + lv + '</span></button>';
     }).join('');
   }
   function renderDailyPick() {
@@ -8900,7 +8900,7 @@
   function isFav(id) { return state.favorites.indexOf(id) >= 0; }
   function favStarHTML(id) {
     var on = isFav(id);
-    return '<span class="fav-star' + (on ? ' on' : '') + '" role="button" aria-pressed="' + on + '" aria-label="お気に入り" data-fav="' + id + '">' + (on ? '★' : '☆') + '</span>';
+    return '<span class="fav-star' + (on ? ' on' : '') + '" role="button" aria-pressed="' + on + '" aria-label="お気に入り" data-fav="' + id + '">' + (on ? '♥' : '♡') + '</span>';
   }
   // 入手済みの恐竜だけ登録・解除できる。変更があれば true
   function toggleFav(id) {
@@ -9316,7 +9316,7 @@
   }
   function favBtnHTML(id) {
     var on = isFav(id);
-    return '<button class="fav-btn' + (on ? ' on' : '') + '" id="favBtn" aria-pressed="' + on + '">' + (on ? '★ お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'り' : '☆ お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'りにする') + '</button>';
+    return '<button class="fav-btn' + (on ? ' on' : '') + '" id="favBtn" aria-pressed="' + on + '">' + (on ? '♥ お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'り' : '♡ お' + fg('気', 'き') + 'に' + fg('入', 'い') + 'りにする') + '</button>';
   }
   function setFavBtn(btn, id) { btn.outerHTML = favBtnHTML(id); $('favBtn').addEventListener('click', function () { if (toggleFav(id)) { setFavBtn(this, id); renderDex(); } }); }
   function signed(n) { return (n >= 0 ? '＋' : '−') + Math.abs(n); }
@@ -9746,7 +9746,7 @@
         var d = DINO_BY_ID[id], o = state.owned[id], st = effStats(d, o);
         h += '<div class="pslot' + (partyMode && partyMode.t === 'slot' && partyMode.i === i ? ' sel' : '') + '" role="button" tabindex="0" data-slot="' + i + '">' +
           '<span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id), effRarity(d, o)) +
-          '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ★</span>' : '') + '</div>' +
+          '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ♥</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + (starOf(d, o) ? ' <span class="star-mark">★×' + starOf(d, o) + '</span>' : '') + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
           terrMarksHTML(d, o) +
@@ -9812,11 +9812,11 @@
       var er = effRarity(d, o), base = terrainMultP(d, tid, st.power, null, er), x = terrainMultP(d, tid, st.power, tr, er);
       var mk = isSuperGood(d, tid) ? '<span class="tb super">◎超とくい</span>' : (x > 1 ? '<span class="tb good">◎とくい</span>' : (x < 1 ? '<span class="tb bad">△にがて</span>' : '<span class="tb even">○ふつう</span>'));
       var byFruit = tr && base < 1 && x === 1;
-      return '<tr><td style="text-align:left">' + TERRAINS[tid].ruby + (TERRAINS[tid].heavy ? ' ★' : '') + '</td><td>' + mk + '</td><td>×' + x.toFixed(2) + (byFruit ? '<div class="speed-break">' + fg('実', 'み') + 'の おかげで ふつう</div>' : '') + '</td></tr>';
+      return '<tr><td style="text-align:left">' + TERRAINS[tid].ruby + (TERRAINS[tid].heavy ? ' ◆' : '') + '</td><td>' + mk + '</td><td>×' + x.toFixed(2) + (byFruit ? '<div class="speed-break">' + fg('実', 'み') + 'の おかげで ふつう</div>' : '') + '</td></tr>';
     }).join('');
     $('modal').innerHTML = '<h3>' + esc(d.name) + ' の ' + fg('地形', 'ちけい') + 'の とくい・にがて</h3>' +
       '<table class="terr-detail"><tr><th style="text-align:left">' + fg('地形', 'ちけい') + '</th><th>とくい・にがて</th><th>はやさ</th></tr>' + rows + '</table>' +
-      '<p class="note">★は ' + fg('効果', 'こうか') + 'が ' + fg('大', 'おお') + 'きい ' + fg('重', 'おも') + 'い ' + fg('地形', 'ちけい') + '。×の ' + fg('数', 'かず') + 'が ' + fg('大', 'おお') + 'きいほど はやいよ</p>' +
+      '<p class="note">◆は ' + fg('効果', 'こうか') + 'が ' + fg('大', 'おお') + 'きい ' + fg('重', 'おも') + 'い ' + fg('地形', 'ちけい') + '。×の ' + fg('数', 'かず') + 'が ' + fg('大', 'おお') + 'きいほど はやいよ</p>' +
       '<button class="bigbtn green" id="terrClose">とじる</button>';
     $('modalBg').classList.add('show');
     $('terrClose').addEventListener('click', closeModal);
@@ -9881,7 +9881,7 @@
       var o = state.owned[d.id], at = state.party.indexOf(d.id);
       var dis = (partyMode.t === 'slot' && add && at >= 0) || (partyMode.t === 'fuse' && fuseSel[1 - partyMode.k] === d.id);
       return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d, o) +
-        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">★</span>' : '') +
+        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true, effRarity(d, o)) +
         '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + '</div><div class="plv">レベル' + o.lv + (lvCap(o) > MAX_LV ? '／' + lvCap(o) : '') + '</div>' +
         (function () { var st2 = effStats(d, o); return '<div class="pstats">速' + st2.speed + ' ス' + st2.stamina + '<br>パ' + st2.power + ' ガ' + st2.guts + '</div>' + terrMarksHTML(d, o); })() + '</button>';
@@ -10815,7 +10815,7 @@
   }
   function segMapHTML(c, mini, id) {
     return '<div class="segmap' + (mini ? ' mini' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + c.segs.map(function (f, i) {
-      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">★</span>' : '') + gimMarkHTML(gimOf(c, i)) + '</div>';
+      return '<div class="seg f-' + TERRAINS[f].fam + (TERRAINS[f].heavy ? ' heavy' : '') + '" data-seg="' + i + '"><span class="here">▼</span>' + TERRAINS[f].ruby + (TERRAINS[f].heavy ? '<span class="hv">◆</span>' : '') + gimMarkHTML(gimOf(c, i)) + '</div>';
     }).join('') + '</div>';
   }
   function gimMarkHTML(k) { return k === 'hurdle' ? '<span class="gm" title="ハードル">🚧</span>' : (k === 'slope' ? '<span class="gm" title="さかみち">⛰️</span>' : ''); }
@@ -10888,7 +10888,7 @@
     $('helpClose').addEventListener('click', closeModal);
   }
   function raceHelpHTML() {
-    var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。★は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
+    var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。◆は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
     if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
@@ -11017,7 +11017,7 @@
           return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + x.id + '">' +
             '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' + dinoSVG(x, false, false, isShiny(x.id)) +
             '<span class="pname">' + esc(x.name) + (isShiny(x.id) ? shinyMark() : '') + markHTML(x, traitOf(state.owned[x.id]), effRarity(x, state.owned[x.id])) + '</span>' +
-            (isFav(x.id) ? '<span class="pfav" aria-label="お気に入り">★</span>' : '') +
+            (isFav(x.id) ? '<span class="pfav" aria-label="お気に入り">♥</span>' : '') +
             '<span class="pspd">レベル' + state.owned[x.id].lv + '<br>速さ ' + totalSpeed(x.id) + '</span></button>';
         }).join('') + '</div>' +
         (raceSlot < state.party.length ? '<button class="tour-quit" data-roff="1"' + (state.party.length <= 1 ? ' disabled' : '') + '>この ' + fg('恐竜', 'きょうりゅう') + 'を はずす</button> ' : '') +
