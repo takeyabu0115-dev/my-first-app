@@ -170,6 +170,7 @@
   .party-item .rar.dex-rar { left: 50%; transform: translateX(-50%); }
   .fav-star { position: absolute; top: 2px; right: 2px; z-index: 2; width: 36px; height: 36px; line-height: 34px; text-align: center; font-size: 23px; color: #b9b29a; background: rgba(255,255,255,.94); border: 2px solid #d8d2ba; box-shadow: 0 1px 3px rgba(0,0,0,.25); cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; user-select: none; }
   .fav-star.on { color: #f5a623; background: #fff4d6; border-color: #f5a623; text-shadow: 0 0 3px #fff; }
+  .fav-star::after { content: ''; position: absolute; inset: -5px; }
   .fav-btn { display: block; width: 100%; min-height: 56px; margin: 0 0 10px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #5a4a1d; font-size: 20px; font-weight: bold; }
   .fav-btn.on { background: #fff4d6; border-color: #f5a623; color: #c97a10; }
   .pick .pfav { flex: none; color: #f5a623; font-size: 26px; line-height: 1; }
