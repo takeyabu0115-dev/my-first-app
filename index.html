@@ -10843,10 +10843,29 @@
     };
   }
   function comboHintHTML(cs, party) {
-    if (cs.length) return cs.map(function (c) { return '<div class="combo-row"><b>' + c.def.name + '</b>：' + c.def.desc(c.data) + '</div>'; }).join('');
-    var h = '<div class="combo-row">コンボは まだ ないよ</div><div class="combo-row note">' + (party.length < 3 ? '3びき そろえると コンボが ねらえるよ！ ' : '') + 'タイプが おなじ 3びきで『おそろいチーム』！</div>';
-    var hasSec = DINOS.some(function (d) { return d.rarity === 'SEC' && state.registered[d.id] === true; });
-    if (hasSec) h += '<div class="combo-row note">SECの なかまを いれると『でんせつチーム』！</div>';
+    var h = cs.length ? cs.map(function (c) { return '<div class="combo-row"><b>' + c.def.name + '</b>：' + c.def.desc(c.data) + '</div>'; }).join('')
+      : '<div class="combo-row">コンボは まだ ないよ</div><div class="combo-row note">' + (party.length < 3 ? '3びき そろえると コンボが ねらえるよ！ ' : '') + 'タイプが おなじ 3びきで『おそろいチーム』！</div>';
+    // あと少しで発動するコンボのヒント（3体そろっているときだけ、最大2件）
+    if (party.length === 3 && party.every(function (id) { return state.owned[id]; })) {
+      var ds = party.map(function (id) { return DINO_BY_ID[id]; });
+      var effs = party.map(function (id) { return effRarity(DINO_BY_ID[id], state.owned[id]); });
+      var hints = [];
+      if (!comboHas(cs, 'sameType')) {
+        var tt = [ds[0].type, ds[1].type, ds[2].type];
+        var dupT = tt[0] === tt[1] ? tt[0] : (tt[0] === tt[2] ? tt[0] : (tt[1] === tt[2] ? tt[1] : null));
+        if (dupT) hints.push('あと1びき「' + (TYPE_LABEL[dupT] || dupT) + '」タイプで『おそろいチーム』！');
+      }
+      if (!comboHas(cs, 'sameRarity')) {
+        var dupR = effs[0] === effs[1] ? effs[0] : (effs[0] === effs[2] ? effs[0] : (effs[1] === effs[2] ? effs[1] : null));
+        if (dupR) hints.push('あと1びき レアど' + dupR + 'で『レアどおりチーム』！');
+      }
+      if (!comboHas(cs, 'variety') && new Set(ds.map(function (d) { return d.type; })).size === 2) hints.push('タイプを 3しゅるいに すると『いろいろチーム』！');
+      if (!comboHas(cs, 'legend') && Object.keys(state.owned).some(function (id) { return DINO_BY_ID[id] && DINO_BY_ID[id].rarity === 'SEC'; })) hints.push('SECの なかまを いれると『でんせつチーム』！');
+      hints.slice(0, 2).forEach(function (t) { h += '<div class="combo-row note">💡 ' + t + '</div>'; });
+    } else if (!cs.length) {
+      var hasSec = DINOS.some(function (d) { return d.rarity === 'SEC' && state.registered[d.id] === true; });
+      if (hasSec) h += '<div class="combo-row note">SECの なかまを いれると『でんせつチーム』！</div>';
+    }
     return h;
   }
   function trackClass(tid, gk) {
