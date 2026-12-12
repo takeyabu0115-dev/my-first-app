@@ -200,6 +200,27 @@
   .dex-nav { display: flex; gap: 8px; margin: 10px 0 2px; }
   .dex-nav button { flex: 1; min-width: 0; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer; }
   .dex-nav button:disabled { opacity: .35; cursor: default; }
+  /* 図鑑詳細：タップでぴょんと跳ねてなきごえの吹き出し */
+  .dex-tap { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .dex-tap.hop svg { animation: dexHop .5s ease-out; }
+  @keyframes dexHop { 0% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(0) scale(1.06, .92); } 50% { transform: translateY(-18px) scale(.97, 1.04); } 80% { transform: translateY(0) scale(1.04, .95); } 100% { transform: translateY(0) scale(1, 1); } }
+  .dex-cry { position: absolute; top: 2px; right: 8%; padding: 4px 12px; border: 3px solid #5a4a1d; border-radius: 16px; background: #fff; color: #5a4a1d; font-size: 20px; font-weight: bold; pointer-events: none; animation: cryPop 1.1s ease-out forwards; }
+  @keyframes cryPop { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1.1); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+  /* 1位のしょうりポーズ */
+  .vic-bg { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 244, 200, .94); cursor: pointer; }
+  .vic-title { font-size: 34px; font-weight: bold; color: #e65100; text-shadow: 0 2px 0 #fff; animation: cdPop .7s ease-out both; }
+  .vic-row { display: flex; gap: 6px; align-items: flex-end; justify-content: center; width: 100%; max-width: 420px; margin: 14px 0; }
+  .vic-row .vic-d { flex: 1; min-width: 0; text-align: center; animation: vicPose 0.8s ease-in-out 0.3s 2 both; }
+  .vic-row .vic-d:nth-child(2) { animation-delay: .45s; }
+  .vic-row .vic-d:nth-child(3) { animation-delay: .6s; }
+  .vic-row .vic-d svg { width: 100%; height: auto; }
+  @keyframes vicPose { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-22px) rotate(-6deg) scale(1.08); } 70% { transform: translateY(-4px) rotate(4deg); } }
+  .vic-skip { font-size: 13px; color: #8a7a4a; }
+  .vic-bg .vic-tw { position: absolute; font-size: 26px; color: #ffca28; text-shadow: 0 0 4px #fff; animation: twinkle 1.2s ease-in-out infinite; }
+  /* デイリー挨拶 */
+  .daily-hi { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .daily-hi svg { width: 84px; height: auto; flex: none; }
+  .daily-hi .hi-say { flex: 1; padding: 8px 10px; border: 3px solid #5a4a1d; border-radius: 14px; background: #fff; color: #5a4a1d; font-size: 16px; font-weight: bold; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 9px 8px 5px; margin-bottom: 6px; }
@@ -9236,7 +9257,7 @@
     if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
-      (o ? '<div id="dexMainImg">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : dinoSVG(d, false, false, isShiny(id))) +
+      (o ? '<div id="dexMainImg" class="dex-tap">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : '<div class="dex-tap" id="dexMainImg2">' + dinoSVG(d, false, false, isShiny(id)) + '</div>') +
       '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
@@ -9245,6 +9266,7 @@
       '<table>' + rows + '</table>' + dexNavHTML(id);
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
+    bindDexTap($('dexMainImg') || $('dexMainImg2'), d);
     if (gone) return;
     $('favBtn').addEventListener('click', function () {
       if (toggleFav(id)) { setFavBtn(this, id); renderDex(); }
@@ -9253,6 +9275,37 @@
     if (evoTo) $('evoBtn').addEventListener('click', function () { openEvolveConfirm(id); });
     if ($('dexStarBtn')) $('dexStarBtn').addEventListener('click', function () { openStarUp(id); });
     $('traitBtn').addEventListener('click', function () { openTraitPicker(id, ''); });
+  }
+  // 図鑑詳細のタップ・リアクション：ぴょんと跳ねて、タイプ別のなきごえを吹き出しで出す（連打はアニメを重ねず、吹き出しは1個だけ付けかえる）
+  var CRIES = {
+    bigCarn: ['ガオー！', 'グルルル！', 'ガオガオッ！'], smallCarn: ['キシャー！', 'ギャッギャッ！', 'キュルル！'],
+    pterosaur: ['ピピッ！', 'ピーヨッ！', 'キィーッ！'], sauropod: ['ブォォー！', 'ボォーッ！', 'ズシーン！'],
+    stego: ['ドスドス！', 'グォッ！', 'ブフーッ！'], ceratops: ['ブモー！', 'ブフッ！', 'モォーッ！'],
+    ankylo: ['ゴツゴツ！', 'ガッシ！', 'グフッ！'], ornitho: ['ガッガッ！', 'ピョーッ！', 'クワッ！'],
+    marine: ['ザバーン！', 'ポコポコ！', 'キュイー！'], dragon: ['ギャオォー！', 'ゴォォー！', 'グオーッ！']
+  };
+  var dexTapLast = -1;
+  function bindDexTap(el, d) {
+    if (!el) return;
+    var list = CRIES[d.type] || CRIES.ornitho, hopT = 0;
+    el.addEventListener('click', function () {
+      var ix = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && ix === dexTapLast) ix = (ix + 1) % list.length;
+      dexTapLast = ix;
+      var old = el.querySelector('.dex-cry');
+      if (old) old.remove();
+      var b = document.createElement('div');
+      b.className = 'dex-cry';
+      b.textContent = list[ix];
+      el.appendChild(b);
+      if (!el.classList.contains('hop')) {   // 跳ねている最中の連打ではアニメを重ねない
+        el.classList.add('hop');
+        clearTimeout(hopT);
+        hopT = setTimeout(function () { el.classList.remove('hop'); }, 520);
+      }
+      setTimeout(function () { if (b.parentNode) b.remove(); }, 1150);
+      try { snd.tap(); } catch (e) {}
+    });
   }
   // でかたヒント：未所持の種に、実際の入手経路だけを出す（SECはガチャのみ、黄龍は特別加入）
   var EVO_FROM = null;
@@ -12161,7 +12214,8 @@
     var msg = $('raceMsg');
     if (msg) msg.textContent = 'ゴール！';
     snd.fanfare(myRank);
-    setTimeout(function () {
+    setTimeout(function () { if (myRank === 1) victoryPose(team, afterGoal); else afterGoal(); }, 1200);
+    function afterGoal() {
       try {
         snd.result(myRank);
         if (prizes[myRank - 1] > 0) setTimeout(function () { snd.coin(); }, 450);
@@ -12185,17 +12239,41 @@
           if (tr.promoted || tr.trophy) snd.fanfare(1);
         }
       } catch (err) { console.error(err); }
-    }, 1200);
+    }
+  }
+  // 1位のしょうりポーズ：パーティーが並んで決めポーズ（約2.6秒。タップでスキップ）。終わったら done を1回だけ呼ぶ
+  function victoryPose(team, done) {
+    var fin = false, el = document.createElement('div'), t = 0;
+    function end() { if (fin) return; fin = true; clearTimeout(t); if (el.parentNode) el.remove(); done(); }
+    try {
+      el.className = 'vic-bg';
+      el.innerHTML = '<div class="vic-title">🏆 1' + fg('位', 'い') + '！ やったね！</div><div class="vic-row">' +
+        team.map(function (m) { return '<div class="vic-d">' + dinoSVG(m.dino, false, false, m.shiny, m.rar) + '</div>'; }).join('') + '</div>' +
+        '<div class="vic-skip">タップで スキップ</div>' +
+        '<span class="vic-tw" style="left:12%;top:18%">✦</span><span class="vic-tw" style="right:12%;top:26%;animation-delay:.4s">✦</span><span class="vic-tw" style="left:22%;bottom:20%;animation-delay:.8s">✦</span><span class="vic-tw" style="right:20%;bottom:16%;animation-delay:.2s">✦</span>';
+      el.addEventListener('click', end);
+      document.body.appendChild(el);
+      t = setTimeout(end, 2600);
+    } catch (err) { console.error(err); end(); }
   }
 
 
   // ===== デイリーボーナスの案内 =====
+  // 挨拶（演出のみ）：持っている恐竜からランダムで1体が出て声をかける。0体なら何も出さない
+  var DAILY_HI = ['きょうも いっしょに はしろう！', 'おはよう！ ボーナスが とどいてるよ！', 'きょうは なにして あそぶ？', 'いっしょに レースに でようね！', 'まいにち あえて うれしいな！'];
+  function dailyHelloHTML() {
+    var ids = Object.keys(state.owned).filter(function (id) { return state.owned[id] && DINO_BY_ID[id]; });
+    if (!ids.length) return '';
+    var id = ids[Math.floor(Math.random() * ids.length)], d = DINO_BY_ID[id];
+    return '<div class="daily-hi" id="dailyHi">' + dinoSVG(d, false, false, isShiny(id), effRarity(d, state.owned[id])) + '<div class="hi-say">' + DAILY_HI[Math.floor(Math.random() * DAILY_HI.length)] + '</div></div>';
+  }
+
   function showDailyBonus() {
     var o = dailyOffer();
     if (!o) return;
     var m = $('modal');
     m.innerHTML =
-      '<h3>🎁 きょうのボーナス！</h3>' +
+      '<h3>🎁 きょうのボーナス！</h3>' + dailyHelloHTML() +
       (o.streak > 1 ? '<p class="note"><b>' + o.streak + '</b>' + fg('日', 'にち') + 'つづけて ログイン！</p>' : '<p class="note">きょうも あそびに きてくれて ありがとう！</p>') +
       '<p class="note">きょうは <b>' + o.coins + '</b> コインもらえるよ。' + (o.coins >= DAILY_MAX ? '（これが いちばん おおきいよ！）' : 'また あそびに きたときに もらえるよ。') + '</p>' +
       '<button class="bigbtn" id="dailyGet">コインをうけとる</button>';
