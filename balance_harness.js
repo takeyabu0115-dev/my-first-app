@@ -31,8 +31,8 @@
  * [時間刻み]        実機は requestAnimationFrame の dt（上限0.1秒）。ここでは 60fps 相当の固定 dt=1/60 秒で再現（差異はこの1点）
  *
  * 測定条件（各条件 N レース、自分は1体のみ、個体差はレースごとに入手時と同じ分布で抽選）:
- *   A: 上級 SSR Lv1 ludodactylus ダッシュなし（2026-12-12 giga の UR 化で差し替え。旧giga 4391に最も近い現SSR：速さ寄り[1280,1006,990,1121]=4397） / B: 上級 UR Lv10 tyranno(かぶり+150) ダッシュあり / C: 初級 N Lv1 troodon ダッシュあり
- *   D: troodon Lv1 ダッシュあり 初級・上級 / E: giga(UR化後) Lv1 ダッシュあり 初級・上級
+ *   A: 上級 SSR Lv1 ornithocheirus ダッシュなし（2026-12-12 giga の UR 化で差し替え。旧giga 4391に最も近い現SSR：速さ寄り[1280,1006,990,1121]=4397） / B: 上級 UR Lv10 tyranno(かぶり+150) ダッシュあり / C: 初級 N Lv1 teleocrater ダッシュあり
+ *   C/D は N Lv1 teleocrater（2026-12-12 troodon が SSR になったため差し替え。旧troodon[580,300,300,428]と速さが同じで勝率も近いN[580,358,314,375]。同じ小型肉食の aorun は4.4%で基準外だった＝目的未達）。D: teleocrater Lv1 ダッシュあり 初級・上級 / E: giga(UR化後) Lv1 ダッシュあり 初級・上級
  *   F/G/H（標準条件・3体チーム＋交代）: 各レア度の中央値の種を自動選択（medianDino）。F=初級N Lv1 / F-R=初級R Lv1（参考）/ G=初級N Lv10 / H=中級SR Lv1。交代規則は runRace 内の注釈と出力を参照
  */
 'use strict';
@@ -159,8 +159,9 @@ const STAT_OLD_BANDS = {
 const STAT_TIE_STEP = 2;
 const STAT_TIE_RANK = {
   turiasaurus: 0, chuanjiesaurus: 1, sauroposeidon: 2,
-  suuwassea: 0, dinheirosaurus: 1, giraffatitan: 2, alamosaurus: 3, patagosaurus: 4,
-  riojasaurus: 0, endoceras: 1, alvarezsaurus: 0, pelecanimimus: 1, proto: 1, iguano: 1
+  suuwassea: 0, dinheirosaurus: 1, alamosaurus: 3, patagosaurus: 4,
+  riojasaurus: 0, endoceras: 1, alvarezsaurus: 0, pelecanimimus: 1, proto: 1, iguano: 1,
+  qianzhousaurus: 1, paralitherizinosaurus: 2, kelmayisaurus: 3, archaeopteryx: 1, galli: 2, compso: 3, carno: 1, corytho: 2, pachy: 3, maia: 4, tenonto: 1, hypsilo: 2, mutta: 3, kamui: 4, rhamphorhynchus: 1, miragaia: 1, ovirap: 1, troodon: 2, psittaco: 1, bahariasaurus: 1, dynamoterror: 2, lamplughsaura: 1, moganopterus: 1, huanansaurus: 1
 };
 const _statBaseCache = {};
 function statBaseValues(dino) {
@@ -418,7 +419,7 @@ function selfCheck() {
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // 対象3種の基礎値
-  const expect = { giga: ['UR', 855, 685, 752, 798, 'bigCarn'], tyranno: ['UR', 919, 846, 863, 895, 'bigCarn'], troodon: ['N', 604, 416, 409, 487, 'smallCarn'] };
+  const expect = { giga: ['UR', 855, 685, 752, 798, 'bigCarn'], tyranno: ['UR', 919, 846, 863, 895, 'bigCarn'], troodon: ['SSR', 604, 416, 409, 487, 'smallCarn'], teleocrater: ['N', 585, 457, 456, 475, 'ornitho'] };
   for (const id of Object.keys(expect)) {
     const line = (SRC.match(new RegExp("\\{ id: '" + id + "',[^\\n]*\\}")) || [''])[0];
     const sp = Number((line.match(/speed: (\d+)/) || [])[1]);
@@ -534,11 +535,11 @@ function main() {
 
   const E = (id, lv, bonus) => ({ id, lv, bonus });
   const conds = [
-    { key: 'A', label: '上級 SSR Lv1 ludodactylus ダッシュなし', my: E('ludodactylus', 1, 0), diff: 'hard', dash: false },
+    { key: 'A', label: '上級 SSR Lv1 ornithocheirus ダッシュなし', my: E('ornithocheirus', 1, 0), diff: 'hard', dash: false },
     { key: 'B', label: '上級 UR Lv10 tyranno かぶり+150 ダッシュあり', my: E('tyranno', 10, 150), diff: 'hard', dash: true },
-    { key: 'C', label: '初級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'easy', dash: true },
-    { key: 'D-初級', label: '初級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'easy', dash: true },
-    { key: 'D-上級', label: '上級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'hard', dash: true },
+    { key: 'C', label: '初級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1, 0), diff: 'easy', dash: true },
+    { key: 'D-初級', label: '初級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1, 0), diff: 'easy', dash: true },
+    { key: 'D-上級', label: '上級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1, 0), diff: 'hard', dash: true },
     { key: 'E-初級', label: '初級 UR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'easy', dash: true },
     { key: 'E-上級', label: '上級 UR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'hard', dash: true }
   ];
