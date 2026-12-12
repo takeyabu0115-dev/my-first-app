@@ -9130,11 +9130,20 @@
   function toKata(str) {
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
   }
+  // 黄龍を図鑑から隠すか：未登録 かつ 他のSEC9種が全部は登録済みでない間。seen だけ true の古い/異常なセーブは従来どおりシルエット表示（隠さない）
+  function kouryuHidden(owned, reg, seen) {
+    if (owned['kouryu'] || reg['kouryu']) return false;
+    if (seen && seen['kouryu'] === true) return false;
+    for (var i = 0; i < KOURYU_OTHERS.length; i++) if (!(reg[KOURYU_OTHERS[i]] || owned[KOURYU_OTHERS[i]])) return true;
+    return false;
+  }
   // reg：登録済み（省略時は所持＝登録として扱う）。own: all／have（所持中）／reg（登録済みだが未所持）／not（未登録）
   function dexList(dinos, owned, f, favs, reg, seen) {
     reg = reg || owned;
     var q = toKata(f.q.trim());
+    var kHide = kouryuHidden(owned, reg, seen);
     var list = dinos.filter(function (d) {
+      if (kHide && d.id === 'kouryu') return false;   // 黄龍は他のSEC9種がそろうまで図鑑一覧から完全に除外（全フィルター・並び替え・検索の対象外）
       var o = !!owned[d.id], r = !!(reg[d.id] || owned[d.id]);
       if (d.rarity === 'SEC' && !r && f.terr && f.terr !== 'all') return false;   // 未登録SECはキラキラシルエットで出すが、地形適性は正体が割れるので絞り込みの対象外
       if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
@@ -9268,8 +9277,10 @@
   function dexFullIds() {
     var f = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: dexF.sort };
     var ids = dexList(DINOS, state.owned, f, state.favorites, state.registered, state.seen).map(function (d) { return d.id; });
+    var kHide = kouryuHidden(state.owned, state.registered, state.seen);
     DINOS.forEach(function (d) {
       if (ids.indexOf(d.id) >= 0) return;
+      if (kHide && d.id === 'kouryu') return;   // 隠している間は番号めくりの対象にも入れない
       var pos = ids.length;   // 並び替え「名前」では未遭遇は最後尾
       if (dexF.sort === 'dex') pos = ids.filter(function (x) { return (DEX_NO[x] || 0) < DEX_NO[d.id]; }).length;
       else if (dexF.sort === 'speed') pos = ids.filter(function (x) { var xs = baseStat(DINO_BY_ID[x], 0), ds = baseStat(d, 0); return xs > ds || (xs === ds && (DEX_NO[x] || 0) < DEX_NO[d.id]); }).length;
