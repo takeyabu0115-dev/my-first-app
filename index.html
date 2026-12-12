@@ -36,7 +36,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.2);
   }
   header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
-  .logo svg { display: block; height: 34px; width: auto; }
+  .logo img { display: block; height: 32px; width: auto; }
   .hright { display: flex; align-items: center; gap: 8px; }
   .sound-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); background: rgba(255,255,255,.18); color: #fff; font-size: 20px; padding: 0; line-height: 1; }
   .coins {
@@ -853,7 +853,7 @@
 <body>
 
 <header>
-  <h1 class="logo" aria-label="ダイノ・ダッシュ"><svg viewBox="0 0 236 44" role="img" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffde7"/><stop offset="1" stop-color="#ffe082"/></linearGradient></defs><g stroke="#a5d6a7" stroke-width="2.6" stroke-linecap="round" opacity="0.9"><line x1="0" y1="12" x2="10" y2="12"/><line x1="0" y1="21" x2="12" y2="21"/><line x1="0" y1="30" x2="9" y2="30"/></g><g id="logoDino"></g><text x="68" y="31" font-family="'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif" font-size="21" font-weight="900"><tspan fill="url(#logoGrad)" stroke="#1d4023" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">ダイノ</tspan><tspan fill="#ffb300" stroke="#1d4023" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">・ダッシュ</tspan></text></svg></h1>
+  <h1 class="logo"><img src="logo.png" alt="ダイノ・ダッシュ"></h1>
   <div class="hright"><button class="sound-btn" id="soundBtn" aria-label="おと">🔊</button><div class="coins" id="coins">1000</div></div>
 </header>
 <div id="saveWarn">セーブできませんでした（このままでも遊べます）</div>
@@ -12231,8 +12231,6 @@
 
   // ===== 起動 =====
   maybeGrantKouryu();
-  var logoD = DINO_BY_ID['velo'];
-  if (logoD && $('logoDino')) $('logoDino').innerHTML = dinoSVG(logoD, false, true, false).replace('<svg ', '<svg x="6" y="3" width="57" height="38" ');
   renderCoins();
   renderPity();
   uiReady = true;
