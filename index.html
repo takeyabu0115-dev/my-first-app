@@ -204,7 +204,7 @@
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
   .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 14px 8px 10px; margin-bottom: 8px; }
   .prog-total { text-align: center; font-weight: bold; font-size: 15px; padding-top: 6px; }
-  .prog-total .big { font-size: 34px; color: #d4741a; line-height: 1.1; margin: 0 4px; }
+  .prog-total .big { font-size: 23px; color: #d4741a; line-height: 1.1; margin: 0 4px; }
   .prog-bar { height: 10px; background: #e8e1c8; border-radius: 6px; overflow: hidden; }
   .prog-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb74d, #ff7043); border-radius: 6px; }
   .prog-total .prog-bar { height: 14px; margin: 6px 0 2px; }
@@ -271,9 +271,10 @@
   #pityLine { margin: 2px 0 6px; line-height: 1.6; }
   .next-fun { margin: 0 0 6px; padding: 9px 10px 6px; border: 2px solid #f5b800; border-radius: 10px; background: #fffbe6; font-size: 12px; line-height: 1.95; color: #5a4a1d; }
   .next-fun[hidden] { display: none; }
-  .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; }
+  .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; margin-bottom: 9px; }
   .next-fun .nf-i { font-weight: bold; }
   .prog-toggle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .filter-toggle { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 
   /* パーティー画面 */
   .start-strip { margin: 2px 0 4px; }
@@ -620,7 +621,7 @@
     font-size: 15px; border-radius: 8px; padding: 1.1em 10px 2px; line-height: 1.3;
   }
   .track .lane.me { background: #ffe082; }
-  .note { line-height: 2.15; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
+  .note { line-height: 2.15; padding-top: 0.45em; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
   .commentary { background: #fff8e1; border: 2px solid #ffb74d; border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; font-size: 16px; font-weight: bold; color: #5d4037; line-height: 2; min-height: 4em; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; }
   body.race-live .commentary.cm-small { font-size: 12px; line-height: 1.25; }
   .commentary.me-lead { background: #ffe0b2; border-color: #e65100; color: #bf360c; }
@@ -920,6 +921,8 @@
         <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="SEC">SEC</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="N">N</button>
       </div>
+      <button type="button" class="filter-toggle" id="dexFilterToggle" aria-expanded="false">▼ そのほかで さがす</button>
+      <div id="dexFilterMore" hidden>
       <div class="dex-row" data-key="terr">
         <div class="dex-row-label">とくいな<span class="fg">地形<span class="r">ちけい</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="grass">くさ</button><button class="dex-fbtn" data-val="stone">いし</button><button class="dex-fbtn" data-val="water">みず</button><button class="dex-fbtn" data-val="ice">こおり</button><button class="dex-fbtn" data-val="fire">ひ</button><button class="dex-fbtn" data-val="wind">かぜ</button>
@@ -935,6 +938,7 @@
       <div class="dex-row" data-key="sort">
         <div class="dex-row-label"><span class="fg">並<span class="r">なら</span></span>び<span class="fg">替<span class="r">か</span></span>え</div>
         <button class="dex-fbtn on" data-val="dex">ずかん<span class="fg">順<span class="r">じゅん</span></span></button><button class="dex-fbtn" data-val="speed"><span class="fg">速<span class="r">はや</span></span>さ<span class="fg">順<span class="r">じゅん</span></span></button><button class="dex-fbtn" data-val="name"><span class="fg">名前<span class="r">なまえ</span></span><span class="fg">順<span class="r">じゅん</span></span></button>
+      </div>
       </div>
     </div>
     <div class="dex-found" id="dexFound"></div>
@@ -9015,6 +9019,12 @@
     $('dexFound').innerHTML = list.length + fg('匹', 'ひき');
   }
   $('dexSearch').addEventListener('input', function () { dexF.q = this.value; dexLimit = DEX_PAGE; renderDex(); });
+  $('dexFilterToggle').addEventListener('click', function () {
+    var more = $('dexFilterMore'), open = more.hidden;
+    more.hidden = !open;
+    this.setAttribute('aria-expanded', String(open));
+    this.textContent = open ? '▲ とじる' : '▼ そのほかで さがす';
+  });
   $('dexFilter').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.dex-fbtn') : null;
     if (!b) return;
