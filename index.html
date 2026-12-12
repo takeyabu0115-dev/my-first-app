@@ -31,7 +31,7 @@
   header {
     position: sticky; top: 0; z-index: 20;
     background: #3d7a3a; color: #fff;
-    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
     display: flex; align-items: center; justify-content: space-between;
     box-shadow: 0 2px 6px rgba(0,0,0,.2);
   }
@@ -61,10 +61,10 @@
   nav button.active { color: #3d7a3a; background: #e6f2e4; }
   nav button:disabled { color: #bbb; }
 
-  main { padding: 14px; max-width: 520px; margin: 0 auto; }
+  main { padding: 14px 10px; max-width: 520px; margin: 0 auto; }
   .page { display: none; }
   .page.active { display: block; }
-  h2 { font-size: 20px; margin: 4px 0 12px; }
+  h2 { font-size: 20px; margin: 4px 0 8px; }
 
   .bigbtn {
     display: block; width: 100%; min-height: 56px; border: none; border-radius: 14px;
@@ -75,9 +75,9 @@
   .bigbtn:disabled { background: #bbb; box-shadow: 0 4px 0 #999; color: #eee; }
   .bigbtn.green { background: #3d9a3a; box-shadow: 0 4px 0 #24661f; }
   .bigbtn.green:disabled { background: #bbb; box-shadow: 0 4px 0 #999; }
-  .row { display: flex; gap: 10px; }
+  .row { display: flex; gap: 6px; }
   .row .bigbtn { flex: 1; }
-  .note { font-size: 13px; color: #666; text-align: center; margin: 4px 0 12px; }
+  .note { font-size: 13px; color: #666; text-align: center; margin: 4px 0 8px; }
 
   /* ガチャ */
   .egg-area {
@@ -120,10 +120,10 @@
     0% { opacity: 0; transform: translateY(40px); }
     100% { opacity: 1; transform: translateY(-18px); }
   }
-  .results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .results.single { grid-template-columns: 1fr; max-width: 260px; margin: 0 auto; }
   .card {
-    position: relative; background: #fff; border-radius: 12px; padding: 8px;
+    position: relative; background: #fff; border-radius: 12px; padding: 8px 6px;
     text-align: center; border: 4px solid #ccc;
     animation: cardIn 0.35s ease-out both;
   }
@@ -155,9 +155,9 @@
   .card.b-N { border-color: #bdc3c7; }
 
   /* ずかん */
-  .dex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .dex-item {
-    background: #fff; border: 3px solid #ddd; border-radius: 10px; padding: 4px;
+    background: #fff; border: 2px solid #ddd; border-radius: 10px; padding: 3px;
     text-align: center; min-height: 96px;
   }
   .dex-item svg { width: 100%; height: auto; display: block; }
@@ -201,7 +201,7 @@
   .dex-nav button:disabled { opacity: .35; cursor: default; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
-  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 12px 10px; margin-bottom: 12px; }
+  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 8px 10px; margin-bottom: 8px; }
   .prog-total { text-align: center; font-weight: bold; font-size: 15px; padding-top: 6px; }
   .prog-total .big { font-size: 34px; color: #d4741a; line-height: 1.1; margin: 0 4px; }
   .prog-bar { height: 10px; background: #e8e1c8; border-radius: 6px; overflow: hidden; }
@@ -228,9 +228,9 @@
   .prog-next { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; padding-top: 6px; }
   .dex-filter { margin-bottom: 10px; }
   .dex-search { width: 100%; box-sizing: border-box; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; padding: 6px 12px; font-size: 18px; font-family: inherit; background: #fff; }
-  .dex-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .dex-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; align-items: center; }
   .dex-row-label { font-size: 13px; font-weight: bold; width: 100%; }
-  .dex-fbtn { flex: 1 1 auto; min-width: 48px; min-height: 48px; padding: 4px 4px; white-space: nowrap; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 15px; font-weight: bold; }
+  .dex-fbtn { flex: 1 1 auto; min-width: 48px; min-height: 48px; padding: 4px 2px; white-space: nowrap; border: 2px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 15px; font-weight: bold; }
   .dex-fbtn.on { background: #f5a623; border-color: #c97a10; color: #fff; }
   .dex-row[data-key="terr"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
   .dex-row[data-key="rarity"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
@@ -251,7 +251,7 @@
   .xfer-btns .bigbtn { flex: 1; margin: 0; }
 
   /* ガチャ上部（進捗1行・ミッション/確率ボタン） */
-  .fav-pins { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+  .fav-pins { display: flex; justify-content: center; gap: 4px; margin: 0 0 8px; }
   .fav-pins button { flex: 0 1 31%; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 4px; padding: 2px 4px; border: 2px solid #f5a623; border-radius: 10px; background: #fff8e1; color: #5a4a1d; font-size: 11px; font-weight: bold; text-align: left; -webkit-tap-highlight-color: transparent; }
   .fav-pins svg { width: 36px; height: auto; flex: none; }
   .fav-pins .fp-t { min-width: 0; line-height: 1.25; overflow: hidden; }
@@ -754,11 +754,11 @@
   @keyframes flashAnim { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 
   /* R9: 主要ボタンを iPhone(375x667/390x844)の1画面目に収める。ガチャ・レース準備の上部を一段小さく（見た目だけ） */
-  header { padding: calc(5px + env(safe-area-inset-top)) 12px 5px; }
+  header { padding: calc(5px + env(safe-area-inset-top)) 10px 5px; }
   header h1 { font-size: 18px; }
   .sound-btn { width: 44px; height: 44px; font-size: 18px; }
   .coins { font-size: 16px; padding: 4px 12px; }
-  main { padding: 8px 12px; }
+  main { padding: 8px 10px; }
   h2 { font-size: 16px; margin: 0 0 6px; }
   .h2row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
   .h2row h2 { margin: 0; }
