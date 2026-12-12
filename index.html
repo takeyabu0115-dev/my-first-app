@@ -649,6 +649,7 @@
   .rank-big { font-size: 24px; font-weight: bold; line-height: 1.4; }
   .rank-sub { font-size: 14px; line-height: 1.7; }
   .tour-quit { margin-top: 6px; min-height: 44px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 16px; padding: 4px 12px; }
+  .tour-quit[aria-disabled="true"] { opacity: .5; }
   .track { padding-top: 0; }
   .scenery { display: block; width: 100%; height: 40px; }
   .track .finish { top: 74px; }
@@ -11422,7 +11423,8 @@
     if (!box) return;
     var sbox = $('startStrip');
     if (sbox) sbox.innerHTML = startStripHTML();
-    var h = '<div class="note">いまの パーティー（' + state.party.length + ' / ' + PARTY_MAX + '）　' + fg('走', 'はし') + 'る' + fg('順番', 'じゅんばん') + 'は 1・2・3だよ</div><div class="pslots">';
+    var h = '<div class="note">いまの パーティー（' + state.party.length + ' / ' + PARTY_MAX + '）　' + fg('走', 'はし') + 'る' + fg('順番', 'じゅんばん') + 'は 1・2・3だよ</div>' +
+      '<button class="tour-quit" id="autoParty"' + (Object.keys(state.owned).length < PARTY_MAX ? ' aria-disabled="true"' : '') + '>おまかせ ' + fg('編成', 'へんせい') + '</button><div class="pslots">';
     for (var i = 0; i < PARTY_MAX; i++) {
       var id = state.party[i], sel = raceSlot === i && ' sel';
       if (!id) { h += '<div class="pslot empty' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '">＋ いれる</div>'; continue; }
@@ -11452,12 +11454,50 @@
     var sb = $('startRace');
     if (sb) sb.disabled = !state.party.length;
   }
+  // おまかせ編成：表示中のコースに合う3体を所持から選ぶ（新しい数値体系は作らず、既存の terrainMultP と effStat だけを使う）。
+  // 考え方：
+  //  1) 適性＝コース6区間それぞれの terrainMultP（実効パワー・特性の実・レア度込み）の平均。レース中の速度にそのまま掛かる倍率なので、そのまま使う。
+  //  2) 強さ＝実効ステータス（速さを2倍重み＋スタミナ・パワー・ガッツ）の平均を、所持の中の最大で割って0〜1にしたもの。
+  //     点数＝適性×強さ なので、適性だけ高い弱い子や、強いだけで苦手地形の子が選ばれ続けない。
+  //  3) 選び方は1体ずつの貪欲法。2体目以降は、すでに選んだ子と同じタイプなら点数を×0.9（タイプがばらける方向に少し寄せるだけ）。
+  // 戻り値：選ばれた id の配列（最大 PARTY_MAX。所持が足りなければ全員）。state は読むだけで書き換えない
+  var AUTO_TYPE_PENALTY = 0.9;
+  function autoPickParty(crs) {
+    var cands = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) {
+      var o = state.owned[d.id], st = effStats(d, o), tr = traitOf(o), er = effRarity(d, o), sum = 0;
+      crs.segs.forEach(function (tid) { sum += terrainMultP(d, tid, st.power, tr, er); });
+      return { id: d.id, type: d.type, aff: sum / crs.segs.length, pow: (st.speed * 2 + st.stamina + st.power + st.guts) / 5 };
+    });
+    var maxPow = cands.reduce(function (m, c) { return Math.max(m, c.pow); }, 1);
+    var picked = [], usedType = {};
+    while (picked.length < PARTY_MAX && cands.length) {
+      var best = -1, bestScore = -1;
+      cands.forEach(function (c, i) {
+        var sc = c.aff * (c.pow / maxPow) * (usedType[c.type] ? Math.pow(AUTO_TYPE_PENALTY, usedType[c.type]) : 1);
+        if (sc > bestScore + 1e-12) { bestScore = sc; best = i; }   // 同点は先に見つかった子（DINOS順）で固定
+      });
+      var c = cands.splice(best, 1)[0];
+      picked.push(c.id); usedType[c.type] = (usedType[c.type] || 0) + 1;
+    }
+    return picked;
+  }
+  function onAutoParty() {
+    if (racing || busy || !course) return;
+    var n = DINOS.filter(function (d) { return state.owned[d.id]; }).length;
+    if (n < PARTY_MAX) { racePartyMsg = fg('恐竜', 'きょうりゅう') + 'が ' + PARTY_MAX + 'ひき いないよ'; updatePartyUI(true); return; }
+    state.party = autoPickParty(course).slice(0, PARTY_MAX);
+    saveState();
+    raceSlot = null;
+    racePartyMsg = 'このコースに あわせて くんだよ！';
+    updatePartyUI(true);
+  }
   function onRacePartyClick(e) {
     if (racing || busy) return;
     var t = e.target.closest ? e.target.closest('button, .pslot') : null;
     if (!t || t.disabled) return;
     racePartyMsg = '';
     if (t.id === 'partyEdit') { showPage('party'); return; }
+    if (t.id === 'autoParty') { onAutoParty(); return; }
     if (t.hasAttribute('data-pre')) {
       var i = Number(t.getAttribute('data-pre')), r = presetLoad(i);
       racePartyMsg = r ? 'チーム' + (i + 1) + 'に きりかえたよ' + (r.missing > 0 ? '（いない ' + fg('恐竜', 'きょうりゅう') + 'は ぬけたよ）' : '') : 'このチームは つかえないよ';
