@@ -24,8 +24,8 @@
  *                   DASH_HOLD 0.9秒 押さないと DASH_DECAY 0.3秒ごとに-0.05 で 0 に戻る。ボーナスが付いている間はレース中スタミナ消費×2。げんき<DASH_COST なら押せない。CPU のダッシュ(とくぎ経由)は従来のまま
  *   ※ダッシュ規則はこのハーネスで固定: 'opt'(=dash:true) 上限まで積んだら減り始める直前にだけ押し足す／'mash' 0.125秒ごとに押し続ける（測定用。条件表は opt）
  * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.5/UR1/SSR5/SR14/R30/N49.5 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
- *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+250/上級+600)を加算（速さのみ）
- * [難易度・賞金]    DIFFS: easy bonus0 len1.0 prizes[600,400,240,160] / mid bonus250 len1.15 [900,600,360,240] / hard bonus600 len1.3 [1200,800,480,320]（len=コースの長さ倍率: 速度は /len、スタミナ消費は ×len）
+ *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+320/上級+600)を加算（速さのみ）
+ * [難易度・賞金]    DIFFS: easy bonus0 len1.0 prizes[600,400,240,160] / mid bonus320 len1.15 [900,600,360,240] / hard bonus600 len1.3 [1200,800,480,320]（len=コースの長さ倍率: 速度は /len、スタミナ消費は ×len）
  * [順位/コイン]     4走者（レーンはシャッフルだが結果に無関係）。3体ゴールした時点でレース終了。finishTime昇順、未ゴールは Infinity 扱いで pos 降順。
  *                   コイン = prizes[順位-1]（順位=1..4）
  * [時間刻み]        実機は requestAnimationFrame の dt（上限0.1秒）。ここでは 60fps 相当の固定 dt=1/60 秒で再現（差異はこの1点）
@@ -81,7 +81,7 @@ const C = {
   RATES: [['SEC', 0.5], ['UR', 1], ['SSR', 5], ['SR', 14], ['R', 30], ['N', 49.5]],
   DIFFS: {
     easy: { bonus: Number(process.env.B_EASY || 0), len: Number(process.env.L_EASY || 1.0), prizes: [600, 400, 240, 160] },
-    mid: { bonus: Number(process.env.B_MID || 250), len: Number(process.env.L_MID || 1.15), prizes: [900, 600, 360, 240] },
+    mid: { bonus: Number(process.env.B_MID || 320), len: Number(process.env.L_MID || 1.15), prizes: [900, 600, 360, 240] },
     hard: { bonus: Number(process.env.B_HARD || 600), len: Number(process.env.L_HARD || 1.3), prizes: [1200, 800, 480, 320] }
   },
   SEG_N: 6, TRACK_TIME_K: 1 / 38400,
