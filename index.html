@@ -2475,6 +2475,15 @@
     { id: 'pterygotus', name: 'プテリゴトゥス', rarity: 'SR', era: 'シルル紀', size: '約2.5m', speed: 597, type: 'marine', color: '#74584a' },
     { id: 'cameroceras', name: 'カメラセラス', rarity: 'SR', era: 'オルドビス紀', size: '約9m', speed: 747, type: 'marine', color: '#5f6a72' },
     { id: 'ammonite', name: 'アンモナイト', rarity: 'UR', era: '古生代〜白亜紀', size: '約30cm', speed: 820, type: 'marine', color: '#a8622a' },
+    // 2026-12-12 有名な古代生物10種のうち未登録の8種を追加（ズンガリプテルス・カメラセラスは既存のため対象外）
+    { id: 'dunkleosteus', name: 'ダンクレオステウス', rarity: 'UR', era: 'デボン紀後期', size: '約6m', speed: 760, type: 'marine', color: '#3e6a8f' },
+    { id: 'helicoprion', name: 'ヘリコプリオン', rarity: 'SSR', era: 'ペルム紀', size: '約3m', speed: 770, type: 'marine', color: '#7a8fa0' },
+    { id: 'trilobite', name: '三葉虫', rarity: 'SSR', era: 'カンブリア紀〜ペルム紀', size: '約10cm', speed: 650, type: 'marine', color: '#6e5a8a' },
+    { id: 'coelacanth', name: 'シーラカンス', rarity: 'SSR', era: 'デボン紀〜現代', size: '約1.8m', speed: 680, type: 'marine', color: '#2f5f9e' },
+    { id: 'eurypterid', name: 'ウミサソリ', rarity: 'SR', era: 'シルル紀', size: '約2m', speed: 640, type: 'marine', color: '#9a8a35' },
+    { id: 'dimetrodon', name: 'ディメトロドン', rarity: 'SSR', era: 'ペルム紀前期', size: '約3m', speed: 690, type: 'bigCarn', color: '#c0562a' },
+    { id: 'meganeura', name: 'メガネウラ', rarity: 'SR', era: '石炭紀', size: '約0.7m', speed: 760, type: 'pterosaur', color: '#2fa59a' },
+    { id: 'arthropleura', name: 'アースロプレウラ', rarity: 'SR', era: '石炭紀', size: '約2.6m', speed: 600, type: 'smallCarn', color: '#7a3d2e' },
     { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' },
     { id: 'phoenix', name: 'フェニックス', rarity: 'SEC', era: '伝説', size: '約6m', speed: 985, type: 'dragon', color: '#ff7a2e' },
     { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#9c6b30' },
@@ -3720,6 +3729,15 @@
     pterygotus: [656, 631, 750],
     cameroceras: [575, 718, 564],
     ammonite: [840, 810, 790],
+    // 2026-12-12 追加の8種（生データは旧帯：SSR 640〜860／SR 560〜780／UR 720〜920）
+    dunkleosteus: [830, 915, 800],   // UR：パワー寄りの装甲魚
+    helicoprion: [740, 790, 700],
+    trilobite: [760, 660, 690],      // SSR：低め寄り（小さい）
+    coelacanth: [820, 700, 760],
+    eurypterid: [660, 740, 620],
+    dimetrodon: [760, 800, 720],
+    meganeura: [580, 600, 650],      // SR：速さ寄り（速さは DINOS 側）
+    arthropleura: [720, 680, 660],
     dragon: [980, 990, 970],   // SEC：URの帯の上限920を超える別格（意図的。速さ999は DINOS 側）
     phoenix: [999, 962, 988],  // SEC：速さ985（DINOS側）
     griffin: [960, 997, 985],  // SEC：速さ972（DINOS側）
@@ -6931,6 +6949,121 @@
     return s;
   }; };
 
+  // --- 古代魚（板皮類・軟骨魚・シーラカンス。2026-12-12 追加。アンモナイト等と同じく水面は描かず、体だけを浮かせる） ---
+  TPL.fish = function (o) { return function (p) {
+    p.edge = p.er;
+    var s = '', cx = o.cx || 50, cy = o.cy || 42, rx = o.rx || 28, ry = o.ry || 11, tk = o.tail || 'fork', x1 = cx - rx;
+    // 尾びれ
+    if (tk === 'fork') s += p.path(dd('M', x1 + 5, cy - 3, 'L', x1 - 14, cy - ry * 1.2, 'Q', x1 - 8, cy, x1 - 14, cy + ry * 1.2, 'L', x1 + 5, cy + 3, 'Z'), p.lt, true);
+    if (tk === 'shark') s += p.path(dd('M', x1 + 5, cy - 3, 'Q', x1 - 6, cy - ry * 1.4, x1 - 17, cy - ry * 1.9, 'Q', x1 - 10, cy - 2, x1 - 11, cy + 1, 'L', x1 - 4, cy + ry * 0.9, 'L', x1 + 5, cy + 3, 'Z'), p.lt, true);
+    if (tk === 'lobe') {   // シーラカンスの三つ葉の尾
+      s += p.path(dd('M', x1 + 5, cy - 3, 'L', x1 - 11, cy - ry * 1.05, 'Q', x1 - 5, cy - 3, x1 - 3, cy - 1, 'Z'), p.lt, true) +
+        p.path(dd('M', x1 + 5, cy + 3, 'L', x1 - 11, cy + ry * 1.05, 'Q', x1 - 5, cy + 3, x1 - 3, cy + 1, 'Z'), p.lt, true) +
+        p.ell(x1 - 8, cy, 9, 2.8, p.c, 0, true);
+    }
+    // 背びれ
+    if (o.dorsal) s += p.path(dd('M', cx - rx * 0.3, cy - ry * 0.85, 'Q', cx - rx * 0.2, cy - ry - o.dorsal, cx + rx * 0.2, cy - ry * 0.9, 'Z'), p.lt, true);
+    if (o.dorsal2) s += p.path(dd('M', cx - rx * 0.75, cy - ry * 0.6, 'Q', cx - rx * 0.62, cy - ry - o.dorsal2, cx - rx * 0.45, cy - ry * 0.75, 'Z'), p.lt, true);
+    // 奥の胸びれ
+    if (o.lobeFins) s += p.line(pl(cx + rx * 0.2, cy + ry * 0.7, cx + rx * 0.1, cy + ry + 5), p.dk, 3.2) + p.ell(cx + rx * 0.08, cy + ry + 8, 3.4, 6.5, p.dk, 15, true);
+    // 体
+    s += p.ell(cx, cy, rx, ry, p.c, 0, true) + p.shadeBody(cx, cy, rx, ry, 0) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, 0);
+    if (o.snout) s += p.path(dd('M', cx + rx - 10, cy - ry * 0.7, 'Q', cx + rx + 5, cy - 3, cx + rx + o.snout, cy + 2, 'L', cx + rx - 8, cy + ry * 0.75, 'Z'), p.c, true);
+    if (o.scales && !p.sil) for (var q = 0; q < o.scales; q++) s += p.ell(nr(cx - rx * 0.55 + (q % 4) * rx * 0.3), nr(cy - ry * 0.35 + Math.floor(q / 4) * ry * 0.55), 2.1, 2.1, p.dk, 0, false, ' opacity="0.35"');
+    // 装甲の頭（ダンクレオステウス）：かたい板が頭と首を包み、あごに刃のような歯板
+    if (o.helmet) {
+      var hx = cx + rx * 0.05;
+      s += p.path(dd('M', hx, cy - ry * 0.95, 'Q', hx + rx * 0.7, cy - ry * 1.3, cx + rx + 7, cy - ry * 0.3, 'L', cx + rx + 8, cy + ry * 0.3, 'Q', cx + rx * 0.8, cy + ry * 0.95, hx + 2, cy + ry * 0.85, 'Q', hx - 5, cy, hx, cy - ry * 0.95, 'Z'), p.lt, true);
+      if (!p.sil) {
+        s += p.line(pl(hx + 3, cy - ry * 0.75, hx + 6, cy, hx + 3, cy + ry * 0.7), p.dk, 1.6) + p.line(pl(hx + rx * 0.35, cy - ry * 1.05, hx + rx * 0.4, cy - ry * 0.1), p.dk, 1.2, 0.7) +
+          p.line(pl(cx + rx * 0.3, cy + ry * 0.25, cx + rx + 8, cy + ry * 0.15), p.dk, 1.6);
+      }
+      s += p.path(dd('M', cx + rx + 7, cy + ry * 0.05, 'L', cx + rx + 5, cy + ry * 0.05 + 8, 'L', cx + rx + 1, cy + ry * 0.2, 'Z'), p.ivory, true) +
+        p.path(dd('M', cx + rx - 3, cy + ry * 0.2, 'L', cx + rx - 5, cy + ry * 0.2 + 6, 'L', cx + rx - 8, cy + ry * 0.3, 'Z'), p.ivory, true);
+    }
+    // うずまきの歯（ヘリコプリオン）：下あごの先に、のこぎり歯が渦を巻く
+    if (o.whorl) {
+      var wx = cx + rx - 4, wy = cy + ry * 0.55 + 6, pts = [], t, a, r;
+      s += p.ell(wx, wy, 10, 9.5, p.ivory, 0, true);
+      if (!p.sil) {
+        for (t = 0; t <= 1.001; t += 0.06) { a = t * Math.PI * 3.4; r = 1.2 + t * 7.6; pts.push(wx + Math.cos(a) * r, wy + Math.sin(a) * r * 0.95); }
+        s += p.line(pl.apply(null, pts), p.dk, 1.6);
+        for (var k = 0; k < 9; k++) { a = k / 9 * Math.PI * 2 + 0.3; s += p.spike(pl(wx + Math.cos(a) * 9, wy + Math.sin(a) * 8.6, wx + Math.cos(a) * 12.2, wy + Math.sin(a) * 11.6), 1.2); }
+      }
+    }
+    // 目・えら
+    var ex = cx + rx * (o.helmet ? 0.62 : 0.7), ey = cy - ry * (o.helmet ? 0.4 : 0.25);
+    if (!p.sil && !o.helmet) s += p.line(pl(cx + rx * 0.35, cy - ry * 0.55, cx + rx * 0.3, cy, cx + rx * 0.35, cy + ry * 0.5), p.dk, 1.4, 0.7);
+    if (!o.helmet && !o.whorl) s += p.line(pl(cx + rx - 1, cy + ry * 0.2, cx + rx * 0.62, cy + ry * 0.28), p.dk, 1.2, 0.8);
+    s += p.eye(nr(ex), nr(ey), o.helmet ? 2.2 : 2);
+    // 手前のひれ
+    if (o.lobeFins) s += p.line(pl(cx + rx * 0.35, cy + ry * 0.8, cx + rx * 0.3, cy + ry + 6), p.c, 3.4) + p.ell(cx + rx * 0.28, cy + ry + 9, 3.8, 7, p.c, 15, true) +
+      p.line(pl(cx - rx * 0.3, cy + ry * 0.85, cx - rx * 0.36, cy + ry + 4), p.c, 3) + p.ell(cx - rx * 0.37, cy + ry + 7, 3.2, 5.5, p.c, 12, true);
+    else s += p.path(dd('M', cx + rx * 0.15, cy + ry * 0.55, 'L', cx - rx * 0.1, cy + ry + 7, 'L', cx - rx * 0.1, cy + ry * 0.7, 'Z'), p.lt, true);
+    return s;
+  }; };
+  // --- 単弓類（ディメトロドン：背中の大きな帆。地面に足をつけて立つ） ---
+  TPL.synapsid = function (o) { return function (p) {
+    p.edge = p.er;
+    var cx = 50, cy = 51, rx = o.rx || 22, ry = o.ry || 9, s = '';
+    s += p.leg4(cx - 10, cy + ry - 3, 5.2, p.dk, 'lgB') + p.leg4(cx + rx - 6, cy + ry - 3, 5, p.dk, 'lgA');
+    s += p.path(dd('M', cx - rx + 4, cy - 4, 'Q', 22, cy - 2, 5, cy + 9, 'Q', 24, cy + 8, cx - rx + 4, cy + 7, 'Z'), p.c, true);   // 長い尾
+    s += sailShape(p, cx - rx * 0.75, cx + rx * 0.45, cy - ry * 0.55, o.sail || 25, 7);   // 背中の帆（骨のすじ入り）
+    s += p.ell(cx, cy, rx, ry, p.c, 0, true) + p.shadeBody(cx, cy, rx, ry, 0) + stripeSet(p, o.pat, cx - 1, cy - 1, rx, ry, 0);
+    s += p.path(dd('M', cx + rx - 8, cy - 5, 'L', cx + rx + 5, cy - 5, 'L', cx + rx + 7, cy + 4, 'L', cx + rx - 6, cy + 5, 'Z'), p.c, true);   // 短い首
+    var x0 = cx + rx + 1, y0 = cy - 8;
+    s += skull(p, x0, y0, 22, 11);
+    s += mouth(p, x0, y0, 22, 11, 5);
+    if (p.edge) s += p.path(dd('M', x0 + 17, y0 + 6, 'L', x0 + 18.5, y0 + 11, 'L', x0 + 20, y0 + 6, 'Z'), p.ivory, true);   // 大きな牙
+    s += p.eye(x0 + 8, y0 + 4.5, 2);
+    s += p.leg4(cx - 4, cy + ry - 2, 5.4, p.c, 'lgA') + p.leg4(cx + rx - 1, cy + ry - 2, 5.2, p.c, 'lgB');
+    return s;
+  }; };
+  // --- 昆虫（メガネウラ：石炭紀の巨大トンボ。羽ばたく姿なので地面には立たない） ---
+  TPL.insect = function (o) { return function (p) {
+    p.edge = p.er;
+    var s = '', n = o.segs || 8, wl = o.wl || 22;
+    // 奥の羽
+    s += p.ell(46, 20, wl, 4.6, p.lt, 33, true, ' opacity="0.45"') + p.ell(41, 28, wl - 2, 4.4, p.lt, 14, true, ' opacity="0.45"');
+    // 長い腹（節つき）
+    s += p.path(dd('M', 56, 41, 'Q', 32, 40, 7, 46, 'L', 7, 49.5, 'Q', 32, 48, 56, 47, 'Z'), p.c, true);
+    if (!p.sil) for (var k = 1; k < n; k++) { var ax = 56 - k * 49 / n; s += p.line(pl(ax, 41 + k * 0.5 - 0.5, ax - 1, 47.5 + k * 0.1), p.dk, 1.3, 0.8); }
+    s += p.spike(pl(8, 48, 2, 52), 1.5);
+    // 脚（胸から前へ）
+    s += p.line(pl(58, 48, 63, 55, 69, 57), p.dk, 1.8) + p.line(pl(55, 48, 59, 57, 64, 60), p.dk, 1.8) + p.line(pl(52, 47, 54, 56, 58, 62), p.dk, 1.8);
+    // 手前の羽（前ばね・後ろばね）
+    s += p.ell(42, 22, wl, 5.2, p.lt, 35, true, ' opacity="0.7"') + p.ell(37, 31, wl, 5, p.lt, 15, true, ' opacity="0.7"');
+    if (!p.sil) {
+      s += p.line(pl(57, 38, 24, 13), p.dk, 1, 0.7) + p.line(pl(56, 40, 17, 28), p.dk, 1, 0.7);
+      for (var v = 1; v <= 4; v++) s += p.line(pl(57 - v * 8, 38 - v * 6, 54 - v * 8, 34 - v * 6 + 5), p.dk, 0.7, 0.5);
+    }
+    // 胸・頭・大きな複眼
+    s += p.ell(58, 42, 8, 7, p.c, 0, true) + p.shadeBody(58, 42, 8, 7, 0);
+    s += p.ell(69, 41, 6.2, 6, p.c, 0, true);
+    s += p.ell(71, 39, 4, 4.4, p.dk, 0, false, ' opacity="0.8"') + p.eye(71, 39, 2.6, false);
+    s += p.line(pl(74, 44, 77, 46), p.dk, 1.6);
+    return s;
+  }; };
+  // --- 巨大ヤスデ（アースロプレウラ：長くて平たい体に、ずらりと並ぶ脚） ---
+  TPL.myria = function (o) { return function (p) {
+    var s = '', n = o.segs || 13, x0 = 14, x1 = 92, cy = 56, k, x;
+    for (k = 0; k < n; k++) {   // 脚（体より先に描く＝体の下から出す）
+      x = x0 + (x1 - x0) * k / (n - 1);
+      s += p.line(pl(x - 1, cy + 6, x - 3, cy + 13, x - 4, 73), p.dk, 1.7) + (k % 2 ? '' : p.line(pl(x + 2, cy + 6, x + 1, cy + 13, x, 73), p.dk, 1.5));
+    }
+    for (k = 0; k < n; k++) {   // 体節（左のうしろから右の前へ重ねる）
+      x = x0 + (x1 - x0) * k / (n - 1);
+      var h = 8.5 - (n - 1 - k > 0 && k < 2 ? (2 - k) * 1.6 : 0);
+      s += p.ell(nr(x), cy, 5.6, nr(h), k % 2 ? p.c : p.sh, 0, true);
+      if (!p.sil) s += p.line(pl(x - 2, cy - h + 1.5, x + 1, cy - h + 2), p.lt, 1.6, 0.8);
+    }
+    if (!p.sil) s += p.line(pl(x0, cy - 2, x1, cy - 2), p.lt, 1.4, 0.45);
+    s += p.spike(pl(x0 - 2, cy, x0 - 9, cy + 1), 2) + p.spike(pl(x0 - 1, cy + 3, x0 - 7, cy + 7), 1.6);
+    s += p.ell(nr(x1 + 6), cy, 7.5, 8, p.c, 0, true) + p.line(pl(x1 + 10, cy - 6, x1 + 18, cy - 14, x1 + 24, cy - 12), p.dk, 1.6) + p.line(pl(x1 + 11, cy - 3, x1 + 20, cy - 8, x1 + 26, cy - 5), p.dk, 1.6);
+    s += p.eye(nr(x1 + 8), cy - 3, 2) + p.line(pl(x1 + 11, cy + 4, x1 + 14, cy + 7), p.dk, 1.8);
+    return s;
+  }; };
+
   // --- 剣竜 ---
   TPL.stego = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
@@ -7178,6 +7311,14 @@
     pterygotus: TPL.arthro({segs:8,arms:'claw',tail:'spike',eyes:2}),
     cameroceras: TPL.nautil({len:70,segs:8}),
     ammonite: TPL.ammon({r:29,ribs:14,tent:15}),
+    dunkleosteus: TPL.fish({rx:27,ry:12.5,cy:42,tail:"shark",dorsal:9,helmet:1,pat:["s",4]}),
+    helicoprion: TPL.fish({rx:30,ry:9,cy:38,tail:"shark",dorsal:10,snout:9,whorl:1,pat:["p"]}),
+    trilobite: TPL.trilo({rx:38,segs:9,spike:1}),
+    coelacanth: TPL.fish({rx:25,ry:12.5,cy:38,tail:"lobe",dorsal:6,dorsal2:6,lobeFins:1,scales:8,pat:["p"]}),
+    eurypterid: TPL.arthro({segs:10,arms:"paddle",tail:"spike",eyes:2,legs:1}),
+    dimetrodon: TPL.synapsid({sail:26,pat:["s",4]}),
+    meganeura: TPL.insect({segs:9,wl:22}),
+    arthropleura: TPL.myria({segs:14}),
     tarbo: TPL.bigCarn({rx:18,ry:11,hl:30,hh:15,arm:"tiny",bump:2,teeth:5,tail:2,pat:["s",5],lw:6.5,crest:"mohawk",jawSpike:1,neckRuff:1,faceMark:"mask",bodyLen:0.92,headScale:1.1}),
     seismo: TPL.sauropod({cx:46,rx:21,ry:12,hx:100,hy:20,nt:6,bend:-3,tail:0,tdy:14,lw:7.5,hl:12,hh:7,tailStripe:1,backLine:1,neckPat:"s",tailTip:1,headMark:1,tailLen:0.9,neckLen:0.9}),
     saurophaganax: TPL.bigCarn({rx:21,ry:13,hl:30,hh:14,arm:"long",crest:"fin",brow:2,pat:["p"],tail:0,tt:-3,lw:7,jawSpike:1,neckRuff:1,faceMark:"cheek",bodyTall:0.94}),
