@@ -36,6 +36,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.2);
   }
   header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+  .logo svg { display: block; height: 34px; width: auto; }
   .hright { display: flex; align-items: center; gap: 8px; }
   .sound-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); background: rgba(255,255,255,.18); color: #fff; font-size: 20px; padding: 0; line-height: 1; }
   .coins {
@@ -201,7 +202,7 @@
   .dex-nav button:disabled { opacity: .35; cursor: default; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
-  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 8px 8px 10px; margin-bottom: 8px; }
+  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 14px 8px 10px; margin-bottom: 8px; }
   .prog-total { text-align: center; font-weight: bold; font-size: 15px; padding-top: 6px; }
   .prog-total .big { font-size: 34px; color: #d4741a; line-height: 1.1; margin: 0 4px; }
   .prog-bar { height: 10px; background: #e8e1c8; border-radius: 6px; overflow: hidden; }
@@ -209,12 +210,12 @@
   .prog-total .prog-bar { height: 14px; margin: 6px 0 2px; }
   .tb-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #ccc; }
   .tb-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
-  .tb-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; flex-wrap: wrap; }
+  .tb-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; flex-wrap: wrap; line-height: 2.0; }
   .tb-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #888; flex: none; }
   .tb-name { font-weight: bold; min-width: 8.5em; }
   .tb-num { min-width: 4.5em; }
   .tb-next { color: #666; }
-  .prog-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+  .prog-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; line-height: 2.0; }
   .prog-row .lbl { width: 40px; font-weight: bold; text-align: center; }
   .prog-row .prog-bar { flex: 1; }
   .prog-row .num { min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -228,8 +229,8 @@
   .prog-next { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; padding-top: 6px; }
   .dex-filter { margin-bottom: 10px; }
   .dex-search { width: 100%; box-sizing: border-box; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; padding: 6px 12px; font-size: 18px; font-family: inherit; background: #fff; }
-  .dex-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; align-items: center; }
-  .dex-row-label { font-size: 13px; font-weight: bold; width: 100%; }
+  .dex-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; align-items: center; }
+  .dex-row-label { font-size: 13px; font-weight: bold; width: 100%; padding-top: 9px; }
   .dex-fbtn { flex: 1 1 auto; min-width: 48px; min-height: 48px; padding: 4px 2px; white-space: nowrap; border: 2px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 15px; font-weight: bold; }
   .dex-fbtn.on { background: #f5a623; border-color: #c97a10; color: #fff; }
   .dex-row[data-key="terr"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
@@ -268,7 +269,7 @@
   .tool-btn { position: relative; flex: 1; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 15px; font-weight: bold; }
   .tool-btn .badge { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #e53935; color: #fff; font-size: 13px; text-align: center; box-shadow: 0 0 0 2px #fff; }
   #pityLine { margin: 2px 0 6px; line-height: 1.6; }
-  .next-fun { margin: 0 0 6px; padding: 4px 10px; border: 2px solid #f5b800; border-radius: 10px; background: #fffbe6; font-size: 12px; line-height: 1.6; color: #5a4a1d; }
+  .next-fun { margin: 0 0 6px; padding: 9px 10px 6px; border: 2px solid #f5b800; border-radius: 10px; background: #fffbe6; font-size: 12px; line-height: 1.95; color: #5a4a1d; }
   .next-fun[hidden] { display: none; }
   .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; }
   .next-fun .nf-i { font-weight: bold; }
@@ -772,7 +773,7 @@
   #page-gacha .daily-pick { margin: 0 0 4px; padding: 0 8px; font-size: 12px; gap: 6px; }
   #page-gacha .daily-pick svg { width: 28px; }
   #page-gacha .daily-pick .dp-tag { font-size: 10px; }
-  #page-gacha .prog.prog-compact { padding: 3px 10px 4px; margin-bottom: 4px; border-width: 2px; }
+  #page-gacha .prog.prog-compact { padding: 11px 10px 4px; margin-bottom: 4px; border-width: 2px; }
   #page-gacha .pc-line { font-size: 12px; }
   #page-gacha .pc-line .big { font-size: 16px; margin: 0 3px; }
   #page-gacha .prog-compact .prog-bar { height: 6px; margin: 2px 0 1px; }
@@ -852,7 +853,7 @@
 <body>
 
 <header>
-  <h1>ダイノ・ダッシュ</h1>
+  <h1 class="logo" aria-label="ダイノ・ダッシュ"><svg viewBox="0 0 236 44" role="img" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffde7"/><stop offset="1" stop-color="#ffe082"/></linearGradient></defs><g stroke="#a5d6a7" stroke-width="2.6" stroke-linecap="round" opacity="0.9"><line x1="0" y1="12" x2="10" y2="12"/><line x1="0" y1="21" x2="12" y2="21"/><line x1="0" y1="30" x2="9" y2="30"/></g><g id="logoDino"></g><text x="68" y="31" font-family="'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif" font-size="21" font-weight="900"><tspan fill="url(#logoGrad)" stroke="#1d4023" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">ダイノ</tspan><tspan fill="#ffb300" stroke="#1d4023" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">・ダッシュ</tspan></text></svg></h1>
   <div class="hright"><button class="sound-btn" id="soundBtn" aria-label="おと">🔊</button><div class="coins" id="coins">1000</div></div>
 </header>
 <div id="saveWarn">セーブできませんでした（このままでも遊べます）</div>
@@ -862,7 +863,6 @@
   <section class="page active" id="page-gacha">
     <div class="h2row"><h2>ガチャ</h2></div>
     <div class="title-line" id="titleLine"></div>
-    <div class="fav-pins" id="favPins" hidden></div>
     <div class="prog prog-compact" id="progTop"></div>
     <div class="daily-pick" id="dailyPick" hidden></div>
     <div class="tool-row">
@@ -4631,20 +4631,7 @@
   function statLineHTML(e) {
     return 'レース <b>' + e.total + '</b>' + fg('回', 'かい') + '、<b>1' + fg('位', 'い') + '</b> <b>' + e.wins + '</b>' + fg('回', 'かい');
   }
-  // ガチャ画面：お気に入りのピン留め（最大3体・タップで図鑑詳細）。0体なら欄ごと隠す
-  var FAV_PIN_MAX = 3;
   var uiReady = false;   // 起動が終わるまで絵を描かない（起動中の保存から呼ばれても落ちないように）
-  function renderFavPins() {
-    var el = $('favPins');
-    if (!el || !uiReady) return;
-    var favs = Array.isArray(state.favorites) ? state.favorites.filter(function (id, i, a) { return typeof id === 'string' && DINO_BY_ID[id] && state.owned[id] && a.indexOf(id) === i; }).slice(0, FAV_PIN_MAX) : [];
-    el.hidden = !favs.length;
-    el.innerHTML = favs.map(function (id) {
-      var d = DINO_BY_ID[id], lv = Math.floor(Number(state.owned[id].lv)) || 1;
-      return '<button type="button" data-id="' + id + '" aria-label="' + esc(d.name) + ' レベル' + lv + '">' + dinoSVG(d, false, false, isShiny(id)) +
-        '<span class="fp-t"><span class="fp-n">♥' + esc(d.name) + '</span>Lv' + lv + '</span></button>';
-    }).join('');
-  }
   function renderDailyPick() {
     var el = $('dailyPick');
     if (!el || !uiReady) return;
@@ -4652,15 +4639,9 @@
     el.hidden = !d;
     el.innerHTML = d ? dinoSVG(d, false, false, false) + '<span><span class="dp-tag">' + '⭐ きょうの イチオシ</span>' + esc(d.name) + '</span>' : '';
   }
-  if ($('favPins')) $('favPins').addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button[data-id]') : null;
-    if (!b || racing || busy) return;
-    openDetail(b.getAttribute('data-id'));
-  });
   function renderProgress() {
     var pi = progressInfo(state.registered, state.milestones);
     $('progTop').innerHTML = progressCompactHTML(pi);
-    renderFavPins();
     renderDailyPick();
     $('progDex').innerHTML = progressHTML(pi, true) + typeBadgesHTML();
     renderTitleLine();
@@ -8623,7 +8604,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-page') === name);
     });
-    if (name === 'gacha') { renderFavPins(); renderDailyPick(); renderNextFun(); }
+    if (name === 'gacha') { renderDailyPick(); renderNextFun(); }
     if (name === 'dex') { resetDexFilter(); renderDex(); }
     if (name === 'race') { pickCourse(); renderRaceSetup(); }
     if (name === 'party') { resetPartyUI(); renderParty(); }
@@ -12250,6 +12231,8 @@
 
   // ===== 起動 =====
   maybeGrantKouryu();
+  var logoD = DINO_BY_ID['velo'];
+  if (logoD && $('logoDino')) $('logoDino').innerHTML = dinoSVG(logoD, false, true, false).replace('<svg ', '<svg x="6" y="3" width="57" height="38" ');
   renderCoins();
   renderPity();
   uiReady = true;
