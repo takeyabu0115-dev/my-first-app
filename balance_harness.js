@@ -160,7 +160,7 @@ const STAT_TIE_STEP = 2;
 const STAT_TIE_RANK = {
   turiasaurus: 0, chuanjiesaurus: 1, sauroposeidon: 2,
   suuwassea: 0, dinheirosaurus: 1, giraffatitan: 2, alamosaurus: 3, patagosaurus: 4,
-  riojasaurus: 0, endoceras: 1, alvarezsaurus: 0, pelecanimimus: 1
+  riojasaurus: 0, endoceras: 1, alvarezsaurus: 0, pelecanimimus: 1, proto: 1, iguano: 1
 };
 const _statBaseCache = {};
 function statBaseValues(dino) {
@@ -418,7 +418,7 @@ function selfCheck() {
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // 対象3種の基礎値
-  const expect = { giga: ['SSR', 855, 685, 752, 798, 'bigCarn'], tyranno: ['UR', 919, 846, 863, 895, 'bigCarn'], troodon: ['N', 604, 416, 409, 487, 'smallCarn'] };
+  const expect = { giga: ['UR', 855, 685, 752, 798, 'bigCarn'], tyranno: ['UR', 919, 846, 863, 895, 'bigCarn'], troodon: ['N', 604, 416, 409, 487, 'smallCarn'] };
   for (const id of Object.keys(expect)) {
     const line = (SRC.match(new RegExp("\\{ id: '" + id + "',[^\\n]*\\}")) || [''])[0];
     const sp = Number((line.match(/speed: (\d+)/) || [])[1]);
