@@ -1,0 +1,85 @@
+# Sources (keys used in the original knowledge base)
+- `mda` Hunicke, R., LeBlanc, M. & Zubek, R. (2004). MDA: A Formal Approach to Game Design and Game Research. AAAI Workshop on Challenges in Game AI.
+- `schell` Schell, J. (2008; 3rd ed. 2019). The Art of Game Design: A Book of Lenses. CRC Press.
+- `koster` Koster, R. (2004; 2nd ed. 2013). A Theory of Fun for Game Design. O'Reilly.
+- `swink` Swink, S. (2008). Game Feel: A Game Designer's Guide to Virtual Sensation. Morgan Kaufmann.
+- `fullerton` Fullerton, T. (4th ed. 2018). Game Design Workshop: A Playcentric Approach to Creating Innovative Games. CRC Press.
+- `salen` Salen, K. & Zimmerman, E. (2003). Rules of Play: Game Design Fundamentals. MIT Press.
+- `rouse` Rouse, R. III (2nd ed. 2004). Game Design: Theory & Practice. Wordware.
+- `rogers` Rogers, S. (2nd ed. 2014). Level Up! The Guide to Great Video Game Design. Wiley.
+- `lemarchand` Lemarchand, R. (2021). A Playful Production Process: For Game Designers (and Everyone). MIT Press.
+- `sylvester` Sylvester, T. (2013). Designing Games: A Guide to Engineering Experiences. O'Reilly.
+- `balance` Schreiber, I. & Romero, B. (2021). Game Balance. CRC Press.
+- `adams` Adams, E. & Dormans, J. (2012). Game Mechanics: Advanced Game Design (Machinations framework). New Riders.
+- `nystrom` Nystrom, R. (2014). Game Programming Patterns. Genever Benning (free online).
+- `gregory` Gregory, J. (3rd ed. 2018). Game Engine Architecture. CRC Press.
+- `totten` Totten, C. (2nd ed. 2019). An Architectural Approach to Level Design. CRC Press.
+- `hodent` Hodent, C. (2017). The Gamer's Brain: How Neuroscience and UX Can Impact Video Game Design. CRC Press.
+- `juul` Juul, J. (2013). The Art of Failure: An Essay on the Pain of Playing Video Games. MIT Press.
+- `keith` Keith, C. (2010; 2nd ed. 2020). Agile Game Development with Scrum. Addison-Wesley.
+- `schreier` Schreier, J. (2017). Blood, Sweat, and Pixels: The Triumphant, Turbulent Stories Behind How Video Games Are Made. Harper.
+- `lynch` Lynch, K. (1960). The Image of the City. MIT Press.
+- `csik` Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience. Harper & Row.
+- `sdt` Ryan, R. M. & Deci, E. L. (2000). Self-Determination Theory and the Facilitation of Intrinsic Motivation, Social Development, and Well-Being. American Psychologist, 55(1).
+- `rrp` Ryan, R. M., Rigby, C. S. & Przybylski, A. (2006). The Motivational Pull of Video Games: A Self-Determination Theory Approach. Motivation and Emotion, 30.
+- `prr` Przybylski, A., Rigby, C. S. & Ryan, R. M. (2010). A Motivational Model of Video Game Engagement. Review of General Psychology, 14(2).
+- `dkr` Deci, E. L., Koestner, R. & Ryan, R. M. (1999). A Meta-Analytic Review of Experiments Examining the Effects of Extrinsic Rewards on Intrinsic Motivation. Psychological Bulletin, 125(6).
+- `loew` Loewenstein, G. (1994). The Psychology of Curiosity: A Review and Reinterpretation. Psychological Bulletin, 116(1).
+- `skinner` Ferster, C. B. & Skinner, B. F. (1957). Schedules of Reinforcement. Appleton-Century-Crofts.
+- `schultz` Schultz, W., Dayan, P. & Montague, P. R. (1997). A Neural Substrate of Prediction and Reward. Science, 275.
+- `ikea` Norton, M., Mochon, D. & Ariely, D. (2012). The IKEA Effect: When Labor Leads to Love. Journal of Consumer Psychology, 22(3).
+- `endow` Kahneman, D., Knetsch, J. & Thaler, R. (1990). Experimental Tests of the Endowment Effect and the Coase Theorem. Journal of Political Economy, 98(6).
+- `prospect` Kahneman, D. & Tversky, A. (1979). Prospect Theory: An Analysis of Decision under Risk. Econometrica, 47(2).
+- `goalgrad` Kivetz, R., Urminsky, O. & Zheng, Y. (2006). The Goal-Gradient Hypothesis Resurrected. Journal of Marketing Research, 43(1).
+- `transport` Green, M. C. & Brock, T. C. (2000). The Role of Transportation in the Persuasiveness of Public Narratives. Journal of Personality and Social Psychology, 79(5).
+- `bartle` Bartle, R. (1996). Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs. Journal of MUD Research, 1(1).
+- `yee` Yee, N. (2006). Motivations for Play in Online Games. CyberPsychology & Behavior, 9(6); and the Quantic Foundry Gamer Motivation Model (2015-).
+- `zagal` Zagal, J., Bjork, S. & Lewis, C. (2013). Dark Patterns in the Design of Games. Foundations of Digital Games (FDG).
+- `jenkins` Jenkins, H. (2004). Game Design as Narrative Architecture. In Wardrip-Fruin & Harrigan (eds.), First Person. MIT Press.
+- `rite` Medlock, M., Wixon, D., Terrano, M., Romero, R. & Fulton, B. (2002). Using the RITE Method to Improve Products. Usability Professionals Association.
+- `kano` Kano, N. et al. (1984). Attractive Quality and Must-Be Quality. Journal of the Japanese Society for Quality Control.
+- `yerkes` Yerkes, R. & Dodson, J. (1908). The Relation of Strength of Stimulus to Rapidity of Habit-Formation. Journal of Comparative Neurology and Psychology.
+- `appleton` Appleton, J. (1975). The Experience of Landscape (prospect-refuge theory). Wiley.
+- `zeig` Zeigarnik, B. (1927). On finished and unfinished tasks. Psychologische Forschung; see later replication debates.
+- `botw_gdc` Fujibayashi, H., Takizawa, S. & Dohta, T. (2017). Breaking Conventions with The Legend of Zelda: Breath of the Wild. GDC 2017.
+- `botw_cedec` Fujibayashi, H. & Yonezu, M. (2017). Field Level Design in The Legend of Zelda: Breath of the Wild. CEDEC 2017 (English summary translated by Matt Walker). Source of the "triangle rule".
+- `ow_gdc` Beachum, A. & Verneau, L. Curiosity-Driven Exploration: The Design of Outer Wilds; and Beachum, A. The 4D Level Design of Outer Wilds. GDC 2020 sessions.
+- `ow_narr` Beachum, K. (2021). Sparking Curiosity-Driven Exploration Through Narrative in Outer Wilds. GDC 2021 Independent Games Summit.
+- `ow_thesis` Beachum, A. Outer Wilds: A Game of Curiosity-Driven Space Exploration. Thesis paper, USC School of Cinematic Arts (Interactive Media).
+- `hades_gdc` Kasavin, G. & Korb, D. (2021). Breathing Life into Greek Myth: The Dialogue of Hades. GDC 2021.
+- `hades_int` Kasavin, G. interviews on Hades Early Access and reactive scripting (GDC Podcast ep. 16; GameSpot, 2020).
+- `sub_gdc` Cleveland, C. (2019). The Design of Subnautica. GDC 2019; and Boetel, J. (2019) on Subnautica's open development, GDC 2019.
+- `griesemer` Griesemer, J. (2010). Design in Detail: Changing the Time Between Shots for the Sniper Rifle from 0.5 to 0.7 Seconds for Halo 3. GDC 2010.
+- `meier` Meier, S. (2012). Interesting Decisions. GDC 2012.
+- `isla` Isla, D. (2005). Handling Complexity in the Halo 2 AI. GDC 2005 (behavior trees).
+- `orkin` Orkin, J. (2006). Three States and a Plan: The AI of F.E.A.R. GDC 2006 (GOAP).
+- `booth` Booth, M. (2009). The AI Systems of Left 4 Dead. AIIDE 2009 keynote (the AI Director).
+- `ruskin` Ruskin, E. (2012). AI-Driven Dynamic Dialog through Fuzzy Pattern Matching. GDC 2012 (Valve).
+- `smithworch` Smith, H. & Worch, M. (2010). What Happened Here? Environmental Storytelling. GDC 2010.
+- `nijman` Nijman, J. W. (2013). The Art of Screenshake. INDIGO Classes 2013 (Vlambeer).
+- `juice` Jonasson, M. & Purho, P. (2012). Juice It or Lose It (conference talk).
+- `doom` Loudy, K. & Campbell, J. (2018). Embracing Push Forward Combat in DOOM. GDC 2018.
+- `ford` Ford, T. (2017). Overwatch Gameplay Architecture and Netcode. GDC 2017 (entity component system).
+- `hayashida` Hayashida, K. interviewed by C. Nutt (2012) on kishotenketsu level structure in Super Mario 3D Land. Gamasutra.
+- `miyamoto` Miyamoto, S. (2015). Interview on designing World 1-1 of Super Mario Bros. Eurogamer.
+- `cook` Cook, D. (2007). The Chemistry of Game Design. Gamasutra / Lostgarden.
+- `hocking` Hocking, C. (2007). Ludonarrative Dissonance in Bioshock. Click Nothing (blog).
+- `ashwell` Ashwell, S. K. (2015). Standard Patterns in Choice-Based Games. These Heterogenous Tasks (blog).
+- `gabler` Gabler, K., Gray, K., Kucic, M. & Shodhan, S. (2005). How to Prototype a Game in Under 7 Days. Gamasutra.
+- `gmtk` Brown, M. Game Maker's Toolkit video essays (e.g., Boss Keys series on dungeon and metroidvania structure).
+- `sirlin` Sirlin, D. Essays on game balance and "Playing to Win" (sirlin.net).
+- `thorson` Thorson, M. (2018). Public notes on Celeste's forgiveness mechanics (coyote time, jump buffering) and Assist Mode.
+- `wired_halo` Thompson, C. (2007). Halo 3: How Microsoft Labs Invented a New Science of Play. Wired (playtest telemetry and heatmaps).
+- `gag` Game Accessibility Guidelines (gameaccessibilityguidelines.com), collaborative guideline set, 2012-present.
+- `xag` Microsoft. Xbox Accessibility Guidelines (XAGs).
+- `ink` inkle. ink narrative scripting language documentation; Yarn Spinner documentation.
+- `fff` Wube Software. Factorio Friday Facts development blog (2013-present).
+- `rimworld` Ludeon Studios / Tynan Sylvester. RimWorld documentation and talks on the AI Storyteller as a story generator.
+- `stardew` Barone, E. interviews on solo development of Stardew Valley; chapter in Schreier (2017).
+- `souls` Miyazaki, H. interviews on Dark Souls difficulty, asynchronous multiplayer and item-description lore (2011-2016).
+- `minecraft` Persson, M. and Mojang development notes and interviews on Minecraft's origins (Infiniminer influence, 2009-2011).
+- `rdr2` Rockstar Games and press interviews (2018) on Red Dead Redemption 2 systems; production reporting by J. Schreier, Kotaku (2018).
+- `agile` Beck, K. et al. (2001). Manifesto for Agile Software Development.
+- `diablo` Blizzard Entertainment (2013-2014). Diablo III Auction House removal and Loot 2.0 announcements.
+- `eve` CCP Games. EVE Online Quarterly Economic Newsletters and Monthly Economic Reports (in-house economist).
+- `gdd_rouse` Industry practice as documented in Rouse (2004), Rogers (2014) and Fullerton (2018): one-pager, living GDD, feature specs.
