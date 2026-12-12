@@ -90,6 +90,7 @@ const C = {
   DASH_MULT: 1.4, DASH_TIME: 1, STAMINA_REGEN: 60,
   STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
   STA_DROP_MAX: 0.25, STA_DROP_GUTS: 0.13,
+  STA_EMPTY_MULT: Number(process.env.SEM || 0.75),   // スタミナ0（バテバテ）の追加減速。index.html の STA_EMPTY_MULT と一致させる（セルフチェック対象）
   HURDLE_MULT_MID: 0.93, HURDLE_MULT_BAD: 0.86,
   HURDLE_GOOD: ['smallCarn', 'ornitho', 'pterosaur', 'dragon'],
   HURDLE_BAD: ['sauropod', 'ankylo', 'stego', 'marine'],
@@ -126,7 +127,13 @@ const COURSES = [
   { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, diff: 'hard' },
   { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, diff: 'hard' },
   // 新コース（かぜ系統）。既存条件A〜Hの乱数列・コース抽選を変えないため、通常の抽選には含めず cond.course で指定したときだけ使う（opt:true）
-  { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, diff: 'mid', opt: true }
+  { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, diff: 'mid', opt: true },
+  // 混ぜこぜコース5件（2026-12-12）。既存条件の乱数列・コース抽選を変えないため opt:true（cond.course 指定時だけ使う。MIX=1 で通常抽選にも含める）
+  { id: 'satoyama', segs: ['shibafu', 'sunachi', 'shibafu', 'ike', 'shibafu', 'sunachi'], gim: { 3: 'hurdle' }, diff: 'easy', opt: true },
+  { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, diff: 'mid', opt: true },
+  { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'mid', opt: true },
+  { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'hard', opt: true },
+  { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, diff: 'hard', opt: true }
 ];
 
 // ---------- 個体差・ステータス ----------
@@ -272,7 +279,7 @@ function staMult(ratio, guts) {
   if (ratio >= 0.5) return 1;
   const x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
   const g = guts < 0 ? 0 : (guts > 1500 ? 1500 : guts);
-  return 1 - (C.STA_DROP_MAX - C.STA_DROP_GUTS * g / 1500) * x;
+  return (1 - (C.STA_DROP_MAX - C.STA_DROP_GUTS * g / 1500) * x) * (ratio <= 0 ? C.STA_EMPTY_MULT : 1);
 }
 function hurdleMult(dino) {
   if (C.HURDLE_GOOD.indexOf(dino.type) >= 0) return 1;
@@ -311,7 +318,7 @@ function gachaTeam(n, pick, lv) {
 // my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
 function runRace(my, diffId, useDash, courseId) {
   const diff = C.DIFFS[diffId];
-  const list = COURSES.filter(c => c.diff === diffId && !c.opt);
+  const list = COURSES.filter(c => c.diff === diffId && (!c.opt || (process.env.MIX && c.id !== 'sky')));
   const course = courseId ? COURSES.find(c => c.id === courseId) : list[Math.floor(rnd() * list.length)];   // courseId 指定時は乱数を消費しない
   const exclude = {}; const cpus = [];
   for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
@@ -457,7 +464,7 @@ function selfCheck() {
   // 単純定数
   const consts = ['SEG_N', 'GOOD_MULT', 'BAD_MULT', 'HEAVY_GOOD_MULT', 'HEAVY_BAD_MULT', 'SR_BAD_MULT', 'SR_HEAVY_BAD_MULT',
     'DASH_STEP', 'DASH_CAP', 'DASH_HOLD', 'DASH_DECAY', 'DASH_MULT', 'DASH_TIME', 'DASH_COST', 'STAMINA_REGEN', 'STA_DRAIN', 'STA_BAD_K', 'STA_HEAVY_K', 'STA_DASH_K',
-    'STA_DROP_MAX', 'STA_DROP_GUTS', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
+    'STA_DROP_MAX', 'STA_DROP_GUTS', 'STA_EMPTY_MULT', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
   for (const n of consts) {
     const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
     check('定数 ' + n, v === C[n], 'src=' + v + ' harness=' + C[n]);
