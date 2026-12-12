@@ -2471,7 +2471,7 @@
     { id: 'dravidosaurus', name: 'ドラヴィドサウルス', rarity: 'N', era: '白亜紀後期', size: '約3m', speed: 463, type: 'stego', color: '#7fbd4a' },
     { id: 'lusitanosaurus', name: 'ルシタノサウルス', rarity: 'N', era: 'ジュラ紀前期', size: '約4m', speed: 472, type: 'stego', color: '#69a248' },
     { id: 'sauroplites', name: 'サウロプリテス', rarity: 'N', era: '白亜紀前期', size: '約5m', speed: 440, type: 'stego', color: '#56c572' },
-    // 超隠しキャラ（SEC・10種。ガチャ対象は黄龍を除く9種）：ガチャ確率は SEC 全体で0.5%（9種に等分）。ずかんでは入手するまで名前も姿も出さない
+    // 超隠しキャラ（SEC・12種。ガチャ対象は黄龍を除く11種）：ガチャ確率は SEC 全体で0.5%（11種に等分）。ずかんでは入手するまで名前も姿も出さない
     { id: 'dactylioceras', name: 'ダクティリオセラス', rarity: 'N', era: 'ジュラ紀前期', size: '約0.12m', speed: 530, type: 'marine', color: '#7a5c3e' },
     { id: 'promicroceras', name: 'プロミクロセラス', rarity: 'N', era: 'ジュラ紀前期', size: '約0.05m', speed: 537, type: 'marine', color: '#8a6a48' },
     { id: 'elrathia', name: 'エルラティア', rarity: 'N', era: 'カンブリア紀', size: '約0.05m', speed: 481, type: 'marine', color: '#5d5648' },
@@ -2511,6 +2511,8 @@
     { id: 'hydra', name: 'ヒドラ', rarity: 'SEC', era: '伝説', size: '約10m', speed: 980, type: 'dragon', color: '#4c7a3f' },
     { id: 'fenrir', name: 'フェンリル', rarity: 'SEC', era: '伝説', size: '約6m', speed: 995, type: 'dragon', color: '#5a6270' },
     { id: 'kraken', name: 'クラーケン', rarity: 'SEC', era: '伝説', size: '約30m', speed: 965, type: 'dragon', color: '#2c4a56' },
+    { id: 'chimera', name: 'キメラ', rarity: 'SEC', era: '伝説', size: '約5m', speed: 968, type: 'dragon', color: '#33302f' },
+    { id: 'pegasus', name: 'ペガサス', rarity: 'SEC', era: '伝説', size: '約3m', speed: 998, type: 'dragon', color: '#dbe6f2' },
     { id: 'kouryu', name: '黄龍', rarity: 'SEC', era: '伝説', size: '約50m', speed: 999, type: 'dragon', color: '#edb200', desc: 'すべてのシークレットを あつめた ものの まえに あらわれる、きょうりゅうの かみさま。おうごんの からだと、しろい たてがみを もつ でんせつの りゅう。' }
   ];
   var DINO_BY_ID = {};
@@ -3765,6 +3767,8 @@
     hydra: [995, 985, 965],    // SEC：速さ980（DINOS側）
     fenrir: [965, 980, 990],   // SEC：速さ995（DINOS側）
     kraken: [990, 995, 960],   // SEC：速さ965（DINOS側）
+    chimera: [978, 999, 962],  // SEC：パワー寄り。速さ968（DINOS側）
+    pegasus: [962, 957, 976],  // SEC：速さ寄り。速さ998（DINOS側）
     kouryu: [995, 999, 990]    // 神枠：速さ999（DINOS側）。基礎値は専用帯でSEC帯の上に出る
   };
   DINOS.forEach(function (d) {
@@ -4594,7 +4598,7 @@
         var gd = DINO_BY_ID['kouryu'];
         h += '<div style="font-size:46px">👑🐉👑</div><h3>' + fg('黄', 'こう') + fg('龍', 'りゅう') + ' あらわる！</h3>' +
           (gd ? dinoSVG(gd, false, false, false) : '') +
-          '<p class="note">シークレット 9しゅるいを すべて あつめた！<br>きょうりゅうの かみさま <b>' + fg('黄', 'こう') + fg('龍', 'りゅう') + '</b> が なかまに なったよ！</p>';
+          '<p class="note">シークレット 11しゅるいを すべて あつめた！<br>きょうりゅうの かみさま <b>' + fg('黄', 'こう') + fg('龍', 'りゅう') + '</b> が なかまに なったよ！</p>';
       } else if (k === 'main') {
         h += '<div style="font-size:46px">🎊🏆🎊</div><h3>ずかん かんせい！</h3>' +
           '<p class="note">' + fg('全', 'ぜん') + fg('種', 'しゅ') + fg('類', 'るい') + 'の ' + fg('恐竜', 'きょうりゅう') + 'を ずかんに ' + fg('登録', 'とうろく') + 'したよ！<br>' +
@@ -5254,6 +5258,101 @@
       s += p.path('M61 34 Q48 12 42 -6 Q40 -9 43 -7 Q54 2 64 24 Z', p.lt, false);
       s += p.path('M62 34 Q55 16 51 0 Q50 -3 52 -1 Q58 8 64 23 Z', p.sh, false);
       if (!p.sil) s += '<path d="M60 37 Q50 24 42 10 M58 38 Q46 30 34 24" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.45"/>';
+      return s;
+    },
+    chimera: function (p) { // キメラ：黒いライオンの体＋背中のヤギの頭＋首の長いドラゴンの頭＋赤い膜の黒い翼＋針のサソリ尾（参考：FF風キメラ）
+      var K = function (c) { return p.sil ? '#1a1a1a' : c; };
+      var red = K('#b3261e'), red2 = K('#7a1510'), mane = K('#1d1a19'), gt = K('#3a5656'), horn = K('#cdbf9a'), fl = K('#ff5a1f'), fl2 = K('#ffd23f'), s = '';
+      // サソリの尾（後ろから大きく跳ね上がり、先に針）
+      s += p.line('38,46 26,52 14,46 11,32 18,20 28,15', p.sil ? '#1a1a1a' : p.dk, 6.4);
+      s += p.line('38,46 26,52 14,46 11,32 18,20 28,15', p.c, 4.6);
+      if (!p.sil) s += '<path d="M24 50 L24 54 M15 45 L11 47 M12 36 L8 36 M13 26 L9 24" stroke="' + red + '" stroke-width="1.2" stroke-linecap="round"/>';
+      s += p.path('M26 11 Q36 8 39 17 Q35 14 31 16 Q33 19 30 22 Q25 19 26 11 Z', red, true);
+      // 奥の脚（赤）
+      s += p.leg2(38, 48, 5, red2, 'lgB', 6);
+      // 翼（黒い骨組み＋赤い膜。背中から後ろ上へ）
+      s += p.path('M54 32 Q42 16 30 2 Q42 4 47 10 Q52 5 58 8 Q58 18 66 30 Z', red, true);
+      s += p.line('54,32 44,14 30,2', p.sil ? '#1a1a1a' : p.dk, 3);
+      if (!p.sil) s += '<path d="M47 12 L52 26 M54 8 L59 26" fill="none" stroke="' + p.dk + '" stroke-width="1.3" stroke-linecap="round"/>';
+      // 胴
+      s += p.path('M32 42 Q36 32 52 29 Q70 27 80 31 Q88 34 86 44 Q84 53 70 56 Q50 59 38 54 Q31 51 32 42 Z', p.c, true);
+      if (!p.sil) s += '<path d="M42 40 Q48 36 54 38 M58 38 Q64 34 70 37" fill="none" stroke="' + red + '" stroke-width="1.2" opacity="0.7"/>';
+      // 手前の後脚・前脚（前の奥脚は赤）
+      s += p.leg2(44, 50, 7, p.c, 'lgA', 8);
+      s += p.leg2(76, 50, 5.4, red2, 'lgB', 6);
+      s += p.leg2(70, 50, 7, p.c, 'lgA', 8);
+      // 背中のヤギ（首＋頭＋巻いたツノ）
+      s += p.path('M54 34 Q56 24 60 17 L67 20 Q63 27 64 36 Z', gt, true);
+      s += p.path('M60 18 Q61 11 69 11 L77 14 Q79 17 76 19 L69 21 Q62 22 60 18 Z', gt, true);
+      s += p.path('M62 12 Q54 4 56 -1 Q62 -3 65 3 Q62 2 60 4 Q63 6 66 11 Z', horn, true);
+      if (!p.sil) s += p.eye(68, 14.5, 1.3, false);
+      // ドラゴンの首と頭（肩から上へ長く伸びる）
+      s += p.line('70,34 72,22 80,12', p.sil ? '#1a1a1a' : p.dk, 6);
+      s += p.line('70,34 72,22 80,12', p.c, 4.2);
+      s += p.path('M78 8 Q80 2 88 3 L100 7 Q102 10 98 12 L90 14 Q82 15 78 8 Z', p.c, true);
+      s += p.path('M80 4 L74 -3 L85 2 Z', horn, true);
+      s += p.path('M90 12 L92 16 L94 12 Z', K('#f2ece0'), false);
+      if (!p.sil) s += '<circle cx="86" cy="7" r="1.2" fill="#ff3b2f"/>';
+      // たてがみ（暗色＋赤）
+      s += p.ell(82, 36, 10, 12, mane, 0, true);
+      if (!p.sil) s += '<path d="M76 28 Q73 35 76 42 M80 26 Q77 34 80 44" fill="none" stroke="' + red + '" stroke-width="1.1" opacity="0.8"/>';
+      // ライオンの頭と火
+      s += p.path('M82 28 Q88 24 95 27 Q103 31 103 37 Q102 43 94 44 Q85 44 82 38 Z', p.c, true);
+      s += p.path('M84 26 L82 20 L89 24 Z', p.c, true);
+      s += p.path('M98 35 Q103 34 104 38 Q102 42 97 42 Z', red2, false);
+      if (!p.sil) s += '<circle cx="92" cy="31" r="1.5" fill="#ff3b2f"/>';
+      s += p.path('M103 35 Q109 29 118 31 Q112 34 117 37 Q111 37 118 42 Q108 42 103 40 Z', fl, true);
+      s += p.path('M104 36 Q109 33 113 34 Q110 36 112 38 Q107 38 104 39 Z', fl2, false);
+      return s;
+    },
+    pegasus: function (p) { // ペガサス（参考画像準拠）：大きく羽ばたく翼（羽根の層・クリーム〜ベージュの差し色）＋金色に流れる長いたてがみと尾＋前脚をたたみ後脚を後ろへ流す空かけポーズ（接地なし）
+      var K = function (c) { return p.sil ? '#1a1a1a' : c; };
+      var gold = K('#e2c789'), gold2 = K('#f6ecd0'), gold3 = K('#b99a66'), cream = K('#efe0bd'), beige = K('#cdb48a'), beige2 = K('#a98d60'), hf = K('#6f82a0'), s = '';
+      // 羽根1枚：根もと(x0,y0)から先(x1,y1)へ、中ほどがふくらむ細い葉っぱ形。w＝太さ
+      function blade(x0, y0, x1, y1, w, fill, ol) {
+        var dx = x1 - x0, dy = y1 - y0, ln = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / ln * w / 2, ny = dx / ln * w / 2;
+        var mx = x0 + dx * 0.55, my = y0 + dy * 0.55;
+        return p.path('M' + nr(x0 + nx * 0.5) + ' ' + nr(y0 + ny * 0.5) + ' Q' + nr(mx + nx * 1.6) + ' ' + nr(my + ny * 1.6) + ' ' + x1 + ' ' + y1 +
+          ' Q' + nr(mx - nx * 1.6) + ' ' + nr(my - ny * 1.6) + ' ' + nr(x0 - nx * 0.5) + ' ' + nr(y0 - ny * 0.5) + ' Z', fill, ol);
+      }
+      // 奥の翼（頭の後ろへ立ち上がる。淡いクリーム〜ベージュ）
+      var fw = [[52, -8], [61, -11], [70, -9], [78, -3], [83, 4]], i;
+      for (i = 0; i < fw.length; i++) s += blade(66, 34, fw[i][0], fw[i][1], 12, i % 2 ? cream : beige, true);
+      // 尾（長く後ろへ流れる。金色の毛束を重ねる）
+      s += p.path('M36 37 Q20 31 6 37 Q10 40 3 46 Q11 46 9 52 Q17 50 19 57 Q26 50 31 48 Q38 46 38 41 Z', gold, true);
+      s += p.path('M33 39 Q20 36 10 42 Q17 43 13 48 Q22 46 28 45 Z', gold2, false);
+      if (!p.sil) s += '<path d="M30 41 Q18 41 8 47 M32 44 Q24 46 17 53" fill="none" stroke="' + gold3 + '" stroke-width="0.9" opacity="0.8"/>';
+      // 奥の後脚2本（後ろ下へ流す）
+      s += p.line('40,48 31,57 19,61', p.dk, 3.6) + p.ell(17.5, 61.3, 2.4, 1.6, hf, 0, true);
+      s += p.line('50,50 41,60 29,64', p.dk, 3.6) + p.ell(27.5, 64.3, 2.4, 1.6, hf, 0, true);
+      // 奥の前脚（たたむ）
+      s += p.line('68,50 76,57 69,62', p.dk, 3.6) + p.ell(67.6, 62.4, 2.3, 1.6, hf, 0, true);
+      // 胴
+      s += p.path('M32 40 Q34 31 50 30 Q68 29 78 34 Q84 38 82 46 Q78 52 62 53 Q44 54 35 49 Q31 45 32 40 Z', p.c, true);
+      // 手前の後脚（後ろへ流す）
+      s += p.line('46,49 36,58 24,62', p.dk, 4.4) + p.line('46,49 36,58 24,62', p.c, 3.2) + p.ell(22.5, 62.3, 2.6, 1.7, hf, 0, true);
+      // 手前の前脚（ひざを曲げてたたむ。ひづめは下向き）
+      s += p.line('74,48 84,54 78,62', p.dk, 4.4) + p.line('74,48 84,54 78,62', p.c, 3.2) + p.ell(77.4, 62.6, 2.6, 1.7, hf, 0, true);
+      // 首
+      s += p.path('M70 34 Q78 28 83 20 L86 14 Q88 10 92 11 L96 16 Q94 26 88 34 Q82 42 74 44 Q68 40 70 34 Z', p.c, true);
+      // たてがみ（金色。首の後ろから翼の下へ長く流れる）
+      s += p.path('M86 10 Q74 8 62 18 Q68 19 66 23 Q60 26 55 32 Q63 31 65 34 Q72 31 76 36 Q82 28 84 21 Z', gold, true);
+      s += p.path('M80 13 Q70 13 64 20 Q70 20 72 17 Z', gold2, false);
+      if (!p.sil) s += '<path d="M78 16 Q68 20 62 28 M80 22 Q72 26 68 32" fill="none" stroke="' + gold3 + '" stroke-width="0.9" opacity="0.8"/>';
+      // 頭（馬の長い顔）
+      s += p.path('M87 13 Q89 8 95 8 L105 12 Q111 15 110 20 Q108 24 103 23 L95 20 Q89 19 87 13 Z', p.c, true);
+      s += p.path('M91 9 L90 2 L96 7 Z', p.c, true);
+      s += p.path('M90 6 Q86 5 83 9 Q88 8 92 11 Z', gold, true);   // 前髪
+      s += p.eye(97, 13, 1.7, false);
+      if (!p.sil) s += '<circle cx="107.5" cy="17.5" r="0.8" fill="' + p.dk + '"/>';
+      // 手前の翼（肩から大きく広げる。外側の風切り羽＝ベージュ／クリームを交互に、内側の雨覆い＝白のうろこ）
+      var nw = [[6, 20], [9, 8], [17, -2], [29, -10], [42, -12], [52, -8]];
+      for (i = 0; i < nw.length; i++) s += blade(60, 36, nw[i][0], nw[i][1], 15, i % 2 ? cream : beige, true);
+      var mw = [[20, 26], [24, 14], [31, 6], [40, 1], [49, 1], [56, 8]];
+      for (i = 0; i < mw.length; i++) s += blade(61, 36, mw[i][0], mw[i][1], 13, i % 2 ? p.lt : cream, true);
+      var cv = [[34, 30], [38, 23], [44, 19], [51, 18], [57, 22]];
+      for (i = 0; i < cv.length; i++) s += blade(62, 36, cv[i][0], cv[i][1], 11, p.c, true);
+      if (!p.sil) s += '<path d="M20 10 L30 20 M26 -2 L38 14 M38 -8 L48 10" fill="none" stroke="' + beige2 + '" stroke-width="0.9" opacity="0.7"/>';
       return s;
     },
     cerberus: function (p) { // ケルベロス：三つ首の番犬。各頭に逆立つ毛並みと湾曲した角・作り込んだ首輪・筋肉質な体・炎の尾先
@@ -8924,7 +9023,7 @@
       var nm2 = esc(best.inf.d.name);
       out.push({ near: best.sum, html: best.n === 0 ? '⭐ ' + nm2 + ' が ほしあげ できるよ！' : '⭐ ' + nm2 + ' の ほしあげまで ' + best.near.t });
     }
-    // 4) 黄龍：他のSEC 9種をそろえると加入（maybeGrantKouryu）。SECを1種でも持っているときだけ。残り5種以上は後回し
+    // 4) 黄龍：他のSEC 11種をそろえると加入（maybeGrantKouryu）。SECを1種でも持っているときだけ。残り5種以上は後回し
     if (state.registered['kouryu'] !== true) {
       var got = KOURYU_OTHERS.filter(function (id) { return state.registered[id] === true; }).length, left = KOURYU_OTHERS.length - got;
       if (got > 0 && left > 0) out.push({ near: left >= 5 ? 1 + left : left / KOURYU_OTHERS.length, html: 'あと ' + left + fg('種', 'しゅ') + ' SECを あつめると なかまが ふえるよ' });
@@ -8946,7 +9045,7 @@
     for (var tries = 0; tries < 200; tries++) {
       var r = rollRarity(rates);
       if (noSec && r === 'SEC') continue;
-      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && d.id !== 'kouryu'; });   // 黄龍はガチャからは出ない（9種コンプリートの特別加入のみ）
+      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && d.id !== 'kouryu'; });   // 黄龍はガチャからは出ない（11種コンプリートの特別加入のみ）
       if (pool.length) return noSec ? pool[Math.floor(Math.random() * pool.length)] : gachaPick(pool);
     }
     var rest = DINOS.filter(function (d) { return !exclude[d.id] && d.id !== 'kouryu' && !(noSec && d.rarity === 'SEC'); });
@@ -8979,12 +9078,12 @@
       }
       res.piece = dupStarPiece(d, o);   // ほしあげの専用カケラ：3体目以降のかぶりで +1（ボーナス等と併せて発生）
     }
-    maybeGrantKouryu();   // 黄龍：他のSEC 9種がそろったら特別加入
+    maybeGrantKouryu();   // 黄龍：他のSEC 11種がそろったら特別加入
     return res;
   }
 
-  // 黄龍（神枠）：他のシークレット9種をすべて図鑑登録したら、特別に加入する。ガチャ・捕獲・合体では手に入らない
-  var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken'];
+  // 黄龍（神枠）：他のシークレット11種をすべて図鑑登録したら、特別に加入する。ガチャ・捕獲・合体では手に入らない
+  var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];
   function maybeGrantKouryu() {
     if (!state || !state.registered || state.registered['kouryu'] === true) return false;
     for (var i = 0; i < KOURYU_OTHERS.length; i++) if (state.registered[KOURYU_OTHERS[i]] !== true) return false;
@@ -9130,7 +9229,7 @@
   function toKata(str) {
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
   }
-  // 黄龍を図鑑から隠すか：未登録 かつ 他のSEC9種が全部は登録済みでない間。seen だけ true の古い/異常なセーブは従来どおりシルエット表示（隠さない）
+  // 黄龍を図鑑から隠すか：未登録 かつ 他のSEC11種が全部は登録済みでない間。seen だけ true の古い/異常なセーブは従来どおりシルエット表示（隠さない）
   function kouryuHidden(owned, reg, seen) {
     if (owned['kouryu'] || reg['kouryu']) return false;
     if (seen && seen['kouryu'] === true) return false;
@@ -9143,7 +9242,7 @@
     var q = toKata(f.q.trim());
     var kHide = kouryuHidden(owned, reg, seen);
     var list = dinos.filter(function (d) {
-      if (kHide && d.id === 'kouryu') return false;   // 黄龍は他のSEC9種がそろうまで図鑑一覧から完全に除外（全フィルター・並び替え・検索の対象外）
+      if (kHide && d.id === 'kouryu') return false;   // 黄龍は他のSEC11種がそろうまで図鑑一覧から完全に除外（全フィルター・並び替え・検索の対象外）
       var o = !!owned[d.id], r = !!(reg[d.id] || owned[d.id]);
       if (d.rarity === 'SEC' && !r && f.terr && f.terr !== 'all') return false;   // 未登録SECはキラキラシルエットで出すが、地形適性は正体が割れるので絞り込みの対象外
       if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
@@ -9538,7 +9637,7 @@
   var EVO_FROM = null;
   function dexRouteHTML(d) {
     if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
-    if (d.id === 'kouryu') return 'シークレット 9しゅを ぜんぶ あつめると なかまに なるよ';
+    if (d.id === 'kouryu') return 'シークレット 11しゅを ぜんぶ あつめると なかまに なるよ';
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
     if (d.rarity !== 'SEC') btns.push('<button class="route-btn" type="button" data-route="fuse">がったい</button>');
@@ -10682,12 +10781,14 @@
     hydra:       { good: 'water', good2: 'grass', bad: 'fire'  },
     fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  },
     kraken:      { good: 'water', good2: 'stone', bad: 'fire'  },
+    chimera:     { good: 'fire',  good2: 'stone', bad: 'water', good3: 'wind' },
+    pegasus:     { good: 'wind',  good2: 'grass', bad: 'fire'  },
     kouryu:      { good: 'stone', good2: 'fire',  bad: 'water', good3: 'wind' }
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
   var SEC_SUPER = {
     dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi',
-    kirin: 'shibafu', jormungandr: 'koori', hydra: 'numa', fenrir: 'yuki', kraken: 'ike', kouryu: 'kusamura'
+    kirin: 'shibafu', jormungandr: 'koori', hydra: 'numa', fenrir: 'yuki', kraken: 'ike', chimera: 'kougen', pegasus: 'arashi', kouryu: 'kusamura'
   };
   var SUPER_GOOD_MULT = 1.30;
   function isSuperGood(dino, tid) { return !!dino && dino.rarity === 'SEC' && SEC_SUPER[dino.id] === tid; }
@@ -10775,7 +10876,7 @@
   };
   // 固有とくぎ（種ID → 名前つき）。効果は既存9種のどれか。レア度倍率は skK でそのまま掛かる
   var UNIQUE_SKILL = {
-    // SEC 10種
+    // SEC 12種
     dragon:   { kind: 'staDrain',   name: 'ほのおの ブレス' },
     phoenix:  { kind: 'genki',      name: 'ふっかつの ほのお' },
     griffin:  { kind: 'chase',      name: 'かぜの つめあと' },
@@ -10785,6 +10886,8 @@
     hydra:    { kind: 'staDrain',   name: 'どくの きば' },
     fenrir:   { kind: 'slowRival',  name: 'こおりの キバ' },
     kraken:   { kind: 'slowRival',  name: 'からみつく しょくしゅ' },
+    chimera:  { kind: 'lastSpurt',  name: 'ひふきの ラストスパート' },
+    pegasus:  { kind: 'speedUp',    name: 'そらかける つばさ' },
     kouryu:   { kind: 'staDrain',   name: 'おうごんの いぶき' },
     // UR 40種
     tyranno:          { kind: 'slowRival',  name: 'おうさまの いかく' },
