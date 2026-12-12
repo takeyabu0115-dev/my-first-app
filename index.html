@@ -1258,7 +1258,7 @@
     { id: 'mapusaurus', name: 'マプサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約11m', speed: 690, type: 'bigCarn', color: '#9a6a4a' },
     { id: 'paralititan', name: 'パラリティタン', rarity: 'SR', era: '白亜紀後期', size: '約30m', speed: 656, type: 'sauropod', color: '#8a8a6a' },
     { id: 'pteranodon', name: 'プテラノドン', rarity: 'UR', era: '白亜紀後期', size: '約6m', speed: 860, type: 'pterosaur', color: '#b5651d' },
-    { id: 'elasmosaurus', name: 'エラスモサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約10m', speed: 742, type: 'marine', color: '#5a8a9a' },
+    { id: 'elasmosaurus', name: 'エラスモサウルス', rarity: 'UR', era: '白亜紀後期', size: '約10m', speed: 742, type: 'marine', color: '#5a8a9a' },
     { id: 'pliosaurus', name: 'プリオサウルス', rarity: 'SSR', era: 'ジュラ紀後期', size: '約10m', speed: 775, type: 'marine', color: '#3f5f70' },
     { id: 'shonisaurus', name: 'ショニサウルス', rarity: 'SSR', era: '三畳紀後期', size: '約15m', speed: 826, type: 'marine', color: '#5a6a8a' },
     { id: 'tylosaurus', name: 'ティロサウルス', rarity: 'SSR', era: '白亜紀後期', size: '約13m', speed: 820, type: 'marine', color: '#7a6a4a' },
@@ -1309,7 +1309,7 @@
     { id: 'supersaurus', name: 'スーパーサウルス', rarity: 'SSR', era: 'ジュラ紀後期', size: '約33m', speed: 561, type: 'sauropod', color: '#7a8f8a' },
     { id: 'sauroposeidon', name: 'サウロポセイドン', rarity: 'SR', era: '白亜紀前期', size: '約30m', speed: 565, type: 'sauropod', color: '#9aa07a' },
     { id: 'zuul', name: 'ズール', rarity: 'SSR', era: '白亜紀後期', size: '約6m', speed: 567, type: 'ankylo', color: '#5a4a3a' },
-    { id: 'abelisaurus', name: 'アベリサウルス', rarity: 'SR', era: '白亜紀後期', size: '約8m', speed: 620, type: 'bigCarn', color: '#a0603a' },
+    { id: 'abelisaurus', name: 'アベリサウルス', rarity: 'UR', era: '白亜紀後期', size: '約8m', speed: 620, type: 'bigCarn', color: '#a0603a' },
     { id: 'megaraptor', name: 'メガラプトル', rarity: 'SR', era: '白亜紀後期', size: '約8m', speed: 736, type: 'bigCarn', color: '#7f6a8a' },
     { id: 'turiasaurus', name: 'トゥリアサウルス', rarity: 'SR', era: 'ジュラ紀後期', size: '約30m', speed: 560, type: 'sauropod', color: '#8a7a6a' },
     { id: 'dreadnoughtus', name: 'ドレッドノータス', rarity: 'SSR', era: '白亜紀後期', size: '約26m', speed: 563, type: 'sauropod', color: '#6a7a9a' },
@@ -1405,7 +1405,7 @@
     { id: 'rapetosaurus', name: 'ラペトサウルス', rarity: 'R', era: '白亜紀後期', size: '約15m', speed: 485, type: 'sauropod', color: '#9aa86a' },
     { id: 'patagosaurus', name: 'パタゴサウルス', rarity: 'R', era: 'ジュラ紀中期', size: '約15m', speed: 483, type: 'sauropod', color: '#a08a6a' },
     { id: 'haplocanthosaurus', name: 'ハプロカントサウルス', rarity: 'R', era: 'ジュラ紀後期', size: '約15m', speed: 514, type: 'sauropod', color: '#8a9a7a' },
-    { id: 'hadrosaurus', name: 'ハドロサウルス', rarity: 'R', era: '白亜紀後期', size: '約7m', speed: 601, type: 'ornitho', color: '#7a8a5f' },
+    { id: 'hadrosaurus', name: 'ハドロサウルス', rarity: 'UR', era: '白亜紀後期', size: '約7m', speed: 601, type: 'ornitho', color: '#7a8a5f' },
     { id: 'anatotitan', name: 'アナトティタン', rarity: 'R', era: '白亜紀後期', size: '約11m', speed: 596, type: 'ornitho', color: '#8f9a6a' },
     { id: 'anchiceratops', name: 'アンキケラトプス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 493, type: 'ceratops', color: '#9a7a5a' },
     { id: 'albertaceratops', name: 'アルバータケラトプス', rarity: 'R', era: '白亜紀後期', size: '約6m', speed: 482, type: 'ceratops', color: '#8a6a4a' },
@@ -3787,8 +3787,9 @@
   function starMax(rarity) { var i = RARITY_ORDER.indexOf(rarity); return i < 0 ? 0 : RARITY_ORDER.length - 1 - i; }   // SEC・UR原種は 0
   // 2026-12-12 UR化移行：このとき UR 化した19種。読み込み時に星が0へ切り詰められるので、使った星のカケラを汎用で1回だけ返す（urPromoRefund）
   var UR_PROMO_IDS = ['spino', 'giga', 'allo', 'carcharo', 'deinonychus', 'velo', 'utah', 'brachio', 'argentino', 'diplo', 'styraco', 'proto', 'stego', 'ankylo', 'parasau', 'iguano', 'therizino', 'pteranodon', 'anomalocaris'];
-  // 2026-12-12 レア度全面見直し（第2弾）：このとき新たに UR 化した種（依頼の13種＋進化の下げ逆転を直すため UR に引き上げた stygimoloch）。urPromoRefund2 で1回だけ返す（上の19種とは重ならない）
-  var UR_PROMO2_IDS = ['carno', 'dilo', 'archaeopteryx', 'galli', 'compso', 'apato', 'pachy', 'edmontosaurus', 'maia', 'pterodactylus', 'rhamphorhynchus', 'plesiosaurus', 'borealopelta', 'stygimoloch'];
+  // 2026-12-12 レア度全面見直し（第2弾）：このとき「格上げ（レア度ランクが上がった）」になった全種（47bc9c9 の139件のうち67種＋進化の下げ逆転を直すため UR に引き上げた abelisaurus・hadrosaurus・elasmosaurus の3種＝70種。上の19種とは重ならない）。
+  // 格上げで starMax が下がり星が切り詰められる分（STAR_COST の starMax 段目〜星の段目）だけ、urPromoRefund2 で汎用カケラへ1回だけ返す
+  var RARITY_UP_IDS = ['borealopelta', 'edmontosaurus', 'mamenchi', 'saichania', 'scomimus', 'euoplo', 'torosaurus', 'stygimoloch', 'hypacrosaurus', 'dakotaraptor', 'supersaurus', 'zuul', 'dreadnoughtus', 'nyctosaurus', 'tapejara', 'hatzegopteryx', 'ichthyosaurus', 'plesiosaurus', 'kronosaurus', 'dromaeosaurus', 'carno', 'dilo', 'pachy', 'baryonyx', 'lambeo', 'corytho', 'pachyrhino', 'amarga', 'nodo', 'apato', 'neovenator', 'cerato', 'coelophysis', 'majunga', 'tenonto', 'stegoceras', 'polacanthus', 'tuojiang', 'niger', 'struthio', 'dracorex', 'giraffatitan', 'anhanguera', 'rhamphorhynchus', 'pterodactylus', 'dimorphodon', 'archelon', 'futabasaurus', 'galli', 'compso', 'kentro', 'maia', 'camara', 'ovirap', 'troodon', 'microrap', 'psittaco', 'huayang', 'hypsilo', 'kamui', 'sinocera', 'mutta', 'gigantspinosaurus', 'archaeopteryx', 'miragaia', 'doedicurus', 'elasmotherium', 'abelisaurus', 'hadrosaurus', 'elasmosaurus'];
   function validStar(v) { return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 0; }
   function starOf(dino, o) { return (dino && o) ? Math.min(validStar(o.star), starMax(dino.rarity)) : 0; }
   function effRarity(dino, o) { var s = starOf(dino, o); return s ? RARITY_ORDER[RARITY_ORDER.indexOf(dino.rarity) + s] : dino.rarity; }
@@ -4346,9 +4347,12 @@
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
-          if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && UR_PROMO2_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星の段数ぶんのカケラ（1段目5／2段目10／…）を返す
-            for (var si = 0; si < Math.min(validStar(o.star), STAR_COST.length); si++) urRefund += STAR_COST[si];
-            urStarMem[id] = true;
+          if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && RARITY_UP_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星が新しい starMax を超えていたら、切り詰められる段（starMax段目〜星の段目。1段目5／2段目10／…）のカケラを返す
+            var stMax = starMax(DINO_BY_ID[id].rarity), stOld = Math.min(validStar(o.star), STAR_COST.length);
+            if (stOld > stMax) {
+              for (var si = stMax; si < stOld; si++) urRefund += STAR_COST[si];
+              urStarMem[id] = true;
+            }
           }
           var sg = DINO_BY_ID[id] ? Math.min(validStar(o.star), starMax(DINO_BY_ID[id].rarity)) : 0;   // ほしあげ：整数だけ。0〜(URまでの段数)。SEC・UR原種は0。変な値は0
           var capL = lvCap({ count: c, star: sg });   // star を読んだあとの上限（かぶり＋星）でレベルを切る
@@ -8482,7 +8486,9 @@
     alvarezsaurus: 0, pelecanimimus: 1,
     proto: 1, iguano: 1,   // 2026-12-12 UR化で styraco・parasau と完全一致したため（星0のみ。UR帯の下端に張り付いた値だけ＋2）
     // 2026-12-12 レア度全面見直しで新たに同値になった組。同じ帯の未変更種を順位0（動かさない）にして、変更した種を生データ合計の大きい順に1から振る
-    qianzhousaurus: 1, paralitherizinosaurus: 2, kelmayisaurus: 3, archaeopteryx: 1, galli: 2, compso: 3, carno: 1, corytho: 2, pachy: 3, maia: 4, tenonto: 1, hypsilo: 2, mutta: 3, kamui: 4, rhamphorhynchus: 1, miragaia: 1, ovirap: 1, troodon: 2, psittaco: 1, bahariasaurus: 1, dynamoterror: 2, lamplughsaura: 1, moganopterus: 1, huanansaurus: 1
+    qianzhousaurus: 1, paralitherizinosaurus: 2, kelmayisaurus: 3, archaeopteryx: 1, galli: 2, compso: 3, carno: 1, corytho: 2, pachy: 3, maia: 4, tenonto: 1, hypsilo: 2, mutta: 3, kamui: 4, rhamphorhynchus: 1, miragaia: 1, ovirap: 1, troodon: 2, psittaco: 1, bahariasaurus: 1, dynamoterror: 2, lamplughsaura: 1, moganopterus: 1, huanansaurus: 1,
+    // 2026-12-12 追加：abelisaurus・hadrosaurus の UR 化で dilo・parasau・carno・iguano・corytho・pachy・maia と完全一致したため、dilo・parasau（順位0）・carno・iguano（順位1）と並ばないよう、引き上げた側を abelisaurus=2・hadrosaurus=5 にする（hadrosaurus は parasau0・iguano1・corytho2・pachy3・maia4 の並びの次）
+    abelisaurus: 2, hadrosaurus: 5
   };
   var _statBaseCache = {};
   // 基礎値の変換パイプライン本体（帯換算→偏差・傾き→クランプ→速さ下限）。raws＝その種の生データ（星上げ中は実効レア度コホートへ写し替えた生値）、rarity＝帯・旧帯の基準にするレア度

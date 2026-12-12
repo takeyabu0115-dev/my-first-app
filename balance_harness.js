@@ -161,7 +161,8 @@ const STAT_TIE_RANK = {
   turiasaurus: 0, chuanjiesaurus: 1, sauroposeidon: 2,
   suuwassea: 0, dinheirosaurus: 1, alamosaurus: 3, patagosaurus: 4,
   riojasaurus: 0, endoceras: 1, alvarezsaurus: 0, pelecanimimus: 1, proto: 1, iguano: 1,
-  qianzhousaurus: 1, paralitherizinosaurus: 2, kelmayisaurus: 3, archaeopteryx: 1, galli: 2, compso: 3, carno: 1, corytho: 2, pachy: 3, maia: 4, tenonto: 1, hypsilo: 2, mutta: 3, kamui: 4, rhamphorhynchus: 1, miragaia: 1, ovirap: 1, troodon: 2, psittaco: 1, bahariasaurus: 1, dynamoterror: 2, lamplughsaura: 1, moganopterus: 1, huanansaurus: 1
+  qianzhousaurus: 1, paralitherizinosaurus: 2, kelmayisaurus: 3, archaeopteryx: 1, galli: 2, compso: 3, carno: 1, corytho: 2, pachy: 3, maia: 4, tenonto: 1, hypsilo: 2, mutta: 3, kamui: 4, rhamphorhynchus: 1, miragaia: 1, ovirap: 1, troodon: 2, psittaco: 1, bahariasaurus: 1, dynamoterror: 2, lamplughsaura: 1, moganopterus: 1, huanansaurus: 1,
+  abelisaurus: 2, hadrosaurus: 5
 };
 const _statBaseCache = {};
 function statBaseValues(dino) {
