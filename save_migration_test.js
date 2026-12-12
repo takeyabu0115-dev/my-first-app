@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+/*
+ * save_migration_test.js — セーブ移行の自動テスト（古いセーブ見本を、実際の index.html に読み込ませて検証する）
+ *
+ * 実行（1コマンド）:   node save_migration_test.js
+ *   ログも残す場合:   node save_migration_test.js | tee core-out/save-migration-test.log
+ * 終了コード: 全フィクスチャ合格＝0 ／ 1つでも不合格＝1
+ *
+ * しくみ: 一時の静的サーバーで index.html（無改造・読むだけ）を配り、ヘッドレスChromium（Playwright）で開く。
+ *   見本セーブを localStorage['dinoDash_save_v1'] に入れてからページを読み込み、ゲーム自身の loadState／stateFromRaw
+ *   が走った結果を localStorage から読み戻して検証する（移行ロジックの複製は持たない）。
+ *   index.html に検証用フックは入れない。読み込みだけでは保存されないセーブ（移行フラグが全部立っている場合）は、
+ *   難易度ボタンを1回押して通常の saveState を走らせ、メモリ上の状態を書き出させてから読む。
+ *   そのあと2回再読み込みして、コイン・カケラ・星・所持が増減しない（移行が1回だけ）ことも確認する。
+ *
+ * 合格ライン（ユーザー方針 2026-12-13：保持が絶対なのは「コイン数」と「所持恐竜」だけ）:
+ *   共通: ページのJSエラー0件／コインが減らない／所持恐竜が1体も消えない・かぶり数が減らない／再読み込みで変化しない
+ *   個別: 星の切り詰め・カケラ返却の数（下の各フィクスチャに期待値を書いてある）、黄龍加入の境界
+ *   ※ レベル・星・カケラ・実績などは「変わってよい」ので共通の合格条件には入れない（個別の期待値だけ確認）。
+ *
+ * 前提: Playwright の node モジュールと Chromium が必要。見つけ方の順番:
+ *   環境変数 PLAYWRIGHT_MODULE（パス）→ require('playwright') → 既知の場所（下の CANDIDATES）
+ * 結果の見方: 各フィクスチャごとに PASS／FAIL と検査項目の内訳を表示。最後に合計。FAIL の行に期待値と実測値が出る。
+ */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const SAVE_KEY = 'dinoDash_save_v1';
+const INDEX_PATH = path.join(__dirname, 'index.html');
+const CANDIDATES = [
+  '/home/hatch/workspace/tools/pw-mcp/node_modules/playwright',
+  '/home/hatch/workspace/tools/pw-mcp/node_modules/playwright-core',
+  '/home/hatch/.npm/_npx/e41f203b7505f1fb/node_modules/playwright',
+];
+function loadPlaywright() {
+  const tries = [process.env.PLAYWRIGHT_MODULE, 'playwright', 'playwright-core'].concat(CANDIDATES).filter(Boolean);
+  for (const t of tries) { try { return require(t); } catch (e) { /* 次へ */ } }
+  console.error('Playwright が見つかりません。PLAYWRIGHT_MODULE=<playwrightのパス> を指定してください。');
+  process.exit(2);
+}
+
+// ---------- 見本セーブ ----------
+const FLAGS_ALL = { mig999: true, mig2000: true, mig5000: true, urPromoRefund: 'done', urPromoRefund2: 'done', urPromoRefund3: 'done' };
+const own = (count, star, extra) => Object.assign({ count: count, bonus: 0, lv: 1, exp: 0 }, star ? { star: star } : {}, extra || {});
+// 黄龍以外の SEC 11種（index.html の KOURYU_OTHERS と同じ並び。ここは「見本の中身」でありロジックの複製ではない）
+const SEC11 = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];
+
+const FIXTURES = [
+  {
+    name: '1. 旧セーブ（移行フラグなし・星つき格上げ種あり）',
+    save: {
+      coins: 1234,
+      owned: {
+        dsungaripterus: own(1, 4),   // N→SSR 格上げ（urPromoRefund3）：星4→1、カケラ 10+20+40=70
+        spino: own(1, 3),            // UR化第1弾（urPromoRefund）：星3→0、カケラ 5+10+20=35
+        carno: own(1, 2),            // 格上げ第2弾（urPromoRefund2）：星2→0（UR）、カケラ 5+10=15
+        nodo: own(1, 3),             // 格上げ第2弾：SR（星の上限2）星3→2、カケラ 20
+        giga: own(3, 0),             // 星なし。かぶり3
+        tyranno: own(2, 0),
+      },
+    },
+    expect: {
+      stars: { dsungaripterus: 1, spino: 0, carno: 0, nodo: 2 },
+      shards: 140,                   // 70+35+15+20
+      coinsMin: 1234,
+    },
+  },
+  {
+    name: '2. 一部だけ移行済み（urPromoRefund=done／2・3は未実施）',
+    save: Object.assign({}, FLAGS_ALL, {
+      urPromoRefund2: undefined, urPromoRefund3: undefined,   // 未実施（JSON化で消える）
+      coins: 777,
+      starShards: 7,
+      owned: {
+        dsungaripterus: own(1, 4),   // 未実施の3 → 返却70
+        spino: own(1, 3),            // urPromoRefund は done → カケラは返さない（星は上限で0へ）
+        nodo: own(1, 3),             // 未実施の2 → 返却20（SRの星上限2）
+        giga: own(2, 0),
+      },
+    }),
+    expect: {
+      stars: { dsungaripterus: 1, spino: 0, nodo: 2 },
+      shards: 97,                    // 7 + 70 + 20（spino の35は返らない）
+      coinsMin: 777,
+    },
+  },
+  {
+    name: '3a. 新規（セーブなし）',
+    save: null,
+    expect: { shards: 0, ownedCount: 0, coinsMin: 0 },
+  },
+  {
+    name: '3b. 新規相当（ほぼ空・移行フラグ全部済み）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 5000, owned: {} }),
+    expect: { shards: 0, ownedCount: 0, coinsMin: 5000 },
+  },
+  {
+    name: '4a. 黄龍：他SEC 10/11種登録・黄龍なし → 加入しない',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: { dragon: own(1, 0), giga: own(1, 0) },
+      registered: SEC11.slice(0, 10).concat(['giga']),
+    }),
+    expect: { kouryu: false, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4b. 黄龍：他SEC 11/11種登録・黄龍なし → 起動時に特別加入',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: { dragon: own(1, 0), giga: own(1, 0) },
+      registered: SEC11.concat(['giga']),
+    }),
+    expect: { kouryu: true, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4c. 黄龍：すでに加入済みのセーブ → 黄龍を失わない',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: { kouryu: own(1, 0), dragon: own(1, 0) },
+      registered: SEC11.concat(['kouryu']),
+    }),
+    expect: { kouryu: true, shards: 0, coinsMin: 4000 },
+  },
+];
+
+// ---------- 静的サーバー（index.html を無改造で配るだけ） ----------
+function startServer() {
+  const html = fs.readFileSync(INDEX_PATH);
+  const srv = http.createServer((req, res) => {
+    if (req.url.split('?')[0] === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(html); }
+    else if (req.url.split('?')[0] === '/logo.jpg' && fs.existsSync(path.join(__dirname, 'logo.jpg'))) { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); res.end(fs.readFileSync(path.join(__dirname, 'logo.jpg'))); }
+    else if (req.url.split('?')[0] === '/favicon.ico') { res.writeHead(204); res.end(); }
+    else if (req.url.split('?')[0] === '/blank') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<!doctype html><title>blank</title>'); }
+    else { res.writeHead(404); res.end(); }
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+const snap = (raw) => {
+  const d = raw ? JSON.parse(raw) : null;
+  if (!d) return null;
+  const owned = {};
+  Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, star: d.owned[id].star || 0 }; });
+  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 } };
+};
+
+async function main() {
+  const { chromium } = loadPlaywright();
+  const srv = await startServer();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch({ headless: true });
+  let totalFail = 0;
+  const lines = [];
+  const out = (s) => { lines.push(s); console.log(s); };
+  out('save_migration_test: ' + new Date().toISOString() + '  index.html=' + INDEX_PATH + '  size=' + fs.statSync(INDEX_PATH).size);
+
+  for (const fx of FIXTURES) {
+    const checks = [];
+    const chk = (label, ok, detail) => { checks.push({ label, ok: !!ok, detail }); };
+    const errors = [];
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text() + ' ' + (m.location().url || '')); });
+
+    // 見本セーブを入れる（同一オリジンの空ページで localStorage に書いてから本体を開く）
+    await page.goto(base + '/blank');
+    const rawIn = fx.save ? JSON.stringify(fx.save) : null;
+    await page.evaluate(([k, v]) => { localStorage.clear(); if (v !== null) localStorage.setItem(k, v); }, [SAVE_KEY, rawIn]);
+    const before = snap(rawIn);
+
+    const loadAndRead = async (first) => {
+      if (first) await page.goto(base + '/index.html'); else await page.reload();
+      await page.waitForFunction(() => document.getElementById('coins') && document.getElementById('coins').textContent.length > 0, null, { timeout: 15000 });
+      await page.waitForTimeout(300);
+      // 読み込みだけで保存されない場合に備え、通常の saveState を1回走らせる（難易度ボタンのクリック＝ゲーム自身の操作）
+      await page.evaluate(() => { const b = document.querySelector('[data-diff]'); if (b) b.click(); });
+      await page.waitForTimeout(200);
+      return page.evaluate(k => localStorage.getItem(k), SAVE_KEY);
+    };
+
+    let a1 = null, a2 = null, a3 = null;
+    try {
+      const raw1 = await loadAndRead(true); a1 = snap(raw1);
+      const raw2 = await loadAndRead(false); a2 = snap(raw2);
+      const raw3 = await loadAndRead(false); a3 = snap(raw3);
+    } catch (e) { chk('読み込みが最後まで完了する', false, String(e.message).split('\n')[0]); }
+
+    chk('ページのJSエラーが0件', errors.length === 0, errors.slice(0, 3).join(' | '));
+    if (a1) {
+      const ex = fx.expect;
+      if (before) {
+        chk('コインが減らない', a1.coins >= before.coins, '前 ' + before.coins + ' → 後 ' + a1.coins);
+        const lost = Object.keys(before.owned).filter(id => !a1.owned[id] || a1.owned[id].count < before.owned[id].count);
+        chk('所持恐竜が消えない（id・かぶり数）', lost.length === 0, lost.length ? '消えた/減った: ' + lost.join(',') : Object.keys(before.owned).length + '種すべて残存');
+      } else {
+        chk('コインが数値で0以上', typeof a1.coins === 'number' && a1.coins >= 0, 'coins=' + a1.coins);
+      }
+      if (ex.coinsMin !== undefined) chk('コイン ≥ ' + ex.coinsMin, a1.coins >= ex.coinsMin, 'coins=' + a1.coins);
+      if (ex.shards !== undefined) chk('カケラ = ' + ex.shards, a1.shards === ex.shards, '実測 ' + a1.shards);
+      if (ex.ownedCount !== undefined) chk('所持 = ' + ex.ownedCount + '種', Object.keys(a1.owned).length === ex.ownedCount, '実測 ' + Object.keys(a1.owned).length);
+      if (ex.stars) Object.keys(ex.stars).forEach(id => chk('星の切り詰め ' + id + ' → 星' + ex.stars[id], a1.owned[id] && a1.owned[id].star === ex.stars[id], '実測 ' + (a1.owned[id] ? a1.owned[id].star : '所持なし')));
+      if (ex.kouryu !== undefined) chk('黄龍 ' + (ex.kouryu ? '所持あり' : '加入しない'), !!a1.owned.kouryu === ex.kouryu, '所持=' + !!a1.owned.kouryu);
+      if (ex.shards !== undefined && fx.save) chk('移行フラグ done が3つ書かれる', a1.flags.r1 === 'done' && a1.flags.r2 === 'done' && a1.flags.r3 === 'done', JSON.stringify(a1.flags));
+      // 移行は1回だけ：再読み込み2回で変化なし
+      const same = (x, y) => x && y && x.coins === y.coins && x.shards === y.shards && JSON.stringify(x.owned) === JSON.stringify(y.owned);
+      chk('再読み込み1回目で変化なし（コイン・カケラ・星・所持）', same(a1, a2), a2 ? 'コイン ' + a1.coins + '→' + a2.coins + ' カケラ ' + a1.shards + '→' + a2.shards : '読み戻せず');
+      chk('再読み込み2回目で変化なし', same(a1, a3), a3 ? 'コイン ' + a1.coins + '→' + a3.coins + ' カケラ ' + a1.shards + '→' + a3.shards : '読み戻せず');
+    } else {
+      chk('localStorage にセーブが書き戻される', false, '読み戻せず');
+    }
+
+    const failed = checks.filter(c => !c.ok);
+    if (failed.length) totalFail++;
+    out('\n[' + (failed.length ? 'FAIL' : 'PASS') + '] ' + fx.name + '  (' + (checks.length - failed.length) + '/' + checks.length + ')');
+    checks.forEach(c => out('   ' + (c.ok ? 'ok  ' : 'NG  ') + c.label + (c.detail ? '  — ' + c.detail : '')));
+    await ctx.close();
+  }
+
+  out('\n結果: ' + (FIXTURES.length - totalFail) + '/' + FIXTURES.length + ' フィクスチャ合格' + (totalFail ? '（不合格 ' + totalFail + '）' : ''));
+  await browser.close();
+  srv.close();
+  process.exit(totalFail ? 1 : 0);
+}
+main().catch(e => { console.error(e); process.exit(2); });
