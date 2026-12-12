@@ -5305,40 +5305,54 @@
       s += p.path('M104 36 Q109 33 113 34 Q110 36 112 38 Q107 38 104 39 Z', fl2, false);
       return s;
     },
-    pegasus: function (p) { // ペガサス：翼のある白馬。空を駆ける姿で、脚は後ろへ流し、翼は肩から大きく広げる
+    pegasus: function (p) { // ペガサス（参考画像準拠）：大きく羽ばたく翼（羽根の層・クリーム〜ベージュの差し色）＋金色に流れる長いたてがみと尾＋前脚をたたみ後脚を後ろへ流す空かけポーズ（接地なし）
       var K = function (c) { return p.sil ? '#1a1a1a' : c; };
-      var mn = K('#8fb4e0'), mn2 = K('#c4daf6'), hf = K('#6f82a0'), s = '';
-      // 奥の翼
-      s += p.path('M60 34 Q46 18 36 2 Q35 0 37 1 Q50 10 64 28 Z', p.dk, true);
-      s += p.path('M61 35 Q52 22 46 10 Q45 8 47 9 Q55 17 64 29 Z', p.dk, false);
-      // 尾（長く後ろへ流れる）
-      s += p.path('M36 37 Q22 30 8 36 Q16 38 12 44 Q22 43 28 48 Q36 46 38 41 Z', mn, true);
-      s += p.path('M30 39 Q20 36 12 40 Q20 41 24 44 Z', mn2, false);
-      // 脚（後ろへ流す。奥2本＝暗め、手前2本＝本体色）
-      s += p.line('40,48 32,56 22,57', p.dk, 3.6) + p.ell(20.5, 57, 2.4, 1.6, hf, 0, true);
-      s += p.line('68,50 60,58 50,58', p.dk, 3.6) + p.ell(48.5, 58, 2.4, 1.6, hf, 0, true);
+      var gold = K('#e2c789'), gold2 = K('#f6ecd0'), gold3 = K('#b99a66'), cream = K('#efe0bd'), beige = K('#cdb48a'), beige2 = K('#a98d60'), hf = K('#6f82a0'), s = '';
+      // 羽根1枚：根もと(x0,y0)から先(x1,y1)へ、中ほどがふくらむ細い葉っぱ形。w＝太さ
+      function blade(x0, y0, x1, y1, w, fill, ol) {
+        var dx = x1 - x0, dy = y1 - y0, ln = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / ln * w / 2, ny = dx / ln * w / 2;
+        var mx = x0 + dx * 0.55, my = y0 + dy * 0.55;
+        return p.path('M' + nr(x0 + nx * 0.5) + ' ' + nr(y0 + ny * 0.5) + ' Q' + nr(mx + nx * 1.6) + ' ' + nr(my + ny * 1.6) + ' ' + x1 + ' ' + y1 +
+          ' Q' + nr(mx - nx * 1.6) + ' ' + nr(my - ny * 1.6) + ' ' + nr(x0 - nx * 0.5) + ' ' + nr(y0 - ny * 0.5) + ' Z', fill, ol);
+      }
+      // 奥の翼（頭の後ろへ立ち上がる。淡いクリーム〜ベージュ）
+      var fw = [[52, -8], [61, -11], [70, -9], [78, -3], [83, 4]], i;
+      for (i = 0; i < fw.length; i++) s += blade(66, 34, fw[i][0], fw[i][1], 12, i % 2 ? cream : beige, true);
+      // 尾（長く後ろへ流れる。金色の毛束を重ねる）
+      s += p.path('M36 37 Q20 31 6 37 Q10 40 3 46 Q11 46 9 52 Q17 50 19 57 Q26 50 31 48 Q38 46 38 41 Z', gold, true);
+      s += p.path('M33 39 Q20 36 10 42 Q17 43 13 48 Q22 46 28 45 Z', gold2, false);
+      if (!p.sil) s += '<path d="M30 41 Q18 41 8 47 M32 44 Q24 46 17 53" fill="none" stroke="' + gold3 + '" stroke-width="0.9" opacity="0.8"/>';
+      // 奥の後脚2本（後ろ下へ流す）
+      s += p.line('40,48 31,57 19,61', p.dk, 3.6) + p.ell(17.5, 61.3, 2.4, 1.6, hf, 0, true);
+      s += p.line('50,50 41,60 29,64', p.dk, 3.6) + p.ell(27.5, 64.3, 2.4, 1.6, hf, 0, true);
+      // 奥の前脚（たたむ）
+      s += p.line('68,50 76,57 69,62', p.dk, 3.6) + p.ell(67.6, 62.4, 2.3, 1.6, hf, 0, true);
       // 胴
       s += p.path('M32 40 Q34 31 50 30 Q68 29 78 34 Q84 38 82 46 Q78 52 62 53 Q44 54 35 49 Q31 45 32 40 Z', p.c, true);
-      s += p.line('46,50 36,58 26,60', p.dk, 4.4) + p.line('46,50 36,58 26,60', p.c, 3.2) + p.ell(24.5, 60, 2.6, 1.7, hf, 0, true);
-      s += p.line('72,50 64,60 54,61', p.dk, 4.4) + p.line('72,50 64,60 54,61', p.c, 3.2) + p.ell(52.5, 61, 2.6, 1.7, hf, 0, true);
+      // 手前の後脚（後ろへ流す）
+      s += p.line('46,49 36,58 24,62', p.dk, 4.4) + p.line('46,49 36,58 24,62', p.c, 3.2) + p.ell(22.5, 62.3, 2.6, 1.7, hf, 0, true);
+      // 手前の前脚（ひざを曲げてたたむ。ひづめは下向き）
+      s += p.line('74,48 84,54 78,62', p.dk, 4.4) + p.line('74,48 84,54 78,62', p.c, 3.2) + p.ell(77.4, 62.6, 2.6, 1.7, hf, 0, true);
       // 首
       s += p.path('M70 34 Q78 28 83 20 L86 14 Q88 10 92 11 L96 16 Q94 26 88 34 Q82 42 74 44 Q68 40 70 34 Z', p.c, true);
-      // たてがみ（首の後ろに流れる）
-      s += p.path('M86 11 Q76 10 68 20 Q73 20 73 24 Q69 27 66 32 Q72 32 75 35 Q80 28 84 21 Z', mn, true);
-      s += p.path('M80 14 Q72 15 68 22 Q73 22 76 18 Z', mn2, false);
+      // たてがみ（金色。首の後ろから翼の下へ長く流れる）
+      s += p.path('M86 10 Q74 8 62 18 Q68 19 66 23 Q60 26 55 32 Q63 31 65 34 Q72 31 76 36 Q82 28 84 21 Z', gold, true);
+      s += p.path('M80 13 Q70 13 64 20 Q70 20 72 17 Z', gold2, false);
+      if (!p.sil) s += '<path d="M78 16 Q68 20 62 28 M80 22 Q72 26 68 32" fill="none" stroke="' + gold3 + '" stroke-width="0.9" opacity="0.8"/>';
       // 頭（馬の長い顔）
       s += p.path('M87 13 Q89 8 95 8 L105 12 Q111 15 110 20 Q108 24 103 23 L95 20 Q89 19 87 13 Z', p.c, true);
       s += p.path('M91 9 L90 2 L96 7 Z', p.c, true);
+      s += p.path('M90 6 Q86 5 83 9 Q88 8 92 11 Z', gold, true);   // 前髪
       s += p.eye(97, 13, 1.7, false);
       if (!p.sil) s += '<circle cx="107.5" cy="17.5" r="0.8" fill="' + p.dk + '"/>';
-      // 手前の翼（肩から大きく。羽根の層）
-      s += p.path('M58 38 Q40 34 24 24 Q20 22 24 19 Q42 14 62 30 Z', p.c, true);
-      s += p.path('M58 37 Q34 26 18 8 L16 4 Q19 3 21 4 Q40 12 63 29 Z', p.c, true);
-      s += p.path('M59 36 Q38 14 26 -6 L25 -10 Q28 -10 30 -8 Q48 0 64 27 Z', p.c, true);
-      s += p.path('M60 35 Q42 16 32 -2 Q30 -5 34 -4 Q50 4 63 26 Z', mn2, false);
-      s += p.path('M61 34 Q48 12 42 -6 Q40 -9 43 -7 Q54 2 64 24 Z', p.lt, false);
-      s += p.path('M62 34 Q55 16 51 0 Q50 -3 52 -1 Q58 8 64 23 Z', mn, false);
-      if (!p.sil) s += '<path d="M60 37 Q50 24 42 10 M58 38 Q46 30 34 24" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.4"/>';
+      // 手前の翼（肩から大きく広げる。外側の風切り羽＝ベージュ／クリームを交互に、内側の雨覆い＝白のうろこ）
+      var nw = [[6, 20], [9, 8], [17, -2], [29, -10], [42, -12], [52, -8]];
+      for (i = 0; i < nw.length; i++) s += blade(60, 36, nw[i][0], nw[i][1], 15, i % 2 ? cream : beige, true);
+      var mw = [[20, 26], [24, 14], [31, 6], [40, 1], [49, 1], [56, 8]];
+      for (i = 0; i < mw.length; i++) s += blade(61, 36, mw[i][0], mw[i][1], 13, i % 2 ? p.lt : cream, true);
+      var cv = [[34, 30], [38, 23], [44, 19], [51, 18], [57, 22]];
+      for (i = 0; i < cv.length; i++) s += blade(62, 36, cv[i][0], cv[i][1], 11, p.c, true);
+      if (!p.sil) s += '<path d="M20 10 L30 20 M26 -2 L38 14 M38 -8 L48 10" fill="none" stroke="' + beige2 + '" stroke-width="0.9" opacity="0.7"/>';
       return s;
     },
     cerberus: function (p) { // ケルベロス：三つ首の番犬。各頭に逆立つ毛並みと湾曲した角・作り込んだ首輪・筋肉質な体・炎の尾先
