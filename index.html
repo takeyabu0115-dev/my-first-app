@@ -441,6 +441,14 @@
   .star-mark { display: inline-block; font-size: 11px; font-weight: bold; color: #b8860b; background: #fff3c4; border: 1px solid #f5b800; border-radius: 8px; padding: 0 5px; line-height: 15px; }
   .rar .star-in { font-size: 9px; margin-left: 1px; color: #fff3c4; }
   .rar-N .star-in, .rar-R .star-in, .rar-UR .star-in { color: #7a4b00; }
+  .grow-box { margin: 8px 0; padding: 8px; border: 3px solid #7bc67b; border-radius: 12px; background: #f1fbef; }
+  .grow-box h4 { margin: 0 0 6px; font-size: 18px; color: #2e7d32; }
+  .grow-lv { font-size: 17px; margin-bottom: 4px; }
+  .grow-mat { font-size: 15px; font-weight: bold; color: #7a4b00; margin-bottom: 6px; }
+  .grow-sub { font-size: 13px; font-weight: normal; color: #555; }
+  .grow-why { font-size: 14px; color: #b3261e; margin: 4px 0; }
+  .grow-trait { margin: 6px 0; font-size: 15px; }
+  .grow-fuse { display: block; width: 100%; min-height: 44px; margin-top: 6px; font-size: 16px; }
   .star-panel { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; padding: 6px 8px; background: #fff9e0; border: 2px solid #f5b800; border-radius: 10px; font-size: 13px; font-weight: bold; color: #7a4b00; }
   .star-btn { min-height: 44px; padding: 6px 12px; border: 2px solid #c97a10; border-radius: 10px; background: #ffd34d; color: #5a3500; font-size: 15px; font-weight: bold; }
   .star-cond { text-align: left; font-size: 14px; margin: 4px 0; font-weight: bold; }
@@ -9371,8 +9379,7 @@
       return;
     }
     var st = effStats(d, o), af = affinityOf(d, o ? effRarity(d, o) : null), gone = !o, sgo = starOf(d, o);
-    var evoTo = canEvolve(id) ? DINO_BY_ID[evolveTarget(id)] : null;
-    var rows = '<tr><td>レア' + fg('度', 'ど') + '</td><td>' + (sgo ? 'もと <span class="rar rar-' + d.rarity + '">' + d.rarity + '</span><div class="speed-break">いま <span class="rar rar-' + effRarity(d, o) + '">' + effRarity(d, o) + '</span>（ほしあげ ★' + sgo + '）</div>' : '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>') + '</td></tr>' +
+        var rows = '<tr><td>レア' + fg('度', 'ど') + '</td><td>' + (sgo ? 'もと <span class="rar rar-' + d.rarity + '">' + d.rarity + '</span><div class="speed-break">いま <span class="rar rar-' + effRarity(d, o) + '">' + effRarity(d, o) + '</span>（ほしあげ ★' + sgo + '）</div>' : '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>') + '</td></tr>' +
       '<tr><td>' + fg('時代', 'じだい') + '</td><td>' + eraRuby(d.era) + '</td></tr>' +
       '<tr><td>' + fg('大', 'おお') + 'きさ</td><td>' + sizeRuby(d.size) + '</td></tr>';
     if (gone) {
@@ -9400,10 +9407,10 @@
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       (o ? '<div id="dexMainImg" class="dex-tap">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : '<div class="dex-tap" id="dexMainImg2">' + dinoSVG(d, false, false, isShiny(id)) + '</div>') +
       '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
+      (gone ? '' : growBoxHTML(id)) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
-        favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>' +
-        (evoTo ? '<button class="bigbtn evo-btn" id="evoBtn">✨ しんか（→ ' + esc(evoTo.name) + '）</button>' : '') + starPanelHTML(id, 'dexStarBtn')) +
+        favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>') +
       '<table>' + rows + '</table>' + dexNavHTML(id);
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
@@ -9413,9 +9420,65 @@
       if (toggleFav(id)) { setFavBtn(this, id); renderDex(); }
     });
     bindPartyBtn(id);
-    if (evoTo) $('evoBtn').addEventListener('click', function () { openEvolveConfirm(id); });
-    if ($('dexStarBtn')) $('dexStarBtn').addEventListener('click', function () { openStarUp(id); });
+    bindGrowBox(id);
     $('traitBtn').addEventListener('click', function () { openTraitPicker(id, ''); });
+  }
+  // ===== 図鑑詳細の「そだてる」まとまり：育成の操作をここに一本化（既存の判定・実行関数を再利用。数値・セーブ形式は変えない） =====
+  var growMsgHTML = '';   // 直前の操作の結果（画面表示用。セーブしない）
+  function growBoxHTML(id) {
+    var d = DINO_BY_ID[id], o = state.owned[id];
+    if (!d || !o) return '';
+    var maxed = o.lv >= lvCap(o), locked = racing || busy, tr = traitOf(o), to = evolveTarget(id), inf = starUpInfo(id);
+    var h = '<div class="grow-box" id="growBox"><h4>🌱 そだてる</h4>' +
+      '<div class="grow-lv">レベル <b>' + o.lv + '</b>' + (maxed ? '（さいだい）' : '　' + expBarHTML(o) + '<span class="grow-sub">' + fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeed(o.lv) + '</span>') + '</div>' +
+      '<div class="grow-mat">🍪 おやつ ' + state.snacks + 'こ　🪙 ' + state.coins + 'コイン　⭐ ほしのカケラ ' + (pieceCount(id) + shardCount()) + 'こ</div>' +
+      '<div class="row">' +
+      '<button class="bigbtn" id="growSnack"' + (maxed || state.snacks < 1 || locked ? ' disabled' : '') + '>🍪 おやつ<br><span style="font-size:13px">' + fg('経験値', 'けいけんち') + ' ＋' + SNACK_EXP + '</span></button>' +
+      '<button class="bigbtn green" id="growTrain"' + (maxed || state.coins < TRAIN_COST || locked ? ' disabled' : '') + '>とっくん<br><span style="font-size:13px">' + TRAIN_COST + 'コイン　' + fg('経験値', 'けいけんち') + ' ＋' + TRAIN_EXP + '</span></button></div>';
+    var why = [];
+    if (maxed) why.push('レベルは さいだいだよ（ほしあげや かぶりで もっと そだてられるよ）');
+    else {
+      if (state.snacks < 1) why.push('おやつが ないよ');
+      if (state.coins < TRAIN_COST) why.push('コインが たりないよ');
+    }
+    if (locked) why.push('いまは できないよ');
+    h += (why.length ? '<p class="note grow-why">' + why.join('／') + '</p>' : '') +
+      '<div class="train-msg" id="growMsg" role="status">' + growMsgHTML + '</div>';
+    if (inf || (starMax(d.rarity) > 0)) {
+      h += starPanelHTML(id, 'growStarBtn');
+      if (inf && !inf.ok) {
+        var sw = [];
+        if (!inf.lvOk) sw.push('レベルを さいだいまで そだてよう（あと ' + (lvCap(o) - o.lv) + '）');
+        if (!inf.raceOk) sw.push('この子で レースを あと ' + (inf.needRaces - inf.races) + 'かい');
+        if (!inf.costOk) sw.push('ほしのカケラが あと ' + (inf.useShard - inf.shards) + 'こ');
+        h += '<p class="note grow-why">ほしあげは：' + sw.join('／') + '</p>';
+      }
+    }
+    h += '<div class="grow-trait"><span>🍎 とくいわざ：' + (tr ? '<b>' + fruitNameHTML(tr) + '</b>' : 'なし') + '</span>' +
+      '<button class="trait-btn" id="growTraitBtn" type="button">🍎 ' + (tr ? 'かえる・はずす' : '実を つかう') + '</button>' +
+      '<div class="grow-sub">実の ざいこ：' + (function () { var t = FRUIT_ORDER.filter(function (k) { return fruitCount(state, k) > 0; }).map(function (k) { return fruitNameHTML(k) + '×' + fruitCount(state, k); }); return t.length ? t.join('　') : 'ないよ'; })() + '</div></div>';
+    if (to) {
+      var can = canEvolve(id);
+      h += '<button class="bigbtn evo-btn" id="growEvo"' + (can && !locked ? '' : ' disabled') + '>✨ しんか（→ ' + esc(DINO_BY_ID[to].name) + '）</button>' +
+        (can ? '' : '<p class="note grow-why">レベル ' + EVOLVE_LV + ' に なると しんかできるよ（いま レベル' + o.lv + '）</p>');
+    }
+    h += '<button class="route-btn grow-fuse" type="button" data-route="fuse">がったいへ</button></div>';
+    return h;
+  }
+  function growRefresh(id) { var k = dexNavKeep; dexNavKeep = true; try { openDetail(id); } finally { dexNavKeep = k; } }
+  function bindGrowBox(id) {
+    function act(r, gain) {
+      if (!r) { growMsgHTML = 'いまは できないよ'; growRefresh(id); return; }
+      growMsgHTML = trainResultHTML(r.o, gain, r.ups);
+      if (r.ups) snd.fanfare(1); else snd.coin();
+      renderCoins(); growRefresh(id); renderParty();
+    }
+    var b;
+    if ((b = $('growSnack'))) b.addEventListener('click', function () { act(giveSnack(id), SNACK_EXP); });
+    if ((b = $('growTrain'))) b.addEventListener('click', function () { act(doTraining(id), TRAIN_EXP); });
+    if ((b = $('growStarBtn'))) b.addEventListener('click', function () { openStarUp(id); });
+    if ((b = $('growEvo'))) b.addEventListener('click', function () { openEvolveConfirm(id); });
+    if ((b = $('growTraitBtn'))) b.addEventListener('click', function () { openTraitPicker(id, ''); });
   }
   // 図鑑詳細のタップ・リアクション：ぴょんと跳ねて、タイプ別のなきごえを吹き出しで出す（連打はアニメを重ねず、吹き出しは1個だけ付けかえる）
   var CRIES = {
