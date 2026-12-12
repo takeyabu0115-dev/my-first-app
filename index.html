@@ -68,7 +68,7 @@
   h2 { font-size: 20px; margin: 4px 0 8px; }
 
   .bigbtn {
-    display: block; width: 100%; min-height: 56px; border: none; border-radius: 14px;
+    display: block; width: 100%; min-height: 56px; border: none; border-radius: 14px; padding: 12px 6px 8px;
     font-size: 18px; font-weight: bold; color: #fff; background: #e67e22;
     box-shadow: 0 4px 0 #a85a14; margin-bottom: 12px;
   }
@@ -273,6 +273,7 @@
   .next-fun[hidden] { display: none; }
   .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; }
   .next-fun .nf-i { font-weight: bold; }
+  .prog-toggle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
   /* パーティー画面 */
   .start-strip { margin: 2px 0 4px; }
@@ -514,7 +515,7 @@
 
   /* コース */
   .fg { position: relative; display: inline-block; }
-  .fg .r { position: absolute; left: 50%; top: -0.85em; transform: translateX(-50%); font-size: 0.5em; line-height: 1; white-space: nowrap; font-weight: normal; }
+  .fg .r { position: absolute; left: 50%; top: -0.66em; transform: translateX(-50%); font-size: 0.5em; line-height: 1; white-space: nowrap; font-weight: normal; }
   .course {
     font-size: 20px; font-weight: bold; text-align: center; color: #fff;
     border-radius: 12px; padding: 1.1em 8px 6px; margin-bottom: 6px; line-height: 1.4; /* 上の1.1emはふりがな(.fg .r)の置き場 */
@@ -575,7 +576,7 @@
   .seg .here { display: none; position: absolute; top: 1px; left: 3px; font-size: 11px; line-height: 1; color: #e65100; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
   .seg.cur { border-color: #ffd54f; box-shadow: 0 0 0 2px #e67e22; }
   .seg.cur .here { display: block; }
-  .seg .r { top: -0.8em; }
+  .seg .r { top: -0.62em; }
   .seg .gm { display: block; margin-top: 1px; font-size: 13px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 2px #fff; } /* 文字の下に置く（重ならない） */
   .segmap.mini .seg .gm { font-size: 11px; }
   /* レース背景：ハードル＝柵、坂道＝ななめの地面 */
@@ -4628,6 +4629,15 @@
     }
     return h;
   }
+  function progRowsHTML(pi) {
+    var hiki = fg('匹', 'ひき'), h = '';
+    pi.rarities.forEach(function (r) {
+      var pr = pi.per[r];
+      h += '<div class="prog-row"><span class="lbl">' + r + '</span>' + progBar(pr.have, pr.total) + '<span class="num">' + pr.have + ' / ' + pr.total + hiki + '</span></div>';
+    });
+    return h;
+  }
+  var dexProgOpen = false;   // ずかん上部の内訳（レア度別・タイプ別）は折りたたみ。開閉はこの変数だけ（セーブしない）
   function statLineHTML(e) {
     return 'レース <b>' + e.total + '</b>' + fg('回', 'かい') + '、<b>1' + fg('位', 'い') + '</b> <b>' + e.wins + '</b>' + fg('回', 'かい');
   }
@@ -4643,7 +4653,7 @@
     var pi = progressInfo(state.registered, state.milestones);
     $('progTop').innerHTML = progressCompactHTML(pi);
     renderDailyPick();
-    $('progDex').innerHTML = progressHTML(pi, true) + typeBadgesHTML();
+    $('progDex').innerHTML = progressHTML(pi, false) + '<button type="button" class="prog-toggle" id="progToggle" aria-expanded="' + dexProgOpen + '">' + (dexProgOpen ? '▲ とじる' : '▼ くわしく みる') + '</button>' + (dexProgOpen ? '<div id="progDetail">' + progRowsHTML(pi) + typeBadgesHTML() + '</div>' : '');
     renderTitleLine();
     renderMissionBadge();
     if (currentPage === 'party') renderPartyRecord();
@@ -9013,6 +9023,9 @@
     Array.prototype.forEach.call(row.querySelectorAll('.dex-fbtn'), function (x) { x.classList.toggle('on', x === b); });
     dexLimit = DEX_PAGE;
     renderDex();
+  });
+  $('progDex').addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#progToggle')) { dexProgOpen = !dexProgOpen; renderProgress(); }
   });
   $('dex').addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('.dex-more')) { dexLimit += DEX_PAGE; renderDex(); return; }
