@@ -287,9 +287,23 @@
   .fav-pins svg { width: 36px; height: auto; flex: none; }
   .fav-pins .fp-t { min-width: 0; line-height: 1.25; overflow: hidden; }
   .fav-pins .fp-n { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .daily-pick { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; padding: 2px 8px; border: 2px dashed #e65100; border-radius: 10px; background: #fff3e0; font-size: 13px; font-weight: bold; color: #5a4a1d; }
-  .daily-pick svg { width: 40px; height: auto; flex: none; }
-  .daily-pick .dp-tag { color: #e65100; display: block; font-size: 12px; }
+  .h2row.gacha-head { justify-content: flex-start; }
+  .nf-chip { border: 2px solid #f5b800; background: #fffbe6; color: #7a4b00; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .nf-chip[hidden] { display: none; }
+  .egg-results { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 14px 12px; align-content: center; }
+  .egg-results[hidden] { display: none; }
+  .mini-tile { position: relative; border: 3px solid #bdc3c7; border-radius: 10px; background: #fff; padding: 2px; animation: miniPop .3s both; }
+  .mini-tile svg { width: 100%; height: auto; display: block; }
+  .mini-tile.mt-R { border-color: #3498db; }
+  .mini-tile.mt-SR { border-color: #f39c12; }
+  .mini-tile.mt-SSR { border-color: #e84393; background: #fff6fb; }
+  .mini-tile.mt-UR { border-color: #f1c40f; background: linear-gradient(135deg, #fff9d6, #ffe8f3 50%, #e6f0ff); }
+  .mini-tile.mt-SEC { border-color: #ff8f00; background: linear-gradient(135deg, #fffbe0, #ffe0f4 40%, #dff3ff 70%, #fffbe0); box-shadow: 0 0 10px 2px rgba(255,200,0,.8); }
+  .mini-tile .mini-new { position: absolute; top: -7px; left: -4px; background: #e74c3c; color: #fff; font-size: 9px; font-weight: bold; border-radius: 8px; padding: 1px 5px; }
+  .mini-tile .mini-shiny { position: absolute; top: -8px; right: -3px; font-size: 12px; }
+  @keyframes miniPop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .egg-area .egg { transition: opacity .3s, transform .3s; }
+  .egg-area.show-mini .egg { opacity: 0; transform: scale(.5); pointer-events: none; }
   .prog.prog-compact { padding: 6px 12px 8px; margin-bottom: 8px; }
   .pc-line { text-align: center; font-weight: bold; font-size: 15px; }
   .pc-line .big { font-size: 22px; color: #d4741a; margin: 0 4px; }
@@ -299,10 +313,9 @@
   .tool-btn { position: relative; flex: 1; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 15px; font-weight: bold; }
   .tool-btn .badge { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #e53935; color: #fff; font-size: 13px; text-align: center; box-shadow: 0 0 0 2px #fff; }
   #pityLine { margin: 2px 0 6px; line-height: 1.6; }
-  .next-fun { margin: 0 0 6px; padding: 9px 10px 6px; border: 2px solid #f5b800; border-radius: 10px; background: #fffbe6; font-size: 12px; line-height: 1.95; color: #5a4a1d; }
-  .next-fun[hidden] { display: none; }
-  .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; margin-bottom: 9px; }
-  .next-fun .nf-i { font-weight: bold; }
+  .nf-list { font-size: 14px; line-height: 1.95; color: #5a4a1d; text-align: left; }
+  .nf-list .nf-h { font-weight: bold; color: #e65100; font-size: 13px; line-height: 1.4; margin-bottom: 9px; }
+  .nf-list .nf-i { font-weight: bold; }
   .prog-toggle { display: block; width: 100%; min-height: 44px; margin-top: 0; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .filter-toggle { display: block; width: 100%; min-height: 44px; margin-top: 2px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 
@@ -907,16 +920,14 @@
 <main>
   <!-- ガチャ -->
   <section class="page active" id="page-gacha">
-    <div class="h2row"><h2>ガチャ</h2></div>
+    <div class="h2row gacha-head"><button class="nf-chip" id="nextFunBtn" hidden>✨ つぎの おたのしみ</button><h2>ガチャ</h2></div>
     <div class="title-line" id="titleLine"></div>
     <div class="prog prog-compact" id="progTop"></div>
-    <div class="daily-pick" id="dailyPick" hidden></div>
     <div class="tool-row">
       <button class="tool-btn" id="missionOpen">ミッション<span class="badge" id="missionBadge" hidden></span></button>
       <button class="tool-btn" id="ratesOpen">でる きょうりゅう</button>
     </div>
     <p class="note" id="pityLine"></p>
-    <div class="next-fun" id="nextFun" hidden></div>
     <div class="egg-area" id="eggArea">
       <svg class="egg" id="egg" viewBox="0 0 120 150">
         <defs>
@@ -945,6 +956,7 @@
           <polygon class="spark" points="60,78 63,84 69,84 64,88 66,94 60,90 54,94 56,88 51,84 57,84" fill="#ffd740" style="--sx:60px;--sy:15px"/>
         </g>
       </svg>
+      <div class="egg-results" id="eggResults" hidden></div>
     </div>
     <div class="row">
       <button class="bigbtn" id="pull1">1<span class="fg">回<span class="r">かい</span></span><br>100コイン</button>
@@ -4733,17 +4745,9 @@
     return 'レース <b>' + e.total + '</b>' + fg('回', 'かい') + '、<b>1' + fg('位', 'い') + '</b> <b>' + e.wins + '</b>' + fg('回', 'かい');
   }
   var uiReady = false;   // 起動が終わるまで絵を描かない（起動中の保存から呼ばれても落ちないように）
-  function renderDailyPick() {
-    var el = $('dailyPick');
-    if (!el || !uiReady) return;
-    var id = dailyPickId(todayStr()), d = id ? DINO_BY_ID[id] : null;
-    el.hidden = !d;
-    el.innerHTML = d ? dinoSVG(d, false, false, false) + '<span><span class="dp-tag">' + '⭐ きょうの イチオシ</span>' + esc(d.name) + '</span>' : '';
-  }
   function renderProgress() {
     var pi = progressInfo(state.registered, state.milestones);
     $('progTop').innerHTML = progressCompactHTML(pi);
-    renderDailyPick();
     $('progDex').innerHTML = progressHTML(pi, false) + '<button type="button" class="prog-toggle" id="progToggle" aria-expanded="' + dexProgOpen + '">' + (dexProgOpen ? '▲ とじる' : '▼ くわしく みる') + '</button>' + (dexProgOpen ? '<div id="progDetail">' + progRowsHTML(pi) + typeBadgesHTML() + '</div>' : '');
     renderTitleLine();
     renderMissionBadge();
@@ -8929,7 +8933,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-page') === name);
     });
-    if (name === 'gacha') { renderDailyPick(); renderNextFun(); }
+    if (name === 'gacha') { renderNextFun(); }
     if (name === 'dex') { resetDexFilter(); renderDex(); }
     if (name === 'race') { pickCourse(); renderRaceSetup(); }
     if (name === 'party') { resetPartyUI(); renderParty(); }
@@ -9031,12 +9035,20 @@
     out.sort(function (a, b) { return a.near - b.near; });
     return out.slice(0, 3);
   }
+  var nextFunCache = [];
   function renderNextFun() {
-    var el = $('nextFun');
-    if (!el || !state) return;
-    var items = nextFunItems();
-    el.hidden = !items.length;
-    el.innerHTML = items.length ? '<div class="nf-h">✨ つぎの おたのしみ</div>' + items.map(function (x) { return '<div class="nf-i">' + x.html + '</div>'; }).join('') : '';
+    var btn = $('nextFunBtn');
+    if (!btn || !state) return;
+    nextFunCache = nextFunItems();
+    btn.hidden = !nextFunCache.length;
+  }
+  function openNextFun() {
+    if (!nextFunCache.length) return;
+    $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
+      '<div class="nf-list"><div class="nf-h">✨ つぎの おたのしみ</div>' +
+      nextFunCache.map(function (x) { return '<div class="nf-i">' + x.html + '</div>'; }).join('') + '</div>';
+    $('modalBg').classList.add('show');
+    $('closeModal').addEventListener('click', closeModal);
   }
   // noSec=true（レースのCPU抽選用）：シークレットを候補から外す。ガチャは noSec を渡さない＝従来どおり
   // rates（任意）：レア度の抽選表。省略時はガチャと同じ RATES
@@ -9151,6 +9163,7 @@
           if (gotMs.length || gotTb.length) snd.coin();
           if (anyShiny) { snd.eggOpen('SEC'); snd.coin(); }   // 色違い：特別な音（既存の音の組み合わせ）
           resetEgg(true);   // 虹の光はアニメが終わるまで残す（次のガチャ開始で外れる）
+          if (results.length > 1) showEggResults(results);   // 10連は卵エリアに小さい絵の一覧を残す
           busy = false;
           setTabsLocked(false);
           renderCoins();
@@ -9173,9 +9186,26 @@
   function resetEgg(keepFx) {
     var ea = $('eggArea');
     if (ea && !keepFx) ea.classList.remove('hi-SSR', 'hi-UR', 'hi-SEC');
+    if (ea) ea.classList.remove('show-mini');
+    var er = $('eggResults');
+    if (er) { er.innerHTML = ''; er.hidden = true; }
     var egg = $('egg');
     egg.classList.remove('shake', 'cracked', 'open', 'hasdino');
     $('eggDino').innerHTML = '';
+  }
+  // 10連の結果を卵エリアに小さい絵の一覧で出す（卵は引っ込んで、10体が順にポップする）
+  function showEggResults(results) {
+    var er = $('eggResults'), ea = $('eggArea');
+    if (!er || !ea) return;
+    er.innerHTML = results.map(function (r, i) {
+      var d = r.dino;
+      return '<div class="mini-tile mt-' + d.rarity + '" style="animation-delay:' + (i * 0.07) + 's">' +
+        (r.isNew ? '<span class="mini-new">NEW</span>' : '') +
+        (r.shiny ? '<span class="mini-shiny">✨</span>' : '') +
+        dinoSVG(d, false, false, r.shiny) + '</div>';
+    }).join('');
+    er.hidden = false;
+    ea.classList.add('show-mini');
   }
 
   function showResults(results, gotMs, newT, gotTb) {
@@ -9221,6 +9251,7 @@
 
   $('pull1').addEventListener('click', function () { doPull(1); });
   $('pull10').addEventListener('click', function () { doPull(10); });
+  $('nextFunBtn').addEventListener('click', openNextFun);
 
   // ===== ずかん =====
   // 図鑑の絞り込み条件（画面遷移でリセット、セーブしない）
