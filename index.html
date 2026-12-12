@@ -2511,7 +2511,7 @@
     { id: 'hydra', name: 'ヒドラ', rarity: 'SEC', era: '伝説', size: '約10m', speed: 980, type: 'dragon', color: '#4c7a3f' },
     { id: 'fenrir', name: 'フェンリル', rarity: 'SEC', era: '伝説', size: '約6m', speed: 995, type: 'dragon', color: '#5a6270' },
     { id: 'kraken', name: 'クラーケン', rarity: 'SEC', era: '伝説', size: '約30m', speed: 965, type: 'dragon', color: '#2c4a56' },
-    { id: 'chimera', name: 'キメラ', rarity: 'SEC', era: '伝説', size: '約5m', speed: 968, type: 'dragon', color: '#c0702a' },
+    { id: 'chimera', name: 'キメラ', rarity: 'SEC', era: '伝説', size: '約5m', speed: 968, type: 'dragon', color: '#33302f' },
     { id: 'pegasus', name: 'ペガサス', rarity: 'SEC', era: '伝説', size: '約3m', speed: 998, type: 'dragon', color: '#dbe6f2' },
     { id: 'kouryu', name: '黄龍', rarity: 'SEC', era: '伝説', size: '約50m', speed: 999, type: 'dragon', color: '#edb200', desc: 'すべてのシークレットを あつめた ものの まえに あらわれる、きょうりゅうの かみさま。おうごんの からだと、しろい たてがみを もつ でんせつの りゅう。' }
   ];
@@ -5260,41 +5260,49 @@
       if (!p.sil) s += '<path d="M60 37 Q50 24 42 10 M58 38 Q46 30 34 24" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.45"/>';
       return s;
     },
-    chimera: function (p) { // キメラ：ライオンの体＋背中のヤギの頭＋ヘビの尾。ライオンの口から火を吐く合成獣
+    chimera: function (p) { // キメラ：黒いライオンの体＋背中のヤギの頭＋首の長いドラゴンの頭＋赤い膜の黒い翼＋針のサソリ尾（参考：FF風キメラ）
       var K = function (c) { return p.sil ? '#1a1a1a' : c; };
-      var gc = K('#e2d2ac'), mane = K('#6b3414'), sn = K('#5f9a3a'), fl = K('#ff5a1f'), fl2 = K('#ffd23f'), s = '';
-      // ヘビの尾（後ろでS字に立ち上がり、先にヘビの頭）
-      s += p.line('38,46 28,49 20,43 16,33 21,25', p.sil ? '#1a1a1a' : p.dk, 5.6);
-      s += p.line('38,46 28,49 20,43 16,33 21,25', sn, 3.8);
-      s += p.ell(23, 22, 4.4, 2.8, sn, -35, true);
-      if (!p.sil) s += p.eye(24, 21, 1.1, false) + '<path d="M26 19 L30 15 M30 15 L32 14 M30 15 L31 18" fill="none" stroke="#e23a2a" stroke-width="0.9" stroke-linecap="round"/>';
-      // 奥の後脚
-      s += p.leg2(38, 48, 5, p.dk, 'lgB', 6);
-      // 胴（ライオン）
+      var red = K('#b3261e'), red2 = K('#7a1510'), mane = K('#1d1a19'), gt = K('#3a5656'), horn = K('#cdbf9a'), fl = K('#ff5a1f'), fl2 = K('#ffd23f'), s = '';
+      // サソリの尾（後ろから大きく跳ね上がり、先に針）
+      s += p.line('38,46 26,52 14,46 11,32 18,20 28,15', p.sil ? '#1a1a1a' : p.dk, 6.4);
+      s += p.line('38,46 26,52 14,46 11,32 18,20 28,15', p.c, 4.6);
+      if (!p.sil) s += '<path d="M24 50 L24 54 M15 45 L11 47 M12 36 L8 36 M13 26 L9 24" stroke="' + red + '" stroke-width="1.2" stroke-linecap="round"/>';
+      s += p.path('M26 11 Q36 8 39 17 Q35 14 31 16 Q33 19 30 22 Q25 19 26 11 Z', red, true);
+      // 奥の脚（赤）
+      s += p.leg2(38, 48, 5, red2, 'lgB', 6);
+      // 翼（黒い骨組み＋赤い膜。背中から後ろ上へ）
+      s += p.path('M54 32 Q42 16 30 2 Q42 4 47 10 Q52 5 58 8 Q58 18 66 30 Z', red, true);
+      s += p.line('54,32 44,14 30,2', p.sil ? '#1a1a1a' : p.dk, 3);
+      if (!p.sil) s += '<path d="M47 12 L52 26 M54 8 L59 26" fill="none" stroke="' + p.dk + '" stroke-width="1.3" stroke-linecap="round"/>';
+      // 胴
       s += p.path('M32 42 Q36 32 52 29 Q70 27 80 31 Q88 34 86 44 Q84 53 70 56 Q50 59 38 54 Q31 51 32 42 Z', p.c, true);
-      if (!p.sil) s += '<path d="M40 38 Q46 34 52 36 M56 36 Q62 32 68 35" fill="none" stroke="' + p.dk + '" stroke-width="1" opacity="0.4"/>';
-      // 手前の後脚・前脚
+      if (!p.sil) s += '<path d="M42 40 Q48 36 54 38 M58 38 Q64 34 70 37" fill="none" stroke="' + red + '" stroke-width="1.2" opacity="0.7"/>';
+      // 手前の後脚・前脚（前の奥脚は赤）
       s += p.leg2(44, 50, 7, p.c, 'lgA', 8);
-      s += p.leg2(76, 50, 5.4, p.dk, 'lgB', 6);
+      s += p.leg2(76, 50, 5.4, red2, 'lgB', 6);
       s += p.leg2(70, 50, 7, p.c, 'lgA', 8);
-      // 背中のヤギ（首＋頭＋ツノ＋ひげ）
-      s += p.path('M50 32 Q52 22 58 14 L65 17 Q61 25 62 34 Z', gc, true);
-      s += p.path('M58 15 Q59 8 67 8 L77 11 Q80 14 77 17 L69 19 Q61 20 58 15 Z', gc, true);
-      s += p.path('M61 9 Q54 1 47 4 Q54 5 58 11 Z', p.ivory, true);
-      s += p.path('M64 9 L57 8 L63 13 Z', gc, true);
-      s += p.path('M71 19 L70 25 L74 19 Z', gc, true);
-      s += p.eye(67, 12.5, 1.5, false);
-      if (!p.sil) s += '<circle cx="77" cy="13.5" r="0.7" fill="' + p.dk + '"/>';
-      // たてがみ（首まわり）
-      s += p.ell(82, 34, 11, 13, mane, 0, true);
-      if (!p.sil) s += '<path d="M76 24 Q72 30 76 36 M80 22 Q76 30 80 40 M74 30 Q70 36 74 44" fill="none" stroke="' + K('#9a5a2a') + '" stroke-width="1" opacity="0.6"/>';
+      // 背中のヤギ（首＋頭＋巻いたツノ）
+      s += p.path('M54 34 Q56 24 60 17 L67 20 Q63 27 64 36 Z', gt, true);
+      s += p.path('M60 18 Q61 11 69 11 L77 14 Q79 17 76 19 L69 21 Q62 22 60 18 Z', gt, true);
+      s += p.path('M62 12 Q54 4 56 -1 Q62 -3 65 3 Q62 2 60 4 Q63 6 66 11 Z', horn, true);
+      if (!p.sil) s += p.eye(68, 14.5, 1.3, false);
+      // ドラゴンの首と頭（肩から上へ長く伸びる）
+      s += p.line('70,34 72,22 80,12', p.sil ? '#1a1a1a' : p.dk, 6);
+      s += p.line('70,34 72,22 80,12', p.c, 4.2);
+      s += p.path('M78 8 Q80 2 88 3 L100 7 Q102 10 98 12 L90 14 Q82 15 78 8 Z', p.c, true);
+      s += p.path('M80 4 L74 -3 L85 2 Z', horn, true);
+      s += p.path('M90 12 L92 16 L94 12 Z', K('#f2ece0'), false);
+      if (!p.sil) s += '<circle cx="86" cy="7" r="1.2" fill="#ff3b2f"/>';
+      // たてがみ（暗色＋赤）
+      s += p.ell(82, 36, 10, 12, mane, 0, true);
+      if (!p.sil) s += '<path d="M76 28 Q73 35 76 42 M80 26 Q77 34 80 44" fill="none" stroke="' + red + '" stroke-width="1.1" opacity="0.8"/>';
       // ライオンの頭と火
-      s += p.path('M82 26 Q88 22 95 25 Q103 29 103 35 Q102 41 94 42 Q85 42 82 36 Z', p.c, true);
-      s += p.path('M84 24 L82 18 L89 22 Z', p.c, true);
-      s += p.path('M98 33 Q103 32 104 36 Q102 40 97 40 Z', K('#7a1f14'), false);
-      s += p.sharpEye(91, 29.5, 2.3);
-      s += p.path('M103 33 Q109 27 118 29 Q112 32 117 35 Q111 35 118 40 Q108 40 103 38 Z', fl, true);
-      s += p.path('M104 34 Q109 31 113 32 Q110 34 112 36 Q107 36 104 37 Z', fl2, false);
+      s += p.path('M82 28 Q88 24 95 27 Q103 31 103 37 Q102 43 94 44 Q85 44 82 38 Z', p.c, true);
+      s += p.path('M84 26 L82 20 L89 24 Z', p.c, true);
+      s += p.path('M98 35 Q103 34 104 38 Q102 42 97 42 Z', red2, false);
+      if (!p.sil) s += '<circle cx="92" cy="31" r="1.5" fill="#ff3b2f"/>';
+      s += p.path('M103 35 Q109 29 118 31 Q112 34 117 37 Q111 37 118 42 Q108 42 103 40 Z', fl, true);
+      s += p.path('M104 36 Q109 33 113 34 Q110 36 112 38 Q107 38 104 39 Z', fl2, false);
       return s;
     },
     pegasus: function (p) { // ペガサス：翼のある白馬。空を駆ける姿で、脚は後ろへ流し、翼は肩から大きく広げる
