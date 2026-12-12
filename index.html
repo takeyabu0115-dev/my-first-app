@@ -11499,11 +11499,25 @@
     if (racing || busy || !course) return;
     var n = DINOS.filter(function (d) { return state.owned[d.id]; }).length;
     if (n < PARTY_MAX) { racePartyMsg = fg('恐竜', 'きょうりゅう') + 'が ' + PARTY_MAX + 'ひき いないよ'; updatePartyUI(true); return; }
-    state.party = autoPickParty(course).slice(0, PARTY_MAX);
-    saveState();
-    raceSlot = null;
-    racePartyMsg = 'このコースに あわせて くんだよ！';
-    updatePartyUI(true);
+    var pick = autoPickParty(course).slice(0, PARTY_MAX);
+    if (pick.length === state.party.length && pick.every(function (id, i) { return id === state.party[i]; })) {
+      raceSlot = null; racePartyMsg = 'いまと おなじ へんせいだよ'; updatePartyUI(true); return;   // 同一編成：確認なし
+    }
+    openAutoPartyConfirm(pick);
+  }
+  function openAutoPartyConfirm(pick) {
+    $('modal').innerHTML = '<h3>おまかせで ' + PARTY_MAX + 'ひき えらぶ？</h3><p class="note">いまの パーティーは かわるよ。</p>' +
+      '<button class="bigbtn" id="apYes">おまかせする</button><button class="bigbtn green" id="apNo">やめる</button>';
+    $('modalBg').classList.add('show');
+    $('apYes').addEventListener('click', function () {
+      closeModal();
+      state.party = pick.slice();
+      saveState();
+      raceSlot = null;
+      racePartyMsg = 'このコースに あわせて くんだよ！';
+      updatePartyUI(true);
+    });
+    $('apNo').addEventListener('click', closeModal);
   }
   function onRacePartyClick(e) {
     if (racing || busy) return;
