@@ -1666,7 +1666,7 @@
     { id: 'anurognathus', name: 'アヌログナトゥス', rarity: 'N', era: 'ジュラ紀後期', size: '約0.5m', speed: 597, type: 'pterosaur', color: '#6a6a5a' },
     { id: 'darwinopterus', name: 'ダーウィノプテルス', rarity: 'N', era: 'ジュラ紀中期', size: '約0.9m', speed: 583, type: 'pterosaur', color: '#8a5a6a' },
     { id: 'peteinosaurus', name: 'ペテイノサウルス', rarity: 'N', era: '三畳紀後期', size: '約0.6m', speed: 552, type: 'pterosaur', color: '#7a7a6a' },
-    { id: 'dsungaripterus', name: 'ヅンガリプテルス', rarity: 'N', era: '白亜紀前期', size: '約3m', speed: 551, type: 'pterosaur', color: '#6a8a8a' },
+    { id: 'dsungaripterus', name: 'ヅンガリプテルス', rarity: 'SSR', era: '白亜紀前期', size: '約3m', speed: 551, type: 'pterosaur', color: '#6a8a8a' },
     { id: 'miragaia', name: 'ミラガイア', rarity: 'SSR', era: 'ジュラ紀後期', size: '約6m', speed: 456, type: 'stego', color: '#9a6f7f' },
     { id: 'paranthodon', name: 'パラントドン', rarity: 'N', era: '白亜紀前期', size: '約5m', speed: 453, type: 'stego', color: '#8a8f5f' },
     { id: 'chialingo', name: 'チアリンゴサウルス', rarity: 'N', era: 'ジュラ紀後期', size: '約4m', speed: 466, type: 'stego', color: '#6f7f9a' },
@@ -3852,6 +3852,8 @@
   // 2026-12-12 レア度全面見直し（第2弾）：このとき「格上げ（レア度ランクが上がった）」になった全種（47bc9c9 の139件のうち67種＋進化の下げ逆転を直すため UR に引き上げた abelisaurus・hadrosaurus・elasmosaurus の3種＝70種。上の19種とは重ならない）。
   // 格上げで starMax が下がり星が切り詰められる分（STAR_COST の starMax 段目〜星の段目）だけ、urPromoRefund2 で汎用カケラへ1回だけ返す
   var RARITY_UP_IDS = ['borealopelta', 'edmontosaurus', 'mamenchi', 'saichania', 'scomimus', 'euoplo', 'torosaurus', 'stygimoloch', 'hypacrosaurus', 'dakotaraptor', 'supersaurus', 'zuul', 'dreadnoughtus', 'nyctosaurus', 'tapejara', 'hatzegopteryx', 'ichthyosaurus', 'plesiosaurus', 'kronosaurus', 'dromaeosaurus', 'carno', 'dilo', 'pachy', 'baryonyx', 'lambeo', 'corytho', 'pachyrhino', 'amarga', 'nodo', 'apato', 'neovenator', 'cerato', 'coelophysis', 'majunga', 'tenonto', 'stegoceras', 'polacanthus', 'tuojiang', 'niger', 'struthio', 'dracorex', 'giraffatitan', 'anhanguera', 'rhamphorhynchus', 'pterodactylus', 'dimorphodon', 'archelon', 'futabasaurus', 'galli', 'compso', 'kentro', 'maia', 'camara', 'ovirap', 'troodon', 'microrap', 'psittaco', 'huayang', 'hypsilo', 'kamui', 'sinocera', 'mutta', 'gigantspinosaurus', 'archaeopteryx', 'miragaia', 'doedicurus', 'elasmotherium', 'abelisaurus', 'hadrosaurus', 'elasmosaurus'];
+  // 2026-12-12 ヅンガリプテルスを N→SSR に格上げ（ユーザー決定）：星の上限が +4 から +2 に下がるので、切り詰められる分のカケラを urPromoRefund3 で汎用カケラへ1回だけ返す
+  var RARITY_UP3_IDS = ['dsungaripterus'];
   function validStar(v) { return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 0; }
   function starOf(dino, o) { return (dino && o) ? Math.min(validStar(o.star), starMax(dino.rarity)) : 0; }
   function effRarity(dino, o) { var s = starOf(dino, o); return s ? RARITY_ORDER[RARITY_ORDER.indexOf(dino.rarity) + s] : dino.rarity; }
@@ -4386,7 +4388,7 @@
       var s = defaultState();
       s.mig2000 = false;
       s.mig5000 = false;
-      var urRefundNeeded = !!(d && d.urPromoRefund !== 'done'), urRefund2Needed = !!(d && d.urPromoRefund2 !== 'done'), urRefund = 0, urStarMem = {};   // UR化移行：新規セーブ（d なし）では何も起きない
+      var urRefundNeeded = !!(d && d.urPromoRefund !== 'done'), urRefund2Needed = !!(d && d.urPromoRefund2 !== 'done'), urRefund3Needed = !!(d && d.urPromoRefund3 !== 'done'), urRefund = 0, urStarMem = {};   // UR化移行：新規セーブ（d なし）では何も起きない
       var need999 = !(d && d.mig999 === true);   // 旧体系（最大100）のセーブ：roll と bonus を読み込み時に1回だけ10倍する
       if (d && typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0) s.coins = Math.floor(d.coins);
       if (d && d.owned && typeof d.owned === 'object') {
@@ -4409,7 +4411,7 @@
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
-          if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && RARITY_UP_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星が新しい starMax を超えていたら、切り詰められる段（starMax段目〜星の段目。1段目5／2段目10／…）のカケラを返す
+          if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && RARITY_UP_IDS.indexOf(id) >= 0) || (urRefund3Needed && RARITY_UP3_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星が新しい starMax を超えていたら、切り詰められる段（starMax段目〜星の段目。1段目5／2段目10／…）のカケラを返す
             var stMax = starMax(DINO_BY_ID[id].rarity), stOld = Math.min(validStar(o.star), STAR_COST.length);
             if (stOld > stMax) {
               for (var si = stMax; si < stOld; si++) urRefund += STAR_COST[si];
@@ -4463,6 +4465,7 @@
       Object.keys(urStarMem).forEach(function (id) { if (!s.memories[id]) s.memories[id] = {}; s.memories[id].star = true; });   // 「ほしあげ たっせい」のおもいでを残す
       s.urPromoRefund = 'done';
       s.urPromoRefund2 = 'done';
+      s.urPromoRefund3 = 'done';
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
       s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()));
       // とくいわざの実：既知の種類だけ、1〜999の整数。無い・変な値は空（移行フラグ不要：欠けていれば空として読む）
