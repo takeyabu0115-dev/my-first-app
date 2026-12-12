@@ -42,6 +42,7 @@ const vm = require('vm');
 
 const SEED = Number(process.argv[2]) || 20261207;
 const RACES = Number(process.argv[3]) || 1000;
+const BATE = !!process.env.BATE;   // BATE=1 のときだけ バテ時間割合を集計（乱数は消費しない＝通常の結果は不変）
 const HTML_PATH = path.join(__dirname, 'index.html');
 const SRC = fs.readFileSync(HTML_PATH, 'utf8');
 
@@ -336,7 +337,7 @@ function runRace(my, diffId, useDash, courseId) {
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
   let meR = null;
   runners.forEach(r => {
-    r.pos = 0; r.finishTime = null;
+    r.pos = 0; r.finishTime = null; r.bate = 0;
     r.factor = 0.8 + rnd() * 0.4; r.nextChange = 0.4;
     r.speed = r.st.speed; r.staMax = r.st.stamina; r.sta = r.staMax;
     if (r.me) meR = r;
@@ -375,6 +376,7 @@ function runRace(my, diffId, useDash, courseId) {
     genki = Math.max(genki, Math.min(staMaxG, genki + C.STAMINA_REGEN * dt));
     for (const r of runners) {
       if (r.finishTime !== null) continue;
+      if (BATE && r.sta <= 0) r.bate += dt;   // BATE=1 のみ: この刻みの開始時点でスタミナ0（staMult の ratio<=0 と同じ判定）なら バテ時間に加算
       while (t >= r.nextChange) { r.factor = 0.8 + rnd() * 0.4; r.nextChange += 0.4; }
       let m = 1;
       if (r.me && dashBonus > 0) m = 1 + dashBonus;
@@ -397,7 +399,14 @@ function runRace(my, diffId, useDash, courseId) {
     return b.pos - a.pos;
   });
   let rank = 1; order.forEach((r, i) => { if (r.me) rank = i + 1; });
-  return { rank, coins: diff.prizes[rank - 1], dashes, swaps, time: meR.finishTime };
+  const res = { rank, coins: diff.prizes[rank - 1], dashes, swaps, time: meR.finishTime };
+  if (BATE) {   // 時間ベース: プレイヤー側=バテ時間÷自分のゴール時間（走者が交代しても1つのレーン＝チームとして通算）、CPU側=各CPUの バテ時間÷ゴール時間 の平均
+    // 分母=その走者の走行時間（ゴール済みならゴール時間、最下位でゴール前にレースが終わった走者は t＝レース終了時刻）。分子は最大でも分母まで
+    const fr = (r) => { const T = r.finishTime === null ? t : r.finishTime; return Math.min(r.bate, T) / T; };
+    res.bateMe = fr(meR);
+    const cs = runners.filter(r => !r.me); res.bateCpu = cs.reduce((a, r) => a + fr(r), 0) / cs.length;
+  }
+  return res;
 }
 
 // 中央値の種: レア度ごとに、全種の星0基礎値（statBaseValues、個体差0・Lv補正なし）の「速さ」の中央値を求め、速さがそれに最も近い種を1種選ぶ（同差なら DINOS の並び順で先）
@@ -411,12 +420,13 @@ function medianDino(rarity) {
 }
 
 function simulate(cond) {
-  const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0, swaps = 0;
+  const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0, swaps = 0, bateMe = 0, bateCpu = 0, bateAny = 0;
   for (let i = 0; i < RACES; i++) {
     const r = runRace(cond.my, cond.diff, cond.dash, cond.course);
     dist[r.rank - 1]++; coins += r.coins; dashes += r.dashes; swaps += r.swaps;
+    if (BATE) { bateMe += r.bateMe; bateCpu += r.bateCpu; if (r.bateMe > 0) bateAny++; }
   }
-  return { dist, winRate: dist[0] / RACES, avgCoins: coins / RACES, avgDashes: dashes / RACES, avgSwaps: swaps / RACES };
+  return { dist, winRate: dist[0] / RACES, avgCoins: coins / RACES, avgDashes: dashes / RACES, avgSwaps: swaps / RACES, bateMe: bateMe / RACES, bateCpu: bateCpu / RACES, bateAny: bateAny / RACES };
 }
 
 // ---------- セルフチェック（index.html のソース文字列から読み取って照合） ----------
@@ -589,6 +599,12 @@ function main() {
   const pct = (n) => (n / RACES * 100).toFixed(1) + '%';
   console.log(table(['条件', '内容', '勝率', '1位', '2位', '3位', '4位', '平均コイン', '平均ダッシュ回数', '平均交代回数'],
     out.map(({ c, r }) => [c.key, c.label, (r.winRate * 100).toFixed(1) + '%', pct(r.dist[0]), pct(r.dist[1]), pct(r.dist[2]), pct(r.dist[3]), r.avgCoins.toFixed(1), r.avgDashes.toFixed(2), c.my.team ? r.avgSwaps.toFixed(2) : '-'])));
+  if (BATE) {
+    console.log('\n--- バテ時間の割合（時間ベース、スタミナ0で走っていた時間÷その走者の走行時間（ゴール前にレースが終わった最下位走者は終了時刻まで）、' + RACES + 'レース平均） ---');
+    console.log('STA_EMPTY_MULT=' + C.STA_EMPTY_MULT + '、DASH_STA_MIN=' + C.DASH_STA_MIN + '。プレイヤー=自分のレーン（交代しても通算）、CPU=相手3体の平均。バテあり率=プレイヤーが1回でもバテたレースの割合');
+    console.log(table(['条件', '難易度', 'プレイヤー', 'CPU', 'バテあり率'],
+      out.map(({ c, r }) => [c.key, c.diff, (r.bateMe * 100).toFixed(1) + '%', (r.bateCpu * 100).toFixed(1) + '%', (r.bateAny * 100).toFixed(1) + '%'])));
+  }
   console.log('\n順位分布（人数）: ' + out.map(({ c, r }) => c.key + '=' + JSON.stringify(r.dist)).join('  '));
   console.log('標準誤差の目安: 勝率±約' + (Math.sqrt(0.25 / RACES) * 100).toFixed(1) + 'pt（最大、1σ）');
   if (bad) process.exitCode = 1;
