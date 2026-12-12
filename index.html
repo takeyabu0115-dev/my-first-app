@@ -4865,12 +4865,14 @@
     this.dk = sil ? '#1a1a1a' : shade(base, -45);
     this.lt = sil ? '#1a1a1a' : shade(base, 50);
     this.sh = sil ? '#1a1a1a' : shade(base, -28);   // 第2の影色（c と dk の中間。腹側の影）
+    this.md = sil ? '#1a1a1a' : shade(base, -14);   // 中間の影色（陰影3段化：c と sh の間。グラデーションの中段に使う）
     this.gid = sil ? '' : 'sg' + (++penSeq);        // 立体感のグラデーション（SVGごとに固有のid）
     this.fierce = !sil && (dino.type === 'bigCarn' || dino.type === 'smallCarn');   // 肉食は目つきを鋭く
     this.ivory = sil ? '#1a1a1a' : '#f3ecd2';
     this.carn = dino.type === 'bigCarn' || dino.type === 'smallCarn';   // 肉食（シルエットでも牙・ツメを描く）
     // 鋭い版（第2段）：SSR／UR／SEC は全種、SR は半分（idから決める）、R・N は丸い版のまま。型紙（TPL）は各関数内で、手描き層（DRAW）は dinoSVG の呼び出し側で p.edge = p.er を有効にする
     var hs = 0; for (var hi = 0; hi < dino.id.length; hi++) hs = (hs * 31 + dino.id.charCodeAt(hi)) % 9973;
+    this.patSeed = hs;   // 種IDのハッシュ（自動模様 autoPat の決定にも使う）
     this.er = dino.rarity === 'SSR' || dino.rarity === 'UR' || dino.rarity === 'SEC' || (dino.rarity === 'SR' && hs % 2 === 0);
     this.edge = false;
     this.st = ' stroke="' + this.dk + '" stroke-width="1.4" stroke-linejoin="round"';
@@ -4885,13 +4887,20 @@
   Pen.prototype.ell = function (cx, cy, rx, ry, fill, rot, outline, extra) {
     var body = !this.sil && fill === this.c, tf = rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '';
     var s = '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' + tf + (outline || body ? this.st : '') + (extra || '') + '/>';
-    return body ? s + '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + this.gid + ')"' + tf + '/>' : s;
+    if (!body) return s;
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + this.gid + ')"' + tf + '/>';
+    if (rx >= 9 && ry >= 4) {   // リムライト：背側（上側の縁）に細い輪郭光。ぼかしは使わず、楕円の上側の弧だけを lt でなぞる
+      var rdx = rx * 0.94, rdy = ry * 0.34;
+      s += '<path d="M' + nr(cx - rdx) + ' ' + nr(cy - rdy) + ' A' + nr(rx) + ' ' + nr(ry) + ' 0 0 1 ' + nr(cx + rdx) + ' ' + nr(cy - rdy) + '" fill="none" stroke="' + this.lt + '" stroke-width="1.5" stroke-linecap="round" opacity="0.6"' + tf + '/>';
+    }
+    return s;
   };
   Pen.prototype.defs = function () {
     if (this.sil) return '';
     return '<defs><linearGradient id="' + this.gid + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="' + this.lt + '" stop-opacity="0.55"/><stop offset="0.4" stop-color="' + this.lt + '" stop-opacity="0"/>' +
-      '<stop offset="0.55" stop-color="' + this.sh + '" stop-opacity="0"/><stop offset="1" stop-color="' + this.sh + '" stop-opacity="0.8"/></linearGradient></defs>';
+      '<stop offset="0" stop-color="' + this.lt + '" stop-opacity="0.65"/><stop offset="0.35" stop-color="' + this.lt + '" stop-opacity="0"/>' +
+      '<stop offset="0.52" stop-color="' + this.md + '" stop-opacity="0"/><stop offset="0.75" stop-color="' + this.md + '" stop-opacity="0.5"/>' +
+      '<stop offset="1" stop-color="' + this.sh + '" stop-opacity="0.85"/></linearGradient></defs>';
   };
   Pen.prototype.line = function (pts, color, w, op) {
     return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="' + w +
@@ -5009,6 +5018,17 @@
         (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
     }
     return s;
+  };
+  // 種IDから決定的に決まる自動模様（模様データの無いテンプレート種用。種データ・セーブは変えず、描画のたびに同じ模様になる）
+  Pen.prototype.autoPat = function () {
+    var h = this.patSeed || 0, k = h % 8;
+    if (k < 2) return null;                          // 約1/4は無地のまま（全種に模様を付けない）
+    if (k === 2) return ['s', 3 + ((h >> 3) % 3)];   // 縞 3〜5本
+    if (k === 3) return ['p'];                       // 斑点
+    if (k === 4) return ['b'];                       // 背の濃い帯
+    if (k === 5) return ['m'];                       // まだら
+    if (k === 6) return ['d', 3 + ((h >> 4) % 2)];   // 背のダイヤ 3〜4個
+    return ['g'];                                    // 背濃・腹淡の帯
   };
   Pen.prototype.spots = function (cx, cy, rx, ry, rot) {
     if (this.sil) return '';
@@ -6495,6 +6515,7 @@
     return s;
   }
   function stripeSet(p, pat, cx, cy, rx, ry, rot) {
+    if (!pat) pat = p.autoPat();   // 模様データが無い種は、種IDから決定的に決まる自動模様を使う（明示データのある種は従来どおり）
     if (!pat) return '';
     if (pat[0] === 's') return p.stripes(cx, cy, rx * 0.75, ry * 0.9, pat[1] || 4, rot);
     if (pat[0] === 'p') return p.spots(cx, cy, rx * 0.8, ry * 0.8, rot);
