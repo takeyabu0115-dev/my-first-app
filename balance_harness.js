@@ -31,8 +31,8 @@
  * [時間刻み]        実機は requestAnimationFrame の dt（上限0.1秒）。ここでは 60fps 相当の固定 dt=1/60 秒で再現（差異はこの1点）
  *
  * 測定条件（各条件 N レース、自分は1体のみ、個体差はレースごとに入手時と同じ分布で抽選）:
- *   A: 上級 SSR Lv1 giga ダッシュなし / B: 上級 UR Lv10 tyranno(かぶり+150) ダッシュあり / C: 初級 N Lv1 troodon ダッシュあり
- *   D: troodon Lv1 ダッシュあり 初級・上級 / E: giga Lv1 ダッシュあり 初級・上級
+ *   A: 上級 SSR Lv1 ludodactylus ダッシュなし（2026-12-12 giga の UR 化で差し替え。旧giga 4391に最も近い現SSR：速さ寄り[1280,1006,990,1121]=4397） / B: 上級 UR Lv10 tyranno(かぶり+150) ダッシュあり / C: 初級 N Lv1 troodon ダッシュあり
+ *   D: troodon Lv1 ダッシュあり 初級・上級 / E: giga(UR化後) Lv1 ダッシュあり 初級・上級
  *   F/G/H（標準条件・3体チーム＋交代）: 各レア度の中央値の種を自動選択（medianDino）。F=初級N Lv1 / F-R=初級R Lv1（参考）/ G=初級N Lv10 / H=中級SR Lv1。交代規則は runRace 内の注釈と出力を参照
  */
 'use strict';
@@ -534,13 +534,13 @@ function main() {
 
   const E = (id, lv, bonus) => ({ id, lv, bonus });
   const conds = [
-    { key: 'A', label: '上級 SSR Lv1 giga ダッシュなし', my: E('giga', 1, 0), diff: 'hard', dash: false },
+    { key: 'A', label: '上級 SSR Lv1 ludodactylus ダッシュなし', my: E('ludodactylus', 1, 0), diff: 'hard', dash: false },
     { key: 'B', label: '上級 UR Lv10 tyranno かぶり+150 ダッシュあり', my: E('tyranno', 10, 150), diff: 'hard', dash: true },
     { key: 'C', label: '初級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'easy', dash: true },
     { key: 'D-初級', label: '初級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'easy', dash: true },
     { key: 'D-上級', label: '上級 N Lv1 troodon ダッシュあり', my: E('troodon', 1, 0), diff: 'hard', dash: true },
-    { key: 'E-初級', label: '初級 SSR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'easy', dash: true },
-    { key: 'E-上級', label: '上級 SSR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'hard', dash: true }
+    { key: 'E-初級', label: '初級 UR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'easy', dash: true },
+    { key: 'E-上級', label: '上級 UR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'hard', dash: true }
   ];
   // 標準条件（3体チーム＋交代）。中央値の種は自動選択（ハードコードしない）
   const MED = {}; ['N', 'R', 'SR'].forEach(r => { MED[r] = medianDino(r); });

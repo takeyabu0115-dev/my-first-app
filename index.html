@@ -3785,6 +3785,8 @@
   var STAR_COST = [5, 10, 20, 40];     // 必要カケラ数（1〜4段目。合計75）
   var STAR_SHARD_MAX = 999999;
   function starMax(rarity) { var i = RARITY_ORDER.indexOf(rarity); return i < 0 ? 0 : RARITY_ORDER.length - 1 - i; }   // SEC・UR原種は 0
+  // 2026-12-12 UR化移行：このとき UR 化した19種。読み込み時に星が0へ切り詰められるので、使った星のカケラを汎用で1回だけ返す（urPromoRefund）
+  var UR_PROMO_IDS = ['spino', 'giga', 'allo', 'carcharo', 'deinonychus', 'velo', 'utah', 'brachio', 'argentino', 'diplo', 'styraco', 'proto', 'stego', 'ankylo', 'parasau', 'iguano', 'therizino', 'pteranodon', 'anomalocaris'];
   function validStar(v) { return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 0; }
   function starOf(dino, o) { return (dino && o) ? Math.min(validStar(o.star), starMax(dino.rarity)) : 0; }
   function effRarity(dino, o) { var s = starOf(dino, o); return s ? RARITY_ORDER[RARITY_ORDER.indexOf(dino.rarity) + s] : dino.rarity; }
@@ -4041,7 +4043,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {}, memories: {} }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done' }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -4319,6 +4321,7 @@
       var s = defaultState();
       s.mig2000 = false;
       s.mig5000 = false;
+      var urRefundNeeded = !!(d && d.urPromoRefund !== 'done'), urRefund = 0, urStarMem = {};   // UR化移行：新規セーブ（d なし）では何も起きない
       var need999 = !(d && d.mig999 === true);   // 旧体系（最大100）のセーブ：roll と bonus を読み込み時に1回だけ10倍する
       if (d && typeof d.coins === 'number' && isFinite(d.coins) && d.coins >= 0) s.coins = Math.floor(d.coins);
       if (d && d.owned && typeof d.owned === 'object') {
@@ -4341,6 +4344,10 @@
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
+          if (urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0 && validStar(o.star) >= 1) {   // 切り詰め前の星の段数ぶんのカケラ（1段目5／2段目10／…）を返す
+            for (var si = 0; si < Math.min(validStar(o.star), STAR_COST.length); si++) urRefund += STAR_COST[si];
+            urStarMem[id] = true;
+          }
           var sg = DINO_BY_ID[id] ? Math.min(validStar(o.star), starMax(DINO_BY_ID[id].rarity)) : 0;   // ほしあげ：整数だけ。0〜(URまでの段数)。SEC・UR原種は0。変な値は0
           var capL = lvCap({ count: c, star: sg });   // star を読んだあとの上限（かぶり＋星）でレベルを切る
           if (lv > capL) lv = capL;
@@ -4383,8 +4390,10 @@
       s.raceStats = sanitizeRaceStats(d && d.raceStats, s.registered);
       s.memories = {};
       if (d && d.memories && typeof d.memories === 'object' && !Array.isArray(d.memories)) {
-        Object.keys(d.memories).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && d.memories[id] && d.memories[id].tour === true) s.memories[id] = { tour: true }; });
+        Object.keys(d.memories).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && d.memories[id] && (d.memories[id].tour === true || d.memories[id].star === true)) { s.memories[id] = {}; if (d.memories[id].tour === true) s.memories[id].tour = true; if (d.memories[id].star === true) s.memories[id].star = true; } });
       }
+      Object.keys(urStarMem).forEach(function (id) { if (!s.memories[id]) s.memories[id] = {}; s.memories[id].star = true; });   // 「ほしあげ たっせい」のおもいでを残す
+      s.urPromoRefund = 'done';
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
       s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()));
       // とくいわざの実：既知の種類だけ、1〜999の整数。無い・変な値は空（移行フラグ不要：欠けていれば空として読む）
@@ -4394,6 +4403,7 @@
       }
       // ほしあげのカケラ：汎用は0以上の整数、専用は {実在する種ID: 1以上の整数}。変な値は0／空（移行フラグ不要：欠けていれば初期値）
       s.starShards = (d && typeof d.starShards === 'number' && Number.isInteger(d.starShards) && d.starShards >= 0) ? Math.min(d.starShards, STAR_SHARD_MAX) : 0;
+      if (urRefund > 0) s.starShards = Math.min(STAR_SHARD_MAX, s.starShards + urRefund);
       s.starPieces = {};
       if (d && d.starPieces && typeof d.starPieces === 'object' && !Array.isArray(d.starPieces)) {
         Object.keys(d.starPieces).forEach(function (id) { var n = d.starPieces[id]; if (DINO_BY_ID.hasOwnProperty(id) && typeof n === 'number' && Number.isInteger(n) && n >= 1) s.starPieces[id] = Math.min(n, STAR_SHARD_MAX); });
@@ -9251,7 +9261,7 @@
     var items = [
       { on: !!(rs && rs.wins >= 1), label: '🎀 はじめての 1い' },
       { on: !!(state.memories && state.memories[id] && state.memories[id].tour), label: '🏆 たいかい ゆうしょう' },
-      { on: !!o && (o.star | 0) >= 1, label: '⭐ ほしあげ たっせい' }
+      { on: (!!o && (o.star | 0) >= 1) || !!(state.memories && state.memories[id] && state.memories[id].star), label: '⭐ ほしあげ たっせい' }
     ];
     return items.map(function (m) { return '<span style="display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:999px;border:2px solid ' + (m.on ? '#f5a623;background:#fff4d6;color:#7a4b00;font-weight:bold' : '#ccc;background:#f1f1f1;color:#999') + '">' + m.label + '</span>'; }).join('');
   }
@@ -9443,7 +9453,7 @@
   // おもいでの引き継ぎ：進化・合体で、元の子の「たいかい優勝」を結果の子へ引き継ぐ
   function carryMemory(fromIds, toId) {
     if (!state.memories || typeof state.memories !== 'object') return;
-    for (var i = 0; i < fromIds.length; i++) { var m = state.memories[fromIds[i]]; if (m && m.tour === true) { state.memories[toId] = { tour: true }; return; } }
+    for (var i = 0; i < fromIds.length; i++) { var m = state.memories[fromIds[i]]; if (m && m.tour === true) { state.memories[toId] = Object.assign({}, state.memories[toId], { tour: true }); return; } }
   }
   function doEvolve(id) {
     if (racing || busy) return null;
@@ -12111,7 +12121,7 @@
     if (myRank === 1) weeklyAdd(state, 'wwin3', 1, mt);
     if (grows.some(function (g) { return g.ups > 0; })) weeklyAdd(state, 'wlvup3', 1, mt);
     var tr = tourMode ? tourAdvance(state, myRank) : null;
-    if (tr && tr.done && tr.won) { if (!state.memories || typeof state.memories !== 'object') state.memories = {}; state.party.forEach(function (pid) { state.memories[pid] = { tour: true }; }); }
+    if (tr && tr.done && tr.won) { if (!state.memories || typeof state.memories !== 'object') state.memories = {}; state.party.forEach(function (pid) { state.memories[pid] = Object.assign({}, state.memories[pid], { tour: true }); }); }
     if (tr && tr.won) weeklyAdd(state, 'wtour1', 1, mt);
     var newTitles = claimTitles(state);
     saveState();
