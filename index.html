@@ -4411,7 +4411,7 @@
           if (b > MAX_BONUS) b = MAX_BONUS;
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
-          if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && RARITY_UP_IDS.indexOf(id) >= 0)) || (urRefund3Needed && RARITY_UP3_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星が新しい starMax を超えていたら、切り詰められる段（starMax段目〜星の段目。1段目5／2段目10／…）のカケラを返す
+          if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && RARITY_UP_IDS.indexOf(id) >= 0) || (urRefund3Needed && RARITY_UP3_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星が新しい starMax を超えていたら、切り詰められる段（starMax段目〜星の段目。1段目5／2段目10／…）のカケラを返す
             var stMax = starMax(DINO_BY_ID[id].rarity), stOld = Math.min(validStar(o.star), STAR_COST.length);
             if (stOld > stMax) {
               for (var si = stMax; si < stOld; si++) urRefund += STAR_COST[si];
