@@ -90,6 +90,8 @@ const C = {
   DASH_MULT: 1.4, DASH_TIME: 1, STAMINA_REGEN: 60,
   STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
   STA_DROP_MAX: 0.25, STA_DROP_GUTS: 0.13,
+  DASH_STA_MIN: Number(process.env.DSM ?? 0.25),   // プレイヤーモデルの方針（本体の定数ではない＝セルフチェック対象外）: 走者のスタミナ残量割合がこれ未満の間はダッシュを押さない（バテ回避）。0で従来の「残量無視」
+  STA_EMPTY_MULT: Number(process.env.SEM || 0.75),   // スタミナ0（バテバテ）の追加減速。index.html の STA_EMPTY_MULT と一致させる（セルフチェック対象）
   HURDLE_MULT_MID: 0.93, HURDLE_MULT_BAD: 0.86,
   HURDLE_GOOD: ['smallCarn', 'ornitho', 'pterosaur', 'dragon'],
   HURDLE_BAD: ['sauropod', 'ankylo', 'stego', 'marine'],
@@ -126,7 +128,13 @@ const COURSES = [
   { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, diff: 'hard' },
   { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, diff: 'hard' },
   // 新コース（かぜ系統）。既存条件A〜Hの乱数列・コース抽選を変えないため、通常の抽選には含めず cond.course で指定したときだけ使う（opt:true）
-  { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, diff: 'mid', opt: true }
+  { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, diff: 'mid', opt: true },
+  // 混ぜこぜコース5件（2026-12-12）。既存条件の乱数列・コース抽選を変えないため opt:true（cond.course 指定時だけ使う。MIX=1 で通常抽選にも含める）
+  { id: 'satoyama', segs: ['shibafu', 'sunachi', 'shibafu', 'ike', 'shibafu', 'sunachi'], gim: { 3: 'hurdle' }, diff: 'easy', opt: true },
+  { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, diff: 'mid', opt: true },
+  { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'mid', opt: true },
+  { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'hard', opt: true },
+  { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, diff: 'hard', opt: true }
 ];
 
 // ---------- 個体差・ステータス ----------
@@ -272,7 +280,7 @@ function staMult(ratio, guts) {
   if (ratio >= 0.5) return 1;
   const x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
   const g = guts < 0 ? 0 : (guts > 1500 ? 1500 : guts);
-  return 1 - (C.STA_DROP_MAX - C.STA_DROP_GUTS * g / 1500) * x;
+  return (1 - (C.STA_DROP_MAX - C.STA_DROP_GUTS * g / 1500) * x) * (ratio <= 0 ? C.STA_EMPTY_MULT : 1);
 }
 function hurdleMult(dino) {
   if (C.HURDLE_GOOD.indexOf(dino.type) >= 0) return 1;
@@ -311,7 +319,7 @@ function gachaTeam(n, pick, lv) {
 // my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
 function runRace(my, diffId, useDash, courseId) {
   const diff = C.DIFFS[diffId];
-  const list = COURSES.filter(c => c.diff === diffId && !c.opt);
+  const list = COURSES.filter(c => c.diff === diffId && (!c.opt || (process.env.MIX && c.id !== 'sky')));
   const course = courseId ? COURSES.find(c => c.id === courseId) : list[Math.floor(rnd() * list.length)];   // courseId 指定時は乱数を消費しない
   const exclude = {}; const cpus = [];
   for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
@@ -339,9 +347,9 @@ function runRace(my, diffId, useDash, courseId) {
   const dt = C.DT;
   while (finished < runners.length - 1) {
     // ダッシュ規則（連打モデル）。useDash: false=押さない / true または 'opt'=最適（上限まで積んだら、減り始める直前にだけ押し足す）/ 'mash'=0.125秒ごと（秒8回）に押し続ける
-    // 押せる条件はげんき>=DASH_COST。押すと +DASH_STEP（上限 DASH_CAP）、DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減る
+    // 押せる条件はげんき>=DASH_COST かつ 走者のスタミナ残量割合>=DASH_STA_MIN(0.25、2026-12-12 追加。DSM=0 で従来)。押すと +DASH_STEP（上限 DASH_CAP）、DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減る
     while (dashBonus > 0 && t >= dashDecayAt) { dashBonus = Math.max(0, Math.round((dashBonus - C.DASH_STEP) * 1e6) / 1e6); dashDecayAt += C.DASH_DECAY; }
-    if (useDash && meR.finishTime === null && genki >= C.DASH_COST) {
+    if (useDash && meR.finishTime === null && genki >= C.DASH_COST && meR.sta / meR.staMax >= C.DASH_STA_MIN) {   // 走者のスタミナ残量が DASH_STA_MIN(25%)未満の間は押さない
       let press = false;
       if (useDash === 'mash') { if (t >= nextMash) { press = true; nextMash = t + 0.125; } }
       else press = dashBonus + C.DASH_STEP <= C.DASH_CAP + 1e-9 || t + dt >= dashDecayAt;
@@ -457,7 +465,7 @@ function selfCheck() {
   // 単純定数
   const consts = ['SEG_N', 'GOOD_MULT', 'BAD_MULT', 'HEAVY_GOOD_MULT', 'HEAVY_BAD_MULT', 'SR_BAD_MULT', 'SR_HEAVY_BAD_MULT',
     'DASH_STEP', 'DASH_CAP', 'DASH_HOLD', 'DASH_DECAY', 'DASH_MULT', 'DASH_TIME', 'DASH_COST', 'STAMINA_REGEN', 'STA_DRAIN', 'STA_BAD_K', 'STA_HEAVY_K', 'STA_DASH_K',
-    'STA_DROP_MAX', 'STA_DROP_GUTS', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
+    'STA_DROP_MAX', 'STA_DROP_GUTS', 'STA_EMPTY_MULT', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
   for (const n of consts) {
     const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
     check('定数 ' + n, v === C[n], 'src=' + v + ' harness=' + C[n]);

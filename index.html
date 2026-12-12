@@ -536,6 +536,11 @@
   .c-jungle { background: #1f7a3a; }
   .c-snow { background: #6f8fb0; }
   .c-sea { background: #0d5ea6; }
+  .c-satoyama { background: #7fae45; }
+  .c-gorge { background: #8a6a4e; }
+  .c-sunset { background: #d9772b; }
+  .c-adventure { background: #3f8a4a; }
+  .c-hikyo { background: #8a3b5a; }
   .t-badland { background: #c98a52; }
   .t-badland .lane { background-color: #e0b27a; background-image: radial-gradient(circle at 25% 40%, rgba(120,60,20,.4) 2px, transparent 3px), radial-gradient(circle at 70% 75%, rgba(120,60,20,.35) 3px, transparent 4px), repeating-linear-gradient(0deg, rgba(160,90,40,.12) 0 3px, transparent 3px 9px); background-size: 60px 40px, 80px 40px, auto; }
   .t-volcano { background: #5d2a22; }
@@ -10319,7 +10324,12 @@
     { id: 'jungle', segs: ['kusamura', 'shibafu', 'numa', 'kusamura', 'shibafu', 'kusamura'], gim: { 1: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">密林<span class="r">みつりん</span></span>' },
     { id: 'snow', segs: ['yuki', 'koori', 'sunachi', 'yuki', 'koori', 'yuki'], gim: { 1: 'slope', 4: 'slope' }, family: 'ice', diff: 'hard', ruby: '<span class="fg">雪山<span class="r">ゆきやま</span></span>' },
     { id: 'sea', segs: ['ike', 'numa', 'numa', 'ike', 'numa', 'ike'], gim: { 3: 'hurdle' }, family: 'water', diff: 'hard', ruby: '<span class="fg">海<span class="r">うみ</span></span>' },
-    { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, family: 'wind', diff: 'mid', ruby: '<span class="fg">大空<span class="r">おおぞら</span></span>' }
+    { id: 'sky', segs: ['kougen', 'shibafu', 'arashi', 'kougen', 'shibafu', 'arashi'], gim: { 4: 'slope' }, family: 'wind', diff: 'mid', ruby: '<span class="fg">大空<span class="r">おおぞら</span></span>' },
+    { id: 'satoyama', segs: ['shibafu', 'sunachi', 'shibafu', 'ike', 'shibafu', 'sunachi'], gim: { 3: 'hurdle' }, family: 'grass', diff: 'easy', ruby: '<span class="fg">里山<span class="r">さとやま</span></span>' },
+    { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, family: 'stone', diff: 'mid', ruby: '<span class="fg">渓谷<span class="r">けいこく</span></span>' },
+    { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'mid', ruby: '<span class="fg">夕焼け<span class="r">ゆうやけ</span></span>' },
+    { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">大冒険<span class="r">だいぼうけん</span></span>' },
+    { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, family: 'fire', diff: 'hard', ruby: '<span class="fg">秘境<span class="r">ひきょう</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
   // 特殊地形（仕掛け）：コースの gim = { 区間番号: 種類 }
@@ -10765,6 +10775,8 @@
     sky:      { sky: ['#7cc8f2', '#e8f6ff'], far: { k: 'hill', c: '#dff1fb', at: [[60, 10], [180, 12], [300, 9]] },                  near: { k: 'hill', c: '#ffffff', at: [[30, 6], [120, 8], [220, 6], [320, 7]] } },
     sea:      { sky: ['#bfe9ff', '#eaf8ff'], far: { k: 'hill', c: '#6f9bb8', at: [[80, 14], [260, 12]] },                            near: { k: 'sail', c: '#ffffff', at: [[50, 18], [150, 14], [250, 18], [320, 12]] } }
   };
+  // 混ぜこぜコースの遠景は、雰囲気の近い既存の遠景を使い回す（見た目だけ）
+  FV_THEMES.satoyama = FV_THEMES.grass; FV_THEMES.gorge = FV_THEMES.mountain; FV_THEMES.sunset = FV_THEMES.badland; FV_THEMES.adventure = FV_THEMES.jungle; FV_THEMES.hikyo = FV_THEMES.volcano;
   function fvShape(k, x, h, c, lava) {
     var B = 34, w = h * 0.9, o = '';
     if (k === 'peak') o = '<path d="M' + (x - w) + ' ' + B + 'L' + x + ' ' + (B - h) + 'L' + (x + w) + ' ' + B + 'Z" fill="' + c + '"/>';
@@ -10854,11 +10866,13 @@
   }
   // 残りスタミナ(割合0〜1)による速度倍率：50%以上は影響なし、50%→0%で最大−25%（ガッツ1000で−12%）
   var STA_DROP_MAX = 0.25, STA_DROP_GUTS = 0.13;
+  // スタミナがちょうど0（バテバテ）の走者は、上の低下カーブにさらに ×STA_EMPTY_MULT（プレイヤー・CPU共通。回復して0を脱すれば解除）
+  var STA_EMPTY_MULT = 0.75;
   function staMult(ratio, guts) {
     if (ratio >= 0.5) return 1;
     var x = (0.5 - (ratio < 0 ? 0 : ratio)) / 0.5;
     var g = guts < 0 ? 0 : (guts > 1500 ? 1500 : guts);
-    return 1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1500) * x;
+    return (1 - (STA_DROP_MAX - STA_DROP_GUTS * g / 1500) * x) * (ratio <= 0 ? STA_EMPTY_MULT : 1);
   }
   // ===== チームコンボ（パーティー3体の組み合わせボーナス）=====
   // 判定は純関数（乱数・時刻・セーブに依存しない）。効果はレースごとの計算だけで、セーブには入れない。CPUには付けない
@@ -11800,7 +11814,7 @@
       staFill.style.width = (sr * 100) + '%';
       staFill.classList.toggle('mid', sr <= 0.5 && sr > 0.25);
       staFill.classList.toggle('empty', sr <= 0.25);
-      staPct.textContent = ' ' + Math.round(sr * 100) + '%';
+      staPct.textContent = sr <= 0 ? ' 💦 バテバテ！' : ' ' + Math.round(sr * 100) + '%';
       var done = meRunner.finishTime !== null;
       dashBtn.disabled = done || stamina < DASH_COST;
       if (done && ffBtn.style.display === 'none') {
@@ -11929,7 +11943,7 @@
       runners.forEach(function (r, i) {
         var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power, r.trait, r.rar);
         var mk = document.querySelector('#lbl' + i + ' .mk');
-        if (mk) mk.textContent = m > 1 ? ' ◎' : (m < 1 ? ' △' : '');
+        if (mk) mk.textContent = (m > 1 ? ' ◎' : (m < 1 ? ' △' : '')) + (r.sta <= 0 && r.finishTime === null ? ' 💦バテバテ' : '');
       });
     }
     // ハードル区間に入った瞬間に1回ジャンプ（svgのWeb Animationsで、既存の走行アニメやrunnerのtranslateXと独立）
