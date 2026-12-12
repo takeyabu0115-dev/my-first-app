@@ -90,6 +90,7 @@ const C = {
   DASH_MULT: 1.4, DASH_TIME: 1, STAMINA_REGEN: 60,
   STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
   STA_DROP_MAX: 0.25, STA_DROP_GUTS: 0.13,
+  DASH_STA_MIN: Number(process.env.DSM ?? 0.25),   // プレイヤーモデルの方針（本体の定数ではない＝セルフチェック対象外）: 走者のスタミナ残量割合がこれ未満の間はダッシュを押さない（バテ回避）。0で従来の「残量無視」
   STA_EMPTY_MULT: Number(process.env.SEM || 0.75),   // スタミナ0（バテバテ）の追加減速。index.html の STA_EMPTY_MULT と一致させる（セルフチェック対象）
   HURDLE_MULT_MID: 0.93, HURDLE_MULT_BAD: 0.86,
   HURDLE_GOOD: ['smallCarn', 'ornitho', 'pterosaur', 'dragon'],
@@ -346,9 +347,9 @@ function runRace(my, diffId, useDash, courseId) {
   const dt = C.DT;
   while (finished < runners.length - 1) {
     // ダッシュ規則（連打モデル）。useDash: false=押さない / true または 'opt'=最適（上限まで積んだら、減り始める直前にだけ押し足す）/ 'mash'=0.125秒ごと（秒8回）に押し続ける
-    // 押せる条件はげんき>=DASH_COST。押すと +DASH_STEP（上限 DASH_CAP）、DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減る
+    // 押せる条件はげんき>=DASH_COST かつ 走者のスタミナ残量割合>=DASH_STA_MIN(0.25、2026-12-12 追加。DSM=0 で従来)。押すと +DASH_STEP（上限 DASH_CAP）、DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減る
     while (dashBonus > 0 && t >= dashDecayAt) { dashBonus = Math.max(0, Math.round((dashBonus - C.DASH_STEP) * 1e6) / 1e6); dashDecayAt += C.DASH_DECAY; }
-    if (useDash && meR.finishTime === null && genki >= C.DASH_COST) {
+    if (useDash && meR.finishTime === null && genki >= C.DASH_COST && meR.sta / meR.staMax >= C.DASH_STA_MIN) {   // 走者のスタミナ残量が DASH_STA_MIN(25%)未満の間は押さない
       let press = false;
       if (useDash === 'mash') { if (t >= nextMash) { press = true; nextMash = t + 0.125; } }
       else press = dashBonus + C.DASH_STEP <= C.DASH_CAP + 1e-9 || t + dt >= dashDecayAt;
