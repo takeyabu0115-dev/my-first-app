@@ -202,8 +202,8 @@
   .dex-nav button:disabled { opacity: .35; cursor: default; }
   .secret-q { font-size: 34px; font-weight: bold; color: #8a8470; line-height: 56px; }
   .dex-count { font-size: 14px; text-align: center; margin-bottom: 10px; }
-  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 14px 8px 10px; margin-bottom: 8px; }
-  .prog-total { text-align: center; font-weight: bold; font-size: 15px; padding-top: 6px; }
+  .prog { background: #fffbea; border: 3px solid #e0c870; border-radius: 14px; padding: 9px 8px 5px; margin-bottom: 6px; }
+  .prog-total { text-align: center; font-weight: bold; font-size: 15px; padding-top: 4px; }
   .prog-total .big { font-size: 23px; color: #d4741a; line-height: 1.1; margin: 0 4px; }
   .prog-bar { height: 10px; background: #e8e1c8; border-radius: 6px; overflow: hidden; }
   .prog-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb74d, #ff7043); border-radius: 6px; }
@@ -228,14 +228,14 @@
   .msn-btn:disabled { background: #ccc; }
   .prog-next { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; padding-top: 6px; }
   .dex-filter { margin-bottom: 10px; }
-  .dex-search { width: 100%; box-sizing: border-box; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; padding: 6px 12px; font-size: 18px; font-family: inherit; background: #fff; }
+  .dex-search { width: 100%; box-sizing: border-box; min-height: 44px; border: 3px solid #bdb59a; border-radius: 12px; padding: 6px 12px; font-size: 18px; font-family: inherit; background: #fff; }
   .dex-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; align-items: center; }
-  .dex-row-label { font-size: 13px; font-weight: bold; width: 100%; padding-top: 9px; }
+  .dex-row-label { font-size: 13px; font-weight: bold; width: 100%; padding-top: 7px; }
   .dex-fbtn { flex: 1 1 auto; min-width: 48px; min-height: 48px; padding: 4px 2px; white-space: nowrap; border: 2px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 15px; font-weight: bold; }
   .dex-fbtn.on { background: #f5a623; border-color: #c97a10; color: #fff; }
   .dex-row[data-key="terr"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
   .dex-row[data-key="rarity"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
-  .dex-found { font-size: 20px; font-weight: bold; text-align: center; margin: 8px 0; }
+  .dex-found { font-size: 18px; font-weight: bold; text-align: center; margin: 5px 0 3px; }
   .dex-empty { text-align: center; font-size: 16px; padding: 24px 8px; color: #6b6550; grid-column: 1 / -1; }
   .reset-area { margin-top: 28px; }
   .reset-btn {
@@ -273,8 +273,8 @@
   .next-fun[hidden] { display: none; }
   .next-fun .nf-h { font-weight: bold; color: #e65100; font-size: 11px; line-height: 1.4; margin-bottom: 9px; }
   .next-fun .nf-i { font-weight: bold; }
-  .prog-toggle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .filter-toggle { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+  .prog-toggle { display: block; width: 100%; min-height: 44px; margin-top: 0; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .filter-toggle { display: block; width: 100%; min-height: 44px; margin-top: 2px; padding: 4px; background: none; border: none; font-size: 14px; font-weight: bold; color: #b97a1e; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 
   /* パーティー画面 */
   .start-strip { margin: 2px 0 4px; }
@@ -621,7 +621,7 @@
     font-size: 15px; border-radius: 8px; padding: 1.1em 10px 2px; line-height: 1.3;
   }
   .track .lane.me { background: #ffe082; }
-  .note { line-height: 2.15; padding-top: 0.45em; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
+  .note { line-height: 2.0; padding-top: 0.4em; } /* ふりがな(.fg .r)が上の行に重ならない余白 */
   .commentary { background: #fff8e1; border: 2px solid #ffb74d; border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; font-size: 16px; font-weight: bold; color: #5d4037; line-height: 2; min-height: 4em; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; }
   body.race-live .commentary.cm-small { font-size: 12px; line-height: 1.25; }
   .commentary.me-lead { background: #ffe0b2; border-color: #e65100; color: #bf360c; }
@@ -914,7 +914,6 @@
   <section class="page" id="page-dex">
     <h2>ずかん</h2>
     <div class="prog" id="progDex"></div>
-    <div class="dex-count" id="dexCount"></div>
     <div class="dex-filter" id="dexFilter">
       <input type="search" class="dex-search" id="dexSearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
       <div class="dex-row" data-key="rarity">
@@ -9015,7 +9014,6 @@
       html = '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>' + html;
     }
     $('dex').innerHTML = html;
-    $('dexCount').innerHTML = fg('集', 'あつ') + 'めた' + fg('数', 'かず') + ' ' + have + ' / ' + total;
     $('dexFound').innerHTML = list.length + fg('匹', 'ひき');
   }
   $('dexSearch').addEventListener('input', function () { dexF.q = this.value; dexLimit = DEX_PAGE; renderDex(); });
