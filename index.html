@@ -12599,6 +12599,7 @@
     ctx.fillStyle = fill; ctx.fillText(txt, x, y);
   }
   // 走者より前に重なる演出：集中線・熱の縁・リング・キラキラ・紙吹雪・バースト・浮き文字・順位バナー・フラッシュ
+  var SPEEDLINE_REGEN_MS = 340;   // 集中線の線配置（位置・角度）を作り直す最小間隔。334ms以上＝毎秒3回以下。通常・ダッシュ・熱い状態すべて共通
   function cvFxFront(R, items, now) {
     var F = R.fx, ctx = R.ctx, W = R.W, H = R.H, i, j, p, el, u;
     // 集中線：自分のダッシュ／最高速域の強さ（0〜1）になめらかに追従。デッドヒート中は熱の色
@@ -12615,14 +12616,14 @@
       ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
     if (F.lineI > 0.04) {
-      var hot = F.heatI > 0.3, step = Math.floor(now / 90);
+      var hot = F.heatI > 0.3, step = Math.floor(now / SPEEDLINE_REGEN_MS);   // 配置の描き直しは毎秒3回以下（光過敏への配慮）
       ctx.save();
       ctx.lineCap = 'round';
       for (i = 0; i < 28; i++) {
         var hh = cvHash(i * 7919 + step * 31), ang = (i / 28) * 6.2832 + (hh - 0.5) * 0.18;
         var r0 = 0.62 + hh * 0.1, r1 = r0 + 0.22 + 0.2 * F.lineI;
         var cx = W / 2, cy = H / 2, ax = W * 0.5, ay = H * 0.5, ca = Math.cos(ang), sa = Math.sin(ang);
-        ctx.globalAlpha = Math.min(0.55, 0.5 * F.lineI) * (0.6 + 0.4 * cvHash(i + step * 13));
+        ctx.globalAlpha = Math.min(hot ? 0.42 : 0.55, 0.5 * F.lineI) * (0.6 + 0.4 * cvHash(i + step * 13));
         ctx.strokeStyle = hot ? (hh < 0.5 ? '#ffb74d' : '#ff7043') : '#ffffff';
         ctx.lineWidth = 1 + hh * 1.6;
         ctx.beginPath(); ctx.moveTo(cx + ca * ax * r0, cy + sa * ay * r0); ctx.lineTo(cx + ca * ax * r1, cy + sa * ay * r1); ctx.stroke();
