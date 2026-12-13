@@ -820,7 +820,8 @@
   @keyframes cdPop2 { 0% { transform: scale(3); opacity: 0; } 22% { transform: scale(0.9); opacity: 1; } 38% { transform: scale(1.12); } 55% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(0.8); opacity: 0.15; } }
   @keyframes cdPop2go { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 25% { transform: scale(1.1) rotate(2deg); opacity: 1; } 45% { transform: scale(1) rotate(0); } 85% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
   /* フェーズ2：とくぎカットイン（実況欄の上にかぶせる細い帯。レースの視界・操作ボタンには かぶせない。pointer-events なし） */
-  .cutin { position: fixed; z-index: 80; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; box-sizing: border-box; border-radius: 10px; overflow: hidden; color: #fff; font-weight: bold; font-size: 19px; line-height: 1.1; white-space: nowrap; background: linear-gradient(100deg, var(--c1) 0%, var(--c2) 100%); border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: cutInAnim 0.7s cubic-bezier(.2,.9,.3,1) both; }
+  #raceBody { position: relative; }
+  .cutin { position: absolute; z-index: 80; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; box-sizing: border-box; border-radius: 10px; overflow: hidden; color: #fff; font-weight: bold; font-size: 19px; line-height: 1.1; white-space: nowrap; background: linear-gradient(100deg, var(--c1) 0%, var(--c2) 100%); border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: cutInAnim 0.7s cubic-bezier(.2,.9,.3,1) both; }
   .cutin .ci-ico { flex: none; width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
   .cutin .ci-ico svg { width: 46px; height: 30px; overflow: visible; }
   .cutin .ci-tag { flex: none; font-size: 11px; background: #fff; color: var(--c2); border-radius: 8px; padding: 2px 6px; text-shadow: none; }
@@ -12520,6 +12521,7 @@
       F.lastShake = now; F.shake = { t0: now, ms: 250, amp: a.amp || 3 };
     } else if (type === 'skill') {
       if (!v || v.px == null) return;
+      (F.skillAt = F.skillAt || {})[a.i] = now;   // とくぎ名の浮き文字（約0.7秒）とランクアップ文字が重ならないよう、ランクアップを遅らせる目安
       F.rings.push({ x: v.px, y: v.py, t0: now, life: 0.5, col: a.col, big: !!a.me });
       var ns = a.me ? 10 : 4;
       for (i = 0; i < ns; i++) cvFxAdd(F, { k: 's', x: v.px + (cvFxRnd(F) - 0.5) * 40, y: v.py + (cvFxRnd(F) - 0.5) * 24, vx: (cvFxRnd(F) - 0.5) * 40, vy: -20 - cvFxRnd(F) * 40, age: 0, life: 0.6 + cvFxRnd(F) * 0.4, sz: 3 + cvFxRnd(F) * 3, col: a.col });
@@ -12527,7 +12529,8 @@
       if (a.me) cvFxEvent(R, 'shake', { now: now, amp: 3 });
     } else if (type === 'rankUp') {
       if (!v || v.px == null) return;
-      F.texts.push({ txt: 'ランクアップ！', x: v.px, y: v.py - 22, t0: now, life: 1.0, col: '#ffd54a', edge: '#c14b00', sz: 16 });
+      var rdel = F.skillAt && F.skillAt[a.i] != null ? Math.max(0, F.skillAt[a.i] + 750 - now) : 0;
+      F.texts.push({ txt: 'ランクアップ！', x: v.px, y: v.py - 22, t0: now + rdel, life: 1.0, col: '#ffd54a', edge: '#c14b00', sz: 16 });
       for (i = 0; i < 12; i++) cvFxAdd(F, { k: 's', x: v.px + (cvFxRnd(F) - 0.5) * 50, y: v.py + (cvFxRnd(F) - 0.5) * 24, vx: (cvFxRnd(F) - 0.5) * 50, vy: -15 - cvFxRnd(F) * 40, age: 0, life: 0.6 + cvFxRnd(F) * 0.5, sz: 3 + cvFxRnd(F) * 3, col: cvFxRnd(F) < 0.5 ? '#fff59d' : '#ffffff' });
     } else if (type === 'goal') {
       if (!v || v.px == null) return;
@@ -12660,6 +12663,7 @@
     }
     F.texts = F.texts.filter(function (q) { return now - q.t0 < q.life * 1000; });
     F.texts.forEach(function (q) {   // 浮き文字
+      if (now < q.t0) return;   // 遅らせている間は出さない
       var u3 = (now - q.t0) / (q.life * 1000), sc = u3 < 0.15 ? 0.6 + 0.4 * (u3 / 0.15) * 1.25 : 1;
       ctx.globalAlpha = u3 > 0.7 ? (1 - u3) / 0.3 : 1;
       cvFxOutText(ctx, q.txt, Math.max(52, Math.min(W - 52, q.x)), q.y - 16 * cvEaseOut(u3), q.sz * sc, q.col, q.edge);
@@ -12813,12 +12817,13 @@
     function showCutIn(dino, sk, shiny, col) {
       if (!fxOn || !cmEl || cvNow - cutInLast < 2500) return;
       cutInLast = cvNow;
-      var rc = cmEl.getBoundingClientRect(), d = document.createElement('div');
+      // 順位帯＋実況欄のゾーン全体を完全に覆う（半分だけ隠れて見えないように）。レース本体の中に置いて、レイアウトがずれても一緒に動く
+      var host = cmEl.parentNode, rk = $('rankLive') || cmEl, top = rk.offsetTop, d = document.createElement('div');
       d.className = 'cutin' + (reducedMotion() ? ' rm' : '');
       d.setAttribute('aria-hidden', 'true');
-      d.style.cssText = 'left:' + rc.left + 'px;top:' + rc.top + 'px;width:' + rc.width + 'px;height:' + Math.max(30, rc.height) + 'px;--c1:' + col.c + ';--c2:' + col.pop + ';' + (sk.name.length > 11 ? 'font-size:16px;' : '');
+      d.style.cssText = 'left:' + cmEl.offsetLeft + 'px;top:' + top + 'px;width:' + cmEl.offsetWidth + 'px;height:' + Math.max(30, cmEl.offsetTop + cmEl.offsetHeight - top) + 'px;--c1:' + col.c + ';--c2:' + col.pop + ';' + (sk.name.length > 11 ? 'font-size:16px;' : '');
       d.innerHTML = '<span class="ci-ico">' + dinoSVG(dino, false, true, shiny) + '</span><span class="ci-name">' + esc(sk.name) + '</span>';
-      document.body.appendChild(d);
+      host.appendChild(d);
       var rm = function () { if (d.parentNode) d.parentNode.removeChild(d); };
       d.addEventListener('animationend', rm);
       setTimeout(rm, 900);
