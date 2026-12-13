@@ -13650,6 +13650,19 @@
   $('ratesOpen').addEventListener('click', openRates);
 
   // ===== 起動 =====
+  // SEC集合の一致チェック（コンソールのみ・起動時1回。一致なら何も出さない）
+  (function checkSecSets() {
+    try {
+      var sec = DINOS.filter(function (d) { return d.rarity === 'SEC'; }).map(function (d) { return d.id; });
+      var diff = function (name, a, b) {
+        var miss = a.filter(function (x) { return b.indexOf(x) < 0; }), extra = b.filter(function (x) { return a.indexOf(x) < 0; });
+        if (miss.length || extra.length) console.warn('[SEC集合ずれ] ' + name + ' 不足:[' + miss.join(',') + '] 余分:[' + extra.join(',') + ']');
+      };
+      diff('SEC_AFFINITY', sec, Object.keys(SEC_AFFINITY));
+      diff('SEC_SUPER', sec, Object.keys(SEC_SUPER));
+      diff('KOURYU_OTHERS', sec.filter(function (x) { return x !== 'kouryu'; }), KOURYU_OTHERS);
+    } catch (e) { console.warn('[SEC集合ずれ] チェック失敗', e); }
+  })();
   maybeGrantKouryu();
   renderCoins();
   renderPity();
