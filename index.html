@@ -814,6 +814,20 @@
   .cd-over b { font-size: 120px; line-height: 1; color: #fff; -webkit-text-stroke: 6px #e67e22; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.25); animation: cdPop 0.6s ease-out both; }
   .cd-over b.go { font-size: 64px; color: #fffde7; -webkit-text-stroke-color: #3d9a3a; }
   @keyframes cdPop { 0% { transform: scale(2.2); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: scale(0.85); opacity: 0.2; } }
+  /* フェーズ2：カウントダウンの拡大ポップ強化（ぽんっと大きく出て、少し弾んで落ち着く）。低モーションでは既存の cdPop のまま */
+  .cd-over.fx b { animation: cdPop2 0.6s cubic-bezier(.2,.9,.3,1) both; }
+  .cd-over.fx b.go { animation: cdPop2go 0.6s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes cdPop2 { 0% { transform: scale(3); opacity: 0; } 22% { transform: scale(0.9); opacity: 1; } 38% { transform: scale(1.12); } 55% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(0.8); opacity: 0.15; } }
+  @keyframes cdPop2go { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 25% { transform: scale(1.35) rotate(2deg); opacity: 1; } 45% { transform: scale(1) rotate(0); } 85% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  /* フェーズ2：とくぎカットイン（実況欄の上にかぶせる細い帯。レースの視界・操作ボタンには かぶせない。pointer-events なし） */
+  .cutin { position: fixed; z-index: 80; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; box-sizing: border-box; border-radius: 10px; overflow: hidden; color: #fff; font-weight: bold; font-size: 19px; line-height: 1.1; white-space: nowrap; background: linear-gradient(100deg, var(--c1) 0%, var(--c2) 100%); border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: cutInAnim 0.7s cubic-bezier(.2,.9,.3,1) both; }
+  .cutin .ci-ico { flex: none; width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+  .cutin .ci-ico svg { width: 46px; height: 30px; overflow: visible; }
+  .cutin .ci-tag { flex: none; font-size: 11px; background: #fff; color: var(--c2); border-radius: 8px; padding: 2px 6px; text-shadow: none; }
+  .cutin .ci-name { overflow: hidden; text-overflow: ellipsis; }
+  .cutin.rm { animation: cutInRm 0.7s linear both; }
+  @keyframes cutInAnim { 0% { transform: translateX(110%); opacity: 0; } 16% { transform: translateX(0); opacity: 1; } 78% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-110%); opacity: 0; } }
+  @keyframes cutInRm { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
   .gflash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 95; pointer-events: none; opacity: 0; animation: flashAnim 0.9s ease-out forwards; }
   .gflash.f-SSR { background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 50%, rgba(180,220,255,.3) 100%); }
   .gflash.f-UR { background: radial-gradient(circle, #fffde7 0%, rgba(255,214,64,.8) 55%, rgba(255,160,0,.5) 100%); animation-duration: 1.2s; }
@@ -1171,12 +1185,19 @@
         }
       },
       dash: function () { noise(0, 0.5, 500, 2200, 0.2); tone(220, 0, 0.3, 'triangle', 0.1, 440); },
-      fanfare: function (rank) {
-        var seq = rank === 1 ? [0, 4, 7, 12, 7, 12, 16] : [0, 4, 7, 12];
-        for (var i = 0; i < seq.length; i++) tone(hz(67 + seq[i]), i * 0.13, 0.3, 'triangle', 0.28);
+      fanfare: function (rank) {   // 順位で格が変わる：1位＝長く華やか（キラキラの高音つき）／2位＝やや長め／3位＝短め／4位＝さらにみじかく やさしく
+        var seq = rank === 1 ? [0, 4, 7, 12, 7, 12, 16] : (rank === 2 ? [0, 4, 7, 12, 16] : (rank === 4 ? [0, 4, 7] : [0, 4, 7, 12]));
+        var vol = rank === 4 ? 0.2 : 0.28;
+        for (var i = 0; i < seq.length; i++) tone(hz(67 + seq[i]), i * 0.13, 0.3, 'triangle', vol);
         var end = seq.length * 0.13;
-        [0, 4, 7, 12].forEach(function (n) { tone(hz(67 + n), end, rank === 1 ? 0.9 : 0.6, 'triangle', 0.2); });
+        [0, 4, 7, 12].forEach(function (n) { tone(hz(67 + n), end, rank === 1 ? 0.9 : (rank === 4 ? 0.4 : 0.6), 'triangle', rank === 4 ? 0.14 : 0.2); });
+        if (rank === 1) [0, 4, 7, 12, 16].forEach(function (n, k) { tone(hz(91 + n), end + 0.05 + k * 0.07, 0.3, 'sine', 0.08); });
       },
+      cutin: function () { [0, 4, 7, 12].forEach(function (n, k) { tone(hz(72 + n), k * 0.05, 0.14, 'square', 0.1); }); },   // とくぎカットイン：短い上昇アルペジオ
+      rankUp: function () { tone(hz(76), 0, 0.08, 'triangle', 0.18); tone(hz(83), 0.07, 0.16, 'triangle', 0.18); },
+      deadheat: function () { tone(110, 0, 0.45, 'sawtooth', 0.09, 165); tone(82, 0.05, 0.5, 'triangle', 0.16, 123); },   // デッドヒート入り：低い盛り上げ音
+      goalPing: function (rank) { var n = rank === 1 ? [0, 7, 12] : [0, 7]; n.forEach(function (x, k) { tone(hz(79 + x), k * 0.06, 0.2, 'sine', 0.14); }); },
+      go: function () { tone(hz(79), 0, 0.12, 'triangle', 0.25); tone(hz(86), 0.09, 0.25, 'triangle', 0.25); },
       result: function (rank) {
         var seq = rank === 1 ? [0, 7, 12, 16] : (rank === 2 ? [0, 7, 12] : [0, 7]);
         for (var i = 0; i < seq.length; i++) tone(hz(76 + seq[i]), i * 0.11, 0.45, 'sine', 0.25);
@@ -12192,8 +12213,10 @@
       v: [], layers: { back: null, mid: null, front: null }, geo: null, imgs: {}, dead: false, lastDraw: 0, tmp: null
     };
     for (var i = 0; i < n; i++) R.v.push({ box: null, set: null, token: 0, jump: null, anims: [], sx: 1, sy: 1, frozenK: null });
+    if (raceFxEnabled()) cvFxInit(R, track);
     R.destroy = function () {
       R.dead = true;
+      if (R.track) R.track.style.transform = '';
       if (R.ro) { try { R.ro.disconnect(); } catch (e) {} }
       if (R.onResize) window.removeEventListener('resize', R.onResize);
       if (cv.parentNode) cv.parentNode.removeChild(cv);
@@ -12348,8 +12371,13 @@
     }
     ctx.globalAlpha = 1;
     ctx.drawImage(R.layers.mid, 0, 0, W, H);
+    R.reduced = reduced;
+    var fxOn = !!(R.fx && R.fx.on && !reduced);
+    if (fxOn) cvFxBehind(R, items, now);   // 土煙（走者の後ろ）
     for (i = 0; i < R.v.length; i++) raceCvRunner(R, R.v[i], items[i], now, reduced);
     if (R.layers.front) ctx.drawImage(R.layers.front, 0, 0, W, H);
+    if (fxOn) cvFxFront(R, items, now);   // 集中線・熱・リング・キラキラ・紙吹雪・バナー・フラッシュ
+    if (R.fx) cvFxShake(R, now);
   }
   function raceCvRunner(R, v, it, now, reduced) {
     var set = v.set;
@@ -12400,20 +12428,28 @@
       ctx.restore();
     }
     // 残像（ダッシュ中の自分）：14px うしろ・透明度 .3・暗め・scale 1.12×0.93。クローンは位相を 0.08 秒ぶんずらす
-    if (it.ghost && !reduced && set.body[0]) {
-      var gk = (k + 1) % RACE_PHASES;
+    // フェーズ2：演出ONのときは、ダッシュ中の自分・加速とくぎ・CPUのダッシュで薄い残像を数枚（うしろへ 14px ずつ・だんだん薄く）。とくぎの加速は色つき
+    var fxg = R.fx && R.fx.on && !reduced, boost = fxg && v.boostUntil > now, nG = 0;
+    if (it.ghost && !reduced) nG = fxg ? 3 : 1;
+    if (fxg) { if (boost) nG = 3; else if (it.cpuDash) nG = Math.max(nG, 2); }
+    if (nG && set.body[0]) {
       var tmp = R.tmp && R.tmp.width === set.body[0].width && R.tmp.height === set.body[0].height ? R.tmp : (R.tmp = cvMakeCanvas(set.body[0].width, set.body[0].height)), tc = tmp.getContext('2d');
-      tc.clearRect(0, 0, tmp.width, tmp.height);
-      tc.globalCompositeOperation = 'source-over';
-      if (set.aura[gk]) tc.drawImage(set.aura[gk], 0, 0);
-      tc.drawImage(set.body[gk], 0, 0);
-      tc.globalCompositeOperation = 'source-atop'; tc.fillStyle = 'rgba(0,0,0,.4)'; tc.fillRect(0, 0, tmp.width, tmp.height);
-      ctx.save();
-      ctx.globalAlpha = 0.3;
-      var gox = sx - 14 + sw / 2, goy = sy + sh / 2;
-      ctx.translate(gox, goy); ctx.scale(1.12, 0.93); ctx.translate(-gox, -goy);
-      ctx.drawImage(tmp, sx - 14 - set.padX, sy - set.padY, set.cssW, set.cssH);
-      ctx.restore();
+      for (var gi = nG; gi >= 1; gi--) {
+        var gk = (k + gi) % RACE_PHASES;
+        tc.globalCompositeOperation = 'source-over';
+        tc.clearRect(0, 0, tmp.width, tmp.height);
+        if (set.aura[gk]) tc.drawImage(set.aura[gk], 0, 0);
+        tc.drawImage(set.body[gk], 0, 0);
+        tc.globalCompositeOperation = 'source-atop'; tc.fillStyle = boost && v.boostCol ? v.boostCol : 'rgba(0,0,0,.4)';
+        if (boost && v.boostCol) tc.globalAlpha = 0.55;
+        tc.fillRect(0, 0, tmp.width, tmp.height); tc.globalAlpha = 1;
+        ctx.save();
+        ctx.globalAlpha = nG === 1 ? 0.3 : [0.24, 0.16, 0.09][gi - 1];
+        var gox = sx - 14 * gi + sw / 2, goy = sy + sh / 2;
+        ctx.translate(gox, goy); ctx.scale(1.12, 0.93); ctx.translate(-gox, -goy);
+        ctx.drawImage(tmp, sx - 14 * gi - set.padX, sy - set.padY, set.cssW, set.cssH);
+        ctx.restore();
+      }
     }
     // 本体
     var ox = sx + sw * oxk, oy = sy + sh * oyk;
@@ -12448,6 +12484,214 @@
       ctx.fillText('💨', rbase - 30, b.rbottom - 30 - 4);
       ctx.restore();
     }
+  }
+  // ===== フェーズ2：パチンコ風の演出（表示専用）。土煙・速度線・残像・シェイク・フラッシュ・紙吹雪・バースト・浮き文字・順位バナー =====
+  // シミュレーションには触れない。乱数は Math.random を使わず、専用の小さな乱数（mulberry32）を使う（SIM の乱数列に影響しない）。
+  // 低モーション時は粒子・シェイク・フラッシュ・集中線をすべて止める。設定 dinoDash_settings.raceFx=false か URL の ?fx=0 で演出だけ切れる（結果は変わらない）
+  function raceFxEnabled() {
+    try {
+      if (/[?&]fx=0(&|$)/.test(location.search)) return false;
+      var o = JSON.parse(localStorage.getItem('dinoDash_settings'));
+      if (o && o.raceFx === false) return false;
+    } catch (e) {}
+    return true;
+  }
+  var CV_DUST = {   // 地形ごとの土煙の色 [明るい, 暗い]。雪・氷・水・風は白〜水色へ寄せる
+    shibafu: ['#d6c796', '#b9a672'], kusamura: ['#9bb872', '#76955a'], sunachi: ['#e6c08c', '#cc9d66'], iwaba: ['#bdaea2', '#9a8b7d'],
+    ike: ['#eaf7ff', '#bfe2f6'], numa: ['#a69668', '#85774f'], yuki: ['#ffffff', '#e4f1fa'], koori: ['#f0fbff', '#cdeefb'],
+    yakeato: ['#907060', '#6d4d42'], yougan: ['#ffbd5a', '#ff7f30'], kougen: ['#f4f8fb', '#dde8f0'], arashi: ['#d4dce5', '#b1bfcd']
+  };
+  var CV_DUST_SPRAY = { ike: 1, numa: 1 };   // 水しぶき（上へはねて落ちる）
+  var CV_BOOST_KINDS = { speedUp: 1, lastSpurt: 1, dashPlus: 1, chase: 1 };   // 加速系のとくぎ（残像を出す）
+  function cvHash(n) { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }
+  function cvFxInit(R, track) {
+    R.track = track;
+    R.fx = { on: true, s: 0x51ed270b, parts: [], rings: [], texts: [], shake: null, lastShake: -1e9, flash: null, banner: null, burst: null, rain: null, lineI: 0, heatI: 0, last: null, spawn: [] };
+  }
+  function cvFxRnd(F) { var t = (F.s = (F.s + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function cvFxAdd(F, p) { if (F.parts.length < (p.k === 'd' ? 150 : 320)) F.parts.push(p); }
+  function cvFxActive(R) { var F = R.fx; return !!(F && (F.parts.length || F.rings.length || F.texts.length || F.banner || F.burst || F.flash || F.shake || F.rain)); }
+  // イベント：a.now＝描画時刻(ms)。低モーションのときは何も出さない
+  function cvFxEvent(R, type, a) {
+    var F = R && R.fx; if (!F || !F.on || R.reduced || R.dead) return;
+    var now = a.now, v = a.i != null ? R.v[a.i] : null, i;
+    if (type === 'shake') {
+      if (!a.force && now - F.lastShake < 700) return;   // 連発は間引く
+      F.lastShake = now; F.shake = { t0: now, ms: 250, amp: a.amp || 3 };
+    } else if (type === 'skill') {
+      if (!v || v.px == null) return;
+      F.rings.push({ x: v.px, y: v.py, t0: now, life: 0.5, col: a.col, big: !!a.me });
+      var ns = a.me ? 10 : 4;
+      for (i = 0; i < ns; i++) cvFxAdd(F, { k: 's', x: v.px + (cvFxRnd(F) - 0.5) * 40, y: v.py + (cvFxRnd(F) - 0.5) * 24, vx: (cvFxRnd(F) - 0.5) * 40, vy: -20 - cvFxRnd(F) * 40, age: 0, life: 0.6 + cvFxRnd(F) * 0.4, sz: 3 + cvFxRnd(F) * 3, col: a.col });
+      if (CV_BOOST_KINDS[a.kind]) { v.boostUntil = now + 1500; v.boostCol = a.col; }
+      if (a.me) cvFxEvent(R, 'shake', { now: now, amp: 3 });
+    } else if (type === 'rankUp') {
+      if (!v || v.px == null) return;
+      F.texts.push({ txt: 'ランクアップ！', x: v.px, y: v.py - 22, t0: now, life: 1.0, col: '#ffd54a', edge: '#c14b00', sz: 16 });
+      for (i = 0; i < 12; i++) cvFxAdd(F, { k: 's', x: v.px + (cvFxRnd(F) - 0.5) * 50, y: v.py + (cvFxRnd(F) - 0.5) * 24, vx: (cvFxRnd(F) - 0.5) * 50, vy: -15 - cvFxRnd(F) * 40, age: 0, life: 0.6 + cvFxRnd(F) * 0.5, sz: 3 + cvFxRnd(F) * 3, col: cvFxRnd(F) < 0.5 ? '#fff59d' : '#ffffff' });
+    } else if (type === 'goal') {
+      if (!v || v.px == null) return;
+      var rk = a.rank;
+      F.flash = { t0: now, ms: 180, a: rk === 1 ? 0.4 : 0.22 };
+      F.banner = { t0: now, rank: rk };
+      var nc = rk === 1 ? 90 : (rk === 2 ? 40 : 20);
+      for (i = 0; i < nc; i++) {
+        var ang = -Math.PI / 2 + (cvFxRnd(F) - 0.5) * 2.6, sp = 90 + cvFxRnd(F) * 190;
+        cvFxAdd(F, { k: 'c', x: v.px, y: v.py, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, age: 0, life: 1.1 + cvFxRnd(F) * 0.6, w: 4 + cvFxRnd(F) * 3, h: 6 + cvFxRnd(F) * 4, rot: cvFxRnd(F) * 6.28, vr: (cvFxRnd(F) - 0.5) * 14, col: CONF_COLORS[i % CONF_COLORS.length] });
+      }
+      if (rk === 1) F.rain = { t0: now, ms: 900, n: 60, done: 0 };
+      for (i = 0; i < 8; i++) cvFxAdd(F, { k: 's', x: v.px + (cvFxRnd(F) - 0.5) * 60, y: v.py + (cvFxRnd(F) - 0.5) * 30, vx: (cvFxRnd(F) - 0.5) * 40, vy: -10 - cvFxRnd(F) * 30, age: 0, life: 0.7 + cvFxRnd(F) * 0.5, sz: 3 + cvFxRnd(F) * 3, col: '#fff59d' });
+      if (rk === 1) cvFxEvent(R, 'shake', { now: now, amp: 4, force: true });
+    } else if (type === 'go') {
+      F.burst = { t0: now, ms: 480 };
+    }
+  }
+  // 1フレームぶん：粒子の更新と生成（土煙）→ 土煙だけ描く（走者の後ろ）。items[i]＝raceCvDraw の items（spd・dashing・cpuDash・terr・frozen）、items.ff＝はやおくり中
+  function cvFxBehind(R, items, now) {
+    var F = R.fx, ctx = R.ctx, dt = F.last == null ? 0 : Math.max(0, Math.min(0.05, (now - F.last) / 1000)), i, j, p;
+    F.last = now;
+    for (i = 0; i < R.v.length; i++) {
+      var v = R.v[i], it = items[i], b = v.box;
+      if (!b || !it) continue;
+      v.px = it.x + b.dx + b.w * 0.5; v.py = b.y + b.h * 0.5;
+      if (items.ff || it.frozen || !(it.spd > 0.05)) continue;
+      var frac = Math.min(1.2, it.spd / 1.6), rate = 14 + 46 * frac;
+      if (it.dashing || it.cpuDash) rate *= 1.6;
+      F.spawn[i] = (F.spawn[i] || 0) + rate * dt;
+      var pal = CV_DUST[it.terr] || CV_DUST.shibafu, spray = CV_DUST_SPRAY[it.terr];
+      while (F.spawn[i] >= 1) {
+        F.spawn[i] -= 1;
+        var big = it.dashing || it.cpuDash ? 1.4 : 1;
+        cvFxAdd(F, { k: 'd', x: it.x + b.dx + b.w * 0.18 + cvFxRnd(F) * 6, y: b.y + b.h - 3 - cvFxRnd(F) * 3, vx: -(26 + cvFxRnd(F) * 50) * (0.6 + frac * 0.6), vy: spray ? -(40 + cvFxRnd(F) * 70) : -(6 + cvFxRnd(F) * 22), g: spray ? 230 : 0, age: 0, life: spray ? 0.45 + cvFxRnd(F) * 0.25 : 0.35 + cvFxRnd(F) * 0.3, r0: (spray ? 1.2 : 1.6) * big, r1: (spray ? 2.4 : 4.2 + cvFxRnd(F) * 2) * big, a0: spray ? 0.8 : 0.5, col: pal[cvFxRnd(F) < 0.5 ? 0 : 1] });
+      }
+    }
+    if (F.rain) {   // 1位ゴール：上から降る紙吹雪
+      var rq = Math.min(1, (now - F.rain.t0) / F.rain.ms), want = Math.floor(F.rain.n * rq);
+      for (; F.rain.done < want; F.rain.done++) cvFxAdd(F, { k: 'c', x: cvFxRnd(F) * R.W, y: -6, vx: (cvFxRnd(F) - 0.5) * 50, vy: 30 + cvFxRnd(F) * 60, age: 0, life: 1.2 + cvFxRnd(F) * 0.6, w: 4 + cvFxRnd(F) * 3, h: 6 + cvFxRnd(F) * 4, rot: cvFxRnd(F) * 6.28, vr: (cvFxRnd(F) - 0.5) * 12, col: CONF_COLORS[F.rain.done % CONF_COLORS.length] });
+      if (rq >= 1) F.rain = null;
+    }
+    var keep = [];
+    for (j = 0; j < F.parts.length; j++) {
+      p = F.parts[j]; p.age += dt;
+      if (p.age >= p.life) continue;
+      if (p.k === 'c') { p.vy += 260 * dt; p.vx *= 1 - 0.8 * dt; p.rot += p.vr * dt; }
+      else if (p.k === 'd' && p.g) p.vy += p.g * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      keep.push(p);
+    }
+    F.parts = keep;
+    for (j = 0; j < keep.length; j++) {   // 土煙の描画
+      p = keep[j]; if (p.k !== 'd') continue;
+      var u = p.age / p.life;
+      ctx.globalAlpha = p.a0 * (1 - u) * (1 - u * 0.3);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * u, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function cvFxStar(ctx, x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.3, y - r * 0.3); ctx.lineTo(x + r, y); ctx.lineTo(x + r * 0.3, y + r * 0.3); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.3, y + r * 0.3); ctx.lineTo(x - r, y); ctx.lineTo(x - r * 0.3, y - r * 0.3); ctx.closePath(); ctx.fill(); }
+  function cvFxOutText(ctx, txt, x, y, size, fill, edge) {
+    ctx.font = 'bold ' + size + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size / 6); ctx.strokeStyle = edge; ctx.strokeText(txt, x, y);
+    ctx.fillStyle = fill; ctx.fillText(txt, x, y);
+  }
+  // 走者より前に重なる演出：集中線・熱の縁・リング・キラキラ・紙吹雪・バースト・浮き文字・順位バナー・フラッシュ
+  function cvFxFront(R, items, now) {
+    var F = R.fx, ctx = R.ctx, W = R.W, H = R.H, i, j, p, el, u;
+    // 集中線：自分のダッシュ／最高速域の強さ（0〜1）になめらかに追従。デッドヒート中は熱の色
+    var tgt = 0, me = null;
+    for (i = 0; i < items.length; i++) if (items[i] && items[i].me) me = items[i];
+    if (me && !me.frozen && !items.ff) tgt = me.dashing ? Math.max(0.55, Math.min(1, (me.spd - 0.8) / 0.7)) : Math.max(0, Math.min(0.5, (me.spd - 1.15) / 0.7));
+    var heatT = items.dead && !items.ff ? 1 : 0;
+    F.lineI += (Math.max(tgt, heatT * 0.6) - F.lineI) * 0.12;
+    F.heatI += (heatT - F.heatI) * 0.08;
+    if (F.heatI > 0.02) {   // 画面の端が熱を持つ色（ゆっくり脈打つだけ。激しい明滅はしない）
+      var pulse = 0.75 + 0.25 * Math.sin(now / 1000 * 5);
+      var g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.62);
+      g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(1, 'rgba(255,90,20,' + (0.34 * F.heatI * pulse).toFixed(3) + ')');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    if (F.lineI > 0.04) {
+      var hot = F.heatI > 0.3, step = Math.floor(now / 90);
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (i = 0; i < 28; i++) {
+        var hh = cvHash(i * 7919 + step * 31), ang = (i / 28) * 6.2832 + (hh - 0.5) * 0.18;
+        var r0 = 0.62 + hh * 0.1, r1 = r0 + 0.22 + 0.2 * F.lineI;
+        var cx = W / 2, cy = H / 2, ax = W * 0.5, ay = H * 0.5, ca = Math.cos(ang), sa = Math.sin(ang);
+        ctx.globalAlpha = Math.min(0.55, 0.5 * F.lineI) * (0.6 + 0.4 * cvHash(i + step * 13));
+        ctx.strokeStyle = hot ? (hh < 0.5 ? '#ffb74d' : '#ff7043') : '#ffffff';
+        ctx.lineWidth = 1 + hh * 1.6;
+        ctx.beginPath(); ctx.moveTo(cx + ca * ax * r0, cy + sa * ay * r0); ctx.lineTo(cx + ca * ax * r1, cy + sa * ay * r1); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    F.rings = F.rings.filter(function (q) { return now - q.t0 < q.life * 1000; });
+    F.rings.forEach(function (q) {   // とくぎのリング
+      var u2 = (now - q.t0) / (q.life * 1000);
+      ctx.globalAlpha = (1 - u2) * 0.9; ctx.strokeStyle = q.col; ctx.lineWidth = q.big ? 3 : 2;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 8 + (q.big ? 34 : 22) * cvEaseOut(u2), 0, 6.2832); ctx.stroke();
+      if (q.big) { ctx.globalAlpha = (1 - u2) * 0.35; ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, 6 + 22 * cvEaseOut(u2), 0, 6.2832); ctx.fill(); }
+    });
+    for (j = 0; j < F.parts.length; j++) {   // キラキラ・紙吹雪
+      p = F.parts[j]; u = p.age / p.life;
+      if (p.k === 's') {
+        ctx.globalAlpha = (1 - u) * (0.6 + 0.4 * Math.sin(p.age * 30 + p.x));
+        ctx.fillStyle = p.col; cvFxStar(ctx, p.x, p.y, p.sz * (1 - u * 0.4));
+      } else if (p.k === 'c') {
+        ctx.globalAlpha = u > 0.75 ? (1 - u) / 0.25 : 1;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.abs(Math.cos(p.age * 7 + p.x)) * 0.8 + 0.2);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+    }
+    if (F.burst) {   // スタートのバースト（中心からの放射線）
+      el = now - F.burst.t0;
+      if (el >= F.burst.ms) F.burst = null;
+      else {
+        u = el / F.burst.ms; var e2 = cvEaseOut(u);
+        ctx.save(); ctx.lineCap = 'round';
+        for (i = 0; i < 24; i++) {
+          var a2 = (i / 24) * 6.2832 + 0.1, rr0 = 16 + 40 * e2, rr1 = rr0 + 30 + 70 * e2;
+          ctx.globalAlpha = (1 - u) * 0.85; ctx.strokeStyle = i % 2 ? '#fff59d' : '#ffb74d'; ctx.lineWidth = 2 + (1 - u) * 2;
+          ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a2) * rr0 * 1.6, H / 2 + Math.sin(a2) * rr0 * 0.9); ctx.lineTo(W / 2 + Math.cos(a2) * rr1 * 1.6, H / 2 + Math.sin(a2) * rr1 * 0.9); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    F.texts = F.texts.filter(function (q) { return now - q.t0 < q.life * 1000; });
+    F.texts.forEach(function (q) {   // 浮き文字
+      var u3 = (now - q.t0) / (q.life * 1000), sc = u3 < 0.15 ? 0.6 + 0.4 * (u3 / 0.15) * 1.25 : 1;
+      ctx.globalAlpha = u3 > 0.7 ? (1 - u3) / 0.3 : 1;
+      cvFxOutText(ctx, q.txt, Math.max(52, Math.min(W - 52, q.x)), q.y - 16 * cvEaseOut(u3), q.sz * sc, q.col, q.edge);
+    });
+    if (F.banner) {   // ゴールの順位バナー（弾んで出る）
+      el = now - F.banner.t0;
+      if (el >= 1300) F.banner = null;
+      else {
+        var rk = F.banner.rank, s0 = el < 120 ? el / 120 * 1.25 : (el < 350 ? 1.25 - 0.25 * ((el - 120) / 230) + 0.06 * Math.sin((el - 120) / 230 * 6.28) * (1 - (el - 120) / 230) : 1);
+        var cols = [['#ffd54a', '#a86a00'], ['#eceff1', '#546e7a'], ['#ffcc80', '#8a4b08'], ['#cfd8dc', '#455a64']][Math.min(3, rk - 1)];
+        ctx.save(); ctx.globalAlpha = el > 1050 ? (1300 - el) / 250 : 1;
+        ctx.translate(W / 2, H * 0.42); ctx.scale(s0, s0);
+        cvFxOutText(ctx, rk + 'い！', 0, 0, rk === 1 ? 54 : 44, cols[0], cols[1]);
+        ctx.restore();
+      }
+    }
+    if (F.flash) {   // ゴールのフラッシュ（弱く短く）
+      el = now - F.flash.t0;
+      if (el >= F.flash.ms) F.flash = null;
+      else { ctx.globalAlpha = F.flash.a * (1 - el / F.flash.ms); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 画面シェイク：トラック全体（名前ラベルごと）を 2〜4px・0.25秒だけ揺らす
+  function cvFxShake(R, now) {
+    var F = R.fx, tr = R.track, el;
+    if (!tr) return;
+    if (!F || !F.shake || R.reduced) { if (tr.style.transform) tr.style.transform = ''; if (F) F.shake = null; return; }
+    el = now - F.shake.t0;
+    if (el >= F.shake.ms) { F.shake = null; tr.style.transform = ''; return; }
+    var dec = 1 - el / F.shake.ms, a = F.shake.amp * dec;
+    tr.style.transform = 'translate(' + (Math.sin(el * 0.09) * a).toFixed(2) + 'px,' + (Math.cos(el * 0.07 + 1) * a * 0.7).toFixed(2) + 'px)';
   }
   function startRaceInner() {
     setTabsLocked(true);
@@ -12553,6 +12797,34 @@
     var lbls = runners.map(function (r, i) { return $('lbl' + i); });
     var meEl = els[runners.indexOf(meRunner)];
     var cv = null, cvGhost = false, cvNow = 0, lanesEls = track.querySelectorAll('.lane');
+    var fxOn = raceFxEnabled();   // フェーズ2の演出（カットイン・デッドヒート・ランクアップ・ゴール演出・音・振動）。切っても結果は変わらない
+    var cutInLast = -1e9, rankUpLast = -1e9, deadOn = false, deadLast = -1e9, lastCvItems = null;
+    // 振動：対応端末だけ・ガード付き。dinoDash_settings.vibrate=false で切れる。低モーション時は使わない
+    function fxVibrate(ms) {
+      try {
+        if (!fxOn || reducedMotion() || !navigator.vibrate) return;
+        var o = JSON.parse(localStorage.getItem('dinoDash_settings'));
+        if (o && o.vibrate === false) return;
+        navigator.vibrate(ms);
+      } catch (e) {}
+    }
+    var cmEl = $('commentary');
+    // とくぎカットイン（自チームだけ）：実況欄の上に、恐竜の絵＋とくぎ名の帯がスライドインして約0.7秒で引っ込む。前回から2.5秒以上あける
+    function showCutIn(dino, sk, shiny, col) {
+      if (!fxOn || !cmEl || cvNow - cutInLast < 2500) return;
+      cutInLast = cvNow;
+      var rc = cmEl.getBoundingClientRect(), d = document.createElement('div');
+      d.className = 'cutin' + (reducedMotion() ? ' rm' : '');
+      d.setAttribute('aria-hidden', 'true');
+      d.style.cssText = 'left:' + rc.left + 'px;top:' + rc.top + 'px;width:' + rc.width + 'px;height:' + Math.max(30, rc.height) + 'px;--c1:' + col.c + ';--c2:' + col.pop + ';' + (sk.name.length > 11 ? 'font-size:16px;' : '');
+      d.innerHTML = '<span class="ci-ico">' + dinoSVG(dino, false, true, shiny) + '</span><span class="ci-name">' + esc(sk.name) + '</span>';
+      document.body.appendChild(d);
+      var rm = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+      d.addEventListener('animationend', rm);
+      setTimeout(rm, 900);
+      snd.cutin();
+      fxVibrate(30);
+    }
     runners.forEach(function (r) { r.cvFly = r.dino.id === 'kouryu'; r.tx = 0; });   // 黄龍の fly は現行どおり「最初にそのレーンにいた子」で決まる（交代しても変わらない）
     var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), staFill = $('staFill'), staPct = $('staPct');
     var t = 0, last = null, finishedCount = 0;
@@ -12665,6 +12937,7 @@
       var fxTargets = skillFxTargets(sk.kind, meRunner);
       var effective = skillFire(sk.kind, meRunner, t, { genki: function (rate) { stamina = Math.max(stamina, Math.min(staMax, stamina + staMax * rate)); }, kMult: cbx.k }, runners);
       skillFxShow(meRunner, sk, effective, fxTargets);
+      fxSkill(meRunner, sk, effective, true);
       snd.dash();
       say2(m.dino.name, SKILL_KINDS[sk.kind].label, effective ? persLine(m.dino.id, state.owned[m.dino.id], 'skill') : null, !effective);
       return true;
@@ -12844,6 +13117,7 @@
               var cTargets = skillFxTargets(csks[ci].kind, r);
               var cEff = skillFire(csks[ci].kind, r, prevT, null, runners);
               skillFxShow(r, csks[ci], cEff, cTargets);
+              fxSkill(r, csks[ci], cEff, false);
               say2(r.dino.name, SKILL_KINDS[csks[ci].kind].label);
               break;
             }
@@ -12945,6 +13219,14 @@
       if (kind === 'staDrain') return runners.filter(function (o) { return o !== r; });
       return [];
     }
+    // フェーズ2：とくぎの演出（表示専用）。自チーム＝リング＋キラキラ＋シェイク＋カットイン、CPU＝小さなリングの光だけ
+    function fxSkill(r, sk, effective, mine) {
+      if (!fxOn || !effective || !sk || fastForward || skipped || counting) return;
+      var col = SKILL_FX_COLORS[sk.kind];
+      if (!col) return;
+      if (cv) cvFxEvent(cv, 'skill', { now: cvNow, i: runners.indexOf(r), me: mine, col: col.c, kind: sk.kind });
+      if (mine && r.finishTime === null) showCutIn(r.dino, sk, r.shiny, col);
+    }
     // runner: 発動者, sk: skillOf の結果, effective: skillFire の戻り値, targets: skillFxTargets の結果（発動前に取る）
     function skillFxShow(r, sk, effective, targets) {
       if (!effective || !sk || reducedMotion() || fastForward || skipped || counting) return;
@@ -12993,9 +13275,31 @@
       var k = liveRank();
       if (k === rankLiveLast) return;
       var up = rankLiveLast !== -1 && k < rankLiveLast && !reducedMotion();   // 上がった時だけ
+      if (fxOn && rankLiveLast !== -1 && k < rankLiveLast && t > 1 && !fastForward && !skipped && cvNow - rankUpLast > 1500) {   // フェーズ2：順位アップ演出（出だしのどうじ走りは除く・連続は間引く）
+        rankUpLast = cvNow;
+        if (cv) cvFxEvent(cv, 'rankUp', { now: cvNow, i: runners.indexOf(meRunner) });
+        snd.rankUp();
+      }
       rankLiveLast = k;
       rankLiveEl.className = 'rank-live' + (k <= 3 ? ' r' + k : '') + (up ? ' up' : '');
       rankLiveEl.innerHTML = 'いま <span class="rn">' + k + '</span>い';
+    }
+    // デッドヒート：終盤（残り1/3以降）で、1位と自分の差が小さい間（入る 0.035／抜ける 0.05 のヒステリシス）。読み取り専用。条件が外れたら自然に消える
+    function deadheatCheck() {
+      var on = false;
+      if (fxOn && !counting && meRunner.finishTime === null && meRunner.pos >= 2 / 3) {
+        var best = -1;
+        runners.forEach(function (r) { if (r === meRunner) return; if (r.pos > best) best = r.pos; });
+        var gap = Math.abs(meRunner.pos - best);   // 自分が先頭なら2位との差、そうでなければ先頭との差
+        on = best < 1 && gap < (deadOn ? 0.05 : 0.035);
+      }
+      if (on && !deadOn && !fastForward && !skipped && cvNow - deadLast > 6000) {
+        deadLast = cvNow;
+        if (!cmGoalSaid) { cmLastT = t; setCommentary('🔥 デッドヒート！ ぬきつ ぬかれつ！', false, false); }
+        snd.deadheat();
+      }
+      deadOn = on;
+      return on;
     }
     function render(nowT) {
       cvNow = nowT === undefined ? (window.performance && performance.now ? performance.now() : Date.now()) : nowT;
@@ -13026,13 +13330,22 @@
           var sv = cv ? null : els[i].querySelector('svg');   // Canvas 版は描画側で位相を止める
           if (sv && sv.pauseAnimations) { try { sv.pauseAnimations(); } catch (e) {} }
         }
-        cvItems.push({ x: r.pos * width, lvl: lvl, fly: r.cvFly, sparkle: r.dino.id === 'kouryu', frozen: r.finishTime !== null, stretch: !!r.stretching });
+        cvItems.push({ x: r.pos * width, lvl: lvl, fly: r.cvFly, sparkle: r.dino.id === 'kouryu', frozen: r.finishTime !== null, stretch: !!r.stretching,
+          me: r === meRunner, spd: r.finishTime !== null ? 0 : (r.vNow || 0) * 48, cpuDash: !r.me && r.finishTime === null && t < r.fx.cpuDashUntil, terr: course.segs[rs] });
       });
+      cvItems.ff = fastForward;
+      cvItems.dead = deadheatCheck();
       if (meRunner.finishTime !== null && !confettiDone) {
         confettiDone = true;
-        confettiBurst(goalRank(runners, meRunner) === 1 ? 56 : 22);
+        var myGoalRank = goalRank(runners, meRunner);
+        if (cv && fxOn) {   // フェーズ2：紙吹雪・フラッシュ・順位バナーは Canvas。1位は増量
+          cvFxEvent(cv, 'goal', { now: cvNow, i: runners.indexOf(meRunner), rank: myGoalRank });
+          snd.goalPing(myGoalRank);
+          if (myGoalRank === 1) fxVibrate([40, 40, 60]);
+        } else confettiBurst(myGoalRank === 1 ? 56 : 22);   // DOM 版（Canvas が使えないとき・演出OFF）
       }
       updateDashUI();
+      lastCvItems = cvItems;
       cvDrawFrame(cvItems, cvNow);
       if (finishedCount >= runners.length - 1) {
         dashBtn.disabled = true;
@@ -13042,6 +13355,7 @@
         setGhost(false);
         els.forEach(function (e) { e.classList.remove('run1', 'run2'); });   // 走りアニメはレース終了で全員止める
         finishRace(runners, team);
+        if (cv && cv.fx && lastCvItems) { lastCvItems.dead = false; lastCvItems.ff = false; requestAnimationFrame(function (n) { cvTail(n, n); }); }   // ゴール直後の喜びの余韻：粒子・バナーが消えるまで最大 1.8 秒だけ描き続ける
       } else {
         requestAnimationFrame(frame);
       }
@@ -13055,6 +13369,13 @@
     function cvRelayout() {
       raceCvMeasure(cv, track, els, lanesEls, runners.map(function (r) { return r.tx; }));
       runners.forEach(function (r, i) { cvSetSprite(i); });
+    }
+    function cvTail(now, t0) {
+      if (!cv || !document.body.contains(track) || now - t0 > 1800) { if (cv) { try { cvFxShake(cv, now); if (cv.track) cv.track.style.transform = ''; } catch (e) {} } return; }
+      cvNow = now;
+      cvDrawFrame(lastCvItems, now);
+      if (cv && !cvFxActive(cv) && now - t0 > 300) { if (cv.track) cv.track.style.transform = ''; return; }
+      requestAnimationFrame(function (n) { cvTail(n, t0); });
     }
     function cvDrawFrame(items, now) {
       if (!cv) return;
@@ -13092,7 +13413,7 @@
     // 「3・2・1・スタート！」（各0.6秒・実時間）。終わってから実況と走り出し
     var cdSteps = ['3', '2', '1', 'スタート！'], cdIdx = 0;
     var cdOver = document.createElement('div');
-    cdOver.className = 'cd-over';
+    cdOver.className = 'cd-over' + (fxOn && !reducedMotion() ? ' fx' : '');
     cdOver.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cdOver);
     raceCleanupEl = cdOver;
@@ -13111,6 +13432,7 @@
       var go = cdIdx === cdSteps.length - 1;
       cdOver.innerHTML = '<b' + (go ? ' class="go"' : '') + '>' + cdSteps[cdIdx] + '</b>';
       snd.tap();
+      if (go && fxOn) { if (cv) cvFxEvent(cv, 'go', { now: cvNow || (window.performance ? performance.now() : Date.now()) }); snd.go(); }   // フェーズ2：「スタート！」の放射バースト
       cdIdx++;
       setTimeout(cdNext, 600);
     }
