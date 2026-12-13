@@ -705,6 +705,11 @@
   .dash-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #a93226; }
   .dash-btn:disabled { background: #bbb; box-shadow: 0 5px 0 #999; }
   .runner svg { overflow: visible; }
+  /* Canvas 描画（.track.cv）：背景・走者は canvas に描く。DOM 側の景色・遠景・レーン背景・走者 svg は配置の測定用に場所だけ残して見えなくする（失敗時は cv クラスを外して DOM 版に戻る） */
+  .race-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .track.cv .farview, .track.cv #scene, .track.cv .runner svg { visibility: hidden; }
+  .track.cv .lane, .track.cv .lane.me { background: none !important; border-top-color: transparent !important; }
+  .track.cv.g-hurdle::after, .track.cv.g-slope::after, .track.cv .runner.dashing::before, .track.cv .runner.dashing::after { display: none; }
   .runner.dashing svg { filter: drop-shadow(0 0 5px #fff59d) drop-shadow(0 0 3px #ffb300); }
   .runner.dashing::before {
     content: ""; position: absolute; left: -46px; bottom: 12px; width: 46px; height: 26px;
@@ -8714,24 +8719,49 @@
     lusitanosaurus: TPL.stego({arch:32,plates:4,ph:8,shape:"round",pw:7,tailSp:2,tail:7,ll:52,plateShape:"tri",pat:["s",5],bodyTall:0.94}),
     sauroplites: TPL.stego({arch:26,plates:8,ph:11,shape:"tri",pw:4.5,tailSp:4,tail:4,hx:-2,pat:["s",3],tailSpikes:2,bodyLen:0.92})
   });
-  function dinoSVG(dino, silhouette, run, shiny, auraRar) {   // auraRar＝実効レア度（所持個体のオーラだけに使う。省略は元のレア度）
-    var p = new Pen(dino, silhouette, run, shiny);
+  // 姿勢（位相）フレーム：レース画面の Canvas 化用。足の振り1周期（0.6秒）を RACE_PHASES 分割し、phase（0〜RACE_PHASES-1）を渡すと SMIL なしの静止SVGを返す。
+  // 足の振り（Pen.swing の SMIL）は同じ角度の transform に、体の上下（dbody の SMIL）は translate に焼く。phase を省略した呼び出しは従来どおり（図鑑・ガチャ等は無変更）
+  // part：'aura'＝影＋オーラ層だけ（オーラのない種は ''）／'body'＝本体だけ（オーラのある種は影を含めない）。省略は全部入り
+  var RACE_PHASES = 8;
+  function swingAngle(a, f) { return f < 0.5 ? a * (1 - 4 * f) : a * (4 * f - 3); }   // values="a;-a;a"（linear）の三角波
+  function dinoViewBox(dino) {
+    var s = sizeScale(dino), w = 120 / s, h = 80 / s, vx = 60 - w / 2, vy = 76 + 4 / s - h;
+    return { x: vx, y: vy, w: w, h: h, str: vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) };
+  }
+  function dinoSVG(dino, silhouette, run, shiny, auraRar, phase, part) {   // auraRar＝実効レア度（所持個体のオーラだけに使う。省略は元のレア度）
+    var staticPh = typeof phase === 'number';
+    var p = new Pen(dino, silhouette, run || staticPh, shiny);
     p.edge = p.er;   // 第2段：手描き層（DRAW）でも高レア度は鋭い版の部品（トゲ・爪が棒にならないように。TPL 層は各関数内で同じ指定をしており二重でも無害）
     var draw = DRAW[dino.id];
     var body = draw ? draw(p) : '';
-    var s = sizeScale(dino);
-    var w = 120 / s, h = 80 / s;
-    var vx = 60 - w / 2, vy = 76 + 4 / s - h;
-    var vb = vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
-    var au = auraSVG(dino, silhouette, p, auraRar);
-    return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      p.defs() + au.defs + '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/><g class="dbody">' +
-      (run ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="0.3s" repeatCount="indefinite"/>' : '') +
-      au.g + body + '</g></svg>';
+    var vb = dinoViewBox(dino).str;
+    var au = auraSVG(dino, silhouette, p, auraRar, staticPh);
+    var bob = '';
+    if (staticPh) {
+      var f = phase / RACE_PHASES;
+      body = body.replace(/<g class="([^"]*)"><animateTransform attributeName="transform" type="rotate" values="(-?[\d.]+) (-?[\d.]+) (-?[\d.]+);[^"]*" dur="0.6s" repeatCount="indefinite"\/>/g, function (m, cls, a, x, y) {
+        return '<g class="' + cls + '" transform="rotate(' + nr(swingAngle(+a, f)) + ' ' + x + ' ' + y + ')">';
+      });
+      var f2 = (f * 2) % 1;   // 体の上下は0.3秒周期（足の半周期）。0→-1.5→0 の三角波
+      bob = ' transform="translate(0 ' + nr(-1.5 * (1 - Math.abs(2 * f2 - 1))) + ')"';
+    }
+    var shadow = '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/>';
+    var inner;
+    if (part === 'aura') { if (!au.g) return ''; inner = au.defs + shadow + '<g class="dbody"' + bob + '>' + au.g + '</g>'; }
+    else if (part === 'body') inner = p.defs() + (au.g ? '' : shadow) + '<g class="dbody"' + bob + '>' + body + '</g>';
+    else inner = p.defs() + au.defs + shadow + '<g class="dbody"' + bob + '>' +
+      (run && !staticPh ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="0.3s" repeatCount="indefinite"/>' : '') + au.g + body + '</g>';
+    return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>';
   }
   // 高レアのオーラ（第3段）：同じ形の単色シルエットを少し大きくして後ろに2枚重ねる（ぼかしフィルタなし）。SSR=白金／UR=金／SEC=虹。シルエット表示では出さない
   var AURA_COL = { SSR: '#ffe9a0', UR: '#ffc928' };
-  function auraSVG(dino, silhouette, p, auraRar) {
+  // 黄龍のきらめき（4つ星の形・点滅の値と周期）。SMIL 版（図鑑等）と、レースの Canvas 版（Path2D で描く）で共有する
+  var KOURYU_SPK = [
+    { d: 'M14 12 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z', v: [0.2, 1, 0.2], dur: 1.8 },
+    { d: 'M105 6 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 Z', v: [1, 0.25, 1], dur: 2.2 },
+    { d: 'M97 56 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2 Z', v: [0.3, 1, 0.3], dur: 2.6 }
+  ];
+  function auraSVG(dino, silhouette, p, auraRar, staticPh) {
     var r = auraRar || dino.rarity, none = { defs: '', g: '' };
     if (silhouette || (r !== 'SSR' && r !== 'UR' && r !== 'SEC')) return none;
     var draw = DRAW[dino.id];
@@ -8759,11 +8789,11 @@
       var kdefs = '<defs>' +
         '<linearGradient id="' + kg + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0"><stop offset="0" stop-color="#ffe066"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff9500"/></linearGradient>' +
         '<radialGradient id="' + kh + '"><stop offset="0" stop-color="#ffdf6b" stop-opacity="0.55"/><stop offset="0.6" stop-color="#ffcf3d" stop-opacity="0.25"/><stop offset="1" stop-color="#ffcf3d" stop-opacity="0"/></radialGradient></defs>';
-      var halo = '<ellipse cx="60" cy="42" rx="58" ry="36" fill="url(#' + kh + ')"><animate attributeName="opacity" values="0.7;1;0.7" dur="2.4s" repeatCount="indefinite"/></ellipse>';
-      var spk = '<g fill="#fff7cf">' +
-        '<path d="M14 12 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" repeatCount="indefinite"/></path>' +
-        '<path d="M105 6 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 Z"><animate attributeName="opacity" values="1;0.25;1" dur="2.2s" repeatCount="indefinite"/></path>' +
-        '<path d="M97 56 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2 Z"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/></path></g>';
+      var halo = staticPh ? '<ellipse cx="60" cy="42" rx="58" ry="36" fill="url(#' + kh + ')" opacity="0.85"/>' :   // レース用の静止版：ハローの明滅（0.7↔1）は中間の値で固定
+        '<ellipse cx="60" cy="42" rx="58" ry="36" fill="url(#' + kh + ')"><animate attributeName="opacity" values="0.7;1;0.7" dur="2.4s" repeatCount="indefinite"/></ellipse>';
+      var spk = staticPh ? '' : '<g fill="#fff7cf">' + KOURYU_SPK.map(function (k) {   // 静止版ではきらめきを出さない（レースの Canvas 側で点滅させて重ねる）
+        return '<path d="' + k.d + '"><animate attributeName="opacity" values="' + k.v.join(';') + '" dur="' + k.dur + 's" repeatCount="indefinite"/></path>';
+      }).join('') + '</g>';
       var saveFill = fill; fill = 'url(#' + kg + ')';
       var gl = lay(5.5, 0.55);
       fill = saveFill;
@@ -12005,6 +12035,420 @@
     try { startRaceInner(); } catch (err) { raceAbort(err); }
   }
   function setRaceLive(on) { if (document.body) document.body.classList.toggle('race-live', !!on); if (on) window.scrollTo(0, 0); }   // R7: レース中だけ画面固定
+  // ===== レース画面の Canvas 描画（グラフィック超強化 第2弾 フェーズ1：トラックの背景と走者を Canvas に置き換える） =====
+  // 表示専用。シミュレーション（step・SIM_DT・乱数列）には一切触れず、ここでは Math.random も使わない（エフェクトは時刻からの決定的な計算だけ）。
+  // 走者＝位相ごと（RACE_PHASES 枚）の静止SVGをオフスクリーンへ事前ラスタライズしてキャッシュし、毎フレームは時刻から位相を選んで drawImage。
+  // 背景＝区間（地形）ごとの静的レイヤー（back／mid／front）をトラック大で1回描き、区間の変更とリサイズのときだけ描き直す。遠景だけタイルのオフセットで流す。
+  // 初期化・描画で例外が出たら startRaceInner 側が DOM 版へ自動で切り替える。切替は設定 dinoDash_settings.raceCanvas=false か URL の ?canvas=0 でも可能
+  function raceCanvasEnabled() {
+    try {
+      if (/[?&]canvas=0(&|$)/.test(location.search)) return false;
+      var o = JSON.parse(localStorage.getItem('dinoDash_settings'));
+      if (o && o.raceCanvas === false) return false;
+    } catch (e) {}
+    try { var c = document.createElement('canvas'); return !!(c.getContext && c.getContext('2d') && window.Path2D && window.Image); } catch (e2) { return false; }
+  }
+  // 地形ごとの背景。CSS の .t-xxx（トラック色）／.t-xxx .lane（レーン色と模様）／.track.v-xxx をそのまま写した表 [トラック色, レーン色, 模様, 模様のタイル寸法]
+  var CV_BG = {
+    grass:    ['#8bc34a', '#a5d46a', 'repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 24px, transparent 24px 48px)', 'auto'],
+    mountain: ['#a1887f', '#c2a894', 'radial-gradient(circle at 20% 35%, rgba(90,60,40,.35) 2px, transparent 3px), radial-gradient(circle at 65% 80%, rgba(90,60,40,.3) 3px, transparent 4px), radial-gradient(circle at 85% 30%, rgba(255,255,255,.3) 2px, transparent 3px)', '70px 40px'],
+    water:    ['#4fa3d1', '#8fcbe8', 'repeating-linear-gradient(172deg, rgba(255,255,255,.28) 0 2px, transparent 2px 16px)', 'auto'],
+    badland:  ['#c98a52', '#e0b27a', 'radial-gradient(circle at 25% 40%, rgba(120,60,20,.4) 2px, transparent 3px), radial-gradient(circle at 70% 75%, rgba(120,60,20,.35) 3px, transparent 4px), repeating-linear-gradient(0deg, rgba(160,90,40,.12) 0 3px, transparent 3px 9px)', '60px 40px, 80px 40px, auto'],
+    volcano:  ['#5d2a22', '#6e3a30', 'radial-gradient(ellipse at 20% 80%, rgba(255,110,30,.55) 4px, transparent 6px), radial-gradient(ellipse at 60% 30%, rgba(255,170,40,.5) 3px, transparent 5px), radial-gradient(ellipse at 90% 70%, rgba(255,90,20,.5) 4px, transparent 6px)', '90px 40px'],
+    river:    ['#3b9ac2', '#6fc0dc', 'repeating-linear-gradient(100deg, rgba(255,255,255,.32) 0 14px, transparent 14px 34px), repeating-linear-gradient(175deg, rgba(20,90,130,.18) 0 2px, transparent 2px 12px)', 'auto'],
+    jungle:   ['#2e7d32', '#4a9a45', 'radial-gradient(circle at 15% 30%, rgba(20,80,25,.5) 5px, transparent 6px), radial-gradient(circle at 55% 70%, rgba(20,80,25,.45) 6px, transparent 7px), radial-gradient(circle at 85% 25%, rgba(110,190,80,.5) 4px, transparent 5px)', '75px 40px'],
+    sky:      ['#9fd3f2', '#cfeaf9', 'repeating-linear-gradient(176deg, rgba(255,255,255,.7) 0 2px, transparent 2px 14px), radial-gradient(ellipse at 30% 60%, rgba(255,255,255,.9) 8px, transparent 11px)', 'auto, 90px 40px'],
+    snow:     ['#cfe3f1', '#f4fafe', 'radial-gradient(circle at 20% 30%, rgba(120,160,200,.45) 2px, transparent 3px), radial-gradient(circle at 60% 70%, rgba(120,160,200,.4) 2px, transparent 3px), radial-gradient(circle at 85% 20%, rgba(255,255,255,1) 3px, transparent 4px)', '55px 40px'],
+    sea:      ['#1b6fb8', '#2f8fd6', 'repeating-linear-gradient(170deg, rgba(255,255,255,.3) 0 3px, transparent 3px 14px), repeating-linear-gradient(10deg, rgba(10,60,120,.2) 0 2px, transparent 2px 18px)', 'auto'],
+    // 氷・溶岩・嵐の「変わり地形」：トラック色は元の scene（snow／volcano／sky）のまま、レーンの模様と遠景ぞうの色あいだけ変える
+    koori:    [null, '#b9e4f5', 'repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 4px, transparent 4px 18px), radial-gradient(circle at 30% 50%, rgba(90,160,210,.35) 6px, transparent 8px)', 'auto'],
+    yougan:   [null, '#8a2a1c', 'radial-gradient(ellipse at 20% 60%, rgba(255,140,30,.7) 6px, transparent 9px), radial-gradient(ellipse at 70% 40%, rgba(255,200,60,.6) 5px, transparent 8px)', '80px 40px'],
+    arashi:   [null, '#7f9bb3', 'repeating-linear-gradient(168deg, rgba(255,255,255,.55) 0 2px, transparent 2px 9px), radial-gradient(ellipse at 60% 50%, rgba(40,60,90,.35) 9px, transparent 13px)', 'auto, 70px 40px']
+  };
+  // 景色（scenery）に掛ける CSS の filter を SVG フィルターに写したもの（Safari の Canvas は ctx.filter が使えないため、SVG の中で掛ける）
+  var CV_SCENE_FILTER = {
+    arashi: '<feComponentTransfer><feFuncR type="linear" slope=".7"/><feFuncG type="linear" slope=".7"/><feFuncB type="linear" slope=".7"/></feComponentTransfer><feColorMatrix type="saturate" values=".85"/><feComponentTransfer><feFuncR type="linear" slope="1.1" intercept="-.05"/><feFuncG type="linear" slope="1.1" intercept="-.05"/><feFuncB type="linear" slope="1.1" intercept="-.05"/></feComponentTransfer>',
+    koori: '<feColorMatrix type="hueRotate" values="12"/><feColorMatrix type="saturate" values="1.8"/><feComponentTransfer><feFuncR type="linear" slope=".92"/><feFuncG type="linear" slope=".92"/><feFuncB type="linear" slope=".92"/></feComponentTransfer>',
+    yougan: '<feColorMatrix type="hueRotate" values="-12"/><feColorMatrix type="saturate" values="1.5"/><feComponentTransfer><feFuncR type="linear" slope="1.2"/><feFuncG type="linear" slope="1.2"/><feFuncB type="linear" slope="1.2"/></feComponentTransfer>'
+  };
+  function cvSplit(str) {   // かっこの外のカンマで分ける
+    var out = [], d = 0, cur = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (ch === '(') d++; else if (ch === ')') d--;
+      if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  function cvRGBA(c) {
+    var m = /^rgba?\(([^)]*)\)$/.exec(c);
+    if (m) { var a = m[1].split(','); return [+a[0], +a[1], +a[2], a.length > 3 ? +a[3] : 1]; }
+    m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
+    if (m) { var h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16), 1]; }
+    return [0, 0, 0, 0];   // transparent
+  }
+  function cvParseBg(img) {   // 'repeating-linear-gradient(...), radial-gradient(...)' → 層の配列（この表の書き方だけに対応した小さなパーサー）
+    return cvSplit(img).map(function (layer) {
+      var m = /^([a-z-]+)\((.*)\)$/.exec(layer), parts = cvSplit(m[2]), L = { kind: m[1] === 'radial-gradient' ? 'rad' : 'rl', stops: [] };
+      var first = parts[0];
+      if (L.kind === 'rl') { L.ang = parseFloat(first); parts.shift(); }
+      else { var q = /^(circle|ellipse) at (\S+)% (\S+)%$/.exec(first); L.shape = q[1]; L.ax = +q[2] / 100; L.ay = +q[3] / 100; parts.shift(); }
+      parts.forEach(function (s) {
+        var t = /^(rgba?\([^)]*\)|#[0-9a-f]+|transparent)\s+(.+)$/i.exec(s), col = t[1] === 'transparent' ? null : cvRGBA(t[1]);
+        t[2].split(/\s+/).forEach(function (pp) { L.stops.push({ c: col, p: parseFloat(pp) }); });
+      });
+      // transparent は「直前（なければ直後）の色の透明」にする（CSS は乗算済みアルファで混ぜるため、黒へ濁らせない）
+      L.stops.forEach(function (s, i) {
+        if (s.c) return;
+        var ref = null, j;
+        for (j = i - 1; j >= 0 && !ref; j--) if (L.stops[j].c && L.stops[j].c.length === 4 && L.stops[j].c[3] > 0) ref = L.stops[j].c;
+        for (j = i + 1; j < L.stops.length && !ref; j++) if (L.stops[j].c) ref = L.stops[j].c;
+        s.c = ref ? [ref[0], ref[1], ref[2], 0] : [0, 0, 0, 0];
+      });
+      L.stops = L.stops.map(function (s) { var c = s.c; return { p: s.p, css: 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (c[3]) + ')' }; });
+      return L;
+    });
+  }
+  function cvPaintLayer(ctx, L, x, y, w, h) {   // 1つの模様を (x,y,w,h) のタイルに描く
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    var i, S = L.stops, g;
+    if (L.kind === 'rl') {
+      var th = L.ang * Math.PI / 180, dx = Math.sin(th), dy = -Math.cos(th), len = Math.abs(w * dx) + Math.abs(h * dy), cx = x + w / 2, cy = y + h / 2;
+      var P = S[S.length - 1].p;
+      g = ctx.createLinearGradient(cx - dx * len / 2, cy - dy * len / 2, cx + dx * len / 2, cy + dy * len / 2);
+      for (var k = 0; k * P < len + P; k++) for (i = 0; i < S.length; i++) g.addColorStop(Math.min(1, Math.max(0, (k * P + S[i].p) / len)), S[i].css);
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    } else {
+      var ox = x + w * L.ax, oy = y + h * L.ay, R = S[S.length - 1].p, ratio = 1;
+      if (L.shape === 'ellipse') ratio = Math.max(oy - y, y + h - oy) / Math.max(ox - x, x + w - ox);   // farthest-corner の楕円：縦横比＝遠い側の辺の比。長さの指定は横の半径に対するもの
+      ctx.translate(ox, oy); ctx.scale(1, ratio);
+      g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      if (S[0].p > 0) g.addColorStop(0, S[0].css);
+      for (i = 0; i < S.length; i++) g.addColorStop(Math.min(1, S[i].p / R), S[i].css);
+      ctx.fillStyle = g; ctx.fillRect(x - ox, (y - oy) / ratio, w, h / ratio);
+    }
+    ctx.restore();
+  }
+  // 緩急（CSS の cubic-bezier と同じ）
+  function cvBezier(x1, y1, x2, y2) {
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x, k;
+      for (k = 0; k < 24; k++) {
+        t = (lo + hi) / 2;
+        var cx = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+        if (cx < x) lo = t; else hi = t;
+      }
+      return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+    };
+  }
+  var cvEaseOut = cvBezier(0, 0, 0.58, 1), cvEaseInOut = cvBezier(0.42, 0, 0.58, 1);
+  function cvTri(q) { q = q - Math.floor(q); return 1 - Math.abs(2 * q - 1); }   // 0→1→0 の三角波（周期 1）
+  function cvLoadImg(svg, w, h) {   // SVG 文字列 → Image（Promise）。size 属性を付けて Firefox でも描けるようにする
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('SVG画像の読み込みに失敗')); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/^<svg /, '<svg width="' + w + '" height="' + h + '" '));
+    });
+  }
+  function cvMakeCanvas(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+  // 走者1体ぶんのスプライト（位相ごとの 影＋オーラ層 と 本体層）をラスタライズ。表示サイズ×DPR。オーラ・黄龍のハローは本体の上下と同じ位相で焼く
+  var CV_PAD = { x: 0.25, y: 0.3 };   // viewBox の外へはみ出す部分（尾・オーラ・ハロー）の余白（viewBox 比）
+  function cvRasterSprite(dino, shiny, boxW, boxH, dpr) {
+    var vb = dinoViewBox(dino), pad = { x: vb.w * CV_PAD.x, y: vb.h * CV_PAD.y };
+    var nvb = (vb.x - pad.x).toFixed(2) + ' ' + (vb.y - pad.y).toFixed(2) + ' ' + (vb.w + pad.x * 2).toFixed(2) + ' ' + (vb.h + pad.y * 2).toFixed(2);
+    var sc = boxW / vb.w, cssW = (vb.w + pad.x * 2) * sc, cssH = (vb.h + pad.y * 2) * sc, pw = cssW * dpr, ph = cssH * dpr;
+    var set = { aura: [], body: [], vb: vb, scale: sc, padX: pad.x * sc, padY: pad.y * sc, cssW: cssW, cssH: cssH, ready: false, hasAura: false };
+    var jobs = [];
+    ['aura', 'body'].forEach(function (part) {
+      for (var k = 0; k < RACE_PHASES; k++) (function (k) {
+        var svg = dinoSVG(dino, false, true, shiny, undefined, k, part);
+        if (!svg) return;
+        if (part === 'aura') set.hasAura = true;
+        svg = svg.replace('viewBox="' + vb.str + '"', 'viewBox="' + nvb + '"');
+        jobs.push(cvLoadImg(svg, Math.ceil(pw), Math.ceil(ph)).then(function (im) {
+          var c = cvMakeCanvas(pw, ph), x = c.getContext('2d');
+          x.imageSmoothingQuality = 'high';
+          x.drawImage(im, 0, 0, c.width, c.height);
+          set[part][k] = c;
+        }));
+      })(k);
+    });
+    return Promise.all(jobs).then(function () { set.ready = true; return set; });
+  }
+  // 画面 Canvas の本体。track＝#track 要素、n＝走者の数
+  function createRaceCanvas(track, n) {
+    var cv = document.createElement('canvas');
+    cv.className = 'race-cv';
+    cv.setAttribute('aria-hidden', 'true');
+    track.insertBefore(cv, track.firstChild);
+    var ctx = cv.getContext('2d');
+    if (!ctx) throw new Error('Canvas を作れません');
+    var R = {
+      cv: cv, ctx: ctx, dpr: 1, W: 0, H: 0, dirtyLayout: true, dirtyBg: true, cls: '', courseId: '', t0: null,
+      v: [], layers: { back: null, mid: null, front: null }, geo: null, imgs: {}, dead: false, lastDraw: 0, tmp: null
+    };
+    for (var i = 0; i < n; i++) R.v.push({ box: null, set: null, token: 0, jump: null, anims: [], sx: 1, sy: 1, frozenK: null });
+    R.destroy = function () {
+      R.dead = true;
+      if (R.ro) { try { R.ro.disconnect(); } catch (e) {} }
+      if (R.onResize) window.removeEventListener('resize', R.onResize);
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+    };
+    if (window.ResizeObserver) { R.ro = new ResizeObserver(function () { R.dirtyLayout = true; }); R.ro.observe(track); }
+    else { R.onResize = function () { R.dirtyLayout = true; }; window.addEventListener('resize', R.onResize); }
+    return R;
+  }
+  // 走者を配置したあとのレイアウト測定：DOM に残した（見えない）プレースホルダー svg と各レーンの実測位置を、そのまま描画位置にする（現行 DOM と同じ配置になる）
+  function raceCvMeasure(R, track, els, lanes, runnerTx) {
+    var tr = track.getBoundingClientRect(), W = track.clientWidth, H = track.clientHeight;
+    R.dpr = Math.min(2, window.devicePixelRatio || 1);
+    var scale = Math.min(R.dpr, 4096 / Math.max(W, H, 1));   // iOS の Canvas 上限対策（1辺 4096 まで）
+    R.dpr = Math.max(1, scale);
+    R.W = W; R.H = H;
+    R.cv.width = Math.ceil(W * R.dpr); R.cv.height = Math.ceil(H * R.dpr);
+    var fv = track.querySelector('.farview'), sc = track.querySelector('.scenery');
+    var rel = function (el) { var r = el.getBoundingClientRect(); return { x: r.left - tr.left, y: r.top - tr.top, w: r.width, h: r.height }; };
+    R.geo = { fv: fv ? rel(fv) : { x: 0, y: 0, w: W, h: 0 }, sc: sc ? rel(sc) : { x: 0, y: 0, w: W, h: 0 }, lanes: [].map.call(lanes, function (l) { return { r: rel(l), me: l.classList.contains('me') }; }) };
+    for (var i = 0; i < els.length; i++) raceCvMeasureBox(R, track, els, i, runnerTx[i]);
+    R.layers = { back: null, mid: null, front: null };
+    R.imgs = {};
+    R.dirtyLayout = false; R.dirtyBg = true;
+  }
+  function raceCvMeasureBox(R, track, els, i, tx) {   // 走者1体の描画位置（プレースホルダー svg の実測）。tx＝いま掛かっている translateX
+    var sv = els[i].querySelector('svg'), tr = track.getBoundingClientRect(), rr = els[i].getBoundingClientRect();
+    if (!sv) return;
+    var sr = sv.getBoundingClientRect();
+    R.v[i].box = { dx: sr.left - rr.left, y: sr.top - tr.top, w: sr.width, h: sr.height, rbase: rr.left - tr.left - (tx || 0), rbottom: rr.bottom - tr.top };
+  }
+  // 背景：back（トラック色＋空）／mid（景色＋レーン）／front（ハードルの柵・坂道の影。走者より前に重なる）を作る。画像（景色・遠景）は非同期に読み、届いたら描き直す
+  function raceCvBuildBg(R, cls, courseId) {
+    var W = R.W, H = R.H, d = R.dpr, g = R.geo;
+    var tcls = {}; cls.split(/\s+/).forEach(function (c) { tcls[c] = 1; });
+    var sceneKey = 'grass', variant = null, gim = null;
+    Object.keys(tcls).forEach(function (c) {
+      if (c.indexOf('t-') === 0) sceneKey = c.slice(2);
+      else if (c.indexOf('v-') === 0) variant = c.slice(2);
+      else if (c.indexOf('g-') === 0) gim = c.slice(2);
+    });
+    var base = CV_BG[sceneKey] || CV_BG.grass, lane = variant && CV_BG[variant] ? CV_BG[variant] : base;
+    R.bgKey = sceneKey + '|' + variant + '|' + gim;
+    var back = cvMakeCanvas(W * d, H * d), bx = back.getContext('2d');
+    bx.scale(d, d);
+    bx.fillStyle = base[0]; bx.fillRect(0, 0, W, H);
+    var th = FV_THEMES[courseId] || FV_THEMES.grass;
+    if (g.fv.h > 0) { var sg = bx.createLinearGradient(0, g.fv.y, 0, g.fv.y + g.fv.h); sg.addColorStop(0, th.sky[0]); sg.addColorStop(1, th.sky[1]); bx.fillStyle = sg; bx.fillRect(g.fv.x, g.fv.y, g.fv.w, g.fv.h); }
+    var mid = cvMakeCanvas(W * d, H * d), mx = mid.getContext('2d');
+    mx.scale(d, d);
+    // 景色（scenery）：svg は 360x40 の viewBox を xMidYMax slice。サイズ指定つきの画像にして描く。坂道は skewY(-4deg)（左下が原点）、変わり地形は色あい
+    var sk = R.sceneImg(sceneKey, variant, courseId, g.sc.w, g.sc.h);
+    if (sk && g.sc.h > 0) {
+      mx.save();
+      if (gim === 'slope') { mx.translate(g.sc.x, g.sc.y + g.sc.h); mx.transform(1, Math.tan(-4 * Math.PI / 180), 0, 1, 0, 0); mx.translate(-g.sc.x, -(g.sc.y + g.sc.h)); }
+      mx.drawImage(sk, g.sc.x, g.sc.y, g.sc.w, g.sc.h);
+      mx.restore();
+    }
+    // レーン：色＋模様のタイル＋上辺の破線（2px, 白 .6）
+    var layers = lane[2] ? cvParseBg(lane[2]) : [], sizes = lane[3].split(',').map(function (s) { return s.trim(); });
+    g.lanes.forEach(function (ln) {
+      var r = ln.r, oy = r.y + 2;   // 模様の原点は上辺の線（2px）の内側
+      mx.save();
+      mx.beginPath(); mx.rect(r.x, r.y, r.w, r.h); mx.clip();
+      mx.fillStyle = ln.me ? '#ffe082' : lane[1]; mx.fillRect(r.x, r.y, r.w, r.h);
+      if (!ln.me) layers.forEach(function (L, li) {
+        var sz = sizes[li % sizes.length], m = /^(\d+)px (\d+)px$/.exec(sz);
+        if (!m) { cvPaintLayer(mx, L, r.x, oy, r.w, r.h - 2); return; }
+        var tw = +m[1], tH = +m[2];
+        for (var ty = r.y - ((r.y - oy) % tH + tH) % tH; ty < r.y + r.h; ty += tH) for (var tx = r.x; tx < r.x + r.w; tx += tw) cvPaintLayer(mx, L, tx, ty, tw, tH);
+      });
+      // 上辺の破線：Chrome の 2px dashed を実測して合わせた（長さ 6・周期 10）
+      mx.fillStyle = ln.me ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.6)';
+      for (var dx = r.x + 2 - 10; dx < r.x + r.w; dx += 10) mx.fillRect(dx, r.y, 6, 2);
+      mx.restore();
+    });
+    // 前面：ハードル＝柵（top 74px から下、周期 78px。白い棒＋茶色の棒）／坂道＝右上がりの影
+    var front = null;
+    if (gim === 'hurdle' || gim === 'slope') {
+      front = cvMakeCanvas(W * d, H * d);
+      var fx = front.getContext('2d');
+      fx.scale(d, d);
+      var oy2 = Math.min(74, H), oh = H - oy2;
+      if (gim === 'hurdle') {
+        fx.globalAlpha = 0.75;
+        for (var px = 0; px < W; px += 78) { fx.fillStyle = 'rgba(139,90,43,.95)'; fx.fillRect(px + 40, oy2, 4, oh); }
+        for (var px2 = 0; px2 < W; px2 += 78) { fx.fillStyle = '#fff'; fx.fillRect(px2 + 56, oy2, 3, oh); }
+      } else {
+        var dd = Math.sqrt(W * W + oh * oh), ux = oh / dd, uy = -W / dd, len = 2 * W * oh / dd, cx = W / 2, cy = oy2 + oh / 2;
+        var lg = fx.createLinearGradient(cx - ux * len / 2, cy - uy * len / 2, cx + ux * len / 2, cy + uy * len / 2);
+        lg.addColorStop(0, 'rgba(110,70,30,.55)'); lg.addColorStop(0.5, 'rgba(110,70,30,.35)'); lg.addColorStop(0.505, 'rgba(110,70,30,0)'); lg.addColorStop(1, 'rgba(110,70,30,0)');
+        fx.fillStyle = lg; fx.fillRect(0, oy2, W, oh);
+      }
+    }
+    R.layers = { back: back, mid: mid, front: front };
+    R.dirtyBg = false;
+  }
+  // 景色の画像（種類×サイズごとにキャッシュ）。まだ読めていなければ null を返して読み込みを始め、届いたら背景を描き直す
+  function raceCvImage(R, key, makeSvg, w, h) {
+    var k = key + '@' + Math.round(w) + 'x' + Math.round(h), e = R.imgs[k];
+    if (e) return e.im;
+    e = R.imgs[k] = { im: null };
+    cvLoadImg(makeSvg(), Math.ceil(w * R.dpr), Math.ceil(h * R.dpr)).then(function (im) { e.im = im; R.dirtyBg = true; }, function () { R.failed = true; });
+    return null;
+  }
+  function raceCvSceneSVG(sceneId, variant) {
+    var s = sceneryHTML(sceneId).replace(' class="scenery"', ' xmlns="http://www.w3.org/2000/svg"'), f = variant && CV_SCENE_FILTER[variant];
+    if (!f) return s;
+    return s.replace(/^(<svg[^>]*>)([\s\S]*)<\/svg>$/, '$1<defs><filter id="cvf" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">' + f + '</filter></defs><g filter="url(#cvf)">$2</g></svg>');
+  }
+  function raceCvFarTile(courseId, which, w, h) {   // 遠景1枚ぶん（トラック幅×遠景の高さ。つなぎ目は 360x34 のタイルが左右で続く作り）
+    var th = FV_THEMES[courseId] || FV_THEMES.grass;
+    var one = /^<svg[\s\S]*?<\/svg>/.exec(fvLayerSVG(which === 'far' ? th.far : th.near))[0];
+    return one.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  }
+  // 背景の設定（区間が変わったとき）。cls＝trackClass の文字列、sceneId＝景色の種類
+  function raceCvSetBg(R, cls, courseId, sceneId) {
+    if (R.cls === cls && R.courseId === courseId && R.sceneId === sceneId) return;
+    R.cls = cls; R.courseId = courseId; R.sceneId = sceneId; R.dirtyBg = true;
+  }
+  // ===== 1フレームの描画。items[i]＝{ x（走者の横位置 px）, lvl（走りの強さ 0/1/2）, fly, frozen（ゴール後）, dashing, stretch, ghost } =====
+  function raceCvDraw(R, now, items, reduced) {
+    if (R.dead) return;
+    if (R.t0 === null) R.t0 = now;
+    var ctx = R.ctx, d = R.dpr, W = R.W, H = R.H, g = R.geo, i;
+    if (R.dirtyBg || !R.layers.back) {
+      var vv = R.cls.split(/\s+/), variant = null;
+      vv.forEach(function (c) { if (c.indexOf('v-') === 0) variant = c.slice(2); });
+      R.sceneImg = function (sceneKey, vr, courseId, w, h) {
+        return raceCvImage(R, 'sc:' + R.sceneId + ':' + (vr || ''), function () { return raceCvSceneSVG(R.sceneId, vr); }, w, h);
+      };
+      raceCvBuildBg(R, R.cls, R.courseId);
+      if (R.failed) throw new Error('背景画像の読み込みに失敗');
+    }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(R.layers.back, 0, 0, W, H);
+    // 遠景：2層をタイルの繰り返し＋オフセットで流す（遠い層 90 秒／近い層 36 秒で1周。低モーション時は止める）
+    if (g.fv.h > 0) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(g.fv.x, g.fv.y, g.fv.w, g.fv.h); ctx.clip();
+      [['far', 90, 0.85], ['near', 36, 1]].forEach(function (L) {
+        var im = raceCvImage(R, 'fv:' + R.courseId + ':' + L[0], function () { return raceCvFarTile(R.courseId, L[0]); }, g.fv.w, g.fv.h);
+        if (!im) return;
+        var off = reduced ? 0 : (((now - R.t0) / 1000 / L[1]) % 1) * g.fv.w;
+        ctx.globalAlpha = L[2];
+        ctx.drawImage(im, g.fv.x - off, g.fv.y, g.fv.w, g.fv.h);
+        ctx.drawImage(im, g.fv.x - off + g.fv.w, g.fv.y, g.fv.w, g.fv.h);
+      });
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.drawImage(R.layers.mid, 0, 0, W, H);
+    for (i = 0; i < R.v.length; i++) raceCvRunner(R, R.v[i], items[i], now, reduced);
+    if (R.layers.front) ctx.drawImage(R.layers.front, 0, 0, W, H);
+  }
+  function raceCvRunner(R, v, it, now, reduced) {
+    var set = v.set;
+    if (!set || !set.ready || !v.box || !it) return;
+    var ctx = R.ctx, b = v.box, sec = now / 1000, k, i;
+    var sx = it.x + b.dx, sy = b.y, sw = b.w, sh = b.h, rbase = it.x + b.rbase;
+    // 位相：0.6秒で1周。ゴールしたら止める（pauseAnimations 相当）。低モーションは静止
+    if (reduced) k = 0;
+    else if (it.frozen) { if (v.frozenK === null) v.frozenK = Math.floor(((sec / 0.6) % 1) * RACE_PHASES) % RACE_PHASES; k = v.frozenK; }
+    else { v.frozenK = null; k = Math.floor(((sec / 0.6) % 1) * RACE_PHASES) % RACE_PHASES; }
+    // 走りアニメ（CSS runBob1/2・黄龍の flyBob）を再現：上下とかたむき。原点は走り中は足もと中央、それ以外は中央
+    var ty = 0, rot = 0, oxk = 0.5, oyk = 0.5;
+    if (it.fly && !(reduced && it.lvl > 0)) { var e = cvEaseInOut(cvTri(sec / 1.5)); ty = -11 - 6 * e; rot = -2 - 2 * e; if (it.lvl > 0) oyk = 1; }
+    else if (it.lvl > 0 && !reduced) {
+      var per = it.lvl === 1 ? 0.42 : 0.3, e2 = cvEaseInOut(cvTri(sec / per));
+      ty = -(it.lvl === 1 ? 3 : 5) * e2; rot = it.lvl === 1 ? -1 - 2 * e2 : -3 - 4 * e2; oyk = 1;
+    }
+    // ハードルのジャンプ：開始時刻からの経過時間で y を決める（550ms・ease-out の山型）
+    if (v.jump) {
+      var el = now - v.jump.t0;
+      if (el >= 550) v.jump = null; else ty -= v.jump.h * (1 - Math.abs(2 * cvEaseOut(el / 550) - 1));
+    }
+    // とくぎ発動時のふくらみ・ゆれ（開始時刻と経過時間）
+    var ax = 0, ay = 0, as = 1;
+    v.anims = v.anims.filter(function (a) { return now - a.t0 < a.ms; });
+    v.anims.forEach(function (a) {
+      var p = cvEaseOut((now - a.t0) / a.ms), F = a.f, j = 0;
+      while (j < F.length - 2 && p > F[j + 1].o) j++;
+      var f0 = F[j], f1 = F[j + 1], u = f1.o === f0.o ? 1 : Math.min(1, Math.max(0, (p - f0.o) / (f1.o - f0.o)));
+      as *= f0.s + (f1.s - f0.s) * u; ay += f0.y + (f1.y - f0.y) * u; ax += f0.x + (f1.x - f0.x) * u;
+    });
+    // 伸び（スタート直後・ダッシュ）：scale 1.12×0.93 へ 0.12 秒で寄せる
+    var tsx = it.stretch && !reduced ? 1.12 : 1, tsy = it.stretch && !reduced ? 0.93 : 1;
+    var dt = v.lastNow == null ? 0 : Math.max(0, Math.min(0.1, (now - v.lastNow) / 1000)); v.lastNow = now;
+    var kk = 1 - Math.exp(-dt / 0.06);
+    v.sx += (tsx - v.sx) * kk; v.sy += (tsy - v.sy) * kk;
+    // ダッシュの風（::before の白い線＋💨）
+    if (it.dashing) {
+      var u = (sec / 0.2) % 1, wx = rbase - 46 + 23 + 6 - 12 * u, wsx = 0.7 + 0.4 * u, wy = b.rbottom - 12 - 26;
+      ctx.save();
+      ctx.globalAlpha = (0.9 - 0.6 * u) * 0.95;
+      ctx.translate(wx, 0); ctx.scale(wsx, 1);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-23, wy, 46, 26, 4); else ctx.rect(-23, wy, 46, 26);
+      ctx.clip();
+      for (i = 0; i < 4; i++) ctx.fillRect(-23, wy + i * 8, 46, 3);
+      ctx.restore();
+    }
+    // 残像（ダッシュ中の自分）：14px うしろ・透明度 .3・暗め・scale 1.12×0.93。クローンは位相を 0.08 秒ぶんずらす
+    if (it.ghost && !reduced && set.body[0]) {
+      var gk = (k + 1) % RACE_PHASES;
+      var tmp = R.tmp && R.tmp.width === set.body[0].width && R.tmp.height === set.body[0].height ? R.tmp : (R.tmp = cvMakeCanvas(set.body[0].width, set.body[0].height)), tc = tmp.getContext('2d');
+      tc.clearRect(0, 0, tmp.width, tmp.height);
+      tc.globalCompositeOperation = 'source-over';
+      if (set.aura[gk]) tc.drawImage(set.aura[gk], 0, 0);
+      tc.drawImage(set.body[gk], 0, 0);
+      tc.globalCompositeOperation = 'source-atop'; tc.fillStyle = 'rgba(0,0,0,.4)'; tc.fillRect(0, 0, tmp.width, tmp.height);
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      var gox = sx - 14 + sw / 2, goy = sy + sh / 2;
+      ctx.translate(gox, goy); ctx.scale(1.12, 0.93); ctx.translate(-gox, -goy);
+      ctx.drawImage(tmp, sx - 14 - set.padX, sy - set.padY, set.cssW, set.cssH);
+      ctx.restore();
+    }
+    // 本体
+    var ox = sx + sw * oxk, oy = sy + sh * oyk;
+    ctx.save();
+    ctx.translate(ox + ax, oy + ay); ctx.scale(v.sx * as, v.sy * as);
+    ctx.translate(0, ty); ctx.rotate(rot * Math.PI / 180);
+    ctx.translate(-ox, -oy);
+    if (it.dashing) { ctx.shadowColor = '#fff59d'; ctx.shadowBlur = 5 * R.dpr; }   // ダッシュ中の光のふち
+    var aA = reduced ? 1 : 1 - 0.45 * cvEaseInOut(cvTri(sec / 2.4));   // オーラの明滅（CSS auraPulse：1↔.55・2.4秒）
+    if (set.aura[k]) {
+      ctx.globalAlpha = aA;
+      ctx.drawImage(set.aura[k], sx - set.padX, sy - set.padY, set.cssW, set.cssH);
+      if (it.sparkle) {   // 黄龍のきらめき（SMIL の opacity 点滅を時刻から再現）
+        var q = set.scale;
+        ctx.save();
+        ctx.translate(sx - set.vb.x * q, sy - set.vb.y * q); ctx.scale(q, q);
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff7cf';
+        KOURYU_SPK.forEach(function (sp) {
+          var ph = reduced ? 0 : (sec / sp.dur) % 1, seg = ph * 2, a0 = seg < 1 ? sp.v[0] + (sp.v[1] - sp.v[0]) * seg : sp.v[1] + (sp.v[2] - sp.v[1]) * (seg - 1);
+          ctx.globalAlpha = aA * a0;
+          ctx.fill(new Path2D(sp.d));
+        });
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(set.body[k], sx - set.padX, sy - set.padY, set.cssW, set.cssH);
+    ctx.restore();
+    if (it.dashing) {   // 💨
+      ctx.save();
+      ctx.font = '18px sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#000';
+      ctx.fillText('💨', rbase - 30, b.rbottom - 30 - 4);
+      ctx.restore();
+    }
+  }
   function startRaceInner() {
     setTabsLocked(true);
     setRaceLive(true);
@@ -12072,20 +12516,23 @@
     var cbx = comboRaceFx(combos), comboBatonUsed = false;
     var swapReadyAt = 0;   // この時刻（レース内の秒）になるまで交代できない
 
+    var cvOn = raceCanvasEnabled();   // Canvas 描画を使うか（初期化・描画で失敗したら DOM 版に切り替える）
+    function trackCls(fam, gk) { return trackClass(fam, gk) + (cvOn ? ' cv' : ''); }
+    function runnerSVG(d, sh) { return cvOn ? '<svg viewBox="' + dinoViewBox(d).str + '" aria-hidden="true"></svg>' : dinoSVG(d, false, true, sh); }   // Canvas 時は配置の測定用（見えない）プレースホルダー
     var body = $('raceBody');
     cmLastHTML = null;
     body.innerHTML =
       '<div class="rank-live" id="rankLive" aria-live="off"></div>' +
       '<div class="commentary" id="commentary" aria-live="off"></div>' +
       segMapHTML(course, false, 'segMap') +
-      '<div class="' + trackClass(course.segs[0], gimOf(course, 0)) + '" id="track">' + farViewHTML(course.id) + '<div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
+      '<div class="' + trackCls(course.segs[0], gimOf(course, 0)) + '" id="track">' + farViewHTML(course.id) + '<div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
       '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
       '<div class="spd-row" id="spdRow"><button class="spd-btn" id="spdBtn" type="button">はやさ ×1</button></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
         return '<div class="lane' + (r.me ? ' me' : '') + '">' +
           '<span class="label" id="lbl' + i + '">' + labelHTML(r, mk) + '</span>' +
-          '<div class="runner' + (r.dino.id === 'kouryu' ? ' fly' : '') + '" id="runner' + i + '">' + dinoSVG(r.dino, false, true, r.shiny) + '</div></div>';
+          '<div class="runner' + (r.dino.id === 'kouryu' ? ' fly' : '') + '" id="runner' + i + '">' + runnerSVG(r.dino, r.shiny) + '</div></div>';
       }).join('') + '</div>' +
       '<div class="dash-area">' +
         '<div class="gauge-label" style="margin-top:14px">スタミナ<span id="staPct"></span></div>' +
@@ -12105,6 +12552,8 @@
     var els = runners.map(function (r, i) { return $('runner' + i); });
     var lbls = runners.map(function (r, i) { return $('lbl' + i); });
     var meEl = els[runners.indexOf(meRunner)];
+    var cv = null, cvGhost = false, cvNow = 0, lanesEls = track.querySelectorAll('.lane');
+    runners.forEach(function (r) { r.cvFly = r.dino.id === 'kouryu'; r.tx = 0; });   // 黄龍の fly は現行どおり「最初にそのレーンにいた子」で決まる（交代しても変わらない）
     var dashBtn = $('dashBtn'), gaugeFill = $('gaugeFill'), staFill = $('staFill'), staPct = $('staPct');
     var t = 0, last = null, finishedCount = 0;
     var cmMyRank = null, cmRankRunner = null, cmLastT = -99, cmLeader = null, cmLeadCheckT = 0, cmGoalSaid = false;
@@ -12269,7 +12718,8 @@
       missionAdd(state, 'swap2', 1, todayStr());
       meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power, m.trait, m.rar);
       var mi = runners.indexOf(meRunner);
-      els[mi].innerHTML = dinoSVG(m.dino, false, true, m.shiny);
+      els[mi].innerHTML = runnerSVG(m.dino, m.shiny);
+      if (cv) cvSetSprite(mi);   // 交代：新しい子のスプライトを作り直す
       setGhost(false);   // 残像は作り直す（見た目だけ）
       $('lbl' + mi).innerHTML = labelHTML(meRunner, '');
       renderSwapBtns();
@@ -12302,6 +12752,7 @@
     // ダッシュ中の残像：シルエットを後ろにずらして薄く（クローンはダッシュの間だけ）
     var ghostEl = null;
     function setGhost(on) {
+      if (cv) { cvGhost = !!on; return; }   // Canvas 版は描画側で残像を重ねる
       if (on && !ghostEl) {
         var sv = meEl.querySelector('svg');
         if (!sv) return;
@@ -12355,7 +12806,7 @@
         hitstopChecked = true;
         if (!fastForward && spdMult === 1 && !skipped && !reducedMotion()) slowUntil = now + 400;
       }
-      render();
+      render(now);
     }
     function step(dt) {
       var prevT = t;
@@ -12446,8 +12897,9 @@
         }
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
         renderSwapBtns();   // 自分の子と交代ボタンの得意・苦手を いまの地形に合わせて更新（表示だけ）
-        trackEl.className = trackClass(fam, gimOf(course, si));
-        sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
+        trackEl.className = trackCls(fam, gimOf(course, si));
+        if (cv) raceCvSetBg(cv, trackEl.className, course.id, course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);   // 区間が変わったときだけ背景レイヤーを描き直す
+        else sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
       }
       runners.forEach(function (r, i) {
         var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power, r.trait, r.rar);
@@ -12458,10 +12910,11 @@
     // ハードル区間に入った瞬間に1回ジャンプ（svgのWeb Animationsで、既存の走行アニメやrunnerのtranslateXと独立）
     var JUMP_H = { good: 22, mid: 14, bad: 8 };
     function jumpOnce(r, el) {
-      var sv = el.querySelector('svg');
-      if (!sv || !sv.animate) return;
       var kind = hurdleMult(r.dino) >= 1 ? 'good' : (hurdleMult(r.dino) >= 0.93 ? 'mid' : 'bad');
       var h = JUMP_H[kind];
+      if (cv) { cv.v[runners.indexOf(r)].jump = { t0: cvNow, h: h }; return; }   // Canvas 版：開始時刻だけ持ち、描画のたびに経過時間から y を出す（550ms・ease-out）
+      var sv = el.querySelector('svg');
+      if (!sv || !sv.animate) return;
       try {
         sv.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + h + 'px)', offset: 0.5 }, { transform: 'translateY(0)' }],
           { duration: 550, easing: 'ease-out' });
@@ -12480,7 +12933,8 @@
       endEl.addEventListener('animationend', function () { skillFxRemove(n); });
       setTimeout(function () { skillFxRemove(n); }, 800);
     }
-    function skillFxAnim(el, frames, ms) {
+    function skillFxAnim(el, frames, ms, cvF) {
+      if (cv && cvF) { var ci = els.indexOf(el); if (ci >= 0) cv.v[ci].anims.push({ t0: cvNow, ms: ms, f: cvF }); return; }
       var sv = el && el.querySelector('svg');
       if (!sv || !sv.animate) return;
       try { sv.animate(frames, { duration: ms, easing: 'ease-out' }); } catch (e) {}
@@ -12509,7 +12963,7 @@
         fx.innerHTML = h;
         el.appendChild(fx);
         skillFxLife(fx, fx.lastChild);
-        if (!ringOnly) skillFxAnim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateY(-4px)', offset: 0.35 }, { transform: 'scale(1)' }], 300);
+        if (!ringOnly) skillFxAnim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateY(-4px)', offset: 0.35 }, { transform: 'scale(1)' }], 300, [{ o: 0, s: 1, x: 0, y: 0 }, { o: 0.35, s: 1.08, x: 0, y: -4 }, { o: 1, s: 1, x: 0, y: 0 }]);
       }
       if (ringOnly || !targets) return;
       targets.forEach(function (o) {
@@ -12519,7 +12973,7 @@
         d.className = 'sk-down'; d.setAttribute('aria-hidden', 'true'); d.style.color = col.c; d.textContent = '▼';
         oe.appendChild(d);
         skillFxLife(d, d);
-        skillFxAnim(oe, [{ transform: 'translateX(0)' }, { transform: 'translateX(-2px)', offset: 0.33 }, { transform: 'translateX(2px)', offset: 0.66 }, { transform: 'translateX(0)' }], 250);
+        skillFxAnim(oe, [{ transform: 'translateX(0)' }, { transform: 'translateX(-2px)', offset: 0.33 }, { transform: 'translateX(2px)', offset: 0.66 }, { transform: 'translateX(0)' }], 250, [{ o: 0, s: 1, x: 0, y: 0 }, { o: 0.33, s: 1, x: -2, y: 0 }, { o: 0.66, s: 1, x: 2, y: 0 }, { o: 1, s: 1, x: 0, y: 0 }]);
       });
     }
     var confettiDone = false;
@@ -12543,19 +12997,22 @@
       rankLiveEl.className = 'rank-live' + (k <= 3 ? ' r' + k : '') + (up ? ' up' : '');
       rankLiveEl.innerHTML = 'いま <span class="rn">' + k + '</span>い';
     }
-    function render() {
+    function render(nowT) {
+      cvNow = nowT === undefined ? (window.performance && performance.now ? performance.now() : Date.now()) : nowT;
       updateRankLive();
       updateSeg();
       var width = track.clientWidth - 70 - 16;
       var reduced = reducedMotion();
+      var cvItems = [];
       runners.forEach(function (r, i) {
+        r.tx = r.pos * width;
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
         // 名前ラベルも恐竜に追随させる（右端でははみ出さないようクランプ）。レーン上部の帯に置くので恐竜とは重ならない
         var lx = Math.min(r.pos * width, Math.max(0, track.clientWidth - lbls[i].offsetWidth - 6));
         lbls[i].style.transform = 'translateX(' + lx + 'px)';
         // 伸び：スタート直後（約0.5秒）と、自分のダッシュ中だけ。見た目だけ
         var st = !reduced && r.finishTime === null && (t < 0.5 || (r.me && dashBonus > 0));
-        if (st !== !!r.stretching) { r.stretching = st; els[i].classList.toggle('stretch', st); }
+        if (st !== !!r.stretching) { r.stretching = st; if (!cv) els[i].classList.toggle('stretch', st); }
         var rs = segIndex(r.pos);
         if (rs !== r.jumpSeg) {
           r.jumpSeg = rs;
@@ -12563,18 +13020,20 @@
         }
         // 走りアニメ：速さで3段階（止まる／ふつう／はやい）。見た目だけ
         var lvl = (r.finishTime !== null || !r.vNow) ? 0 : (r.vNow * 48 > 1.15 ? 2 : 1);
-        if (lvl !== r.animLvl) { r.animLvl = lvl; els[i].classList.toggle('run1', lvl === 1); els[i].classList.toggle('run2', lvl === 2); }
+        if (lvl !== r.animLvl) { r.animLvl = lvl; if (!cv) { els[i].classList.toggle('run1', lvl === 1); els[i].classList.toggle('run2', lvl === 2); } }
         if (r.finishTime !== null && !r.stopped) {
           r.stopped = true;
-          var sv = els[i].querySelector('svg');
+          var sv = cv ? null : els[i].querySelector('svg');   // Canvas 版は描画側で位相を止める
           if (sv && sv.pauseAnimations) { try { sv.pauseAnimations(); } catch (e) {} }
         }
+        cvItems.push({ x: r.pos * width, lvl: lvl, fly: r.cvFly, sparkle: r.dino.id === 'kouryu', frozen: r.finishTime !== null, stretch: !!r.stretching });
       });
       if (meRunner.finishTime !== null && !confettiDone) {
         confettiDone = true;
         confettiBurst(goalRank(runners, meRunner) === 1 ? 56 : 22);
       }
       updateDashUI();
+      cvDrawFrame(cvItems, cvNow);
       if (finishedCount >= runners.length - 1) {
         dashBtn.disabled = true;
         ffBtn.disabled = true;
@@ -12587,9 +13046,49 @@
         requestAnimationFrame(frame);
       }
     }
+    // ---- Canvas 描画の制御（初期化・再配置・1フレームの描画・DOM 版への切り替え） ----
+    function cvSetSprite(i) {   // 走者 i の位相スプライトを（再）ラスタライズ。登場・交代・リサイズのときだけ呼ぶ。出来上がるまでは前のスプライトを描く
+      var v = cv.v[i], r = runners[i], tok = ++v.token;
+      raceCvMeasureBox(cv, track, els, i, r.tx);
+      cvRasterSprite(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(function (set) { if (cv && tok === v.token) v.set = set; }, function (err) { cvFail(err); });
+    }
+    function cvRelayout() {
+      raceCvMeasure(cv, track, els, lanesEls, runners.map(function (r) { return r.tx; }));
+      runners.forEach(function (r, i) { cvSetSprite(i); });
+    }
+    function cvDrawFrame(items, now) {
+      if (!cv) return;
+      try {
+        if (cv.dirtyLayout) cvRelayout();
+        items.forEach(function (it, i) { it.dashing = runners[i].me && meEl.classList.contains('dashing'); it.ghost = runners[i].me && cvGhost; });
+        raceCvDraw(cv, now, items, reducedMotion());
+      } catch (err) { cvFail(err); }
+    }
+    function cvFail(err) {   // 初期化や描画で例外：DOM 版（SMIL＋CSS）の描画にその場で切り替える。レースの計算は続く
+      if (!cvOn) return;
+      cvOn = false;
+      try { console.error('Canvas描画をやめて DOM 描画に切り替えます', err); } catch (e) {}
+      if (cv) { try { cv.destroy(); } catch (e) {} cv = null; }
+      track.classList.remove('cv');
+      runners.forEach(function (r, i) { els[i].innerHTML = dinoSVG(r.dino, false, true, r.shiny); r.animLvl = -1; r.stretching = false; r.stopped = false; });
+      var fam = course.segs[segIndex(meRunner.pos)];
+      trackEl.className = trackCls(fam, gimOf(course, segIndex(meRunner.pos)));
+      sceneEl.innerHTML = sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[fam].scene);
+    }
+    if (cvOn) {
+      try { cv = createRaceCanvas(track, runners.length); cvRelayout(); } catch (err) { cvFail(err); }
+    }
     renderSwapBtns();
     updateDashUI();
     updateSeg();
+    // カウントダウン中は SIM が止まっているので、足ぶみ（位相）と遠景だけ動かす描画ループを回す
+    function cvIdle(now) {
+      if (!cv || !counting || !document.body.contains(track)) return;
+      cvNow = now;
+      cvDrawFrame(runners.map(function (r) { return { x: 0, lvl: 0, fly: r.cvFly, sparkle: r.dino.id === 'kouryu', frozen: false, stretch: false }; }), now);
+      requestAnimationFrame(cvIdle);
+    }
+    if (cv) requestAnimationFrame(cvIdle);
     // 「3・2・1・スタート！」（各0.6秒・実時間）。終わってから実況と走り出し
     var cdSteps = ['3', '2', '1', 'スタート！'], cdIdx = 0;
     var cdOver = document.createElement('div');
