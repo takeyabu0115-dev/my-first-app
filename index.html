@@ -4954,7 +4954,7 @@
   Pen.prototype.eye = function (x, y, r, fierce) {
     if (this.sil) return '';
     r = r || 2.2;
-    if (this.er) return this.sharpEye(x, y, Math.max(1.5, r * 1.15));   // 鋭い版（高レア）は丸目でなく楔形の目にする
+    if (this.er) return this.sharpEye(x, y, Math.max(1.8, r * 1.3));   // 鋭い版（高レア）は丸目でなく楔形の目にする（小さい表示でも目と分かるよう少し大きめ）
     if (fierce == null) fierce = this.fierce;
     var s = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="' + this.dk + '" stroke-width="0.5"/>' +
       '<circle cx="' + nr(x + r * 0.25) + '" cy="' + y + '" r="' + nr(r * 0.5) + '" fill="#111"/>' +
@@ -4968,10 +4968,10 @@
   // 鋭い目（パーツ）：丸でなく角ばった楔形の目＋縦長の瞳孔＋斜めの眉ライン。s＝大きさ（横幅の目安）
   Pen.prototype.sharpEye = function (x, y, s) {
     if (this.sil) return '';
-    var g = '<path d="M' + nr(x - s) + ' ' + nr(y - s * 0.5) + ' L' + nr(x + s * 1.15) + ' ' + nr(y + s * 0.05) + ' L' + nr(x - s * 0.05) + ' ' + nr(y + s * 0.62) + ' L' + nr(x - s * 0.95) + ' ' + nr(y + s * 0.3) + ' Z" fill="#fff" stroke="' + this.dk + '" stroke-width="0.6" stroke-linejoin="round"/>';
-    g += '<ellipse cx="' + nr(x + s * 0.3) + '" cy="' + nr(y) + '" rx="' + nr(s * 0.22) + '" ry="' + nr(s * 0.42) + '" fill="#111" transform="rotate(-10 ' + nr(x + s * 0.3) + ' ' + nr(y) + ')"/>';
+    var g = '<path d="M' + nr(x - s) + ' ' + nr(y - s * 0.5) + ' L' + nr(x + s * 1.15) + ' ' + nr(y + s * 0.05) + ' L' + nr(x - s * 0.05) + ' ' + nr(y + s * 0.62) + ' L' + nr(x - s * 0.95) + ' ' + nr(y + s * 0.3) + ' Z" fill="#fff" stroke="' + this.dk + '" stroke-width="0.85" stroke-linejoin="round"/>';
+    g += '<ellipse cx="' + nr(x + s * 0.3) + '" cy="' + nr(y) + '" rx="' + nr(s * 0.3) + '" ry="' + nr(s * 0.5) + '" fill="#111" transform="rotate(-10 ' + nr(x + s * 0.3) + ' ' + nr(y) + ')"/>';
     g += '<circle cx="' + nr(x + s * 0.4) + '" cy="' + nr(y - s * 0.22) + '" r="' + nr(Math.max(0.4, s * 0.11)) + '" fill="#fff"/>';
-    g += this.line(nr(x - s * 1.1) + ',' + nr(y - s * 0.85) + ' ' + nr(x + s * 1.05) + ',' + nr(y - s * 0.35), this.dk, Math.max(1, s * 0.3));
+    g += this.line(nr(x - s * 1.1) + ',' + nr(y - s * 0.85) + ' ' + nr(x + s * 1.05) + ',' + nr(y - s * 0.35), this.dk, Math.max(1.2, s * 0.38));
     return g;
   };
   // 2本足の脚（付け根 hx,hy から地面へ）。cls で走るときの振り子の向きを分ける
@@ -6644,7 +6644,7 @@
   TPL.bigCarn = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 56, cy = o.cy || 42, rx = o.rx || 19, ry = o.ry || 12, rot = o.rot == null ? -6 : o.rot;
-    if (o.sail || o.finRow || o.ridge || o.tailPat || o.fluff || o.neckRuff) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.sail || o.finRow || o.ridge || o.tailPat || o.fluff || o.neckRuff || o.crest || o.faceMark || o.bump || o.nose || o.brow || o.hook || o.jawSpike) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
     var tl = o.tail == null ? 3 : o.tail, tt = o.tt || 0, nl = o.nl || 0, hl = o.hl || 28, hh = o.hh || 13, lw = o.lw || 6;
     // 比率パラメータ：胴＝rx,ry に掛ける／脚＝体の高さ cy を逆補正／尾＝つけ根から先までの長さに掛ける／頭＝首のつなぎ目を基準に拡大
     var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
@@ -6700,7 +6700,7 @@
   TPL.smallCarn = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 56, cy = o.cy || 44, rx = o.rx || 12, ry = o.ry || 7.5, tl = o.tail == null ? 5 : o.tail, nl = o.nl || 0;
-    if (o.finRow || o.stripe || o.fluff || o.neckRuff || o.ribbon) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.finRow || o.stripe || o.fluff || o.neckRuff || o.ribbon || o.crest || o.armFan || o.tailFan || o.hindwing || o.wingBack || o.jawSpike) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
     var hl = o.hl || 18, hh = o.hh || 8, lw = o.lw || 3.8, tt = o.tt || 0, s = '';
     // 比率パラメータ：胴＝rx,ry／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大。首・頭・腕は胴の伸びた分（bdx）だけ前へ
     var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
@@ -6751,7 +6751,7 @@
   TPL.ornitho = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 56, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 12, rot = o.rot == null ? -6 : o.rot;
-    if (o.sail || o.backSail || o.armor || o.tailPat) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.sail || o.backSail || o.armor || o.tailPat || (o.crest && o.crest !== 'none') || o.dewlap || o.armFan || o.tailFeather || o.thumb || o.knobs || o.nasal || o.wing || o.claws) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消。crest:'none' はトサカ無しなので対象外）
     var tl = o.tail == null ? 4 : o.tail, nl = o.nl || 0, hl = o.hl || 20, hh = o.hh || 10, lw = o.lw || 5, s = '';
     // 比率パラメータ：胴＝rx,ry／首＝頭の高さ(20+nl)に掛ける（かがみ首は対象外）／脚＝cy を逆補正／尾＝つけ根から先までの長さ／頭＝首のつなぎ目を基準に拡大
     var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), nk = rt(o, 'neckLen'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen');
@@ -6826,7 +6826,7 @@
   TPL.sauropod = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 48, cy = o.cy || 42, rx = o.rx || 18, ry = o.ry || 11, rot = o.rot || 0;
-    if (o.sail || o.spines || o.plates || o.backLine || o.tailStripe || o.bodyPat || o.bumps || o.scutes || o.neckPat || o.neckSpines) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.sail || o.spines || o.plates || o.backLine || o.tailStripe || o.bodyPat || o.bumps || o.scutes || o.neckPat || o.neckSpines || o.headMark || o.clubTail) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
     var tl = o.tail == null ? 3 : o.tail, tdy = o.tdy == null ? 8 : o.tdy, lw = o.lw || 7, s = '';
     var hxp = o.hx || (cx + rx + 26), hyp = o.hy == null ? 20 : o.hy, nt = o.nt || 6, bend = o.bend || 0;
     var hl = o.hl || 11, hh = o.hh || 7, top = cy + ry * 0.45, hd = '';
@@ -6971,7 +6971,7 @@
   TPL.ankylo = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var top = o.top || 32, bw = o.bw || 0, s = '', base = 57, cx = 52;
-    if (o.bands || o.shoulder || o.shoulderSpike || o.spikes || o.side || o.club || o.tailSpikes || o.tailBlade || o.ridge || o.sideSpikes) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.bands || o.shoulder || o.shoulderSpike || o.spikes || o.side || o.club || o.tailSpikes || o.tailBlade || o.ridge || o.sideSpikes || o.headHorn) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
     var arm = '';
     // 比率パラメータ（座標が固定の絵なので、胴はまとめて拡大縮小する）：
     //  胴＝x は中心52を基準に bodyLen 倍、y は腹の線 base=57 を基準に bodyTall 倍（腹と脚のつなぎ目は動かない）。トゲ・こぶ・帯・縞も同じ変換の中
@@ -7281,7 +7281,7 @@
   TPL.pterosaur = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 50, cy = o.cy || 50, rx = o.rx || 11, ry = o.ry || 6.5, ws = o.ws || 1, nl = o.nl == null ? 10 : o.nl;
-    if (o.wpat || o.wingPat || o.fuzz) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.wpat || o.wingPat || o.fuzz || o.crest || o.crestShape || o.tailVane || o.vane || o.pouch) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
     var hl = o.hl || 24, hh = o.hh || 6, tl = o.tl == null ? 8 : o.tl, lw = o.lw || 2.8, s = '';
     // 比率パラメータ：胴＝rx,ry／首＝首の長さ nl に掛ける（向きは変えない）／脚＝cy を逆補正（脚の付け根 cy+ry*0.6 から地面76）／尾＝尾の長さ tl に掛ける／頭＝首の先(hx,hy)を基準に拡大（とさか・くちばし・歯・目・のどぶくろもいっしょ）
     var bl = rt(o, 'bodyLen'), bt = rt(o, 'bodyTall'), hs = rt(o, 'headScale'), nk = rt(o, 'neckLen'), lg = rt(o, 'legLen'), tn = rt(o, 'tailLen'), hd = '';
@@ -7369,7 +7369,7 @@
   TPL.marine = function (o) { return function (p) {
     p.edge = p.er;   // 第2段：高レア度は鋭い版の部品
     var cx = o.cx || 50, cy = o.cy || 42, rx = o.rx || 20, ry = o.ry || 9, rot = o.rot || 0, s = '';
-    if (o.spineRow || o.armor || o.shell || o.bodyPat) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
+    if (o.spineRow || o.armor || o.shell || o.bodyPat || o.crest || o.eyePatch) p.noAuto = true;   // 飾り部品がある種は自動模様を付けない（二重・三重模様の解消）
     var nl = o.nl || 0, hl = o.hl || 14, hh = o.hh || 7, tl = o.tail == null ? 8 : o.tail, tt = o.tt || 0;
     var wl = cy + ry * 0.45;   // 水面（比率パラメータでは動かさない）
     // 比率パラメータ：胴＝rx,ry／脚＝ひれ(flip,flip2)の長さに掛ける（水に浮かぶ姿で足裏の接地が無いので体の位置は動かさない）／尾＝つけ根から先までの長さ／頭＝首の先(hx,hy)を基準に拡大。首の長さ(neckLen)は対象外
