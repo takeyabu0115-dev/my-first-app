@@ -818,7 +818,7 @@
   .cd-over.fx b { animation: cdPop2 0.6s cubic-bezier(.2,.9,.3,1) both; }
   .cd-over.fx b.go { animation: cdPop2go 0.6s cubic-bezier(.2,.9,.3,1) both; }
   @keyframes cdPop2 { 0% { transform: scale(3); opacity: 0; } 22% { transform: scale(0.9); opacity: 1; } 38% { transform: scale(1.12); } 55% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(0.8); opacity: 0.15; } }
-  @keyframes cdPop2go { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 25% { transform: scale(1.35) rotate(2deg); opacity: 1; } 45% { transform: scale(1) rotate(0); } 85% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  @keyframes cdPop2go { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 25% { transform: scale(1.1) rotate(2deg); opacity: 1; } 45% { transform: scale(1) rotate(0); } 85% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
   /* フェーズ2：とくぎカットイン（実況欄の上にかぶせる細い帯。レースの視界・操作ボタンには かぶせない。pointer-events なし） */
   .cutin { position: fixed; z-index: 80; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; box-sizing: border-box; border-radius: 10px; overflow: hidden; color: #fff; font-weight: bold; font-size: 19px; line-height: 1.1; white-space: nowrap; background: linear-gradient(100deg, var(--c1) 0%, var(--c2) 100%); border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: cutInAnim 0.7s cubic-bezier(.2,.9,.3,1) both; }
   .cutin .ci-ico { flex: none; width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
@@ -12607,8 +12607,8 @@
     F.heatI += (heatT - F.heatI) * 0.08;
     if (F.heatI > 0.02) {   // 画面の端が熱を持つ色（ゆっくり脈打つだけ。激しい明滅はしない）
       var pulse = 0.75 + 0.25 * Math.sin(now / 1000 * 5);
-      var g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.62);
-      g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(1, 'rgba(255,90,20,' + (0.34 * F.heatI * pulse).toFixed(3) + ')');
+      var g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.6);
+      g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(1, 'rgba(255,90,20,' + (0.5 * F.heatI * pulse).toFixed(3) + ')');
       ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
     if (F.lineI > 0.04) {
