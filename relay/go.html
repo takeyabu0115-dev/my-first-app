@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移動中</title>
+<style>
+  body { background:#0b1020; color:#e8ecf8; font-family:sans-serif; margin:0; min-height:100vh;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+  .spin { width:44px; height:44px; border-radius:50%; border:4px solid #2a3350; border-top-color:#67e8f9;
+          animation:sp 0.8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  p { color:#aebadd; font-size:14px; margin:0; }
+  a.btn { display:block; padding:16px 28px; background:#2563eb; color:#fff; border-radius:12px;
+          font-size:16px; text-decoration:none; opacity:0; pointer-events:none; transition:opacity .3s; }
+  a.btn.show { opacity:1; pointer-events:auto; }
+</style>
+</head>
+<body>
+<div class="spin" id="spin"></div>
+<p id="msg">移動しています…</p>
+<a class="btn" id="go" href="#">自動で移動しない場合はここをタップ</a>
+<script>
+(function () {
+  function getParam() {
+    var q = new URLSearchParams(location.search);
+    var s = q.get('s'), t = q.get('t');
+    if (s || t) return { s: s, t: t };
+    var h = location.hash.replace(/^#/, '');
+    var hp = new URLSearchParams(h);
+    return { s: hp.get('s'), t: hp.get('t') };
+  }
+  var p = getParam();
+  var dest = null;
+  if (p.s && /^[a-z0-9][a-z0-9-]*$/.test(p.s)) {
+    dest = 'hatch://s/' + p.s;
+  } else if (p.t && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.t)) {
+    dest = 'hatch://thread/' + p.t;
+  }
+  if (dest) {
+    var a = document.getElementById('go');
+    a.href = dest;
+    setTimeout(function () { a.classList.add('show'); }, 1500);
+    location.replace(dest);
+  } else {
+    document.getElementById('spin').style.display = 'none';
+    document.getElementById('msg').textContent = '移動先が指定されていません';
+  }
+})();
+</script>
+</body>
+</html>
