@@ -8975,7 +8975,9 @@
   }
   function spriteLoadAll(id) { return Promise.all(spriteFiles(id).map(spriteLoad)).then(function (l) { return l; }, function (err) { spriteFailed[id] = true; throw err; }); }
   if (SPRITE_ON && typeof Image !== 'undefined') Object.keys(SPRITE_ART).forEach(function (id) { spriteLoadAll(id).catch(function () {}); });   // 先読み。失敗した種はこの時点から従来のSVG描画に戻る
-  var SPRITE_SHINY_FILTER = 'hue-rotate(150deg) saturate(1.3)';   // 色違いの近似（CSS filter）。Canvas 側は同じ行列を手で掛ける
+  // 色違い・シルエットは SVG フィルタ（feColorMatrix）。WebKit は <image> への CSS filter を無視するため（2026-12-14）。Canvas 側は同じ行列を手で掛ける
+  var SPRITE_SHINY_FX = '<feColorMatrix type="hueRotate" values="150"/><feColorMatrix type="saturate" values="1.3"/>';
+  var SPRITE_SIL_FX = '<feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>';
   // 静止画：dinoSVG と同じ viewBox の <svg> に <image> を入れて返す（接地 y=76・横は基準の約8割）。呼び出し側は今までどおり svg として扱える
   var spriteGlowSeq = 0;
   function spriteGlowCol(rar) { return (rar === 'SSR' || rar === 'UR' || rar === 'SEC') ? (AURA_COL[rar] || '#ffb3f0') : null; }   // グロー対象＝実効レア度 SSR/UR/SEC（色は AURA_COL。SEC は虹の代わりに桃色の光）
@@ -8988,10 +8990,11 @@
       glow = '<defs><radialGradient id="' + gid + '"><stop offset="0" stop-color="' + gc + '" stop-opacity="0.8"/><stop offset="0.55" stop-color="' + gc + '" stop-opacity="0.38"/><stop offset="1" stop-color="' + gc + '" stop-opacity="0"/></radialGradient></defs>' +
         '<ellipse class="spr-glow" cx="60" cy="' + (y + h * 0.55).toFixed(2) + '" rx="' + (w * 0.62).toFixed(2) + '" ry="' + (h * 0.62).toFixed(2) + '" fill="url(#' + gid + ')"/>';
     }
-    var fil = silhouette ? 'brightness(0)' : (shiny ? SPRITE_SHINY_FILTER : '');
+    var fx = silhouette ? SPRITE_SIL_FX : (shiny ? SPRITE_SHINY_FX : ''), fdef = '', fattr = '';
+    if (fx) { var fid = 'sf' + (++spriteGlowSeq); fdef = '<defs><filter id="' + fid + '" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">' + fx + '</filter></defs>'; fattr = ' filter="url(#' + fid + ')"'; }
     var shadow = '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/>';
-    return '<svg viewBox="' + vb.str + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + glow + shadow +
-      '<image class="spr-img" href="' + SPRITE_DIR + dino.id + '.png" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '" preserveAspectRatio="xMidYMax meet" style="image-rendering:pixelated;' + (fil ? 'filter:' + fil + ';' : '') + '"/></svg>';
+    return '<svg viewBox="' + vb.str + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + glow + shadow + fdef +
+      '<image class="spr-img" href="' + SPRITE_DIR + dino.id + '.png" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '" preserveAspectRatio="xMidYMax meet"' + fattr + ' style="image-rendering:pixelated"/></svg>';
   }
   function swingAngle(a, f) { return f < 0.5 ? a * (1 - 4 * f) : a * (4 * f - 3); }   // values="a;-a;a"（linear）の三角波
   function dinoViewBox(dino) {
