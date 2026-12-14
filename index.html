@@ -9217,6 +9217,15 @@
       { file: 'zuul-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 40, 76, 74], pivot: [60, 55] },
       { file: 'zuul-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 40, 124, 74], pivot: [106, 55] }
     ] },
+    dreadnoughtus: { pattern: 'quadruped', w: 168, h: 101, parts: [
+      { file: 'dreadnoughtus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [70, 55, 88, 101], pivot: [78, 74] },
+      { file: 'dreadnoughtus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [103, 62, 122, 101], pivot: [110, 79] },
+      { file: 'dreadnoughtus-body.png', layer: 'body' },
+      { file: 'dreadnoughtus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [52, 55, 72, 101], pivot: [60, 76] },
+      { file: 'dreadnoughtus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [85, 55, 108, 101], pivot: [97, 76] }
+    ] },
+    nyctosaurus: { pattern: 'glide', w: 168, h: 104, parts: [] },
+    tapejara: { pattern: 'glide', w: 168, h: 90, parts: [] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
