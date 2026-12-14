@@ -8778,7 +8778,154 @@
     dimorphodon: { pattern: 'glide', w: 168, h: 63, parts: [] },
     kraken: { pattern: 'glide', w: 168, h: 107, parts: [] },
     kouryu: { pattern: 'glide', w: 168, h: 89, parts: [] },
-    dragon: { pattern: 'glide', w: 168, h: 105, parts: [] }
+    dragon: { pattern: 'glide', w: 168, h: 105, parts: [] },
+    deinonychus: { pattern: 'biped', w: 168, h: 85, parts: [
+      { file: 'deinonychus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [90, 44, 122, 74], pivot: [103, 45] },
+      { file: 'deinonychus-body.png', layer: 'body' },
+      { file: 'deinonychus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [72, 44, 100, 85], pivot: [88, 55] }
+    ] },
+    spino: { pattern: 'biped', w: 168, h: 90, parts: [
+      { file: 'spino-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [106, 56, 130, 88], pivot: [111, 56] },
+      { file: 'spino-body.png', layer: 'body' },
+      { file: 'spino-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [92, 54, 118, 88], pivot: [94, 78] }
+    ] },
+    velo: { pattern: 'biped', w: 168, h: 82, parts: [
+      { file: 'velo-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [50, 44, 84, 82], pivot: [80, 44] },
+      { file: 'velo-body.png', layer: 'body' },
+      { file: 'velo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [80, 40, 112, 78], pivot: [97, 44] }
+    ] },
+    allo: { pattern: 'biped', w: 168, h: 79, parts: [
+      { file: 'allo-body.png', layer: 'body' },
+      { file: 'allo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [100, 40, 130, 79], pivot: [114, 40] }
+    ] },
+    dilo: { pattern: 'biped', w: 168, h: 86, parts: [
+      { file: 'dilo-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [48, 46, 82, 86], pivot: [79, 53] },
+      { file: 'dilo-body.png', layer: 'body' },
+      { file: 'dilo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [84, 44, 118, 80], pivot: [96, 54] }
+    ] },
+    carno: { pattern: 'biped', w: 168, h: 88, parts: [
+      { file: 'carno-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [104, 42, 130, 78], pivot: [116, 42] },
+      { file: 'carno-body.png', layer: 'body' },
+      { file: 'carno-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [102, 44, 134, 88], pivot: [103, 72] }
+    ] },
+    iguano: { pattern: 'biped', w: 168, h: 82, parts: [
+      { file: 'iguano-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [44, 44, 74, 82], pivot: [64, 44] },
+      { file: 'iguano-body.png', layer: 'body' },
+      { file: 'iguano-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [72, 42, 106, 82], pivot: [87, 53] }
+    ] },
+    ovirap: { pattern: 'biped', w: 168, h: 108, parts: [
+      { file: 'ovirap-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [62, 56, 96, 108], pivot: [72, 69] },
+      { file: 'ovirap-body.png', layer: 'body' },
+      { file: 'ovirap-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [98, 56, 130, 104], pivot: [120, 77] }
+    ] },
+    galli: { pattern: 'biped', w: 168, h: 89, parts: [
+      { file: 'galli-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [14, 44, 66, 86], pivot: [63, 54] },
+      { file: 'galli-body.png', layer: 'body' },
+      { file: 'galli-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [84, 42, 128, 89], pivot: [96, 49] }
+    ] },
+    pachy: { pattern: 'biped', w: 168, h: 94, parts: [
+      { file: 'pachy-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [54, 48, 88, 94], pivot: [75, 52] },
+      { file: 'pachy-body.png', layer: 'body' },
+      { file: 'pachy-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [92, 46, 128, 94], pivot: [100, 58] }
+    ] },
+    corytho: { pattern: 'biped', w: 168, h: 101, parts: [
+      { file: 'corytho-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [58, 52, 92, 101], pivot: [78, 58] },
+      { file: 'corytho-body.png', layer: 'body' },
+      { file: 'corytho-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [88, 50, 124, 101], pivot: [102, 63] }
+    ] },
+    lambeo: { pattern: 'biped', w: 168, h: 96, parts: [
+      { file: 'lambeo-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [78, 50, 108, 96], pivot: [92, 50] },
+      { file: 'lambeo-body.png', layer: 'body' },
+      { file: 'lambeo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [104, 48, 134, 96], pivot: [117, 48] }
+    ] },
+    parasau: { pattern: 'quadruped', w: 168, h: 92, parts: [
+      { file: 'parasau-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [62, 48, 86, 92], pivot: [73, 48] },
+      { file: 'parasau-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [108, 46, 126, 84], pivot: [116, 46] },
+      { file: 'parasau-body.png', layer: 'body' },
+      { file: 'parasau-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [84, 46, 106, 92], pivot: [94, 46] },
+      { file: 'parasau-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [124, 44, 144, 88], pivot: [133, 44] }
+    ] },
+    maia: { pattern: 'quadruped', w: 168, h: 78, parts: [
+      { file: 'maia-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [78, 40, 98, 78], pivot: [87, 40] },
+      { file: 'maia-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [106, 38, 124, 72], pivot: [114, 38] },
+      { file: 'maia-body.png', layer: 'body' },
+      { file: 'maia-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [94, 38, 114, 78], pivot: [99, 38] },
+      { file: 'maia-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [120, 36, 140, 74], pivot: [125, 55] }
+    ] },
+    edmontosaurus: { pattern: 'quadruped', w: 168, h: 67, parts: [
+      { file: 'edmontosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [76, 32, 94, 67], pivot: [84, 32] },
+      { file: 'edmontosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [108, 30, 126, 60], pivot: [116, 30] },
+      { file: 'edmontosaurus-body.png', layer: 'body' },
+      { file: 'edmontosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [92, 30, 110, 67], pivot: [99, 30] },
+      { file: 'edmontosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [122, 28, 142, 62], pivot: [127, 52] }
+    ] },
+    stego: { pattern: 'quadruped', w: 168, h: 86, parts: [
+      { file: 'stego-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [56, 44, 78, 86], pivot: [66, 44] },
+      { file: 'stego-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [100, 42, 120, 80], pivot: [109, 42] },
+      { file: 'stego-body.png', layer: 'body' },
+      { file: 'stego-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [78, 42, 100, 86], pivot: [88, 42] },
+      { file: 'stego-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [116, 40, 138, 82], pivot: [126, 40] }
+    ] },
+    ankylo: { pattern: 'quadruped', w: 168, h: 74, parts: [
+      { file: 'ankylo-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [74, 36, 94, 74], pivot: [83, 36] },
+      { file: 'ankylo-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [110, 34, 128, 68], pivot: [118, 34] },
+      { file: 'ankylo-body.png', layer: 'body' },
+      { file: 'ankylo-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [92, 34, 112, 74], pivot: [100, 34] },
+      { file: 'ankylo-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [124, 32, 146, 70], pivot: [134, 32] }
+    ] },
+    brachio: { pattern: 'quadruped', w: 168, h: 103, parts: [
+      { file: 'brachio-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [52, 54, 74, 103], pivot: [62, 54] },
+      { file: 'brachio-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [96, 52, 116, 98], pivot: [105, 52] },
+      { file: 'brachio-body.png', layer: 'body' },
+      { file: 'brachio-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [72, 52, 96, 103], pivot: [83, 52] },
+      { file: 'brachio-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [114, 50, 138, 100], pivot: [117, 77] }
+    ] },
+    diplo: { pattern: 'quadruped', w: 168, h: 57, parts: [
+      { file: 'diplo-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [74, 24, 92, 57], pivot: [82, 24] },
+      { file: 'diplo-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [104, 22, 122, 52], pivot: [112, 22] },
+      { file: 'diplo-body.png', layer: 'body' },
+      { file: 'diplo-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [90, 22, 108, 57], pivot: [96, 22] },
+      { file: 'diplo-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [114, 18, 146, 56], pivot: [124, 18] }
+    ] },
+    dimetrodon: { pattern: 'quadruped', w: 168, h: 94, parts: [
+      { file: 'dimetro-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [44, 54, 64, 90], pivot: [58, 54] },
+      { file: 'dimetro-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [102, 52, 122, 88], pivot: [111, 52] },
+      { file: 'dimetro-body.png', layer: 'body' },
+      { file: 'dimetro-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [62, 52, 84, 94], pivot: [72, 52] },
+      { file: 'dimetro-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [120, 50, 142, 90], pivot: [130, 50] }
+    ] },
+    proto: { pattern: 'quadruped', w: 168, h: 88, parts: [
+      { file: 'proto-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [62, 46, 84, 88], pivot: [72, 46] },
+      { file: 'proto-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [102, 44, 122, 82], pivot: [111, 44] },
+      { file: 'proto-body.png', layer: 'body' },
+      { file: 'proto-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [82, 44, 104, 88], pivot: [91, 44] },
+      { file: 'proto-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [120, 42, 142, 84], pivot: [130, 42] }
+    ] },
+    cerberus: { pattern: 'quadruped', w: 168, h: 103, parts: [
+      { file: 'cerberus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [56, 56, 78, 103], pivot: [66, 56] },
+      { file: 'cerberus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [98, 54, 118, 100], pivot: [107, 54] },
+      { file: 'cerberus-body.png', layer: 'body' },
+      { file: 'cerberus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [76, 54, 100, 103], pivot: [86, 54] },
+      { file: 'cerberus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [116, 52, 140, 102], pivot: [118, 72] }
+    ] },
+    chimera: { pattern: 'quadruped', w: 168, h: 101, parts: [
+      { file: 'chimera-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [28, 56, 52, 98], pivot: [44, 56] },
+      { file: 'chimera-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [98, 52, 122, 92], pivot: [109, 52] },
+      { file: 'chimera-body.png', layer: 'body' },
+      { file: 'chimera-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 54, 74, 101], pivot: [60, 54] },
+      { file: 'chimera-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [120, 50, 148, 96], pivot: [133, 50] }
+    ] },
+    kirin: { pattern: 'quadruped', w: 168, h: 135, parts: [
+      { file: 'kirin-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [28, 74, 50, 128], pivot: [47, 74] },
+      { file: 'kirin-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [90, 72, 110, 126], pivot: [99, 72] },
+      { file: 'kirin-body.png', layer: 'body' },
+      { file: 'kirin-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 72, 72, 130], pivot: [59, 72] },
+      { file: 'kirin-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [108, 70, 132, 128], pivot: [119, 70] }
+    ] },
+    therizino: { pattern: 'glide', w: 168, h: 138, parts: [] },
+    griffin: { pattern: 'glide', w: 168, h: 136, parts: [] },
+    pegasus: { pattern: 'glide', w: 168, h: 119, parts: [] },
+    fenrir: { pattern: 'glide', w: 168, h: 93, parts: [] }
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
