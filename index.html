@@ -9198,6 +9198,25 @@
       { file: 'hypacrosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [51, 76, 74, 116], pivot: [58, 94] },
       { file: 'hypacrosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 76, 112, 116], pivot: [100, 94] }
     ] },
+    dakotaraptor: { pattern: 'biped', w: 168, h: 96, parts: [
+      { file: 'dakotaraptor-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [96, 50, 126, 96], pivot: [98, 70] },
+      { file: 'dakotaraptor-body.png', layer: 'body' },
+      { file: 'dakotaraptor-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [66, 46, 100, 96], pivot: [78, 69] }
+    ] },
+    supersaurus: { pattern: 'quadruped', w: 168, h: 52, parts: [
+      { file: 'supersaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [60, 30, 78, 52], pivot: [69, 40] },
+      { file: 'supersaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [92, 30, 106, 52], pivot: [97, 40] },
+      { file: 'supersaurus-body.png', layer: 'body' },
+      { file: 'supersaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [74, 30, 94, 52], pivot: [79, 40] },
+      { file: 'supersaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [100, 30, 116, 52], pivot: [107, 39] }
+    ] },
+    zuul: { pattern: 'quadruped', w: 168, h: 74, parts: [
+      { file: 'zuul-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [70, 40, 94, 74], pivot: [81, 54] },
+      { file: 'zuul-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [121, 40, 146, 74], pivot: [124, 54] },
+      { file: 'zuul-body.png', layer: 'body' },
+      { file: 'zuul-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 40, 76, 74], pivot: [60, 55] },
+      { file: 'zuul-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 40, 124, 74], pivot: [106, 55] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
