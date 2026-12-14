@@ -9177,6 +9177,27 @@
       { file: 'scomimus-body.png', layer: 'body' },
       { file: 'scomimus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [50, 46, 82, 90], pivot: [69, 53] }
     ] },
+    euoplo: { pattern: 'quadruped', w: 168, h: 70, parts: [
+      { file: 'euoplo-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [65, 36, 90, 70], pivot: [78, 50] },
+      { file: 'euoplo-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [102, 36, 123, 70], pivot: [109, 50] },
+      { file: 'euoplo-body.png', layer: 'body' },
+      { file: 'euoplo-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [44, 36, 73, 70], pivot: [60, 51] },
+      { file: 'euoplo-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [86, 36, 110, 70], pivot: [99, 51] }
+    ] },
+    torosaurus: { pattern: 'quadruped', w: 168, h: 104, parts: [
+      { file: 'torosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [70, 60, 94, 104], pivot: [82, 79] },
+      { file: 'torosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [104, 60, 132, 104], pivot: [113, 80] },
+      { file: 'torosaurus-body.png', layer: 'body' },
+      { file: 'torosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 60, 74, 104], pivot: [64, 80] },
+      { file: 'torosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [93, 60, 116, 104], pivot: [102, 80] }
+    ] },
+    hypacrosaurus: { pattern: 'quadruped', w: 168, h: 116, parts: [
+      { file: 'hypacrosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [70, 76, 92, 116], pivot: [81, 92] },
+      { file: 'hypacrosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [103, 76, 124, 116], pivot: [113, 93] },
+      { file: 'hypacrosaurus-body.png', layer: 'body' },
+      { file: 'hypacrosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [51, 76, 74, 116], pivot: [58, 94] },
+      { file: 'hypacrosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 76, 112, 116], pivot: [100, 94] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
