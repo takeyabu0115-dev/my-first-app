@@ -132,6 +132,7 @@ function startServer() {
   const srv = http.createServer((req, res) => {
     if (req.url.split('?')[0] === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(html); }
     else if (req.url.split('?')[0] === '/logo.jpg' && fs.existsSync(path.join(__dirname, 'logo.jpg'))) { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); res.end(fs.readFileSync(path.join(__dirname, 'logo.jpg'))); }
+    else if (/^\/sprites\/[\w-]+\.png$/.test(req.url.split('?')[0]) && fs.existsSync(path.join(__dirname, req.url.split('?')[0]))) { res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(fs.readFileSync(path.join(__dirname, req.url.split('?')[0]))); }
     else if (req.url.split('?')[0] === '/favicon.ico') { res.writeHead(204); res.end(); }
     else if (req.url.split('?')[0] === '/blank') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<!doctype html><title>blank</title>'); }
     else { res.writeHead(404); res.end(); }
