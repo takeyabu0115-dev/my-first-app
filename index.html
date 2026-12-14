@@ -9209,7 +9209,7 @@
   var _statBaseCache = {};
   // 基礎値の変換パイプライン本体（帯換算→偏差・傾き→クランプ→速さ下限）。raws＝その種の生データ（星上げ中は実効レア度コホートへ写し替えた生値）、rarity＝帯・旧帯の基準にするレア度
   function statBaseCompute(dino, rarity, raws) {
-    var ob = oldBandOf(rarity), nb = dino.id === 'kouryu' ? [1640, 1800] : (STAT_NEW_BANDS[rarity] || STAT_NEW_BANDS.N);   // 黄龍は神枠：SEC帯（1400〜1560）のさらに上の専用帯
+    var ob = oldBandOf(rarity), nb = dino.id === 'kouryu' ? [1804, 1980] : (STAT_NEW_BANDS[rarity] || STAT_NEW_BANDS.N);   // 黄龍は神枠：SEC帯（1400〜1560）のさらに上の専用帯（2026-12-15：1640〜1800 から上下限とも+10%）
     var v = STAT_KEYS.map(function (key, k) {   // 変更A：帯の写し替え
       var o = ob[k], t = o.max > o.min ? Math.min(1, Math.max(0, (raws[k] - o.min) / (o.max - o.min))) : 0.5;   // t は0〜1にクランプ（帯の外の生データでも既存種の帯を動かさない）
       return nb[0] + t * (nb[1] - nb[0]);
