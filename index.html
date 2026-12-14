@@ -4193,7 +4193,7 @@
   ];
   var MISSION_COIN = 200, MISSION_BONUS = 500;
   // ===== 育成：おやつ・とっくん =====
-  var SNACK_EXP = 60, TRAIN_COST = 150, TRAIN_EXP = 40;   // 2026-12-15 レベルのカーブ（Lv20まで累計7660）に合わせて 30→60／20→40
+  var SNACK_EXP = 60, TRAIN_COST = 150, TRAIN_EXP = 400;   // 2026-12-15 おやつは60のまま、とっくんは 40→400（10倍。約20回＝約3000コインでLv20）
   function addSnacks(st, n) { st.snacks = Math.min(999999, (st.snacks | 0) + n); }
   // 経験値を足してレベルを上げる（必要経験値は expNeed、上限は基本Lv20・凸1つにつき +1 で最大Lv30）。上がったレベル数を返す
   function gainExp(o, amt) {
