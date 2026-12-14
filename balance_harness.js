@@ -190,7 +190,7 @@ const _statBaseCache = {};
 function statBaseValues(dino) {
   const hit = _statBaseCache[dino.id];
   if (hit) return hit;
-  const ob = STAT_OLD_BANDS[dino.rarity] || STAT_OLD_BANDS.N, nb = dino.id === 'kouryu' ? [1640, 1800] : (STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N);   // 黄龍の専用帯
+  const ob = STAT_OLD_BANDS[dino.rarity] || STAT_OLD_BANDS.N, nb = dino.id === 'kouryu' ? [1804, 1980] : (STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N);   // 黄龍の専用帯
   const v = STAT_KEYS.map((key, k) => {
     const o = ob[k], t = o[1] > o[0] ? Math.min(1, Math.max(0, (dino[key] - o[0]) / (o[1] - o[0]))) : 0.5;
     return nb[0] + t * (nb[1] - nb[0]);
