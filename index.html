@@ -8940,7 +8940,16 @@
       { file: 'utah-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [42, 50, 78, 92], pivot: [64, 68] },
       { file: 'utah-body.png', layer: 'body' },
       { file: 'utah-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [72, 52, 108, 103], pivot: [95, 70] }
-    ] }
+    ] },
+    argentino: { pattern: 'quadruped', w: 168, h: 89, parts: [
+      { file: 'argentino-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [76, 52, 100, 89], pivot: [86, 69] },
+      { file: 'argentino-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [116, 52, 140, 89], pivot: [119, 75] },
+      { file: 'argentino-body.png', layer: 'body' },
+      { file: 'argentino-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 50, 80, 89], pivot: [69, 67] },
+      { file: 'argentino-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [98, 50, 124, 89], pivot: [108, 68] }
+    ] },
+    elasmosaurus: { pattern: 'glide', w: 168, h: 87, parts: [] },
+    deinosuchus: { pattern: 'glide', w: 168, h: 65, parts: [] }
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
