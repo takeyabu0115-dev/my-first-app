@@ -8925,7 +8925,22 @@
     therizino: { pattern: 'glide', w: 168, h: 138, parts: [] },
     griffin: { pattern: 'glide', w: 168, h: 136, parts: [] },
     pegasus: { pattern: 'glide', w: 168, h: 119, parts: [] },
-    fenrir: { pattern: 'glide', w: 168, h: 93, parts: [] }
+    fenrir: { pattern: 'glide', w: 168, h: 93, parts: [] },
+    giga: { pattern: 'biped', w: 168, h: 72, parts: [
+      { file: 'giga-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [82, 30, 112, 64], pivot: [91, 45] },
+      { file: 'giga-body.png', layer: 'body' },
+      { file: 'giga-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [54, 30, 88, 72], pivot: [73, 33] }
+    ] },
+    carcharo: { pattern: 'biped', w: 168, h: 77, parts: [
+      { file: 'carcharo-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [84, 30, 122, 72], pivot: [101, 44] },
+      { file: 'carcharo-body.png', layer: 'body' },
+      { file: 'carcharo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [52, 34, 92, 77], pivot: [78, 38] }
+    ] },
+    utah: { pattern: 'biped', w: 168, h: 103, parts: [
+      { file: 'utah-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [42, 50, 78, 92], pivot: [64, 68] },
+      { file: 'utah-body.png', layer: 'body' },
+      { file: 'utah-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [72, 52, 108, 103], pivot: [95, 70] }
+    ] }
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
