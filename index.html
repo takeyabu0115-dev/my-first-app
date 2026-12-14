@@ -9006,7 +9006,22 @@
       { file: 'archaeopteryx-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [99, 45, 122, 83], pivot: [102, 61] },
       { file: 'archaeopteryx-body.png', layer: 'body' },
       { file: 'archaeopteryx-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [66, 45, 96, 83], pivot: [81, 62] }
-    ] }
+    ] },
+    apato: { pattern: 'quadruped', w: 168, h: 82, parts: [
+      { file: 'apato-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [72, 48, 88, 82], pivot: [82, 62] },
+      { file: 'apato-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [114, 44, 130, 82], pivot: [118, 60] },
+      { file: 'apato-body.png', layer: 'body' },
+      { file: 'apato-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 44, 74, 82], pivot: [66, 61] },
+      { file: 'apato-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 44, 118, 82], pivot: [107, 61] }
+    ] },
+    hadrosaurus: { pattern: 'quadruped', w: 168, h: 81, parts: [
+      { file: 'hadrosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [72, 46, 94, 81], pivot: [84, 61] },
+      { file: 'hadrosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [114, 40, 128, 81], pivot: [118, 56] },
+      { file: 'hadrosaurus-body.png', layer: 'body' },
+      { file: 'hadrosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 42, 74, 81], pivot: [62, 60] },
+      { file: 'hadrosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 42, 122, 81], pivot: [111, 59] }
+    ] },
+    pterodactylus: { pattern: 'glide', w: 168, h: 68, parts: [] }
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
