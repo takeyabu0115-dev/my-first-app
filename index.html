@@ -8751,12 +8751,65 @@
   // 足の振り（Pen.swing の SMIL）は同じ角度の transform に、体の上下（dbody の SMIL）は translate に焼く。phase を省略した呼び出しは従来どおり（図鑑・ガチャ等は無変更）
   // part：'aura'＝影＋オーラ層だけ（オーラのない種は ''）／'body'＝本体だけ（オーラのある種は影を含めない）。省略は全部入り
   var RACE_PHASES = 8;
+  // ===== 生成ドット絵スプライト（SPRITE_ART）：現行のコード生成SVGと併存。種の追加＝sprites/ にファイルを置いて、ここに1行 =====
+  // pattern：biped（2脚）／quadruped（4脚）／glide（全体画像だけ。ゆるい傾き）。w,h＝全体画像の px（横168基準）。
+  // parts：奥→手前の順。layer 'back'＝明度×0.8の奥パーツ、'body'＝胴体、'front'＝手前パーツ。phase＝脚の位相オフセット、swing＝振り幅（度）、box＝[x0,y0,x1,y1]、pivot＝回転の中心（どちらもスプライト座標）
+  var SPRITE_ART = {
+    tyranno: { pattern: 'biped', w: 168, h: 89, parts: [
+      { file: 'tyranno-leg-far.png',  layer: 'back',  phase: Math.PI, swing: 9,  box: [50, 48, 88, 89],  pivot: [72, 54] },
+      { file: 'tyranno-body.png',     layer: 'body' },
+      { file: 'tyranno-leg-near.png', layer: 'front', phase: 0,       swing: 13, box: [86, 46, 124, 89], pivot: [102, 52] }
+    ] },
+    tricera: { pattern: 'quadruped', w: 168, h: 92, parts: [
+      { file: 'tricera-leg-hind-far.png',   layer: 'back',  phase: 0,       swing: 7,  box: [64, 60, 90, 90],  pivot: [76, 64] },
+      { file: 'tricera-leg-front-far.png',  layer: 'back',  phase: Math.PI, swing: 7,  box: [114, 58, 134, 84], pivot: [124, 60] },
+      { file: 'tricera-body.png',           layer: 'body' },
+      { file: 'tricera-leg-hind-near.png',  layer: 'front', phase: Math.PI, swing: 11, box: [40, 56, 74, 92],  pivot: [58, 62] },
+      { file: 'tricera-leg-front-near.png', layer: 'front', phase: 0,       swing: 11, box: [90, 58, 118, 92], pivot: [104, 64] }
+    ] },
+    pteranodon: { pattern: 'glide', w: 168, h: 67, parts: [] }
+  };
+  var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
+  var spriteFailed = {}, spriteImgs = {};
+  function spriteEnabled() {   // 設定 dinoDash_settings.spriteArt=false か URL の ?sprite=0 で全種SVGに戻す
+    try {
+      if (/[?&]sprite=0(&|$)/.test(location.search)) return false;
+      var o = JSON.parse(localStorage.getItem('dinoDash_settings'));
+      if (o && o.spriteArt === false) return false;
+    } catch (e) {}
+    return true;
+  }
+  var SPRITE_ON = spriteEnabled();
+  function spriteOK(id) { return SPRITE_ON && SPRITE_ART.hasOwnProperty(id) && !spriteFailed[id]; }
+  function spriteFiles(id) { var a = SPRITE_ART[id], l = [id + '.png']; a.parts.forEach(function (p) { l.push(p.file); }); return l; }
+  function spriteLoad(file) {   // 画像1枚の読み込み（キャッシュ。失敗は reject）
+    if (spriteImgs[file]) return spriteImgs[file];
+    return (spriteImgs[file] = new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('スプライト読み込み失敗: ' + file)); };
+      im.src = SPRITE_DIR + file;
+    }));
+  }
+  function spriteLoadAll(id) { return Promise.all(spriteFiles(id).map(spriteLoad)).then(function (l) { return l; }, function (err) { spriteFailed[id] = true; throw err; }); }
+  if (SPRITE_ON && typeof Image !== 'undefined') Object.keys(SPRITE_ART).forEach(function (id) { spriteLoadAll(id).catch(function () {}); });   // 先読み。失敗した種はこの時点から従来のSVG描画に戻る
+  var SPRITE_SHINY_FILTER = 'hue-rotate(150deg) saturate(1.3)';   // 色違いの近似（CSS filter）。Canvas 側は同じ行列を手で掛ける
+  // 静止画：dinoSVG と同じ viewBox の <svg> に <image> を入れて返す（接地 y=76・横は基準の約8割）。呼び出し側は今までどおり svg として扱える
+  function spriteStillSVG(dino, silhouette, shiny) {
+    var a = SPRITE_ART[dino.id], vb = dinoViewBox(dino), w = SPRITE_FULL_W * vb.w / 120, h = w * a.h / a.w;
+    var x = 60 - w / 2, y = 76 - h;
+    var fil = silhouette ? 'brightness(0)' : (shiny ? SPRITE_SHINY_FILTER : '');
+    var shadow = '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/>';
+    return '<svg viewBox="' + vb.str + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + shadow +
+      '<image class="spr-img" href="' + SPRITE_DIR + dino.id + '.png" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '" preserveAspectRatio="xMidYMax meet" style="image-rendering:pixelated;' + (fil ? 'filter:' + fil + ';' : '') + '"/></svg>';
+  }
   function swingAngle(a, f) { return f < 0.5 ? a * (1 - 4 * f) : a * (4 * f - 3); }   // values="a;-a;a"（linear）の三角波
   function dinoViewBox(dino) {
     var s = sizeScale(dino), w = 120 / s, h = 80 / s, vx = 60 - w / 2, vy = 76 + 4 / s - h;
     return { x: vx, y: vy, w: w, h: h, str: vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) };
   }
   function dinoSVG(dino, silhouette, run, shiny, auraRar, phase, part) {   // auraRar＝実効レア度（所持個体のオーラだけに使う。省略は元のレア度）
+    if (!part && typeof phase !== 'number' && spriteOK(dino.id)) return spriteStillSVG(dino, silhouette, shiny);   // 生成ドット絵（オーラは付けない）
     var staticPh = typeof phase === 'number';
     var p = new Pen(dino, silhouette, run || staticPh, shiny);
     p.edge = p.er;   // 第2段：手描き層（DRAW）でも高レア度は鋭い版の部品（トゲ・爪が棒にならないように。TPL 層は各関数内で同じ指定をしており二重でも無害）
@@ -12207,6 +12260,66 @@
     });
     return Promise.all(jobs).then(function () { set.ready = true; return set; });
   }
+  // 生成ドット絵の走者（SPRITE_ART）：奥パーツ（明度×0.8）→胴体→手前パーツを、位相ごとに脚を pivot まわりに sin(位相+オフセット)×振り幅 で回して焼く。glide は全体画像を ±2° 傾ける。
+  // 出来上がりは cvRasterSprite と同じ形（body[k]・cssW…）なので、上下動・残像・ダッシュ等は従来のまま。位相は SPRITE_RACE_PH 枚（set.nPh）
+  function cvBakeImg(img, shiny, dark) {   // 元画像 → 色違い（hue-rotate 150°＋saturate 1.3 を行列で）・明度×dark を掛けた Canvas
+    var c = cvMakeCanvas(img.width, img.height), x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    if (!shiny && dark === 1) return c;
+    var d = x.getImageData(0, 0, c.width, c.height), p = d.data, m = null, i;
+    if (shiny) {
+      var a = 150 * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), sa = 1.3;
+      var H = [0.213 + co * 0.787 - si * 0.213, 0.715 - co * 0.715 - si * 0.715, 0.072 - co * 0.072 + si * 0.928,
+               0.213 - co * 0.213 + si * 0.143, 0.715 + co * 0.285 + si * 0.140, 0.072 - co * 0.072 - si * 0.283,
+               0.213 - co * 0.213 - si * 0.787, 0.715 - co * 0.715 + si * 0.715, 0.072 + co * 0.928 + si * 0.072];
+      var S = [0.213 + 0.787 * sa, 0.715 - 0.715 * sa, 0.072 - 0.072 * sa, 0.213 - 0.213 * sa, 0.715 + 0.285 * sa, 0.072 - 0.072 * sa, 0.213 - 0.213 * sa, 0.715 - 0.715 * sa, 0.072 + 0.928 * sa];
+      m = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      for (var r = 0; r < 3; r++) for (var q = 0; q < 3; q++) for (var t = 0; t < 3; t++) m[r * 3 + q] += S[r * 3 + t] * H[t * 3 + q];   // 先に hue-rotate、次に saturate
+    }
+    for (i = 0; i < p.length; i += 4) {
+      var R = p[i], G = p[i + 1], B = p[i + 2];
+      if (m) { R = m[0] * p[i] + m[1] * p[i + 1] + m[2] * p[i + 2]; G = m[3] * p[i] + m[4] * p[i + 1] + m[5] * p[i + 2]; B = m[6] * p[i] + m[7] * p[i + 1] + m[8] * p[i + 2]; }
+      p[i] = Math.max(0, Math.min(255, R * dark)); p[i + 1] = Math.max(0, Math.min(255, G * dark)); p[i + 2] = Math.max(0, Math.min(255, B * dark));
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+  function cvRasterSpriteArt(dino, shiny, boxW, boxH, dpr) {
+    var a = SPRITE_ART[dino.id];
+    return spriteLoadAll(dino.id).then(function (imgs) {
+      var vb = dinoViewBox(dino), pad = { x: vb.w * CV_PAD.x, y: vb.h * CV_PAD.y }, sc = boxW / vb.w;
+      var cssW = (vb.w + pad.x * 2) * sc, cssH = (vb.h + pad.y * 2) * sc;
+      var set = { aura: [], body: [], vb: vb, scale: sc, padX: pad.x * sc, padY: pad.y * sc, cssW: cssW, cssH: cssH, ready: false, hasAura: false, nPh: SPRITE_RACE_PH, sprite: true };
+      var fw = SPRITE_FULL_W * vb.w / 120, u = fw / a.w * sc * dpr;   // スプライト1pxの Canvas px
+      var x0 = (60 - fw / 2 - vb.x + pad.x) * sc * dpr, y0 = (76 - fw * a.h / a.w - vb.y + pad.y) * sc * dpr;
+      var layers = { back: [], body: [], front: [] };
+      a.parts.forEach(function (pt, i) { layers[pt.layer].push({ pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) }); });
+      var whole = a.pattern === 'glide' ? cvBakeImg(imgs[0], shiny, 1) : null;
+      for (var k = 0; k < SPRITE_RACE_PH; k++) {
+        var f = k / SPRITE_RACE_PH, c = cvMakeCanvas(cssW * dpr, cssH * dpr), x = c.getContext('2d');
+        x.imageSmoothingEnabled = false;
+        x.setTransform(u, 0, 0, u, x0, y0);
+        if (whole) {
+          x.translate(a.w / 2, a.h / 2); x.rotate(2 * Math.sin(2 * Math.PI * f) * Math.PI / 180); x.translate(-a.w / 2, -a.h / 2);
+          x.drawImage(whole, 0, 0);
+        } else ['back', 'body', 'front'].forEach(function (ly) {
+          layers[ly].forEach(function (e) {
+            var pt = e.pt;
+            x.save();
+            if (pt.layer === 'body') x.drawImage(e.im, 0, 0);
+            else {
+              x.translate(pt.pivot[0], pt.pivot[1]); x.rotate(Math.sin(2 * Math.PI * f + pt.phase) * pt.swing * Math.PI / 180); x.translate(-pt.pivot[0], -pt.pivot[1]);
+              x.drawImage(e.im, pt.box[0], pt.box[1]);
+            }
+            x.restore();
+          });
+        });
+        set.body[k] = c;
+      }
+      set.ready = true;
+      return set;
+    });
+  }
   // 画面 Canvas の本体。track＝#track 要素、n＝走者の数
   function createRaceCanvas(track, n) {
     var cv = document.createElement('canvas');
@@ -12392,9 +12505,10 @@
     var ctx = R.ctx, b = v.box, sec = now / 1000, k, i;
     var sx = it.x + b.dx, sy = b.y, sw = b.w, sh = b.h, rbase = it.x + b.rbase;
     // 位相：0.6秒で1周。ゴールしたら止める（pauseAnimations 相当）。低モーションは静止
+    var nPh = set.nPh || RACE_PHASES;
     if (reduced) k = 0;
-    else if (it.frozen) { if (v.frozenK === null) v.frozenK = Math.floor(((sec / 0.6) % 1) * RACE_PHASES) % RACE_PHASES; k = v.frozenK; }
-    else { v.frozenK = null; k = Math.floor(((sec / 0.6) % 1) * RACE_PHASES) % RACE_PHASES; }
+    else if (it.frozen) { if (v.frozenK === null) v.frozenK = Math.floor(((sec / 0.6) % 1) * nPh) % nPh; k = v.frozenK; }
+    else { v.frozenK = null; k = Math.floor(((sec / 0.6) % 1) * nPh) % nPh; }
     // 走りアニメ（CSS runBob1/2・黄龍の flyBob）を再現：上下とかたむき。原点は走り中は足もと中央、それ以外は中央
     var ty = 0, rot = 0, oxk = 0.5, oyk = 0.5;
     if (it.fly && !(reduced && it.lvl > 0)) { var e = cvEaseInOut(cvTri(sec / 1.5)); ty = -11 - 6 * e; rot = -2 - 2 * e; if (it.lvl > 0) oyk = 1; }
@@ -12442,7 +12556,7 @@
     if (nG && set.body[0]) {
       var tmp = R.tmp && R.tmp.width === set.body[0].width && R.tmp.height === set.body[0].height ? R.tmp : (R.tmp = cvMakeCanvas(set.body[0].width, set.body[0].height)), tc = tmp.getContext('2d');
       for (var gi = nG; gi >= 1; gi--) {
-        var gk = (k + gi) % RACE_PHASES;
+        var gk = (k + gi * Math.round(nPh / RACE_PHASES)) % nPh;
         tc.globalCompositeOperation = 'source-over';
         tc.clearRect(0, 0, tmp.width, tmp.height);
         if (set.aura[gk]) tc.drawImage(set.aura[gk], 0, 0);
@@ -13376,7 +13490,15 @@
     function cvSetSprite(i) {   // 走者 i の位相スプライトを（再）ラスタライズ。登場・交代・リサイズのときだけ呼ぶ。出来上がるまでは前のスプライトを描く
       var v = cv.v[i], r = runners[i], tok = ++v.token;
       raceCvMeasureBox(cv, track, els, i, r.tx);
-      cvRasterSprite(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(function (set) { if (cv && tok === v.token) v.set = set; }, function (err) { cvFail(err); });
+      var ok = function (set) { if (cv && tok === v.token) v.set = set; };
+      if (spriteOK(r.dino.id)) {   // 生成ドット絵。読み込みや焼き込みに失敗したらその種だけ従来のSVG描画に戻す
+        cvRasterSpriteArt(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(ok, function () {
+          spriteFailed[r.dino.id] = true;
+          cvRasterSprite(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(ok, function (err) { cvFail(err); });
+        });
+        return;
+      }
+      cvRasterSprite(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(ok, function (err) { cvFail(err); });
     }
     function cvRelayout() {
       raceCvMeasure(cv, track, els, lanesEls, runners.map(function (r) { return r.tx; }));
