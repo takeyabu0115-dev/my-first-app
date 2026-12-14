@@ -86,7 +86,7 @@ const C = {
   },
   SEG_N: 6, TRACK_TIME_K: 1 / 38400,
   GOOD_MULT: 1.15, BAD_MULT: 0.9, HEAVY_GOOD_MULT: 1.25, HEAVY_BAD_MULT: 0.8,
-  SR_BAD_MULT: 0.95, SR_HEAVY_BAD_MULT: 0.9,
+  SR_BAD_MULT: 0.95, SR_HEAVY_BAD_MULT: 0.9, SUPER_GOOD_MULT: 1.30,
   DASH_STEP: 0.05, DASH_CAP: 0.2, DASH_HOLD: 0.9, DASH_DECAY: 0.3, DASH_COST: Number(process.env.DC || 100),
   DASH_MULT: 1.4, DASH_TIME: 1, STAMINA_REGEN: 60,
   STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
@@ -108,15 +108,28 @@ const TERRAINS = {
   kougen: { fam: 'wind', heavy: false }, arashi: { fam: 'wind', heavy: true }
 };
 const AFFINITY = {
-  bigCarn: { good: 'grass', bad: 'water', good3: 'fire' }, smallCarn: { good: 'ice', bad: 'fire' },
-  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'fire' }, ceratops: { good: 'stone', bad: 'water' },
-  stego: { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' }, ankylo: { good: 'fire', bad: 'ice' },
+  bigCarn: { good: 'grass', bad: 'water', good3: 'fire' }, smallCarn: { good: 'ice', bad: 'fire', good3: 'wind' },
+  sauropod: { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'fire' }, ceratops: { good: 'stone', bad: 'water', good3: 'water' },
+  stego: { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' }, ankylo: { good: 'fire', bad: 'ice', good3: 'grass' },
   ornitho: { good: 'water', bad: 'stone', good3: 'wind' }, pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
-  marine: { good: 'water', bad: 'fire' }, dragon: { good: 'fire', bad: 'ice', good3: 'wind' }
+  marine: { good: 'water', bad: 'fire', good3: 'wind' }, dragon: { good: 'fire', bad: 'ice', good3: 'wind' }
 };
 const AFFINITY_EXTRA = {
   bigCarn: 'stone', smallCarn: 'grass', sauropod: 'water', ceratops: 'grass', ankylo: 'stone',
   ornitho: 'ice', stego: 'ice', pterosaur: 'grass', marine: 'ice', dragon: 'stone'
+};
+// SECは種ごとの適性（index.html の SEC_AFFINITY / SEC_SUPER と同期。セルフチェック対象）。2026-12-15：実物に合わせて追加（それまでは汎用ドラゴン型だった）
+const SEC_AFFINITY = {
+  dragon: { good: 'fire', good2: 'stone', bad: 'ice', good3: 'wind' }, phoenix: { good: 'fire', good2: 'grass', bad: 'water', good3: 'wind' },
+  griffin: { good: 'stone', good2: 'grass', bad: 'fire', good3: 'wind' }, cerberus: { good: 'fire', good2: 'stone', bad: 'water', good3: 'ice' },
+  kirin: { good: 'grass', good2: 'water', bad: 'fire', good3: 'wind' }, jormungandr: { good: 'water', good2: 'ice', bad: 'fire', good3: 'wind' },
+  hydra: { good: 'water', good2: 'grass', bad: 'fire', good3: 'stone' }, fenrir: { good: 'ice', good2: 'stone', bad: 'fire', good3: 'wind' },
+  kraken: { good: 'water', good2: 'stone', bad: 'fire', good3: 'ice' }, chimera: { good: 'fire', good2: 'stone', bad: 'water', good3: 'wind' },
+  pegasus: { good: 'wind', good2: 'grass', bad: 'fire', good3: 'water' }, kouryu: { good: 'stone', good2: 'fire', bad: 'water', good3: 'wind' }
+};
+const SEC_SUPER = {
+  dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi', kirin: 'shibafu', jormungandr: 'koori',
+  hydra: 'numa', fenrir: 'yuki', kraken: 'ike', chimera: 'kougen', pegasus: 'arashi', kouryu: 'kusamura'
 };
 const COURSES = [
   { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], gim: { 1: 'hurdle', 3: 'hurdle' }, diff: 'easy' },
@@ -235,17 +248,20 @@ function rollDino(exclude, rates) {
 
 // ---------- 地形・スタミナ ----------
 function affinityOf(dino) {
-  const a = AFFINITY[dino.type], r = dino.rarity;
+  const r = dino.rarity;
+  if (r === 'SEC' && SEC_AFFINITY[dino.id]) { const sa = SEC_AFFINITY[dino.id]; const g = [sa.good, sa.good2]; if (sa.good3) g.push(sa.good3); return { goods: g, bads: [sa.bad], softBad: true }; }
+  const a = AFFINITY[dino.type];
   if (!a) return { goods: [], bads: [], softBad: false };
+  // レア度の階段（2026-12-15）：N・R=得意1苦手1／SR・SSR=得意2／UR・SEC=得意3。苦手は常に1つ（bad2は使わない）
   const goods = [a.good], bads = [a.bad];
-  if (a.good3) goods.push(a.good3);
-  if (a.bad2) bads.push(a.bad2);
-  if (r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(AFFINITY_EXTRA[dino.type]);
+  if (r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(AFFINITY_EXTRA[dino.type]);
+  if (r === 'UR' || r === 'SEC') goods.push(a.good3);
   return { goods, bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC' };
 }
 function terrainMult(dino, tid, asLight) {
   const t = TERRAINS[tid], a = affinityOf(dino);
   if (!t) return 1;
+  if (dino.rarity === 'SEC' && SEC_SUPER[dino.id] === tid) return C.SUPER_GOOD_MULT;   // 超とくい（index.html の isSuperGood）
   const heavy = t.heavy && !asLight;
   if (a.goods.indexOf(t.fam) >= 0) return heavy ? C.HEAVY_GOOD_MULT : C.GOOD_MULT;
   if (a.bads.indexOf(t.fam) >= 0) {
@@ -491,6 +507,10 @@ function selfCheck() {
   const srcX = lit('AFFINITY_EXTRA', '{', '}');
   const xo = {}; Object.keys(srcX).forEach(k => { xo[k] = srcX[k].good2; });
   check('相性表 AFFINITY_EXTRA', eq(xo, AFFINITY_EXTRA), '');
+  const srcSecAff = lit('SEC_AFFINITY', '{', '}');
+  check('SEC相性表 SEC_AFFINITY', eq(srcSecAff, SEC_AFFINITY), Object.keys(srcSecAff).length + '種');
+  check('SEC超とくい SEC_SUPER', eq(lit('SEC_SUPER', '{', '}'), SEC_SUPER), '');
+  check('定数 SUPER_GOOD_MULT', Number((SRC.match(/var SUPER_GOOD_MULT = ([0-9.]+)/) || [])[1]) === C.SUPER_GOOD_MULT, '');
   const srcCourses = lit('COURSES', '[', ']');
   check('コース表 COURSES(segs/gim/diff)', srcCourses.length === COURSES.length && srcCourses.every((c, i) => c.id === COURSES[i].id && eq(c.segs, COURSES[i].segs) && eq(c.gim, COURSES[i].gim) && c.diff === COURSES[i].diff && c.segs.length === C.SEG_N), srcCourses.length + 'コース');
   const srcRoll = vm.runInNewContext('(' + (SRC.match(/var ROLL_SPEED = (\{[^}]*\})/) || ['', '{}'])[1] + ')');
