@@ -43,6 +43,7 @@ function loadPlaywright() {
 }
 
 // ---------- 見本セーブ ----------
+// migTotsu（2026-12-15 レベル＆凸への移行。かぶりボーナス bonus を 0 に戻す）は FLAGS_ALL に入れない＝既存フィクスチャは「凸移行前のセーブ」として読み込まれる
 const FLAGS_ALL = { mig999: true, mig2000: true, mig5000: true, urPromoRefund: 'done', urPromoRefund2: 'done', urPromoRefund3: 'done' };
 const own = (count, star, extra) => Object.assign({ count: count, bonus: 0, lv: 1, exp: 0 }, star ? { star: star } : {}, extra || {});
 // 黄龍以外の SEC 11種（index.html の KOURYU_OTHERS と同じ並び。ここは「見本の中身」でありロジックの複製ではない）
@@ -124,6 +125,58 @@ const FIXTURES = [
     }),
     expect: { kouryu: true, shards: 0, coinsMin: 4000 },
   },
+  // ---- 2026-12-15 レベル＆凸への移行（かぶりボーナス bonus を 0 に戻す。lv と count はそのまま。凸 = count-1 は自動） ----
+  {
+    name: '5a. 凸移行：bonus が 0 に戻る（lv・count・exp はそのまま）',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 3000,
+      owned: {
+        giga: own(7, 0, { bonus: 150, lv: 15, exp: 40 }),
+        tyranno: own(3, 0, { bonus: 60, lv: 12, exp: 30 }),
+        nodo: own(13, 0, { bonus: 150, lv: 19 }),
+        draconyx: own(1, 0, { bonus: 0, lv: 1 }),
+      },
+    }),
+    expect: { coinsMin: 3000, bonus0: true, lv: { giga: 15, tyranno: 12, nodo: 19, draconyx: 1 }, count: { giga: 7, tyranno: 3, nodo: 13, draconyx: 1 }, migTotsu: true },
+  },
+  {
+    name: '5b. 凸移行：最古のセーブ（mig999 なし・旧スケールの bonus）でも bonus は 0',
+    save: { coins: 500, owned: { giga: { count: 4, bonus: 7, lv: 9, exp: 10 }, tyranno: { count: 2, bonus: 10, lv: 5, exp: 0 } } },
+    expect: { coinsMin: 500, bonus0: true, lv: { giga: 9, tyranno: 5 }, count: { giga: 4, tyranno: 2 }, migTotsu: true },
+  },
+  {
+    name: '5c. 凸移行：レベルは「20＋凸」を超えない（上限で切る）。凸の範囲内は変えない',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 100,
+      owned: {
+        giga: own(1, 0, { lv: 25 }),        // 凸0 → 上限20
+        tyranno: own(4, 0, { lv: 30 }),     // 凸3 → 上限23
+        nodo: own(12, 0, { lv: 30 }),       // 凸10（11回目以降のかぶり含む）→ 上限30
+        draconyx: own(6, 0, { lv: 20 }),    // 凸5・Lv20 → そのまま
+      },
+    }),
+    expect: { coinsMin: 100, bonus0: true, lv: { giga: 20, tyranno: 23, nodo: 30, draconyx: 20 }, count: { giga: 1, tyranno: 4, nodo: 12, draconyx: 6 }, migTotsu: true },
+  },
+  {
+    name: '5d. 黄龍の凸連動：他のSEC11種の凸の最小値＝1（count 2）。レベルは移行では動かさない',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: Object.assign({ kouryu: own(1, 0, { lv: 5 }) },
+        SEC11.reduce((o, id, i) => { o[id] = own(i === 0 ? 2 : 4, 0, { lv: 7 }); return o; }, {})),   // dragon だけ count 2（凸1）、ほかは凸3 → 最小 1
+      registered: SEC11.concat(['kouryu']),
+    }),
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2, dragon: 2 }, lv: { kouryu: 5 }, migTotsu: true },
+  },
+  {
+    name: '5e. 黄龍の凸連動：SEC 1種でも未所持なら凸0のまま（count 1）',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: Object.assign({ kouryu: own(1, 0, { lv: 5 }) },
+        SEC11.slice(0, 10).reduce((o, id) => { o[id] = own(5, 0, { lv: 7 }); return o; }, {})),   // pegasus だけ未所持
+      registered: SEC11.concat(['kouryu']),
+    }),
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 1 }, lv: { kouryu: 5 }, migTotsu: true },
+  },
 ];
 
 // ---------- 静的サーバー（index.html を無改造で配るだけ） ----------
@@ -144,8 +197,8 @@ const snap = (raw) => {
   const d = raw ? JSON.parse(raw) : null;
   if (!d) return null;
   const owned = {};
-  Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, star: d.owned[id].star || 0 }; });
-  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 } };
+  Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, star: d.owned[id].star || 0, lv: d.owned[id].lv, bonus: d.owned[id].bonus, exp: d.owned[id].exp }; });
+  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu };
 };
 
 async function main() {
@@ -205,6 +258,10 @@ async function main() {
       if (ex.ownedCount !== undefined) chk('所持 = ' + ex.ownedCount + '種', Object.keys(a1.owned).length === ex.ownedCount, '実測 ' + Object.keys(a1.owned).length);
       if (ex.stars) Object.keys(ex.stars).forEach(id => chk('星の切り詰め ' + id + ' → 星' + ex.stars[id], a1.owned[id] && a1.owned[id].star === ex.stars[id], '実測 ' + (a1.owned[id] ? a1.owned[id].star : '所持なし')));
       if (ex.kouryu !== undefined) chk('黄龍 ' + (ex.kouryu ? '所持あり' : '加入しない'), !!a1.owned.kouryu === ex.kouryu, '所持=' + !!a1.owned.kouryu);
+      if (ex.bonus0) chk('かぶりボーナス bonus が全員 0', Object.keys(a1.owned).every(id => a1.owned[id].bonus === 0), JSON.stringify(Object.keys(a1.owned).filter(id => a1.owned[id].bonus !== 0).map(id => id + ':' + a1.owned[id].bonus)));
+      if (ex.lv) Object.keys(ex.lv).forEach(id => chk('レベル ' + id + ' = ' + ex.lv[id], a1.owned[id] && a1.owned[id].lv === ex.lv[id], '実測 ' + (a1.owned[id] ? a1.owned[id].lv : '所持なし')));
+      if (ex.count) Object.keys(ex.count).forEach(id => chk('所持数 count ' + id + ' = ' + ex.count[id], a1.owned[id] && a1.owned[id].count === ex.count[id], '実測 ' + (a1.owned[id] ? a1.owned[id].count : '所持なし')));
+      if (ex.migTotsu) chk('移行フラグ migTotsu が書かれる', a1.migTotsu === true, 'migTotsu=' + a1.migTotsu);
       if (ex.shards !== undefined && fx.save) chk('移行フラグ done が3つ書かれる', a1.flags.r1 === 'done' && a1.flags.r2 === 'done' && a1.flags.r3 === 'done', JSON.stringify(a1.flags));
       // 移行は1回だけ：再読み込み2回で変化なし
       const same = (x, y) => x && y && x.coins === y.coins && x.shards === y.shards && JSON.stringify(x.owned) === JSON.stringify(y.owned);
