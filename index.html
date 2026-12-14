@@ -9037,7 +9037,75 @@
       { file: 'hadrosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 42, 74, 81], pivot: [62, 60] },
       { file: 'hadrosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 42, 122, 81], pivot: [111, 59] }
     ] },
-    pterodactylus: { pattern: 'glide', w: 168, h: 68, parts: [] }
+    pterodactylus: { pattern: 'glide', w: 168, h: 68, parts: [] },
+    mammuthus: { pattern: 'quadruped', w: 168, h: 119, parts: [
+      { file: 'mammuthus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [33, 70, 56, 117], pivot: [43, 91] },
+      { file: 'mammuthus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [94, 70, 118, 117], pivot: [102, 91] },
+      { file: 'mammuthus-body.png', layer: 'body' },
+      { file: 'mammuthus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [0, 70, 30, 119], pivot: [18, 92] },
+      { file: 'mammuthus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [64, 70, 89, 119], pivot: [75, 92] }
+    ] },
+    megalodon: { pattern: 'glide', w: 168, h: 84, parts: [] },
+    dunkleosteus: { pattern: 'glide', w: 168, h: 62, parts: [] },
+    basilosaurus: { pattern: 'glide', w: 168, h: 61, parts: [] },
+    livyatan: { pattern: 'glide', w: 168, h: 116, parts: [] },
+    anomalocaris: { pattern: 'glide', w: 168, h: 66, parts: [] },
+    ammonite: { pattern: 'glide', w: 168, h: 134, parts: [] },
+    compso: { pattern: 'biped', w: 168, h: 78, parts: [
+      { file: 'compso-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [48, 40, 102, 78], pivot: [71, 55] },
+      { file: 'compso-body.png', layer: 'body' },
+      { file: 'compso-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [100, 40, 140, 78], pivot: [108, 57] }
+    ] },
+    albertosaurus: { pattern: 'biped', w: 168, h: 83, parts: [
+      { file: 'albertosaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [54, 42, 82, 83], pivot: [67, 60] },
+      { file: 'albertosaurus-body.png', layer: 'body' },
+      { file: 'albertosaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [86, 42, 128, 83], pivot: [100, 47] }
+    ] },
+    torvosaurus: { pattern: 'biped', w: 168, h: 86, parts: [
+      { file: 'torvosaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [36, 44, 80, 86], pivot: [60, 61] },
+      { file: 'torvosaurus-body.png', layer: 'body' },
+      { file: 'torvosaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [82, 44, 126, 86], pivot: [103, 76] }
+    ] },
+    arambourgiania: { pattern: 'glide', w: 168, h: 64, parts: [] },
+    sarcosuchus: { pattern: 'glide', w: 168, h: 56, parts: [] },
+    temnodontosaurus: { pattern: 'glide', w: 168, h: 76, parts: [] },
+    acro: { pattern: 'biped', w: 168, h: 83, parts: [
+      { file: 'acro-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [50, 40, 80, 83], pivot: [70, 58] },
+      { file: 'acro-body.png', layer: 'body' },
+      { file: 'acro-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [82, 40, 118, 83], pivot: [97, 48] }
+    ] },
+    saurophaganax: { pattern: 'biped', w: 168, h: 81, parts: [
+      { file: 'saurophaganax-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [82, 42, 110, 81], pivot: [92, 59] },
+      { file: 'saurophaganax-body.png', layer: 'body' },
+      { file: 'saurophaganax-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [50, 38, 79, 81], pivot: [64, 57] }
+    ] },
+    sinraptor: { pattern: 'biped', w: 168, h: 98, parts: [
+      { file: 'sinraptor-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [82, 50, 122, 98], pivot: [96, 56] },
+      { file: 'sinraptor-body.png', layer: 'body' },
+      { file: 'sinraptor-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [49, 50, 79, 98], pivot: [64, 72] }
+    ] },
+    kryo: { pattern: 'biped', w: 168, h: 96, parts: [
+      { file: 'kryo-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [85, 56, 114, 96], pivot: [97, 73] },
+      { file: 'kryo-body.png', layer: 'body' },
+      { file: 'kryo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [52, 54, 83, 96], pivot: [71, 73] }
+    ] },
+    irritator: { pattern: 'biped', w: 168, h: 68, parts: [
+      { file: 'irritator-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [62, 28, 90, 68], pivot: [80, 46] },
+      { file: 'irritator-body.png', layer: 'body' },
+      { file: 'irritator-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [86, 28, 114, 68], pivot: [101, 46] }
+    ] },
+    shantungo: { pattern: 'quadruped', w: 168, h: 76, parts: [
+      { file: 'shantungo-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [72, 38, 96, 76], pivot: [87, 53] },
+      { file: 'shantungo-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [112, 38, 136, 76], pivot: [120, 54] },
+      { file: 'shantungo-body.png', layer: 'body' },
+      { file: 'shantungo-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [46, 38, 72, 76], pivot: [62, 54] },
+      { file: 'shantungo-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 38, 114, 76], pivot: [97, 55] }
+    ] },
+    gorgosaurus: { pattern: 'biped', w: 168, h: 83, parts: [
+      { file: 'gorgosaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [66, 36, 92, 83], pivot: [78, 41] },
+      { file: 'gorgosaurus-body.png', layer: 'body' },
+      { file: 'gorgosaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [78, 36, 110, 83], pivot: [93, 48] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
