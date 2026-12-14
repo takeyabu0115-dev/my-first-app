@@ -8795,12 +8795,20 @@
   if (SPRITE_ON && typeof Image !== 'undefined') Object.keys(SPRITE_ART).forEach(function (id) { spriteLoadAll(id).catch(function () {}); });   // 先読み。失敗した種はこの時点から従来のSVG描画に戻る
   var SPRITE_SHINY_FILTER = 'hue-rotate(150deg) saturate(1.3)';   // 色違いの近似（CSS filter）。Canvas 側は同じ行列を手で掛ける
   // 静止画：dinoSVG と同じ viewBox の <svg> に <image> を入れて返す（接地 y=76・横は基準の約8割）。呼び出し側は今までどおり svg として扱える
-  function spriteStillSVG(dino, silhouette, shiny) {
+  var spriteGlowSeq = 0;
+  function spriteGlowCol(rar) { return (rar === 'SSR' || rar === 'UR' || rar === 'SEC') ? (AURA_COL[rar] || '#ffb3f0') : null; }   // グロー対象＝実効レア度 SSR/UR/SEC（色は AURA_COL。SEC は虹の代わりに桃色の光）
+  function spriteStillSVG(dino, silhouette, shiny, auraRar) {
     var a = SPRITE_ART[dino.id], vb = dinoViewBox(dino), w = SPRITE_FULL_W * vb.w / 120, h = w * a.h / a.w;
     var x = 60 - w / 2, y = 76 - h;
+    var gc = silhouette ? null : spriteGlowCol(auraRar || dino.rarity), glow = '';
+    if (gc) {   // 本体の後ろに敷く放射グラデーションの楕円（中心が濃く外側で透明。SVGフィルタなし）
+      var gid = 'sg' + (++spriteGlowSeq);
+      glow = '<defs><radialGradient id="' + gid + '"><stop offset="0" stop-color="' + gc + '" stop-opacity="0.8"/><stop offset="0.55" stop-color="' + gc + '" stop-opacity="0.38"/><stop offset="1" stop-color="' + gc + '" stop-opacity="0"/></radialGradient></defs>' +
+        '<ellipse class="spr-glow" cx="60" cy="' + (y + h * 0.55).toFixed(2) + '" rx="' + (w * 0.62).toFixed(2) + '" ry="' + (h * 0.62).toFixed(2) + '" fill="url(#' + gid + ')"/>';
+    }
     var fil = silhouette ? 'brightness(0)' : (shiny ? SPRITE_SHINY_FILTER : '');
     var shadow = '<ellipse cx="56" cy="76" rx="38" ry="2.6" fill="rgba(0,0,0,.15)"/>';
-    return '<svg viewBox="' + vb.str + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + shadow +
+    return '<svg viewBox="' + vb.str + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + glow + shadow +
       '<image class="spr-img" href="' + SPRITE_DIR + dino.id + '.png" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '" preserveAspectRatio="xMidYMax meet" style="image-rendering:pixelated;' + (fil ? 'filter:' + fil + ';' : '') + '"/></svg>';
   }
   function swingAngle(a, f) { return f < 0.5 ? a * (1 - 4 * f) : a * (4 * f - 3); }   // values="a;-a;a"（linear）の三角波
@@ -8809,7 +8817,7 @@
     return { x: vx, y: vy, w: w, h: h, str: vx.toFixed(2) + ' ' + vy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) };
   }
   function dinoSVG(dino, silhouette, run, shiny, auraRar, phase, part) {   // auraRar＝実効レア度（所持個体のオーラだけに使う。省略は元のレア度）
-    if (!part && typeof phase !== 'number' && spriteOK(dino.id)) return spriteStillSVG(dino, silhouette, shiny);   // 生成ドット絵（オーラは付けない）
+    if (!part && typeof phase !== 'number' && spriteOK(dino.id)) return spriteStillSVG(dino, silhouette, shiny, auraRar);   // 生成ドット絵（高レア度は汎用グロー）
     var staticPh = typeof phase === 'number';
     var p = new Pen(dino, silhouette, run || staticPh, shiny);
     p.edge = p.er;   // 第2段：手描き層（DRAW）でも高レア度は鋭い版の部品（トゲ・爪が棒にならないように。TPL 層は各関数内で同じ指定をしており二重でも無害）
@@ -12284,7 +12292,7 @@
     x.putImageData(d, 0, 0);
     return c;
   }
-  function cvRasterSpriteArt(dino, shiny, boxW, boxH, dpr) {
+  function cvRasterSpriteArt(dino, shiny, boxW, boxH, dpr, rar) {
     var a = SPRITE_ART[dino.id];
     return spriteLoadAll(dino.id).then(function (imgs) {
       var vb = dinoViewBox(dino), pad = { x: vb.w * CV_PAD.x, y: vb.h * CV_PAD.y }, sc = boxW / vb.w;
@@ -12292,12 +12300,21 @@
       var set = { aura: [], body: [], vb: vb, scale: sc, padX: pad.x * sc, padY: pad.y * sc, cssW: cssW, cssH: cssH, ready: false, hasAura: false, nPh: SPRITE_RACE_PH, sprite: true };
       var fw = SPRITE_FULL_W * vb.w / 120, u = fw / a.w * sc * dpr;   // スプライト1pxの Canvas px
       var x0 = (60 - fw / 2 - vb.x + pad.x) * sc * dpr, y0 = (76 - fw * a.h / a.w - vb.y + pad.y) * sc * dpr;
+      var gc = spriteGlowCol(rar || dino.rarity);
       var layers = { back: [], body: [], front: [] };
       a.parts.forEach(function (pt, i) { layers[pt.layer].push({ pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) }); });
       var whole = a.pattern === 'glide' ? cvBakeImg(imgs[0], shiny, 1) : null;
       for (var k = 0; k < SPRITE_RACE_PH; k++) {
         var f = k / SPRITE_RACE_PH, c = cvMakeCanvas(cssW * dpr, cssH * dpr), x = c.getContext('2d');
         x.imageSmoothingEnabled = false;
+        if (gc) {   // 本体の後ろの汎用グロー（放射グラデーション。位相ごとに同じ絵）
+          x.setTransform(1, 0, 0, 1, 0, 0);
+          var gw = a.w * u, gh = a.h * u, gx = x0 + gw / 2, gy = y0 + gh * 0.55, gg;
+          x.save(); x.translate(gx, gy); x.scale(gw * 0.62, gh * 0.62);
+          gg = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+          gg.addColorStop(0, gc + 'cc'); gg.addColorStop(0.55, gc + '61'); gg.addColorStop(1, gc + '00');
+          x.fillStyle = gg; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI * 2); x.fill(); x.restore();
+        }
         x.setTransform(u, 0, 0, u, x0, y0);
         if (whole) {
           x.translate(a.w / 2, a.h / 2); x.rotate(2 * Math.sin(2 * Math.PI * f) * Math.PI / 180); x.translate(-a.w / 2, -a.h / 2);
@@ -13492,7 +13509,7 @@
       raceCvMeasureBox(cv, track, els, i, r.tx);
       var ok = function (set) { if (cv && tok === v.token) v.set = set; };
       if (spriteOK(r.dino.id)) {   // 生成ドット絵。読み込みや焼き込みに失敗したらその種だけ従来のSVG描画に戻す
-        cvRasterSpriteArt(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(ok, function () {
+        cvRasterSpriteArt(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr, r.rar).then(ok, function () {
           spriteFailed[r.dino.id] = true;
           cvRasterSprite(r.dino, r.shiny, v.box.w, v.box.h, cv.dpr).then(ok, function (err) { cvFail(err); });
         });
