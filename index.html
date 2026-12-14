@@ -8956,7 +8956,25 @@
       { file: 'patagotitan-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 74, 80, 111], pivot: [65, 90] },
       { file: 'patagotitan-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [96, 76, 124, 111], pivot: [108, 91] }
     ] },
-    liopleurodon: { pattern: 'glide', w: 168, h: 61, parts: [] }
+    liopleurodon: { pattern: 'glide', w: 168, h: 61, parts: [] },
+    bronto: { pattern: 'quadruped', w: 168, h: 94, parts: [
+      { file: 'bronto-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [82, 64, 106, 94], pivot: [96, 78] },
+      { file: 'bronto-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [116, 62, 150, 94], pivot: [117, 67] },
+      { file: 'bronto-body.png', layer: 'body' },
+      { file: 'bronto-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [54, 54, 84, 94], pivot: [71, 72] },
+      { file: 'bronto-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [100, 58, 130, 94], pivot: [112, 74] }
+    ] },
+    borealopelta: { pattern: 'quadruped', w: 168, h: 71, parts: [
+      { file: 'borealopelta-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [74, 40, 98, 70], pivot: [86, 53] },
+      { file: 'borealopelta-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [118, 40, 144, 71], pivot: [123, 54] },
+      { file: 'borealopelta-body.png', layer: 'body' },
+      { file: 'borealopelta-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [42, 34, 74, 71], pivot: [62, 37] },
+      { file: 'borealopelta-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 36, 126, 71], pivot: [110, 53] }
+    ] },
+    abelisaurus: { pattern: 'biped', w: 168, h: 86, parts: [
+      { file: 'abelisaurus-body.png', layer: 'body' },
+      { file: 'abelisaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [86, 40, 130, 86], pivot: [101, 52] }
+    ] }
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
