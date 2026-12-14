@@ -11201,14 +11201,14 @@
   };
   var AFFINITY = {
     bigCarn:   { good: 'grass', bad: 'water', good3: 'fire' },
-    smallCarn: { good: 'ice',   bad: 'fire' },
-    sauropod:  { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'fire' },
-    ceratops:  { good: 'stone', bad: 'water' },
-    stego:     { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' },
-    ankylo:    { good: 'fire',  bad: 'ice' },
+    smallCarn: { good: 'ice',   bad: 'fire',  good3: 'wind' },
+    sauropod:  { good: 'grass', bad: 'ice', bad2: 'wind', good3: 'fire' },   // bad2 は参照しない（2026-12-15 レア度の階段：苦手は1つだけ）
+    ceratops:  { good: 'stone', bad: 'water', good3: 'water' },
+    stego:     { good: 'stone', bad: 'fire', bad2: 'wind', good3: 'grass' },   // bad2 は参照しない
+    ankylo:    { good: 'fire',  bad: 'ice',   good3: 'grass' },
     ornitho:   { good: 'water', bad: 'stone', good3: 'wind' },
     pterosaur: { good: 'stone', bad: 'ice', good3: 'wind' },
-    marine:    { good: 'water', bad: 'fire' },
+    marine:    { good: 'water', bad: 'fire',  good3: 'wind' },
     dragon:    { good: 'fire',  bad: 'ice', good3: 'wind' }
   };
   // レア度で広がる得意（SSR・URは good2 まで）
@@ -11230,14 +11230,14 @@
     dragon:      { good: 'fire',  good2: 'stone', bad: 'ice',   good3: 'wind' },
     phoenix:     { good: 'fire',  good2: 'grass', bad: 'water', good3: 'wind' },
     griffin:     { good: 'stone', good2: 'grass', bad: 'fire',  good3: 'wind' },
-    cerberus:    { good: 'fire',  good2: 'stone', bad: 'water' },
-    kirin:       { good: 'grass', good2: 'water', bad: 'fire'  },
-    jormungandr: { good: 'water', good2: 'ice',   bad: 'fire'  },
-    hydra:       { good: 'water', good2: 'grass', bad: 'fire'  },
-    fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire'  },
-    kraken:      { good: 'water', good2: 'stone', bad: 'fire'  },
+    cerberus:    { good: 'fire',  good2: 'stone', bad: 'water', good3: 'ice' },
+    kirin:       { good: 'grass', good2: 'water', bad: 'fire', good3: 'wind' },
+    jormungandr: { good: 'water', good2: 'ice',   bad: 'fire', good3: 'wind' },
+    hydra:       { good: 'water', good2: 'grass', bad: 'fire', good3: 'stone' },
+    fenrir:      { good: 'ice',   good2: 'stone', bad: 'fire', good3: 'wind' },
+    kraken:      { good: 'water', good2: 'stone', bad: 'fire', good3: 'ice' },
     chimera:     { good: 'fire',  good2: 'stone', bad: 'water', good3: 'wind' },
-    pegasus:     { good: 'wind',  good2: 'grass', bad: 'fire'  },
+    pegasus:     { good: 'wind',  good2: 'grass', bad: 'fire', good3: 'water' },
     kouryu:      { good: 'stone', good2: 'fire',  bad: 'water', good3: 'wind' }
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
@@ -11256,10 +11256,10 @@
     }
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = rar || dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
+    // レア度の階段（2026-12-15）：N・R＝得意1・苦手1／SR・SSR＝得意2・苦手1／UR・SEC＝得意3・苦手1。苦手はいつも1つ（bad2は使わない）
     var goods = [a.good], bads = [a.bad];
-    if (a.good3) goods.push(a.good3);   // かぜ：全レア度で得意（空を飛ぶ組）
-    if (a.bad2) bads.push(a.bad2);      // かぜ：全レア度で苦手（背の帆・板が風を受ける組）
-    if (r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(x.good2);
+    if (r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC') goods.push(x.good2);
+    if (r === 'UR' || r === 'SEC') goods.push(a.good3);
     return { goods: goods, bads: bads, softBad: r === 'SR' || r === 'SSR' || r === 'UR' || r === 'SEC' };
   }
   var GOOD_MULT = 1.15, BAD_MULT = 0.9;          // 軽い地形
