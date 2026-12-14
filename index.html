@@ -8974,6 +8974,25 @@
     abelisaurus: { pattern: 'biped', w: 168, h: 86, parts: [
       { file: 'abelisaurus-body.png', layer: 'body' },
       { file: 'abelisaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [86, 40, 130, 86], pivot: [101, 52] }
+    ] },
+    seismo: { pattern: 'quadruped', w: 168, h: 47, parts: [
+      { file: 'seismo-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [94, 26, 114, 47], pivot: [106, 35] },
+      { file: 'seismo-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [116, 24, 138, 47], pivot: [117, 39] },
+      { file: 'seismo-body.png', layer: 'body' },
+      { file: 'seismo-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [82, 20, 106, 47], pivot: [92, 32] },
+      { file: 'seismo-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [104, 20, 128, 47], pivot: [109, 30] }
+    ] },
+    styraco: { pattern: 'quadruped', w: 168, h: 98, parts: [
+      { file: 'styraco-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [84, 64, 106, 98], pivot: [92, 79] },
+      { file: 'styraco-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [118, 62, 140, 98], pivot: [119, 91] },
+      { file: 'styraco-body.png', layer: 'body' },
+      { file: 'styraco-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [64, 58, 90, 98], pivot: [79, 75] },
+      { file: 'styraco-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [98, 60, 122, 98], pivot: [99, 91] }
+    ] },
+    stygimoloch: { pattern: 'biped', w: 168, h: 92, parts: [
+      { file: 'stygimoloch-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [54, 54, 100, 92], pivot: [84, 57] },
+      { file: 'stygimoloch-body.png', layer: 'body' },
+      { file: 'stygimoloch-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [90, 44, 132, 92], pivot: [104, 61] }
     ] }
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
