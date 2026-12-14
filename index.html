@@ -468,6 +468,8 @@
   .dino-desc { text-align: left; background: #fffbe8; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 16px; line-height: 1.7; }
   .dino-desc p { margin: 4px 0 0; line-height: 2; }
   .modal td { padding-top: 12px; line-height: 1.9; } /* 2行になる欄でもふりがなが前の行に重ならない */
+  .totsu-badge { display: inline-block; font-size: 11px; font-weight: bold; color: #fff; background: #d9480f; border-radius: 8px; padding: 0 5px; line-height: 15px; margin-left: 3px; vertical-align: middle; }
+  .totsu-badge.max { background: linear-gradient(135deg, #f5b800, #e08a00); color: #4a2e00; }
   .star-mark { display: inline-block; font-size: 11px; font-weight: bold; color: #b8860b; background: #fff3c4; border: 1px solid #f5b800; border-radius: 8px; padding: 0 5px; line-height: 15px; }
   .rar .star-in { font-size: 9px; margin-left: 1px; color: #fff3c4; }
   .rar-N .star-in, .rar-R .star-in, .rar-UR .star-in { color: #7a4b00; }
@@ -3880,20 +3882,18 @@
   var CPU_RATES = {
     mid: [ { r: 'UR', p: 4 }, { r: 'SSR', p: 10 }, { r: 'SR', p: 24 }, { r: 'R', p: 32 }, { r: 'N', p: 30 } ]
   };
-  var MAX_BONUS = 150;
-  var MAXED_DUP_COINS = { N: 60, R: 100, SR: 200, SSR: 400, UR: 1000, SEC: 2000 };   // 上限が最大の種へのかぶり救済（count 12 から）
-  var DUP_BONUS = 30;
+  var MAXED_DUP_COINS = { N: 60, R: 100, SR: 200, SSR: 400, UR: 1000, SEC: 2000 };   // 凸が最大（凸10）の種へのかぶり救済（count 12 から）
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200];   // 所持数の節目（ボーナス＝節目×10コイン）
   var MILESTONE_COIN = 10;
   var LV_STEP = 15;   // 1レベルあたりの上昇（全ステータス。2026-12-09 ステータス作り替えで 10→15）
-  var MAX_LV = 10;          // 基本のレベル上限（進化の条件もこれ）
-  var EVOLVE_LV = 10;       // 進化に必要なレベル（上限が伸びても変わらない）
-  var CAP_BREAK_MAX = 5;    // 限界突破（かぶり）で伸びる上限の最大（Lv10→Lv15）
-  var CAP_BREAK_FROM = 5;   // かぶり5回分は全ステータスボーナス。6回目から上限アップ
+  // ===== レベルと凸（2026-12-15 作り替え）：経験値で上げられるレベルは Lv20 まで。かぶり1回＝凸+1（最大凸10）で、その個体のレベルが即 +1。最大 Lv30（＝20＋凸10） =====
+  var EXP_MAX_LV = 20;      // 経験値で上げられる基本のレベル上限（凸が付くと、その分だけ上限も上がる）
+  var TOTSU_MAX = 10;       // 凸の最大数（11回目以降のかぶりは救済コイン）
+  var EVOLVE_LV = 10;       // 進化に必要なレベル
+  var STAR_LV_BASE = 10;    // ほしあげに必要なレベル：この値＋いまの星の数（星0→Lv10／星1→Lv11…）
   // ===== ほしあげ（星上げ）：低レアを育ててレア度を上げる。所持記録 owned[id].star（0〜4）が「元のレア度から何段上がったか」。DINOS／STATS は書き換えない =====
   var RARITY_ORDER = ['N', 'R', 'SR', 'SSR', 'UR'];
-  var STAR_LV_PLUS = 1;                // 星1段ごとにレベル上限 +1
-  var LV_ABS_MAX = 19;                 // 絶対上限（10 + 限界突破5 + 星4）
+  var LV_ABS_MAX = 30;                 // 絶対上限（経験値の上限20 ＋ 凸10）
   var STAR_RACES = [5, 15, 30, 50];    // なかよし：その種で出走した累計回数（1〜4段目）
   var STAR_COST = [5, 10, 20, 40];     // 必要カケラ数（1〜4段目。合計75）
   var STAR_SHARD_MAX = 999999;
@@ -3908,20 +3908,38 @@
   function validStar(v) { return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 0; }
   function starOf(dino, o) { return (dino && o) ? Math.min(validStar(o.star), starMax(dino.rarity)) : 0; }
   function effRarity(dino, o) { var s = starOf(dino, o); return s ? RARITY_ORDER[RARITY_ORDER.indexOf(dino.rarity) + s] : dino.rarity; }
-  // 所持数 count からレベル上限を決める：10 + min(max(0, (count-1)-5), 5)
-  function lvCapOfCount(count) {
+  // 凸：かぶり1回＝凸+1（最大10）。凸数 = 所持数 count − 1（10で頭打ち）。黄龍だけは count を「他のSEC11種の凸の最小値」に連動させて持つ（syncKouryuTotsu）
+  function totsuOfCount(count) {
     var c = Math.floor(Number(count));
     if (!(c >= 1)) c = 1;
-    return MAX_LV + Math.min(Math.max(0, (c - 1) - CAP_BREAK_FROM), CAP_BREAK_MAX);
+    return Math.min(TOTSU_MAX, c - 1);
   }
-  // レベル上限：かぶり（限界突破）の分 ＋ 星の分（絶対上限 Lv19）。「かぶりで上限が上がったか」の判定は lvCapOfCount 同士で比べること
-  function lvCap(o) { return Math.min(LV_ABS_MAX, lvCapOfCount(o ? o.count : 1) + (o ? Math.min(validStar(o.star), 4) * STAR_LV_PLUS : 0)); }
-  // 上限がもう1上がるまでに必要なかぶり数。最大なら 0
-  function dupsToNextCap(o) {
-    var cap = lvCapOfCount(o.count);
-    return cap >= MAX_LV + CAP_BREAK_MAX ? 0 : (cap - MAX_LV + CAP_BREAK_FROM + 2) - Math.max(1, Math.floor(Number(o.count)) || 1);
+  function totsuOf(o) { return o ? totsuOfCount(o.count) : 0; }
+  // レベル上限：経験値の上限20 ＋ 凸の数（絶対上限 Lv30）。星はレベル上限に関係しない
+  function lvCapOfCount(count) { return Math.min(LV_ABS_MAX, EXP_MAX_LV + totsuOfCount(count)); }
+  function lvCap(o) { return lvCapOfCount(o ? o.count : 1); }
+  // 黄龍の凸（2026-12-15）：他のSEC11種（KOURYU_OTHERS）の凸の最小値に自動で連動する。1種でも未所持なら 0。
+  // 黄龍は count を「1＋連動した凸」として持つ（被りの救済などは起きない）。連動で凸が増えた分だけレベルも即 +1（lvUp が true のとき）。count は下がらない。増えた凸の数を返す
+  var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];   // 黄龍の特別加入・凸の連動の対象（stateFromRaw より前に必要なのでここで定義）
+  function kouryuLinkedTotsu(st) {
+    var m = TOTSU_MAX;
+    for (var i = 0; i < KOURYU_OTHERS.length; i++) { var x = st.owned[KOURYU_OTHERS[i]]; m = Math.min(m, x ? totsuOf(x) : 0); }
+    return m;
   }
-  function expNeed(lv) { return lv * 20; }
+  function syncKouryuTotsu(st, lvUp) {
+    var k = st && st.owned ? st.owned['kouryu'] : null;
+    if (!k) return 0;
+    var from = totsuOf(k), to = Math.max(from, kouryuLinkedTotsu(st));
+    if (to <= from) return 0;
+    k.count = 1 + to;
+    if (lvUp) k.lv = Math.min(lvCap(k), k.lv + (to - from));
+    return to - from;
+  }
+  // 経験値のカーブ上のレベル（凸で上がった分を除く）。expNeed はこのレベルで決まる。古いセーブ（凸の分が最初から lv に入っている）でも 1 未満にならない
+  function expLvOf(o) { return Math.max(1, Math.min(EXP_MAX_LV, o.lv - totsuOf(o))); }
+  // 次のレベルまでに必要な経験値（後半ほど重い。Lv1→2 は 20、Lv19→20 は 1195。Lv20 までの累計 7660＝旧Lv10までの累計900の約8.5倍）
+  function expNeed(el) { return Math.round(20 * el * (1 + Math.pow(el / 14, 2.5)) / 5) * 5; }
+  function expNeedOf(o) { return expNeed(expLvOf(o)); }
   // len＝コースの長さの倍率（2026-12-09 追加）：初級は従来の長さ（×1.0）、中級・上級は長め。長いほどスタミナが効き、ダッシュ等の時間制の効果は相対的に小さくなる。大会はランクの diff の len を使う。捕獲は初級扱い
   // bonus（CPUの速さへの絶対値加算）も 2026-12-09 のステータス作り替えに合わせてベンチで再調整：easy 0 / mid 320（2026-12-13 中級の再調整：R-中が87.4%に上振れたため250→320） / hard 600
   var DIFFS = {
@@ -4161,7 +4179,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -4175,14 +4193,14 @@
   ];
   var MISSION_COIN = 200, MISSION_BONUS = 500;
   // ===== 育成：おやつ・とっくん =====
-  var SNACK_EXP = 30, TRAIN_COST = 150, TRAIN_EXP = 20;
+  var SNACK_EXP = 60, TRAIN_COST = 150, TRAIN_EXP = 40;   // 2026-12-15 レベルのカーブ（Lv20まで累計7660）に合わせて 30→60／20→40
   function addSnacks(st, n) { st.snacks = Math.min(999999, (st.snacks | 0) + n); }
-  // 経験値を足してレベルを上げる（必要経験値＝Lv×20、上限は基本Lv10・かぶりで最大Lv15）。上がったレベル数を返す
+  // 経験値を足してレベルを上げる（必要経験値は expNeed、上限は基本Lv20・凸1つにつき +1 で最大Lv30）。上がったレベル数を返す
   function gainExp(o, amt) {
     var ups = 0, cap = lvCap(o);
     if (o.lv >= cap) return 0;
     o.exp += amt;
-    while (o.lv < cap && o.exp >= expNeed(o.lv)) { o.exp -= expNeed(o.lv); o.lv++; ups++; }
+    while (o.lv < cap && o.exp >= expNeedOf(o)) { o.exp -= expNeedOf(o); o.lv++; ups++; }
     if (o.lv >= cap) o.exp = 0;
     return ups;
   }
@@ -4447,19 +4465,14 @@
           var o = d.owned[id];
           if (!DINO_BY_ID[id] || !o) return;
           var c = Math.floor(Number(o.count));
-          var b = Math.floor(Number(o.bonus));
           if (!(c >= 1)) return;
-          if (!(b >= 0)) b = 0;
-          // 移行は検証より前：旧値を旧範囲（±5/±10、bonus上限10）で整えてから10倍し、新範囲で検証する
+          // 移行は検証より前：旧値を旧範囲（±5/±10）で整えてから10倍し、新範囲で検証する
           var rl = o.roll;
           if (need999) {
-            b = Math.min(b, 10) * 10;
             rl = validRoll(rl, 10);
             if (rl) rl = rl.map(function (v) { return v * 10; });
           }
-          // かぶりボーナスは「（持っている数−1）×DUP_BONUS」で計算し直す（下がることはない）
-          b = Math.max(b, Math.min(MAX_BONUS, (c - 1) * DUP_BONUS));   // 1回+30、上限+150（2026-12-09 拡大。既存セーブも読み込み時に新しい値へ引き上がる）
-          if (b > MAX_BONUS) b = MAX_BONUS;
+          // かぶりボーナス（旧 o.bonus）は 2026-12-15 に廃止（凸のレベル+1へ一本化）：古いセーブの値は読み込まず、常に 0（migTotsu。lv と count はそのまま）
           var lv = Math.floor(Number(o.lv));
           if (!(lv >= 1)) lv = 1;
           if (((urRefundNeeded && UR_PROMO_IDS.indexOf(id) >= 0) || (urRefund2Needed && RARITY_UP_IDS.indexOf(id) >= 0) || (urRefund3Needed && RARITY_UP3_IDS.indexOf(id) >= 0)) && validStar(o.star) >= 1) {   // 切り詰め前の星が新しい starMax を超えていたら、切り詰められる段（starMax段目〜星の段目。1段目5／2段目10／…）のカケラを返す
@@ -4470,18 +4483,19 @@
             }
           }
           var sg = DINO_BY_ID[id] ? Math.min(validStar(o.star), starMax(DINO_BY_ID[id].rarity)) : 0;   // ほしあげ：整数だけ。0〜(URまでの段数)。SEC・UR原種は0。変な値は0
-          var capL = lvCap({ count: c, star: sg });   // star を読んだあとの上限（かぶり＋星）でレベルを切る
+          var capL = lvCapOfCount(c);   // 上限＝経験値20＋凸（count−1。最大10）。星は関係しない
           if (lv > capL) lv = capL;
           var ex = Math.floor(Number(o.exp));
           if (!(ex >= 0)) ex = 0;
-          if (lv >= capL) ex = 0; else if (ex >= expNeed(lv)) ex = expNeed(lv) - 1;
-          s.owned[id] = { count: c, bonus: b, lv: lv, exp: ex, roll: validRoll(rl) || newRoll(DINO_BY_ID[id].rarity) };
+          s.owned[id] = { count: c, bonus: 0, lv: lv, exp: ex, roll: validRoll(rl) || newRoll(DINO_BY_ID[id].rarity) };
+          if (lv >= capL) s.owned[id].exp = 0; else if (ex >= expNeedOf(s.owned[id])) s.owned[id].exp = expNeedOf(s.owned[id]) - 1;
           if (sg > 0) s.owned[id].star = sg;
           s.owned[id].pers = persDef(o.pers) ? o.pers : persFromSeed(id, s.owned[id].roll);   // 性格：無い・変な値は、種IDと個体差から決定的に割り当て
           if (o.shiny === true) s.owned[id].shiny = true;   // 色違い：true のときだけ。それ以外の値は通常扱い
           if (traitOf(o)) s.owned[id].trait = o.trait;   // 特性（実のID）：無い・変な値は付けない（null 扱い）
         });
       }
+      syncKouryuTotsu(s, false);   // 黄龍の凸＝他のSEC11種の凸の最小値（読み込み時はレベルは動かさない。lv はそのまま）
       // 図鑑の登録：実在する種IDだけ。所持中の種は必ず登録済み。registered が無い／変な値の旧セーブは、所持種すべてで1回だけ初期化して保存し直す
       s.registered = {};
       var regRaw = d ? d.registered : undefined, regOk = false;
@@ -4584,6 +4598,8 @@
       }
       sanitizeTitles(s, d);
       s.mig999 = true;
+      s.migTotsu = true;
+      if (d && d.migTotsu !== true) s.migrated = true;   // 凸への移行（bonus を 0 に戻す）を1回だけ保存し直す
       if (need999) s.migrated = true;   // 保存し直して mig999 を書き込む
       if (d && d.mig2000 === true) s.mig2000 = true;
       else { s.coins += MIGRATE_BONUS; s.mig2000 = true; s.migrated = true; }
@@ -9158,7 +9174,7 @@
   // ===== 共通 =====
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-  // 実効ステータス：基礎値 ＋ (Lv−1)×15 ＋ 個体差 ＋ かぶりボーナス（全ステータス）。持っていない恐竜（CPU）は基礎値のまま
+  // 実効ステータス：基礎値 ＋ (Lv−1)×15 ＋ 個体差（かぶりは凸＝レベル+1で表す。2026-12-15 に かぶりボーナスは廃止）。持っていない恐竜（CPU）は基礎値のまま
   var STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
   // ===== 基礎ステータスの変換（2026-12-09：帯の拡大＋特化型。DINOS の生データは書き換えず、基礎値はここで一元変換する。適用順序＝帯換算→偏差・傾き→クランプ→Lv・個体差・かぶり加算。CPU速さ補正 DIFFS/RANKS/CAP_BONUS と固定値定数（STA_DRAIN 等）も新スケールに合わせて再調整済み）=====
   // 変更A：レア度の帯を広げる。旧帯の中での位置（割合）を保ったまま、新しい帯へ線形に写す。旧帯の min/max は DINOS データの実測値（レア度×ステータス別）
@@ -9274,7 +9290,7 @@
     if (!o) return base;
     var sg = starOf(dino, o);
     if (sg) base = starBaseValues(dino, sg)[k];
-    return base + (o.lv - 1) * LV_STEP + (o.roll ? o.roll[k] : 0) + o.bonus;
+    return base + (o.lv - 1) * LV_STEP + (o.roll ? o.roll[k] : 0);   // 2026-12-15 かぶりボーナス（bonus）は廃止。かぶりは凸＝レベル+1に一本化
   }
   function effBase(dino, o, k) { var sg = starOf(dino, o); return sg ? starBaseValues(dino, sg)[k] : baseStat(dino, k); }   // 表示用：ほしあげ後の基礎値
   function effStats(dino, o) {
@@ -9282,7 +9298,7 @@
   }
   // CPU：レース組み立て時に1回だけ個体差を抽選（レベル1・かぶり0）。結果は runner.st に保持し、そのレース中は再抽選しない（セーブしない）
   function cpuStats(dino, diffBonus) {
-    var st = effStats(dino, { lv: 1, bonus: 0, roll: newRoll(dino.rarity) });
+    var st = effStats(dino, { lv: 1, roll: newRoll(dino.rarity) });
     st.speed += diffBonus;
     return st;
   }
@@ -9302,20 +9318,34 @@
   }
   function sizeRuby(size) { return String(size).indexOf('約') === 0 ? fg('約', 'やく') + esc(String(size).slice(1)) : esc(size); }
   function toNextHTML(o) {
-    return o.lv >= lvCap(o) ? 'さいだい！' : 'あと ' + (expNeed(o.lv) - o.exp);
+    return o.lv >= lvCap(o) ? 'さいだい！' : 'あと ' + (expNeedOf(o) - o.exp);
   }
-  // レベル上限の表示（限界突破）。上限が伸びている種は「じょうげん Lv○」、あと何たいで上がるかも出す
-  function capNoteHTML(o) {
-    var cap = lvCap(o), left = dupsToNextCap(o);
-    return (cap > MAX_LV ? fg('上限', 'じょうげん') + ' レベル' + cap + '　' : '') +
-      (left > 0 ? 'あと ' + left + 'たい かぶると レベルの ' + fg('上限', 'じょうげん') + 'が あがる' : 'レベルの ' + fg('上限', 'じょうげん') + 'は さいだい（レベル' + cap + '）');
+  // 凸バッジ（名前の横）。凸0は出さない。凸10は金色
+  function totsuBadgeHTML(o) {
+    var t = totsuOf(o);
+    return t > 0 ? '<span class="totsu-badge' + (t >= TOTSU_MAX ? ' max' : '') + '">凸' + t + '</span>' : '';
+  }
+  // 凸の説明（図鑑詳細・育成コーナー）。黄龍は専用（連動条件と進み具合）
+  function kouryuTotsuHTML(o) {
+    var rows = KOURYU_OTHERS.map(function (id) { var x = state.owned[id]; return { name: DINO_BY_ID[id].name, t: x ? totsuOf(x) : 0, has: !!x }; });
+    var min = Math.min.apply(null, rows.map(function (r) { return r.t; }));
+    var low = rows.filter(function (r) { return r.t === min; });
+    var names = low.slice(0, 3).map(function (r) { return esc(r.name); }).join('・') + (low.length > 3 ? ' ほか' : '');
+    var cur = o ? totsuOf(o) : 0;
+    return 'とつは ほかの シークレット ぜんいんの とつに あわせて あがるよ<br>いま ' + fg('凸', 'とつ') + cur + (cur >= TOTSU_MAX ? '（さいだい）' : '　つぎの ' + fg('凸', 'とつ') + 'まで あと ' + low.length + 'しゅ：' + names + '（いま ' + fg('凸', 'とつ') + min + (low.some(function (r) { return !r.has; }) ? '・まだ いない子も' : '') + '）');
+  }
+  function capNoteHTML(o, id) {
+    var t = totsuOf(o), cap = lvCap(o);
+    if (id === 'kouryu') return kouryuTotsuHTML(o) + '<br>レベルの ' + fg('上限', 'じょうげん') + 'は レベル' + cap;
+    return (t > 0 ? fg('凸', 'とつ') + t + '　' : '') + 'レベルの ' + fg('上限', 'じょうげん') + 'は レベル' + cap + '　' +
+      (t >= TOTSU_MAX ? fg('凸', 'とつ') + 'は さいだい！' : 'あと ' + (TOTSU_MAX - t) + 'たい かぶると ' + fg('凸', 'とつ') + 'が あがって レベル ＋1');
   }
   // かぶり結果の1行（ガチャ・合体・進化・捕獲で共通）
   function dupLineHTML(r) {
     var pc = r.piece ? '<br>⭐ ' + fg('専用', 'せんよう') + 'の ほしのカケラ +' + r.piece : '';
-    if (r.bonusUp) return 'かぶり！全ステータス+' + r.bonusUp + pc;
-    if (r.capUp) return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'が レベル' + r.capUp + 'に あがった！' + pc;
-    return 'かぶり！ レベルの ' + fg('上限', 'じょうげん') + 'は もう さいだいだ！' + (r.rescue ? ' かわりに ' + r.rescue + 'コイン もらったよ' : '') + pc;
+    var kr = r.kouryu ? '<br>黄龍の ' + fg('凸', 'とつ') + 'も ＋' + r.kouryu + '！ レベルが あがった！' : '';
+    if (r.tot) return fg('凸', 'とつ') + '+1！ レベルが あがった！（凸' + r.tot + (r.tot >= TOTSU_MAX ? '・さいだい' : '') + '）' + kr + pc;
+    return 'かぶり！ ' + fg('凸', 'とつ') + 'は もう さいだい（凸' + TOTSU_MAX + '）だ！' + (r.rescue ? ' かわりに ' + r.rescue + 'コイン もらったよ' : '') + kr + pc;
   }
 
   var busy = false;     // ガチャ演出中
@@ -9439,7 +9469,7 @@
     Object.keys(state.owned).forEach(function (id) {
       var inf = starUpInfo(id);
       if (!inf) return;
-      var cap = lvCap(inf.o), c = [];
+      var cap = STAR_LV_BASE + inf.star, c = [];
       if (!inf.lvOk) c.push({ f: (cap - inf.o.lv) / cap, t: 'レベルが あと ' + (cap - inf.o.lv) });
       if (!inf.raceOk) c.push({ f: (inf.needRaces - inf.races) / inf.needRaces, t: 'レースが あと ' + (inf.needRaces - inf.races) + fg('回', 'かい') });
       if (!inf.costOk) c.push({ f: (inf.useShard - inf.shards) / inf.cost, t: 'ほしのカケラが あと ' + (inf.useShard - inf.shards) + 'こ' });
@@ -9499,34 +9529,26 @@
       if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {};
       if (state.secFirst[d.id] !== true) { state.secFirst[d.id] = true; state.coins += SEC_FIRST_COIN; dexQueue.push('sec:' + d.id); }
     }
-    var res = { dino: d, isNew: false, bonusUp: false, maxed: false, capUp: 0, pity: false, shiny: false, rescue: 0, piece: 0 };
+    var res = { dino: d, isNew: false, tot: 0, maxed: false, kouryu: 0, pity: false, shiny: false, rescue: 0, piece: 0 };
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
       if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
     } else {
-      o.count += 1;
-      var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
-      if (add > 0) { o.bonus += add; res.bonusUp = add; }
-      else {   // 6回目以降のかぶり：救済コインは出ず、レベル上限が +1（最大 +5）
-        res.maxed = true;
-        if (lvCapOfCount(o.count) > lvCapOfCount(o.count - 1)) res.capUp = lvCap(o);   // 上限アップの判定は かぶり分（lvCapOfCount）同士で比べる（星を含めると誤検出する）
-        else { res.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += res.rescue; }   // 上限が最大のあとのかぶりは救済コイン
-      }
-      res.piece = dupStarPiece(d, o);   // ほしあげの専用カケラ：3体目以降のかぶりで +1（ボーナス等と併せて発生）
+      copyDup(res, applyDup(o, d));   // かぶり＝凸+1（レベル即+1）。凸10のあとは救済コイン。ほしあげの専用カケラも applyDup の中
     }
     maybeGrantKouryu();   // 黄龍：他のSEC 11種がそろったら特別加入
     return res;
   }
 
   // 黄龍（神枠）：他のシークレット11種をすべて図鑑登録したら、特別に加入する。ガチャ・捕獲・合体では手に入らない
-  var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];
   function maybeGrantKouryu() {
     if (!state || !state.registered || state.registered['kouryu'] === true) return false;
     for (var i = 0; i < KOURYU_OTHERS.length; i++) if (state.registered[KOURYU_OTHERS[i]] !== true) return false;
     if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {};
     state.secFirst['kouryu'] = true;   // 通常のSEC初回ボーナス（sec:キュー）は出さず、専用の god キューで知らせる
     grantDino(DINO_BY_ID['kouryu']);
+    syncKouryuTotsu(state, true);   // 加入した時点で、連動する凸のぶんレベルも +1
     dexQueue.push('god');
     saveState();
     return true;
@@ -9651,7 +9673,7 @@
         (r.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
         dinoSVG(d, false, false, r.shiny) +
         '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' + (r.shiny ? shinyMark() : '') +
-        '<div class="name">' + esc(d.name) + '</div>' +
+        '<div class="name">' + esc(d.name) + totsuBadgeHTML(state.owned[d.id]) + '</div>' +
         '<div class="sub">速さ ' + totalSpeed(d.id) + '</div>' +
         (extra ? '<div class="sub">' + extra + '</div>' : '') +
         '</div>';
@@ -9780,7 +9802,7 @@
         (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !r, false, !!(o && o.shiny === true), o ? effRarity(d, o) : undefined) +
         dexNoHTML(d) +
-        '<div class="name">' + (r ? esc(d.name) + (o && o.shiny === true ? shinyMark() : '') + (o ? '' : goneMarkHTML()) : '？？？') + '</div></button>';
+        '<div class="name">' + (r ? esc(d.name) + (o && o.shiny === true ? shinyMark() : '') + (o ? totsuBadgeHTML(o) : goneMarkHTML()) : '？？？') + '</div></button>';
     }).join('');
     var more = list.length - shown.length;
     if (more > 0) html += '<button class="dex-more" id="dexMore" type="button">もっと みる（あと ' + more + fg('匹', 'ひき') + '）</button>';
@@ -9964,9 +9986,9 @@
     } else {
       rows += '<tr><td>レベル</td><td><b>' + o.lv + '</b>' + (o.lv >= lvCap(o) ? '（さいだい）' : '') + '</td></tr>' +
         '<tr><td>つぎのレベルまで</td><td>' + toNextHTML(o) + '</td></tr>' +
-        '<tr><td>' + fg('上限', 'じょうげん') + '</td><td>' + capNoteHTML(o) + '</td></tr>' +
+        '<tr><td>' + fg('凸', 'とつ') + '</td><td>' + capNoteHTML(o, id) + '</td></tr>' +
         '<tr><td>' + fg('速', 'はや') + 'さ</td><td>' + st.speed + '<div class="speed-break">（' + (sgo ? 'ほしあげ後の' : 'もとの') + fg('速', 'はや') + 'さ ' + effBase(d, o, 0) +
-        '　かぶり ＋' + o.bonus + '　レベル ＋' + (o.lv - 1) * LV_STEP + '　' + fg('個体差', 'こたいさ') + ' ' + signed(o.roll[0]) + '）</div></td></tr>';
+        '　レベル ＋' + (o.lv - 1) * LV_STEP + '　' + fg('個体差', 'こたいさ') + ' ' + signed(o.roll[0]) + '）</div></td></tr>';
     }
     rows += '<tr><td>スタミナ</td><td>' + st.stamina + '</td></tr>' +
       '<tr><td>パワー</td><td>' + st.power + '</td></tr>' +
@@ -9979,11 +10001,11 @@
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>' +
       '<tr><td>おもいで</td><td>' + memoryHTML(id, o) + '</td></tr>' + (gone ? '<tr><td>でかた</td><td>' + dexRouteHTML(d) + '</td></tr>' : '');
-    if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + o.count + '</td></tr>';
+    if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + (id === 'kouryu' ? 1 : o.count) + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       (o ? '<div id="dexMainImg" class="dex-tap">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : '<div class="dex-tap" id="dexMainImg2">' + dinoSVG(d, false, false, isShiny(id)) + '</div>') +
-      '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : '') + '</h3>' + shinyLabel(id) +
+      '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
       (gone ? '' : growBoxHTML(id)) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
@@ -10007,13 +10029,13 @@
     if (!d || !o) return '';
     var maxed = o.lv >= lvCap(o), locked = racing || busy, tr = traitOf(o), to = evolveTarget(id), inf = starUpInfo(id);
     var h = '<div class="grow-box" id="growBox"><h4>🌱 そだてる</h4>' +
-      '<div class="grow-lv">レベル <b>' + o.lv + '</b>' + (maxed ? '（さいだい）' : '　' + expBarHTML(o) + '<span class="grow-sub">' + fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeed(o.lv) + '</span>') + '</div>' +
+      '<div class="grow-lv">レベル <b>' + o.lv + '</b>' + (maxed ? '（さいだい）' : '　' + expBarHTML(o) + '<span class="grow-sub">' + fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeedOf(o) + '</span>') + '</div>' +
       '<div class="grow-mat">🍪 おやつ ' + state.snacks + 'こ　🪙 ' + state.coins + 'コイン　⭐ ほしのカケラ ' + (pieceCount(id) + shardCount()) + 'こ</div>' +
       '<div class="row">' +
       '<button class="bigbtn" id="growSnack"' + (maxed || state.snacks < 1 || locked ? ' disabled' : '') + '>🍪 おやつ<br><span style="font-size:13px">' + fg('経験値', 'けいけんち') + ' ＋' + SNACK_EXP + '</span></button>' +
       '<button class="bigbtn green" id="growTrain"' + (maxed || state.coins < TRAIN_COST || locked ? ' disabled' : '') + '>とっくん<br><span style="font-size:13px">' + TRAIN_COST + 'コイン　' + fg('経験値', 'けいけんち') + ' ＋' + TRAIN_EXP + '</span></button></div>';
     var why = [];
-    if (maxed) why.push('レベルは さいだいだよ（ほしあげや かぶりで もっと そだてられるよ）');
+    if (maxed) why.push('レベルは さいだいだよ（かぶると 凸が ふえて もっと そだてられるよ）');
     else {
       if (state.snacks < 1) why.push('おやつが ないよ');
       if (state.coins < TRAIN_COST) why.push('コインが たりないよ');
@@ -10025,7 +10047,7 @@
       h += starPanelHTML(id, 'growStarBtn');
       if (inf && !inf.ok) {
         var sw = [];
-        if (!inf.lvOk) sw.push('レベルを さいだいまで そだてよう（あと ' + (lvCap(o) - o.lv) + '）');
+        if (!inf.lvOk) sw.push('レベルを ' + (STAR_LV_BASE + inf.star) + 'まで そだてよう（あと ' + (STAR_LV_BASE + inf.star - o.lv) + '）');
         if (!inf.raceOk) sw.push('この子で レースを あと ' + (inf.needRaces - inf.races) + 'かい');
         if (!inf.costOk) sw.push('ほしのカケラが あと ' + (inf.useShard - inf.shards) + 'こ');
         h += '<p class="note grow-why">ほしあげは：' + sw.join('／') + '</p>';
@@ -10273,20 +10295,18 @@
   };
   function evolveTarget(id) { return EVOLVE.hasOwnProperty(id) && DINO_BY_ID[EVOLVE[id]] ? EVOLVE[id] : null; }
   function canEvolve(id) { var o = state.owned[id]; return !!(o && o.lv >= EVOLVE_LV && evolveTarget(id)); }
-  // かぶり入手の共通処理（5回目まではボーナス加算、6回目以降はレベル上限アップ）
+  // かぶり入手の共通処理：凸+1（レベルが即 +1。最大凸10・Lv30）。凸10のあとのかぶりは救済コイン。黄龍の凸は他のSEC11種の最小値に連動（syncKouryuTotsu）
   function applyDup(o, d) {
-    var r = { bonusUp: 0, maxed: false, capUp: 0, rescue: 0, piece: 0 };
+    var r = { tot: 0, maxed: false, kouryu: 0, rescue: 0, piece: 0 };
+    var before = totsuOf(o);
     o.count += 1;
-    var add = Math.min(DUP_BONUS, MAX_BONUS - o.bonus);
-    if (add > 0) { o.bonus += add; r.bonusUp = add; }
-    else {   // 6回目以降のかぶり：救済コインは出ず、レベル上限が +1（最大 +5）
-      r.maxed = true;
-      if (lvCapOfCount(o.count) > lvCapOfCount(o.count - 1)) r.capUp = lvCap(o);
-      else { r.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += r.rescue; }
-    }
+    if (totsuOf(o) > before) { o.lv = Math.min(lvCap(o), o.lv + 1); r.tot = totsuOf(o); }
+    else { r.maxed = true; r.rescue = MAXED_DUP_COINS[d.rarity] || 0; state.coins += r.rescue; }
     r.piece = dupStarPiece(d, o);
+    if (d.rarity === 'SEC') r.kouryu = syncKouryuTotsu(state, true);
     return r;
   }
+  function copyDup(res, dup) { res.tot = dup.tot; res.maxed = dup.maxed; res.kouryu = dup.kouryu; res.rescue = dup.rescue; res.piece = dup.piece; }
   // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
   function afterAcquire() {
     var gotMs = claimMilestones(), gotTb = claimTypeBadges(), gotDex = claimDexComplete(), newT = claimTitles(state);
@@ -10309,13 +10329,13 @@
     if (racing || busy) return null;
     var to = evolveTarget(id), o = state.owned[id];
     if (!to || !o || o.lv < EVOLVE_LV) return null;
-    var res = { from: id, to: to, merged: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0, piece: 0 };
+    var res = { from: id, to: to, merged: false, tot: 0, maxed: false, kouryu: 0, rescue: 0, piece: 0 };
     var pAt = state.party.indexOf(id), fAt = state.favorites.indexOf(id), t = state.owned[to];
     carryMemory([id], to);
     delete state.owned[id];
     state.registered[to] = true;
     if (!t) {
-      var n = { count: 1, bonus: 0, lv: Math.min(o.lv, MAX_LV), exp: o.lv > MAX_LV ? 0 : o.exp, roll: o.roll.slice(), pers: persOf(id, o) };   // 進化先は count 1＝上限Lv10。超えていたら上限へ丸める
+      var n = { count: 1, bonus: 0, lv: Math.min(o.lv, EXP_MAX_LV), exp: o.lv >= EXP_MAX_LV ? 0 : Math.min(o.exp, expNeed(o.lv) - 1), roll: o.roll.slice(), pers: persOf(id, o) };   // 進化先は count 1（凸0）＝上限Lv20。超えていたら上限へ丸める（凸の分のレベルは持ち越せない）
       if (o.shiny === true) n.shiny = true;
       if (traitOf(o)) n.trait = o.trait;   // 特性は進化しても引き継ぐ
       var carry = Math.min(starOf(DINO_BY_ID[id], o), starMax(DINO_BY_ID[to].rarity));   // ほしあげの星も引き継ぐ（進化先の元レア度からURまでに収まるように）
@@ -10329,7 +10349,7 @@
       var carry2 = Math.min(starOf(DINO_BY_ID[id], o), starMax(DINO_BY_ID[to].rarity));   // 統合：星は両者の大きい方（かぶり処理より先に決める）
       if (carry2 > starOf(DINO_BY_ID[to], t)) t.star = carry2;
       var dup = applyDup(t, DINO_BY_ID[to]);
-      res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp; res.rescue = dup.rescue; res.piece = dup.piece;
+      copyDup(res, dup);
       if (pAt >= 0) state.party.splice(pAt, 1);
       if (fAt >= 0) state.favorites.splice(fAt, 1);
       if (!state.party.length) state.party.push(to);
@@ -10386,14 +10406,14 @@
     var d = pickFuseResult(a, b, type), o = state.owned[d.id];
     carryMemory([a, b], d.id);
     state.registered[d.id] = true;
-    var res = { dino: d, from: [a, b], isNew: false, shiny: false, bonusUp: 0, maxed: false, capUp: 0, rescue: 0, piece: 0 };
+    var res = { dino: d, from: [a, b], isNew: false, shiny: false, tot: 0, maxed: false, kouryu: 0, rescue: 0, piece: 0 };
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
       if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
     } else {
       var dup = applyDup(o, d);
-      res.bonusUp = dup.bonusUp; res.maxed = dup.maxed; res.capUp = dup.capUp; res.rescue = dup.rescue; res.piece = dup.piece;
+      copyDup(res, dup);
     }
     if (!state.party.length) state.party.push(d.id);
     var g = afterAcquire();
@@ -10428,7 +10448,7 @@
     var rs = state.raceStats && state.raceStats.byDino && state.raceStats.byDino[id];
     var races = rs ? rs.races | 0 : 0, pc = pieceCount(id), sh = shardCount();
     var usePiece = Math.min(pc, cost), useShard = cost - usePiece;
-    var lvOk = o.lv >= lvCap(o), raceOk = races >= needRaces, costOk = useShard <= sh;
+    var lvOk = o.lv >= STAR_LV_BASE + star, raceOk = races >= needRaces, costOk = useShard <= sh;
     return { d: d, o: o, star: star, next: star + 1, cost: cost, needRaces: needRaces, races: races, pieces: pc, shards: sh,
       usePiece: usePiece, useShard: useShard, lvOk: lvOk, raceOk: raceOk, costOk: costOk, ok: lvOk && raceOk && costOk,
       fromR: effRarity(d, o), toR: RARITY_ORDER[RARITY_ORDER.indexOf(d.rarity) + star + 1] };
@@ -10461,20 +10481,19 @@
     if (racing || busy) return;
     var inf = starUpInfo(id);
     if (!inf) return;
-    var d = inf.d, o = inf.o, tmp = { count: o.count, bonus: o.bonus, lv: o.lv, roll: o.roll, star: inf.next };   // 変更後の見積もり用の一時データ（保存しない）
+    var d = inf.d, o = inf.o, tmp = { count: o.count, lv: o.lv, roll: o.roll, star: inf.next };   // 変更後の見積もり用の一時データ（保存しない）
     var now = effStats(d, o), aft = effStats(d, tmp);
     var rows = [['はやさ', 'speed'], ['スタミナ', 'stamina'], ['パワー', 'power'], ['ガッツ', 'guts']].map(function (r) {
       return '<tr><td>' + r[0] + '</td><td>' + now[r[1]] + ' → <b>' + aft[r[1]] + '</b></td></tr>';
     }).join('');
-    var capNext = Math.min(LV_ABS_MAX, lvCap(o) + STAR_LV_PLUS);
     var h = '<h3>⭐ ほしあげ</h3>' + dinoSVG(d, false, false, isShiny(id), inf.fromR) +
       '<div class="name" style="font-weight:bold">' + esc(d.name) + '</div>' +
       '<p class="fuse-text"><span class="rar rar-' + inf.fromR + '">' + inf.fromR + '</span> → <span class="rar rar-' + inf.toR + '">' + inf.toR + '</span>（★×' + inf.next + '）</p>' +
-      '<table class="star-tbl">' + rows + '<tr><td>' + fg('上限', 'じょうげん') + '</td><td>レベル' + lvCap(o) + ' → <b>レベル' + capNext + '</b></td></tr></table>' +
-      starCondRow(inf.lvOk, inf.lvOk ? 'レベル ' + o.lv + '（さいだい）' : 'レベルを ' + lvCap(o) + 'まで そだてよう（あと ' + (lvCap(o) - o.lv) + '）') +
+      '<table class="star-tbl">' + rows + '</table>' +
+      starCondRow(inf.lvOk, inf.lvOk ? 'レベル ' + o.lv + '（' + (STAR_LV_BASE + inf.star) + ' いじょう）' : 'レベルを ' + (STAR_LV_BASE + inf.star) + 'まで そだてよう（あと ' + (STAR_LV_BASE + inf.star - o.lv) + '）') +
       starCondRow(inf.raceOk, 'なかよし：この子で ' + inf.needRaces + 'かい レース（' + Math.min(inf.races, inf.needRaces) + '／' + inf.needRaces + (inf.raceOk ? '' : '　あと ' + (inf.needRaces - inf.races) + 'かい') + '）') +
       starCondRow(inf.costOk, 'ほしのカケラ ' + inf.cost + 'こ（この子の カケラ ' + inf.usePiece + 'こ' + (inf.useShard ? ' ＋ みんなの カケラ ' + inf.useShard + 'こ' : '') + (inf.costOk ? '' : '　あと ' + (inf.useShard - inf.shards) + 'こ') + '）') +
-      '<p class="note">レベル・かぶり・こたいさは そのまま。ずかんの かずには えいきょうしないよ</p>';
+      '<p class="note">レベル・凸・こたいさは そのまま。ずかんの かずには えいきょうしないよ</p>';
     if (inf.ok) showConfirm(h, 'ほしあげする', function () { runStarUp(id); });
     else {
       $('modal').innerHTML = h + '<button class="bigbtn green" id="closeModal">とじる</button>';
@@ -10489,7 +10508,7 @@
     snd.fanfare(1);
     $('modal').innerHTML = dinoSVG(d, false, false, isShiny(id), r.to) +
       '<h3>⭐ ほしあげ！ ' + esc(d.name) + ' は ' + r.to + 'の ちからに なった！</h3>' +
-      '<p class="note"><span class="rar rar-' + r.from + '">' + r.from + '</span> → <span class="rar rar-' + r.to + '">' + r.to + '</span>　' + fg('上限', 'じょうげん') + ' レベル' + r.capAfter + '<br>あたらしい ' + fg('上限', 'じょうげん') + 'まで そだてよう！</p>' +
+      '<p class="note"><span class="rar rar-' + r.from + '">' + r.from + '</span> → <span class="rar rar-' + r.to + '">' + r.to + '</span>　' + '</p>' +
       '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
     $('closeModal').addEventListener('click', closeModal);
     renderCoins(); refreshAfterChange();
@@ -10561,7 +10580,7 @@
     var type = pickFuseType(a, b), da = DINO_BY_ID[a], db = DINO_BY_ID[b];
     function lossLine(id, d) {
       var o = state.owned[id], bits = ['レベル' + o.lv];
-      if (o.bonus) bits.push('かぶりボーナス +' + o.bonus);
+      if (totsuOf(o)) bits.push('凸' + totsuOf(o));
       if (traitOf(o)) bits.push(fruitNameHTML(traitOf(o)));
       if (state.party.indexOf(id) >= 0) bits.push('パーティーから はずれる');
       if (state.favorites.indexOf(id) >= 0) bits.push('おきにいりから はずれる');
@@ -10660,7 +10679,7 @@
     return state.party.length ? state.party[0] : null;
   }
   function expBarHTML(o) {
-    var pct = o.lv >= lvCap(o) ? 100 : Math.min(100, o.exp / expNeed(o.lv) * 100);
+    var pct = o.lv >= lvCap(o) ? 100 : Math.min(100, o.exp / expNeedOf(o) * 100);
     return '<div class="prog-bar"><i style="width:' + pct + '%"></i></div>';
   }
   function renderParty() {
@@ -10680,7 +10699,7 @@
         var d = DINO_BY_ID[id], o = state.owned[id], st = effStats(d, o);
         h += '<div class="pslot' + (partyMode && partyMode.t === 'slot' && partyMode.i === i ? ' sel' : '') + '" role="button" tabindex="0" data-slot="' + i + '">' +
           '<span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id), effRarity(d, o)) +
-          '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ♥</span>' : '') + '</div>' +
+          '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ♥</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + (starOf(d, o) ? ' <span class="star-mark">★×' + starOf(d, o) + '</span>' : '') + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
           terrMarksHTML(d, o) +
@@ -10835,7 +10854,7 @@
       return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d, o) +
         (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') + (fuseNewSet && fuseNewSet[d.id] ? '<span class="fuse-new">✨あたらしいかも</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true, effRarity(d, o)) +
-        '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + '</div><div class="plv">レベル' + o.lv + (lvCap(o) > MAX_LV ? '／' + lvCap(o) : '') + '</div>' +
+        '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="plv">レベル' + o.lv + '' + '</div>' +
         (function () { var st2 = effStats(d, o); return '<div class="pstats">速' + st2.speed + ' ス' + st2.stamina + '<br>パ' + st2.power + ' ガ' + st2.guts + '</div>' + terrMarksHTML(d, o); })() + '</button>';
     }).join('') : '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>';
   }
@@ -10849,8 +10868,8 @@
     box.innerHTML = '<h3>' + fg('育成', 'いくせい') + 'コーナー</h3>' +
       '<div class="train-chips">' + chips + '</div>' +
       '<div class="train-target">' + dinoSVG(d, false, false, isShiny(id), effRarity(d, o)) +
-      '<div class="tt">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + '<br>レベル' + o.lv + (maxed ? '（さいだい）' : '') + '<br>' + expBarHTML(o) + '<span style="font-weight:normal;font-size:13px">' + (maxed ? 'さいだい！' : fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeed(o.lv) + '　' + toNextHTML(o)) + '</span>' +
-      '<br><span class="cap-note" style="font-weight:normal;font-size:12px;color:#7a4b00">' + capNoteHTML(o) + '</span></div></div>' +
+      '<div class="tt">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + '<br>レベル' + o.lv + (maxed ? '（さいだい）' : '') + '<br>' + expBarHTML(o) + '<span style="font-weight:normal;font-size:13px">' + (maxed ? 'さいだい！' : fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeedOf(o) + '　' + toNextHTML(o)) + '</span>' +
+      '<br><span class="cap-note" style="font-weight:normal;font-size:12px;color:#7a4b00">' + capNoteHTML(o, id) + '</span></div></div>' +
       '<div class="row">' +
       '<button class="bigbtn" id="snackBtn"' + (maxed || state.snacks < 1 ? ' disabled' : '') + '>🍪 おやつ ×' + state.snacks + '<br><span style="font-size:13px">' + fg('経験値', 'けいけんち') + ' ＋' + SNACK_EXP + '</span></button>' +
       '<button class="bigbtn green" id="trainBtn"' + (maxed || state.coins < TRAIN_COST ? ' disabled' : '') + '>とっくん<br><span style="font-size:13px">' + TRAIN_COST + 'コイン　<span style="white-space:nowrap">' + fg('経験値', 'けいけんち') + ' ＋' + TRAIN_EXP + '</span></span></button></div>' +
@@ -12002,7 +12021,7 @@
       if (!id) { h += '<div class="pslot empty' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '">＋ いれる</div>'; continue; }
       var d = DINO_BY_ID[id], o = state.owned[id];
       h += '<div class="pslot' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '"><span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id)) +
-        '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + '</div><div class="pl">レベル' + o.lv + '</div></div>';
+        '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="pl">レベル' + o.lv + '</div></div>';
     }
     var rc = partyComboList();
     h += '</div>' + (rc.length ? '<div class="note combo-line">コンボ：' + rc.map(function (c) { return c.def.name; }).join('／') + '</div>' : '') +
@@ -12013,7 +12032,7 @@
           var pi = state.party.indexOf(x.id);
           return '<button class="pick' + (pi >= 0 ? ' sel' : '') + '" data-id="' + x.id + '">' +
             '<span class="ord">' + (pi >= 0 ? pi + 1 : '') + '</span>' + dinoSVG(x, false, false, isShiny(x.id)) +
-            '<span class="pname">' + esc(x.name) + (isShiny(x.id) ? shinyMark() : '') + markHTML(x, traitOf(state.owned[x.id]), effRarity(x, state.owned[x.id])) + '</span>' +
+            '<span class="pname">' + esc(x.name) + (isShiny(x.id) ? shinyMark() : '') + totsuBadgeHTML(state.owned[x.id]) + markHTML(x, traitOf(state.owned[x.id]), effRarity(x, state.owned[x.id])) + '</span>' +
             (isFav(x.id) ? '<span class="pfav" aria-label="お気に入り">♥</span>' : '') +
             '<span class="pspd">レベル' + state.owned[x.id].lv + '<br>速さ ' + totalSpeed(x.id) + '</span></button>';
         }).join('') + '</div>' +
@@ -12170,8 +12189,8 @@
     if (ok) {
       m.innerHTML = '<h3>🎉 つかまえた！</h3>' + (res.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
         dinoSVG(d, false, false, res.shiny) +
-        '<div class="rar rar-' + d.rarity + '" style="display:inline-block">' + d.rarity + '</div><h3>' + esc(d.name) + (res.shiny ? shinyMark() : '') + '</h3>' +
-        '<p class="note">' + (res.isNew ? '<b>NEW!</b> ずかんに とうろくしたよ！' : (res.bonusUp ? 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！ ステータスが ＋' + res.bonusUp : 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！<br>' + dupLineHTML(res))) + '</p>' +
+        '<div class="rar rar-' + d.rarity + '" style="display:inline-block">' + d.rarity + '</div><h3>' + esc(d.name) + (res.shiny ? shinyMark() : '') + totsuBadgeHTML(state.owned[d.id]) + '</h3>' +
+        '<p class="note">' + (res.isNew ? '<b>NEW!</b> ずかんに とうろくしたよ！' : 'もっていた ' + fg('恐竜', 'きょうりゅう') + 'だ！<br>' + dupLineHTML(res)) + '</p>' +
         typeBadgeBannerHTML(gotTb) + titleBannerHTML(newT) + '<button class="bigbtn green" id="capOk">やったね！</button>';
       snd.fanfare(1);
       if (res.shiny) snd.eggOpen('SEC');
@@ -12203,7 +12222,7 @@
 
   var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
   function labelHTML(r, mk) {
-    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : 'CPU：')) + esc(r.dino.name) + '<span class="mk">' + (mk || '') + '</span>';
+    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : 'CPU：')) + esc(r.dino.name) + (r.me ? totsuBadgeHTML(state.owned[r.dino.id]) : '') + '<span class="mk">' + (mk || '') + '</span>';
   }
 
   // ===== 実況（文の生成は副作用なしの関数。pick は 0以上1未満の乱数を返す関数）=====
@@ -14050,7 +14069,7 @@
     if (racing || busy) return;
     $('modal').innerHTML =
       '<h3>でる きょうりゅう</h3>' +
-      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>まだ ずかんに いない子は すこし でやすいよ<br>同じ恐竜がかぶると全ステータス+30（最大+150）<br>✨ いろちがいは ' + (dexDoneHas('main') ? '8%（ずかんかんせいで アップ中！）' : '3%（ずかんを ぜんぶ うめると 8%に アップ！）') + '</p>' +
+      '<p class="note">UR 1% ／ SSR 5% ／ SR 14% ／ R 30% ／ N 50%<br>まだ ずかんに いない子は すこし でやすいよ<br>同じ恐竜がかぶると 凸+1（レベルが+1・最大凸10）<br>✨ いろちがいは ' + (dexDoneHas('main') ? '8%（ずかんかんせいで アップ中！）' : '3%（ずかんを ぜんぶ うめると 8%に アップ！）') + '</p>' +
       '<button class="bigbtn green" id="closeModal">とじる</button>';
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);

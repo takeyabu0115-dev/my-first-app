@@ -5,8 +5,8 @@
  * index.html は読むだけで一切変更しない。恐竜データ表(DINOS/STATS)と、セルフチェック用の定数は index.html のソース文字列から読み取る。
  *
  * ===== index.html の現行レース計算から再現した定数・計算式（2026-12-09 時点の index.html を読んで転記） =====
- * [基礎ステータス]  effStat = 基礎値 + (Lv-1)*LV_STEP(15) + 個体差roll[k] + かぶりbonus   （全4ステータス: 速さ/スタミナ/パワー/ガッツ）
- *   基礎値は baseStat 変換（帯の拡大＋特化型）後の値。かぶりbonus = min(MAX_BONUS 150, (入手回数-1)*DUP_BONUS 30)、全ステータス加算
+ * [基礎ステータス]  effStat = 基礎値 + (Lv-1)*LV_STEP(15) + 個体差roll[k]   （全4ステータス: 速さ/スタミナ/パワー/ガッツ）。2026-12-15：かぶりbonusは廃止（かぶり=凸+1=Lv+1。EXP上限Lv20＋凸10＝最大Lv30）
+ *   基礎値は baseStat 変換（帯の拡大＋特化型）後の値。ガチャ編成条件のかぶりは Lv に min(10, 入手回数-1) を足して表す
  * [個体差 newRoll]  速さ: ROLL_SPEED[rarity] (N,R:-30..30 / SR:-40..40 / SSR,UR,SEC:-30..50)、他3ステータス: -50..50。各々一様整数
  * [コース/区間]     pickCourse: 難易度ごとの COURSES から一様抽選。区間数 SEG_N=6、segIndex=floor(pos*6)（0..5）
  *   初級: grass/mountain/water、中級: badland/volcano/river、上級: jungle/snow/sea（各コースに segs[6] と gim{区間:hurdle|slope}）
@@ -76,7 +76,7 @@ DINOS.forEach(d => { DINO_BY_ID[d.id] = d; const s = STATS[d.id]; d.stamina = s[
 
 // ---------- 再現した定数（セルフチェックで index.html の文字列と照合する） ----------
 const C = {
-  LV_STEP: 15, MAX_BONUS: 150, DUP_BONUS: 30, MAX_LV: 10,
+  LV_STEP: 15, EXP_MAX_LV: 20, TOTSU_MAX: 10, LV_ABS_MAX: 30,   // 2026-12-15 レベル＆凸：かぶりボーナス（MAX_BONUS/DUP_BONUS）と MAX_LV を廃止し、EXP_MAX_LV/TOTSU_MAX/LV_ABS_MAX に置き換え
   ROLL_SPEED: { N: [-30, 30], R: [-30, 30], SR: [-40, 40], SSR: [-30, 50], UR: [-30, 50], SEC: [-30, 50] },
   RATES: [['SEC', 0.5], ['UR', 1], ['SSR', 5], ['SR', 14], ['R', 30], ['N', 49.5]],
   DIFFS: {
@@ -210,10 +210,10 @@ function statBaseValues(dino) {
 }
 function baseStat(dino, k) { return statBaseValues(dino)[k]; }
 const NO_TRANSFORM = !!process.env.NO_TRANSFORM;
-function effStat(dino, o, k) { return (NO_TRANSFORM ? dino[STAT_KEYS[k]] : baseStat(dino, k)) + (o.lv - 1) * C.LV_STEP + o.roll[k] + o.bonus; }
+function effStat(dino, o, k) { return (NO_TRANSFORM ? dino[STAT_KEYS[k]] : baseStat(dino, k)) + (o.lv - 1) * C.LV_STEP + o.roll[k]; }
 function effStats(dino, o) { return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) }; }
 function cpuStats(dino, diffBonus) {
-  const st = effStats(dino, { lv: 1, bonus: 0, roll: newRoll(dino.rarity) });
+  const st = effStats(dino, { lv: 1, roll: newRoll(dino.rarity) });
   st.speed += diffBonus;
   return st;
 }
@@ -316,14 +316,14 @@ function gimMult(kind, dino, power) {
 function segIndex(pos) { const i = Math.floor(pos * C.SEG_N); return i < 0 ? 0 : (i > C.SEG_N - 1 ? C.SEG_N - 1 : i); }
 
 
-// 現実的な編成: ガチャを n 回引き（RATES、同種はかぶり→bonus=min(150,(回数-1)*30)）、手持ちから3体を選ぶ。
+// 現実的な編成: ガチャを n 回引き（RATES、同種のかぶり→凸=min(10,回数-1)＝レベル+凸。2026-12-15 に旧かぶりbonusから置き換え）、手持ちから3体を選ぶ。
 // pick='top': 実効4ステ合計（Lv・個体差・かぶり込み）が大きい順に3体（最強が先頭＝最初の走者）。pick='random': 手持ちの種から一様に3体（重複なし）
 function gachaTeam(n, pick, lv) {
   const own = {};
   for (let i = 0; i < n; i++) { const d = rollDino({}, null); own[d.id] = (own[d.id] || 0) + 1; }
   const list = Object.keys(own).map(id => {
     const d = DINO_BY_ID[id];
-    const st = effStats(d, { lv, bonus: Math.min(C.MAX_BONUS, (own[id] - 1) * C.DUP_BONUS), roll: newRoll(d.rarity) });
+    const st = effStats(d, { lv: Math.min(C.LV_ABS_MAX, lv + Math.min(C.TOTSU_MAX, own[id] - 1)), roll: newRoll(d.rarity) });
     return { dino: d, st, total: st.speed + st.stamina + st.power + st.guts };
   });
   if (pick === 'top') list.sort((a, b) => b.total - a.total);
@@ -346,8 +346,8 @@ function runRace(my, diffId, useDash, courseId) {
   // 現実的な編成条件（my.gacha=引く回数、my.pick='top'|'random'）: ガチャを引いて手持ちを作り、強い順（実効4ステ合計）またはランダムで3体選ぶ。各自 Lv・個体差・かぶりbonus を持つ
   const gTeam = my.gacha ? gachaTeam(my.gacha, my.pick, my.lv) : null;
   if (gTeam) { gTeam.forEach(m => team.push({ dino: m.dino, st: m.st, sta: m.st.stamina, gen: m.st.stamina })); }
-  else if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
-  const myStats = team.length ? team[0].st : effStats(myDino, { lv: my.lv, bonus: my.bonus, roll: newRoll(myDino.rarity) });
+  else if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
+  const myStats = team.length ? team[0].st : effStats(myDino, { lv: my.lv, roll: newRoll(myDino.rarity) });
   const runners = [{ dino: gTeam ? gTeam[0].dino : myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus), me: false })));
   // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
@@ -491,7 +491,7 @@ function selfCheck() {
   // 単純定数
   const consts = ['SEG_N', 'GOOD_MULT', 'BAD_MULT', 'HEAVY_GOOD_MULT', 'HEAVY_BAD_MULT', 'SR_BAD_MULT', 'SR_HEAVY_BAD_MULT',
     'DASH_STEP', 'DASH_CAP', 'DASH_HOLD', 'DASH_DECAY', 'DASH_MULT', 'DASH_TIME', 'DASH_COST', 'STAMINA_REGEN', 'STA_DRAIN', 'STA_BAD_K', 'STA_HEAVY_K', 'STA_DASH_K',
-    'STA_DROP_MAX', 'STA_DROP_GUTS', 'STA_EMPTY_MULT', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'MAX_BONUS', 'DUP_BONUS', 'MAX_LV'];
+    'STA_DROP_MAX', 'STA_DROP_GUTS', 'STA_EMPTY_MULT', 'HURDLE_MULT_MID', 'HURDLE_MULT_BAD', 'LV_STEP', 'EXP_MAX_LV', 'TOTSU_MAX', 'LV_ABS_MAX'];
   for (const n of consts) {
     const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
     check('定数 ' + n, v === C[n], 'src=' + v + ' harness=' + C[n]);
@@ -521,7 +521,7 @@ function selfCheck() {
   check('ハードル型 HURDLE_GOOD/BAD', eq(vm.runInNewContext(hg), C.HURDLE_GOOD) && eq(vm.runInNewContext(hb), C.HURDLE_BAD), '');
   // 計算式の存在確認（ソース中に同じ式があること）
   const formulas = [
-    ['実効ステータス式', /base \+ \(o\.lv - 1\) \* LV_STEP \+ \(o\.roll \? o\.roll\[k\] : 0\) \+ o\.bonus/],
+    ['実効ステータス式', /base \+ \(o\.lv - 1\) \* LV_STEP \+ \(o\.roll \? o\.roll\[k\] : 0\);/],
     ['CPU補正（速さのみ）', /st\.speed \+= diffBonus;/],
     ['ドラゴン特例', /if \(dino\.type === 'dragon'\) \{\s*x = terrainMult\(dino, tid, true(?:, rar)?\);/],
     ['速度式', /r\.speed \* r\.factor \* r\.cmult \* gm \* staMult\(r\.sta \/ r\.staMax, r\.st\.guts\) \* m \* TRACK_TIME_K/],
@@ -557,14 +557,14 @@ function main() {
   console.log('恐竜データ: ' + DINOS.length + '種 (' + Object.keys(POOL).map(r => r + ':' + POOL[r].length).join(' ') + ')');
   console.log('ダッシュ規則: 連打モデル（条件の dash: true=最適に押す）');
   console.log('\n--- 使用した定数 ---');
-  console.log('レベル補正 +' + C.LV_STEP + '/Lv、かぶり +' + C.DUP_BONUS + '/回 上限+' + C.MAX_BONUS + '、個体差 速さ=' + JSON.stringify(C.ROLL_SPEED) + ' 他=-50..50');
+  console.log('レベル補正 +' + C.LV_STEP + '/Lv（EXP上限Lv' + C.EXP_MAX_LV + '＋凸' + C.TOTSU_MAX + '＝最大Lv' + C.LV_ABS_MAX + '。かぶり=凸+1=Lv+1。かぶりbonusは廃止）、個体差 速さ=' + JSON.stringify(C.ROLL_SPEED) + ' 他=-50..50');
   console.log('区間数=' + C.SEG_N + '、TRACK_TIME_K=1/38400、速度=speed*factor(0.8-1.2/0.4s)*地形*仕掛け*スタミナ*ダッシュ');
   console.log('地形: 得意 軽' + C.GOOD_MULT + '/重' + C.HEAVY_GOOD_MULT + '、苦手 軽' + C.BAD_MULT + '/重' + C.HEAVY_BAD_MULT + '、SR以上の苦手 軽' + C.SR_BAD_MULT + '/重' + C.SR_HEAVY_BAD_MULT + '、重い地形はパワー補正 k=min(1,power/2000)、ドラゴンは重い地形の影響を半分だけ受ける');
   console.log('仕掛け: hurdle 得意型1.0/苦手型' + C.HURDLE_MULT_BAD + '/他' + C.HURDLE_MULT_MID + '、slope 0.87+0.13*power/1500');
   console.log('スタミナ: 消費' + C.STA_DRAIN + '*距離*(苦手x' + C.STA_BAD_K + ' 重いx' + C.STA_HEAVY_K + ' ダッシュx' + C.STA_DASH_K + ')、50%未満で最大-' + C.STA_DROP_MAX + '(ガッツ1500で-' + (C.STA_DROP_MAX - C.STA_DROP_GUTS) + ')');
   console.log('ダッシュ（連打）: 1回+' + C.DASH_STEP + '（上限+' + C.DASH_CAP + '）、' + C.DASH_HOLD + '秒 無入力で' + C.DASH_DECAY + '秒ごとに-' + C.DASH_STEP + '、げんきコスト' + C.DASH_COST + '/回、げんき回復' + C.STAMINA_REGEN + '/秒（上限=スタミナ実効値）');
   console.log('難易度: ' + Object.keys(C.DIFFS).map(k => k + ' CPU速さ+' + C.DIFFS[k].bonus + ' 長さx' + C.DIFFS[k].len + ' 賞金' + JSON.stringify(C.DIFFS[k].prizes)).join(' / '));
-  console.log('CPU: 3体、レア度抽選 ' + C.RATES.map(x => x[0] + x[1] + '%').join(' ') + ' → 同レア度から一様、Lv1・かぶり0・個体差抽選');
+  console.log('CPU: 3体、レア度抽選 ' + C.RATES.map(x => x[0] + x[1] + '%').join(' ') + ' → 同レア度から一様、Lv1・凸0・個体差抽選');
 
   console.log('\n--- セルフチェック（index.html のソース文字列と照合） ---');
   const sc = selfCheck();
@@ -572,22 +572,23 @@ function main() {
   const bad = sc.filter(r => !r.ok).length;
   console.log('セルフチェック結果: ' + (sc.length - bad) + '/' + sc.length + ' 一致' + (bad ? '（不一致あり！下の結果は信用しないこと）' : ''));
 
-  const E = (id, lv, bonus) => ({ id, lv, bonus });
+  const E = (id, lv) => ({ id, lv });
   const conds = [
-    { key: 'A', label: '上級 SSR Lv1 ornithocheirus ダッシュなし', my: E('ornithocheirus', 1, 0), diff: 'hard', dash: false },
-    { key: 'B', label: '上級 UR Lv10 tyranno かぶり+150 ダッシュあり', my: E('tyranno', 10, 150), diff: 'hard', dash: true },
-    { key: 'C', label: '初級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1, 0), diff: 'easy', dash: true },
-    { key: 'D-初級', label: '初級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1, 0), diff: 'easy', dash: true },
-    { key: 'D-上級', label: '上級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1, 0), diff: 'hard', dash: true },
-    { key: 'E-初級', label: '初級 UR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'easy', dash: true },
-    { key: 'E-上級', label: '上級 UR Lv1 giga ダッシュあり', my: E('giga', 1, 0), diff: 'hard', dash: true }
+    { key: 'A', label: '上級 SSR Lv1 ornithocheirus ダッシュなし', my: E('ornithocheirus', 1), diff: 'hard', dash: false },
+    { key: 'B', label: '上級 UR Lv30 tyranno（最大育成＝EXP20＋凸10）ダッシュあり', my: E('tyranno', 30), diff: 'hard', dash: true },
+    { key: 'B-Lv20', label: '上級 UR Lv20 tyranno（凸なしの育ち切り）ダッシュあり（参考）', my: E('tyranno', 20), diff: 'hard', dash: true },
+    { key: 'C', label: '初級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1), diff: 'easy', dash: true },
+    { key: 'D-初級', label: '初級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1), diff: 'easy', dash: true },
+    { key: 'D-上級', label: '上級 N Lv1 teleocrater ダッシュあり', my: E('teleocrater', 1), diff: 'hard', dash: true },
+    { key: 'E-初級', label: '初級 UR Lv1 giga ダッシュあり', my: E('giga', 1), diff: 'easy', dash: true },
+    { key: 'E-上級', label: '上級 UR Lv1 giga ダッシュあり', my: E('giga', 1), diff: 'hard', dash: true }
   ];
   // 標準条件（3体チーム＋交代）。中央値の種は自動選択（ハードコードしない）
   const MED = {}; ['N', 'R', 'SR'].forEach(r => { MED[r] = medianDino(r); });
   console.log('\n--- 中央値の種（星0基礎値の速さの中央値に最も近い種） ---');
   Object.keys(MED).forEach(r => { const m = MED[r], b = statBaseValues(m.dino).map(x => Math.round(x)); console.log(r + ': ' + m.dino.id + ' (' + m.dino.name + ') 基礎値[速/ス/パ/ガ]=' + JSON.stringify(b) + ' 中央値(速さ)=' + m.median.toFixed(1) + ' 母数' + m.n + '種'); });
   console.log('交代規則: 走者のスタミナ残量<' + C.SWAP_TRIGGER * 100 + '%、かつ交代待ち(' + C.SWAP_CD + '秒)が明けたら、残量割合が最大の控え（走者より多い場合のみ）と交代。休み中は回復なし。最初の交代はバトンタッチ(げんき+15%)あり。ダッシュは毎回 opt 規則。とくぎ・コンボ・特性は未モデル');
-  const T = (r, lv) => Object.assign(E(MED[r].dino.id, lv, 0), { team: 3 });
+  const T = (r, lv) => Object.assign(E(MED[r].dino.id, lv), { team: 3 });
   conds.push(
     { key: 'F', label: '初級 N中央値(' + MED.N.dino.id + ')x3 Lv1 交代+ダッシュ', my: T('N', 1), diff: 'easy', dash: true },
     { key: 'F-R', label: '初級 R中央値(' + MED.R.dino.id + ')x3 Lv1 交代+ダッシュ（参考）', my: T('R', 1), diff: 'easy', dash: true },
@@ -595,8 +596,8 @@ function main() {
     { key: 'H', label: '中級 SR中央値(' + MED.SR.dino.id + ')x3 Lv1 交代+ダッシュ', my: T('SR', 1), diff: 'mid', dash: true }
 ,
     // 新コース sky（大空・かぜ系統）の追加測定。既存条件の番号・値には影響しない（sky は通常抽選に入らず course 指定のときだけ走る）
-    { key: 'I-R', label: '中級 大空 yi x3 Lv1 交代+ダッシュ', my: Object.assign(E('yi', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
-    { key: 'I-SR', label: '中級 大空 styraco x3 Lv1 交代+ダッシュ', my: Object.assign(E('styraco', 1, 0), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
+    { key: 'I-R', label: '中級 大空 yi x3 Lv1 交代+ダッシュ', my: Object.assign(E('yi', 1), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
+    { key: 'I-SR', label: '中級 大空 styraco x3 Lv1 交代+ダッシュ', my: Object.assign(E('styraco', 1), { team: 3 }), diff: 'mid', dash: true, course: 'sky' },
     // 現実的な編成（2026-12 追加・今後の標準）: ガチャ200回→強い順3体(top)／ランダム3体(rnd)、Lv1、交代+ダッシュ。初級・中級・上級
     { key: 'R-強-初級', label: '初級 ガチャ200回→強い順3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top', lv: 1 }, diff: 'easy', dash: true },
     { key: 'R-強-中級', label: '中級 ガチャ200回→強い順3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top', lv: 1 }, diff: 'mid', dash: true },
@@ -606,6 +607,12 @@ function main() {
     { key: 'R-乱-上級', label: '上級 ガチャ200回→ランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'random', lv: 1 }, diff: 'hard', dash: true },
     { key: 'R-中-初級', label: '初級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'easy', dash: true },
     { key: 'R-中-中級', label: '中級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'mid', dash: true },
+    { key: 'A-Lv20', label: '上級 SSR Lv20 ornithocheirus ダッシュなし（参考・新）', my: E('ornithocheirus', 20), diff: 'hard', dash: false },
+    { key: 'A-Lv30', label: '上級 SSR Lv30 ornithocheirus ダッシュなし（参考・新）', my: E('ornithocheirus', 30), diff: 'hard', dash: false },
+    { key: 'C-Lv20', label: '初級 N Lv20 teleocrater ダッシュあり（参考・新）', my: E('teleocrater', 20), diff: 'easy', dash: true },
+    { key: 'C-Lv30', label: '初級 N Lv30 teleocrater ダッシュあり（参考・新）', my: E('teleocrater', 30), diff: 'easy', dash: true },
+    { key: 'R-強-上級-Lv30', label: '上級 ガチャ200回→強い順3体 Lv30（Lv+凸の上限30。参考・新）', my: { gacha: 200, pick: 'top', lv: 30 }, diff: 'hard', dash: true },
+    { key: 'R-中-上級-Lv30', label: '上級 ガチャ200回→上位10体からランダム3体 Lv30（参考・新）', my: { gacha: 200, pick: 'top10rand', lv: 30 }, diff: 'hard', dash: true },
     { key: 'R-中-上級', label: '上級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'hard', dash: true }
   );
   const out = [];
