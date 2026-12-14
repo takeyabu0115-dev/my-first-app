@@ -9156,6 +9156,27 @@
       { file: 'eotriceratops-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [96, 40, 118, 81], pivot: [100, 58] }
     ] },
     ornithocheirus: { pattern: 'glide', w: 168, h: 84, parts: [] },
+    thalassodromeus: { pattern: 'glide', w: 168, h: 103, parts: [] },
+    hainosaurus: { pattern: 'glide', w: 168, h: 67, parts: [] },
+    thalassomedon: { pattern: 'glide', w: 168, h: 90, parts: [] },
+    mamenchi: { pattern: 'quadruped', w: 168, h: 100, parts: [
+      { file: 'mamenchi-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [80, 55, 104, 100], pivot: [93, 75] },
+      { file: 'mamenchi-body.png', layer: 'body' },
+      { file: 'mamenchi-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [60, 55, 84, 100], pivot: [71, 75] },
+      { file: 'mamenchi-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [97, 55, 118, 100], pivot: [108, 75] }
+    ] },
+    saichania: { pattern: 'quadruped', w: 168, h: 70, parts: [
+      { file: 'saichania-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [68, 34, 92, 70], pivot: [79, 48] },
+      { file: 'saichania-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [110, 34, 136, 70], pivot: [118, 48] },
+      { file: 'saichania-body.png', layer: 'body' },
+      { file: 'saichania-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [46, 34, 74, 70], pivot: [59, 49] },
+      { file: 'saichania-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 34, 120, 70], pivot: [105, 50] }
+    ] },
+    scomimus: { pattern: 'biped', w: 168, h: 90, parts: [
+      { file: 'scomimus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [76, 46, 106, 90], pivot: [90, 65] },
+      { file: 'scomimus-body.png', layer: 'body' },
+      { file: 'scomimus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [50, 46, 82, 90], pivot: [69, 53] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
