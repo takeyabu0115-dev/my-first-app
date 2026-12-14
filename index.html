@@ -9025,8 +9025,15 @@
   // 静止画：dinoSVG と同じ viewBox の <svg> に <image> を入れて返す（接地 y=76・横は基準の約8割）。呼び出し側は今までどおり svg として扱える
   var spriteGlowSeq = 0;
   function spriteGlowCol(rar) { return (rar === 'SSR' || rar === 'UR' || rar === 'SEC') ? (AURA_COL[rar] || '#ffb3f0') : null; }   // グロー対象＝実効レア度 SSR/UR/SEC（色は AURA_COL。SEC は虹の代わりに桃色の光）
+  // 表示サイズ＝基準幅×実寸係数 sf（sizeScale 0.62→0.8倍・1.0→1.2倍）。高さが接地線から viewBox 上端までを超えるときは縦横比を保って縮める（テリジノサウルス対策）。図鑑・レース共通
+  function spriteDispSize(dino, a, vb) {
+    var sf = 0.8 + (sizeScale(dino) - 0.62) / 0.38 * 0.4, w = SPRITE_FULL_W * vb.w / 120 * sf, h = w * a.h / a.w;
+    var hmax = 76 - vb.y;   // 接地 y=76 から viewBox 上端まで（vb.h だと下の余白ぶん4/sだけ上にはみ出す）
+    if (h > hmax) { w *= hmax / h; h = hmax; }
+    return { w: w, h: h };
+  }
   function spriteStillSVG(dino, silhouette, shiny, auraRar) {
-    var a = SPRITE_ART[dino.id], vb = dinoViewBox(dino), w = SPRITE_FULL_W * vb.w / 120, h = w * a.h / a.w;
+    var a = SPRITE_ART[dino.id], vb = dinoViewBox(dino), ds = spriteDispSize(dino, a, vb), w = ds.w, h = ds.h;
     var x = 60 - w / 2, y = 76 - h;
     var gc = silhouette ? null : spriteGlowCol(auraRar || dino.rarity), glow = '';
     if (gc) {   // 本体の後ろに敷く放射グラデーションの楕円（中心が濃く外側で透明。SVGフィルタなし）
@@ -9783,8 +9790,7 @@
     var t = e.target.closest ? e.target.closest('.dex-item') : null;
     if (!t) return;
     var id = t.getAttribute('data-id');
-    if (!state.owned[id] && !state.registered[id] && !isSeenOnly(id)) return;   // まだ（未遭遇）は開けない
-    openDetail(id);
+    openDetail(id);   // 未遭遇もタップで開ける（2026-12-15 拓也の指示で「一覧からは開けない」を置き換え。詳細は「？？？」＋「まだ みつけていないよ」。黄龍は未加入の間は一覧に出ないのでタップ対象外）
   });
 
   // ===== 図鑑詳細のページめくり（今の検索結果の中を移動）と表示色の切り替え =====
@@ -9891,7 +9897,7 @@
     if (!dexNavKeep) dexPageIds = dexCaptureList(id);   // 開いた時点の表示リスト（フィルタ適用後の並び）をめくり対象として取り置く
     if (dexColorId !== id) { dexColorId = id; dexColorShiny = isShiny(id); }   // 種が変わったら表示色は初期表示（いろちがいを持っていればいろちがい優先）に戻す
     if (!o && !state.registered[id] && !isSeenOnly(id)) {
-      // まだ（未遭遇）：一覧からは開けず、ページめくりでだけ たどりつく。姿はシルエット・名前は出さない（SECもキラキラ付きシルエット。2026-12-12 ユーザー決定）
+      // まだ（未遭遇）：一覧のタップ・ページめくりのどちらからも開ける（2026-12-15〜）。姿はシルエット・名前は出さない（SECもキラキラ付きシルエット。2026-12-12 ユーザー決定）
       $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
         (d.rarity === 'SEC' ? '<span class="sil-img">' + secSilHTML(d) + '</span>' : '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>') +
         '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>？？？</h3>' +
@@ -12527,8 +12533,8 @@
       var vb = dinoViewBox(dino), pad = { x: vb.w * CV_PAD.x, y: vb.h * CV_PAD.y }, sc = boxW / vb.w;
       var cssW = (vb.w + pad.x * 2) * sc, cssH = (vb.h + pad.y * 2) * sc;
       var set = { aura: [], body: [], vb: vb, scale: sc, padX: pad.x * sc, padY: pad.y * sc, cssW: cssW, cssH: cssH, ready: false, hasAura: false, nPh: SPRITE_RACE_PH, sprite: true };
-      var fw = SPRITE_FULL_W * vb.w / 120, u = fw / a.w * sc * dpr;   // スプライト1pxの Canvas px
-      var x0 = (60 - fw / 2 - vb.x + pad.x) * sc * dpr, y0 = (76 - fw * a.h / a.w - vb.y + pad.y) * sc * dpr;
+      var ds = spriteDispSize(dino, a, vb), fw = ds.w, u = fw / a.w * sc * dpr;   // スプライト1pxの Canvas px（図鑑と同じ実寸係数・高さキャップ）
+      var x0 = (60 - fw / 2 - vb.x + pad.x) * sc * dpr, y0 = (76 - ds.h - vb.y + pad.y) * sc * dpr;
       var gc = spriteGlowCol(rar || dino.rarity);
       var layers = { back: [], body: [], front: [] };
       a.parts.forEach(function (pt, i) { layers[pt.layer].push({ pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) }); });
