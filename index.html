@@ -10156,6 +10156,17 @@
     pholidosaurus: { pattern: 'glide', w: 168, h: 25, parts: [] },
     stomatosuchus: { pattern: 'glide', w: 168, h: 38, parts: [] },
     kaprosuchus: { pattern: 'glide', w: 168, h: 51, parts: [] },
+    razanandrongobe: { pattern: 'glide', w: 168, h: 46, parts: [] },
+    cryolophosaurus: { pattern: 'biped', w: 168, h: 90, parts: [
+      { file: 'cryolophosaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [34, 46, 70, 90], pivot: [56, 50] },
+      { file: 'cryolophosaurus-body.png', layer: 'body' },
+      { file: 'cryolophosaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [78, 42, 122, 90], pivot: [93, 62] }
+    ] },
+    tameryraptor: { pattern: 'biped', w: 168, h: 84, parts: [
+      { file: 'tameryraptor-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [34, 40, 70, 84], pivot: [54, 43] },
+      { file: 'tameryraptor-body.png', layer: 'body' },
+      { file: 'tameryraptor-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [74, 38, 118, 84], pivot: [88, 57] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
