@@ -9566,6 +9566,27 @@
       { file: 'altirhinus-body.png', layer: 'body' },
       { file: 'altirhinus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [84, 48, 130, 88], pivot: [100, 58] }
     ] },
+    shuno: { pattern: 'quadruped', w: 168, h: 61, parts: [
+      { file: 'shuno-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [68, 34, 88, 61], pivot: [79, 46] },
+      { file: 'shuno-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [104, 34, 120, 61], pivot: [114, 46] },
+      { file: 'shuno-body.png', layer: 'body' },
+      { file: 'shuno-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [86, 34, 104, 61], pivot: [93, 46] },
+      { file: 'shuno-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [118, 34, 136, 61], pivot: [125, 46] }
+    ] },
+    pentaceratops: { pattern: 'quadruped', w: 168, h: 83, parts: [
+      { file: 'pentaceratops-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [36, 48, 56, 83], pivot: [49, 64] },
+      { file: 'pentaceratops-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [84, 55, 97, 80], pivot: [89, 66] },
+      { file: 'pentaceratops-body.png', layer: 'body' },
+      { file: 'pentaceratops-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [60, 48, 84, 83], pivot: [68, 63] },
+      { file: 'pentaceratops-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [98, 48, 124, 83], pivot: [107, 62] }
+    ] },
+    sauroposeidon: { pattern: 'quadruped', w: 168, h: 80, parts: [
+      { file: 'sauroposeidon-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [50, 55, 66, 80], pivot: [61, 66] },
+      { file: 'sauroposeidon-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [84, 55, 94, 80], pivot: [89, 66] },
+      { file: 'sauroposeidon-body.png', layer: 'body' },
+      { file: 'sauroposeidon-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [64, 55, 78, 80], pivot: [69, 66] },
+      { file: 'sauroposeidon-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [88, 55, 110, 80], pivot: [95, 65] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
