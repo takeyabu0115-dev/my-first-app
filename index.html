@@ -9506,6 +9506,24 @@
       { file: 'yangchuano-body.png', layer: 'body' },
       { file: 'yangchuano-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [84, 36, 118, 79], pivot: [97, 40] }
     ] },
+    conca: { pattern: 'biped', w: 168, h: 86, parts: [
+      { file: 'conca-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [36, 48, 60, 86], pivot: [50, 71] },
+      { file: 'conca-body.png', layer: 'body' },
+      { file: 'conca-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [62, 42, 108, 86], pivot: [81, 66] }
+    ] },
+    nasuto: { pattern: 'quadruped', w: 168, h: 74, parts: [
+      { file: 'nasuto-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [30, 40, 50, 74], pivot: [39, 55] },
+      { file: 'nasuto-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [84, 40, 102, 74], pivot: [85, 55] },
+      { file: 'nasuto-body.png', layer: 'body' },
+      { file: 'nasuto-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [10, 38, 36, 74], pivot: [29, 54] },
+      { file: 'nasuto-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [62, 38, 90, 74], pivot: [74, 53] }
+    ] },
+    einio: { pattern: 'quadruped', w: 168, h: 95, parts: [
+      { file: 'einio-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [46, 60, 80, 95], pivot: [64, 68] },
+      { file: 'einio-body.png', layer: 'body' },
+      { file: 'einio-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [12, 55, 36, 95], pivot: [30, 73] },
+      { file: 'einio-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [86, 58, 108, 95], pivot: [95, 74] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
