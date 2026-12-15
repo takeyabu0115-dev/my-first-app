@@ -9349,6 +9349,23 @@
       { file: 'hypsilo-body.png', layer: 'body' },
       { file: 'hypsilo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [94, 42, 120, 80], pivot: [98, 59] }
     ] },
+    kamui: { pattern: 'biped', w: 168, h: 84, parts: [
+      { file: 'kamui-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [32, 38, 70, 84], pivot: [55, 44] },
+      { file: 'kamui-body.png', layer: 'body' },
+      { file: 'kamui-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [70, 36, 118, 84], pivot: [87, 57] }
+    ] },
+    sinocera: { pattern: 'quadruped', w: 168, h: 103, parts: [
+      { file: 'sinocera-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [58, 55, 84, 103], pivot: [70, 75] },
+      { file: 'sinocera-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [112, 52, 140, 103], pivot: [115, 74] },
+      { file: 'sinocera-body.png', layer: 'body' },
+      { file: 'sinocera-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [24, 55, 62, 103], pivot: [41, 85] },
+      { file: 'sinocera-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [84, 55, 116, 103], pivot: [99, 84] }
+    ] },
+    mutta: { pattern: 'biped', w: 168, h: 90, parts: [
+      { file: 'mutta-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [36, 40, 84, 90], pivot: [61, 68] },
+      { file: 'mutta-body.png', layer: 'body' },
+      { file: 'mutta-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [88, 42, 124, 90], pivot: [106, 82] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
