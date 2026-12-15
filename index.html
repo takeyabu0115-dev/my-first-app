@@ -9434,6 +9434,15 @@
       { file: 'mendozasaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [42, 34, 66, 72], pivot: [58, 50] },
       { file: 'mendozasaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [84, 34, 108, 72], pivot: [93, 51] }
     ] },
+    titanoceratops: { pattern: 'quadruped', w: 168, h: 84, parts: [
+      { file: 'titanoceratops-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [55, 40, 78, 84], pivot: [68, 59] },
+      { file: 'titanoceratops-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [95, 38, 124, 84], pivot: [100, 57] },
+      { file: 'titanoceratops-body.png', layer: 'body' },
+      { file: 'titanoceratops-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [27, 40, 52, 84], pivot: [42, 59] },
+      { file: 'titanoceratops-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [72, 40, 95, 84], pivot: [86, 60] }
+    ] },
+    ichthyotitan: { pattern: 'glide', w: 168, h: 41, parts: [] },
+    thalattoarchon: { pattern: 'glide', w: 168, h: 68, parts: [] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
