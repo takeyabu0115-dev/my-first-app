@@ -4063,11 +4063,46 @@
   // 黄龍の凸（2026-12-15）：他のSEC11種（KOURYU_OTHERS）の凸の最小値に自動で連動する。1種でも未所持なら 0。
   // 黄龍は count を「1＋連動した凸」として持つ（被りの救済などは起きない）。連動で凸が増えた分だけレベルも即 +1（lvUp が true のとき）。count は下がらない。増えた凸の数を返す
   var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];   // 黄龍の特別加入・凸の連動の対象（stateFromRaw より前に必要なのでここで定義）
+  // ===== コンプ報酬シークレット（2026-12-16 第1期：仕組みのみ。種データ DINOS への追加は第2期）=====
+  // バハムート＝N／R／SR／SSR 全種コンプ、テュフォン＝UR 全種コンプ、創生竜＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
+  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創生竜。ガチャ・捕獲・合体・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
+  var COMP_SEC_IDS = ['bahamut', 'typhon', 'soseiryu'];
+  var COMP_SEC_RULES = {
+    bahamut:  { rars: ['N', 'R', 'SR', 'SSR'], label: 'N・R・SR・SSR' },
+    typhon:   { rars: ['UR'], label: 'UR' },
+    soseiryu: { rars: null, label: 'ぜんぶ' }   // null＝報酬3体を除く全種
+  };
+  var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬3体：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
+  var TOTSU_START = 1;                                      // REWARD_ONLY_IDS は入手した時点で凸1（レベルも +1）。凸の最大は TOTSU_MAX（10）のまま
+  function isRewardOnly(id) { return REWARD_ONLY_IDS.indexOf(id) >= 0; }
+  function totsuFloorOf(id) { return isRewardOnly(id) ? TOTSU_START : 0; }
+  function canBeShiny(id) { return !isRewardOnly(id); }
+  // 条件の進み具合：{ have, total, left, done }。reg＝registered。種データ（DINOS）に報酬の種がまだ無いときは null
+  function compSecProgress(reg, id) {
+    var rule = COMP_SEC_RULES[id];
+    if (!rule || !DINO_BY_ID[id]) return null;
+    var have = 0, total = 0;
+    DINOS.forEach(function (d) {
+      if (COMP_SEC_IDS.indexOf(d.id) >= 0) return;   // 報酬SEC自身は数えない
+      if (rule.rars && rule.rars.indexOf(d.rarity) < 0) return;
+      total++; if (reg && reg[d.id] === true) have++;
+    });
+    return { have: have, total: total, left: total - have, done: total > 0 && have >= total };
+  }
+  // 表示名：創生竜は黄龍と同じく漢字にふりがな（fg）。fg は後で定義されるが呼ぶのは実行時のみ
+  var COMP_RUBY = { soseiryu: [['創', 'そう'], ['生', 'せい'], ['竜', 'りゅう']] };
+  function dinoNameHTML(d) { var rb = COMP_RUBY[d.id]; return rb ? rb.map(function (x) { return fg(x[0], x[1]); }).join('') : esc(d.name); }
+  function compSecClearTextHTML(id) {
+    if (id === 'bahamut') return 'N・R・SR・SSR の ぜんぶを ずかんに とうろくした！';
+    if (id === 'typhon') return 'UR の ぜんぶを ずかんに とうろくした！';
+    return fg('黄', 'こう') + fg('龍', 'りゅう') + 'も ふくめて ' + fg('全', 'ぜん') + 'ぶの なかまを ずかんに ' + fg('登録', 'とうろく') + 'した！';
+  }
   function kouryuLinkedTotsu(st) {
     var m = TOTSU_MAX;
     for (var i = 0; i < KOURYU_OTHERS.length; i++) { var x = st.owned[KOURYU_OTHERS[i]]; m = Math.min(m, x ? totsuOf(x) : 0); }
     return m;
   }
+  // 黄龍は入手時に凸1（TOTSU_START）：連動の最小値が0でも凸1より下がらない。2以上は他のSEC11種の最小値に連動（max(1, 最小値)）
   function syncKouryuTotsu(st, lvUp) {
     var k = st && st.owned ? st.owned['kouryu'] : null;
     if (!k) return 0;
@@ -4633,10 +4668,15 @@
           if (lv >= capL) s.owned[id].exp = 0; else if (ex >= expNeedOf(s.owned[id])) s.owned[id].exp = expNeedOf(s.owned[id]) - 1;
           if (sg > 0) s.owned[id].star = sg;
           s.owned[id].pers = persDef(o.pers) ? o.pers : persFromSeed(id, s.owned[id].roll);   // 性格：無い・変な値は、種IDと個体差から決定的に割り当て
-          if (o.shiny === true) s.owned[id].shiny = true;   // 色違い：true のときだけ。それ以外の値は通常扱い
+          if (o.shiny === true && canBeShiny(id)) s.owned[id].shiny = true;   // 色違い：true のときだけ。それ以外の値は通常扱い。黄龍とコンプ報酬3体は色違いなし（2026-12-16）なので外す
           if (traitOf(o)) s.owned[id].trait = o.trait;   // 特性（実のID）：無い・変な値は付けない（null 扱い）
         });
       }
+      // 入手時1凸（2026-12-16）：黄龍・コンプ報酬3体の所持個体が凸1未満なら、凸1にしてレベルを +1（冪等：凸1以上になれば二度と動かない）
+      REWARD_ONLY_IDS.forEach(function (id) {
+        var ro = s.owned[id];
+        if (ro && totsuOf(ro) < TOTSU_START) { var gap = TOTSU_START - totsuOf(ro); ro.count = 1 + TOTSU_START; ro.lv = Math.min(lvCap(ro), ro.lv + gap); if (ro.lv >= lvCap(ro)) ro.exp = 0; }
+      });
       syncKouryuTotsu(s, false);   // 黄龍の凸＝他のSEC11種の凸の最小値（読み込み時はレベルは動かさない。lv はそのまま）
       // 図鑑の登録：実在する種IDだけ。所持中の種は必ず登録済み。registered が無い／変な値の旧セーブは、所持種すべてで1回だけ初期化して保存し直す
       s.registered = {};
@@ -4799,6 +4839,10 @@
         h += '<div style="font-size:46px">🌈✨🌈</div><h3>シークレット はっけん！</h3>' +
           (sd ? dinoSVG(sd, false, false, false) + '<h3>' + esc(sd.name) + '</h3>' : '') +
           '<p class="note"><b>' + SEC_FIRST_COIN + 'コイン</b> をもらった！</p>';
+      } else if (k.indexOf('comp:') === 0) {
+        var cd = DINO_BY_ID[k.slice(5)], cr = COMP_SEC_RULES[k.slice(5)];
+        if (cd && cr) h += '<div style="font-size:46px">🎊👑🎊</div><h3>コンプリート ほうしゅう！</h3>' + dinoSVG(cd, false, false, false) + '<h3>' + dinoNameHTML(cd) + totsuBadgeHTML(state.owned[cd.id]) + '</h3>' +
+          '<p class="note">' + compSecClearTextHTML(cd.id) + '<br>' + dinoNameHTML(cd) + ' が なかまに なったよ！<br>はじめから ' + fg('凸', 'とつ') + '1（レベル＋1）だよ</p>';
       } else if (k === 'god') {
         var gd = DINO_BY_ID['kouryu'];
         h += '<div style="font-size:46px">👑🐉👑</div><h3>' + fg('黄', 'こう') + fg('龍', 'りゅう') + ' あらわる！</h3>' +
@@ -10517,6 +10561,9 @@
   var STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
   // ===== 基礎ステータスの変換（2026-12-09：帯の拡大＋特化型。DINOS の生データは書き換えず、基礎値はここで一元変換する。適用順序＝帯換算→偏差・傾き→クランプ→Lv・個体差・かぶり加算。CPU速さ補正 DIFFS/RANKS/CAP_BONUS と固定値定数（STA_DRAIN 等）も新スケールに合わせて再調整済み）=====
   // 変更A：レア度の帯を広げる。旧帯の中での位置（割合）を保ったまま、新しい帯へ線形に写す。旧帯の min/max は DINOS データの実測値（レア度×ステータス別）
+  // 神枠・コンプ報酬の専用帯（SEC帯1400〜1560の上）。階段：バハムート＜テュフォン＜黄龍＜創生竜。黄龍は 2026-12-15 に旧1640〜1800 から上下限とも+10%。
+  // 第1期は帯の定義のみ（種データは第2期）。根拠は comp-sec-phase1-core.log の「ステータス設計」
+  var STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], typhon: [1640, 1800], kouryu: [1804, 1980], soseiryu: [2000, 2180] };
   var STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
   // 変更B-2：タイプごとの「型」の傾き [速さ, スタミナ, パワー, ガッツ]（その種の平均に対する割合、最大±8%。4値の合計は0＝ゼロサムで、種の合計は変わらない）
   var STAT_TYPE_TILT = {
@@ -10564,7 +10611,7 @@
   var _statBaseCache = {};
   // 基礎値の変換パイプライン本体（帯換算→偏差・傾き→クランプ→速さ下限）。raws＝その種の生データ（星上げ中は実効レア度コホートへ写し替えた生値）、rarity＝帯・旧帯の基準にするレア度
   function statBaseCompute(dino, rarity, raws) {
-    var ob = oldBandOf(rarity), nb = dino.id === 'kouryu' ? [1804, 1980] : (STAT_NEW_BANDS[rarity] || STAT_NEW_BANDS.N);   // 黄龍は神枠：SEC帯（1400〜1560）のさらに上の専用帯（2026-12-15：1640〜1800 から上下限とも+10%）
+    var ob = oldBandOf(rarity), nb = STAT_SPECIAL_BANDS[dino.id] || (STAT_NEW_BANDS[rarity] || STAT_NEW_BANDS.N);   // 神枠・コンプ報酬は専用帯（STAT_SPECIAL_BANDS）
     var v = STAT_KEYS.map(function (key, k) {   // 変更A：帯の写し替え
       var o = ob[k], t = o.max > o.min ? Math.min(1, Math.max(0, (raws[k] - o.min) / (o.max - o.min))) : 0.5;   // t は0〜1にクランプ（帯の外の生データでも既存種の帯を動かさない）
       return nb[0] + t * (nb[1] - nb[0]);
@@ -10667,11 +10714,11 @@
   // 凸の説明（図鑑詳細・育成コーナー）。黄龍は専用（連動条件と進み具合）
   function kouryuTotsuHTML(o) {
     var rows = KOURYU_OTHERS.map(function (id) { var x = state.owned[id]; return { name: DINO_BY_ID[id].name, t: x ? totsuOf(x) : 0, has: !!x }; });
-    var min = Math.min.apply(null, rows.map(function (r) { return r.t; }));
-    var low = rows.filter(function (r) { return r.t === min; });
-    var names = low.slice(0, 3).map(function (r) { return esc(r.name); }).join('・') + (low.length > 3 ? ' ほか' : '');
     var cur = o ? totsuOf(o) : 0;
-    return 'とつは ほかの シークレット ぜんいんの とつに あわせて あがるよ<br>いま ' + fg('凸', 'とつ') + cur + (cur >= TOTSU_MAX ? '（さいだい）' : '　つぎの ' + fg('凸', 'とつ') + 'まで あと ' + low.length + 'しゅ：' + names + '（いま ' + fg('凸', 'とつ') + min + (low.some(function (r) { return !r.has; }) ? '・まだ いない子も' : '') + '）');
+    var low = rows.filter(function (r) { return r.t <= cur; });   // 黄龍は入手時に凸1なので、次の凸に必要なのは「全員が いまの凸＋1 以上」。足りない子＝凸が いまの凸以下の子
+    var min = low.length ? Math.min.apply(null, low.map(function (r) { return r.t; })) : cur;
+    var names = low.slice(0, 3).map(function (r) { return esc(r.name); }).join('・') + (low.length > 3 ? ' ほか' : '');
+    return 'とつは ほかの シークレット ぜんいんの とつに あわせて あがるよ（はじめから 凸1）<br>いま ' + fg('凸', 'とつ') + cur + (cur >= TOTSU_MAX ? '（さいだい）' : '　つぎの ' + fg('凸', 'とつ') + 'まで あと ' + low.length + 'しゅ：' + names + '（いま ' + fg('凸', 'とつ') + min + (low.some(function (r) { return !r.has; }) ? '・まだ いない子も' : '') + '）');
   }
   function capNoteHTML(o, id) {
     var t = totsuOf(o), cap = lvCap(o);
@@ -10752,6 +10799,7 @@
   function colorCompareHTML(d, o, viewShiny) {
     var normal = '<button type="button" class="cc-panel' + (viewShiny ? '' : ' sel') + '" data-cc="normal" aria-pressed="' + (viewShiny ? 'false' : 'true') + '"><span class="cc-img">' + dinoSVG(d, false, false, false) + '</span>' +
       '<span class="cc-label">ふつうの色</span><span class="cc-badge">✔ もってる</span></button>';
+    if (!canBeShiny(d.id)) return '';   // 黄龍・コンプ報酬3体は色違いなし：色くらべを出さない
     var shiny = (o && o.shiny === true)
       ? '<button type="button" class="cc-panel shiny-panel' + (viewShiny ? ' sel' : '') + '" data-cc="shiny" aria-pressed="' + (viewShiny ? 'true' : 'false') + '"><span class="cc-img">' + dinoSVG(d, false, false, true) + '</span>' +
         '<span class="cc-label">✨ いろちがい</span><span class="cc-badge">✔ もってる</span></button>'
@@ -10826,6 +10874,14 @@
       var got = KOURYU_OTHERS.filter(function (id) { return state.registered[id] === true; }).length, left = KOURYU_OTHERS.length - got;
       if (got > 0 && left > 0) out.push({ near: left >= 5 ? 1 + left : left / KOURYU_OTHERS.length, html: 'あと ' + left + fg('種', 'しゅ') + ' SECを あつめると なかまが ふえるよ' });
     }
+    // 5) コンプ報酬シークレット：条件ごとの「あと何種か」。残りが少ない（全体の10%以下か30種以下）ものだけ。種データが無い間は出ない
+    COMP_SEC_IDS.forEach(function (id) {
+      if (state.registered[id] === true) return;
+      var pr = compSecProgress(state.registered, id);
+      if (!pr || pr.done || pr.left > Math.max(30, pr.total * 0.1)) return;
+      var nm3 = COMP_SEC_RULES[id];
+      out.push({ near: pr.left / pr.total, html: 'あと ' + pr.left + fg('種', 'しゅ') + (id === 'soseiryu' ? ' ぜんぶ そろえると' : ' ' + nm3.label + ' ぜんぶ そろえると') + ' ひみつの なかまが ふえるよ' });
+    });
     out.sort(function (a, b) { return a.near - b.near; });
     return out.slice(0, 3);
   }
@@ -10851,10 +10907,10 @@
     for (var tries = 0; tries < 200; tries++) {
       var r = rollRarity(rates);
       if (noSec && r === 'SEC') continue;
-      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && d.id !== 'kouryu'; });   // 黄龍はガチャからは出ない（11種コンプリートの特別加入のみ）
+      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && !isRewardOnly(d.id); });   // 黄龍はガチャからは出ない（11種コンプリートの特別加入のみ）
       if (pool.length) return noSec ? pool[Math.floor(Math.random() * pool.length)] : gachaPick(pool);
     }
-    var rest = DINOS.filter(function (d) { return !exclude[d.id] && d.id !== 'kouryu' && !(noSec && d.rarity === 'SEC'); });
+    var rest = DINOS.filter(function (d) { return !exclude[d.id] && !isRewardOnly(d.id) && !(noSec && d.rarity === 'SEC'); });
     return rest.length ? rest[Math.floor(Math.random() * rest.length)] : undefined;
   }
 
@@ -10870,13 +10926,15 @@
     }
     var res = { dino: d, isNew: false, tot: 0, maxed: false, kouryu: 0, pity: false, shiny: false, rescue: 0, piece: 0 };
     if (!o) {
-      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
+      var tf = totsuFloorOf(d.id);   // 黄龍・コンプ報酬3体は入手した時点で凸1（レベルも +1）
+      state.owned[d.id] = { count: 1 + tf, bonus: 0, lv: 1 + tf, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
-      if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
+      if (canBeShiny(d.id) && Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる
     } else {
       copyDup(res, applyDup(o, d));   // かぶり＝凸+1（レベル即+1）。凸10のあとは救済コイン。ほしあげの専用カケラも applyDup の中
     }
     maybeGrantKouryu();   // 黄龍：他のSEC 11種がそろったら特別加入
+    maybeGrantCompSecs();   // コンプ報酬3体：条件をそろえたら特別加入
     return res;
   }
 
@@ -10891,6 +10949,27 @@
     dexQueue.push('god');
     saveState();
     return true;
+  }
+  // コンプ報酬シークレット：条件（compSecProgress）をそろえたら特別加入。強さ順（バハムート→テュフォン→創生竜）に判定する＝同時に満たしても順に加入。種データが無い間は何もしない
+  var _compGranting = false;
+  function maybeGrantCompSecs() {
+    if (!state || !state.registered || _compGranting) return false;
+    _compGranting = true;
+    var any = false;
+    try {
+      COMP_SEC_IDS.forEach(function (id) {
+        if (state.registered[id] === true) return;
+        var pr = compSecProgress(state.registered, id);
+        if (!pr || !pr.done) return;
+        if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {};
+        state.secFirst[id] = true;   // 通常のSEC初回ボーナスは出さず、専用の comp: キューで知らせる
+        grantDino(DINO_BY_ID[id]);
+        dexQueue.push('comp:' + id);
+        any = true;
+      });
+      if (any) saveState();
+    } finally { _compGranting = false; }
+    return any;
   }
 
   function doPull(n) {
@@ -11012,7 +11091,7 @@
         (r.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
         dinoSVG(d, false, false, r.shiny) +
         '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' + (r.shiny ? shinyMark() : '') +
-        '<div class="name">' + esc(d.name) + totsuBadgeHTML(state.owned[d.id]) + '</div>' +
+        '<div class="name">' + dinoNameHTML(d) + totsuBadgeHTML(state.owned[d.id]) + '</div>' +
         '<div class="sub">速さ ' + totalSpeed(d.id) + '</div>' +
         (extra ? '<div class="sub">' + extra + '</div>' : '') +
         '</div>';
@@ -11141,7 +11220,7 @@
         (o ? favStarHTML(d.id) : '') +
         dinoSVG(d, !r, false, !!(o && o.shiny === true), o ? effRarity(d, o) : undefined) +
         dexNoHTML(d) +
-        '<div class="name">' + (r ? esc(d.name) + (o && o.shiny === true ? shinyMark() : '') + (o ? totsuBadgeHTML(o) : goneMarkHTML()) : '？？？') + '</div></button>';
+        '<div class="name">' + (r ? dinoNameHTML(d) + (o && o.shiny === true ? shinyMark() : '') + (o ? totsuBadgeHTML(o) : goneMarkHTML()) : '？？？') + '</div></button>';
     }).join('');
     var more = list.length - shown.length;
     if (more > 0) html += '<button class="dex-more" id="dexMore" type="button">もっと みる（あと ' + more + fg('匹', 'ひき') + '）</button>';
@@ -11340,11 +11419,11 @@
       '<tr><td>△にがて</td><td>' + (af.bads.length ? famListHTML(af.bads) : 'なし') + '</td></tr>' +
       '<tr><td>' + fg('戦績', 'せんせき') + '</td><td>' + statLineHTML(state.raceStats.byDino[id] ? { total: state.raceStats.byDino[id].races, wins: state.raceStats.byDino[id].wins } : { total: 0, wins: 0 }) + '</td></tr>' +
       '<tr><td>おもいで</td><td>' + memoryHTML(id, o) + '</td></tr>' + (gone ? '<tr><td>でかた</td><td>' + dexRouteHTML(d) + '</td></tr>' : '');
-    if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + (id === 'kouryu' ? 1 : o.count) + '</td></tr>';
+    if (!gone) rows += '<tr><td>' + fg('持', 'も') + 'っている' + fg('数', 'かず') + '</td><td>' + (isRewardOnly(id) ? 1 : o.count) + '</td></tr>';
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       (o ? '<div id="dexMainImg" class="dex-tap">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : '<div class="dex-tap" id="dexMainImg2">' + dinoSVG(d, false, false, isShiny(id)) + '</div>') +
-      '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
+      '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
       (gone ? '' : growBoxHTML(id)) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
@@ -11451,9 +11530,11 @@
   }
   // でかたヒント：未所持の種に、実際の入手経路だけを出す（SECはガチャのみ、黄龍は特別加入）
   var EVO_FROM = null;
+  function progressSuffix(id) { var pr = compSecProgress(state.registered, id); return pr ? '（いま ' + pr.have + ' / ' + pr.total + '）' : ''; }
   function dexRouteHTML(d) {
     if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
     if (d.id === 'kouryu') return 'シークレット 11しゅを ぜんぶ あつめると なかまに なるよ';
+    if (COMP_SEC_RULES[d.id]) return d.id === 'soseiryu' ? 'ずかんの ぜんぶの なかまを あつめると なかまに なるよ' : (COMP_SEC_RULES[d.id].label + ' の ぜんぶを ずかんに とうろくすると なかまに なるよ') + progressSuffix(d.id);
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
     if (d.rarity !== 'SEC') btns.push('<button class="route-btn" type="button" data-route="fuse">がったい</button>');
@@ -11648,6 +11729,7 @@
   function copyDup(res, dup) { res.tot = dup.tot; res.maxed = dup.maxed; res.kouryu = dup.kouryu; res.rescue = dup.rescue; res.piece = dup.piece; }
   // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
   function afterAcquire() {
+    maybeGrantCompSecs();   // 進化・合体で図鑑がそろったときにも コンプ報酬を判定
     var gotMs = claimMilestones(), gotTb = claimTypeBadges(), gotDex = claimDexComplete(), newT = claimTitles(state);
     saveState(); renderCoins();
     return { gotMs: gotMs, gotTb: gotTb, newT: newT };
@@ -11749,7 +11831,7 @@
     if (!o) {
       state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
-      if (Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
+      if (canBeShiny(d.id) && Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
     } else {
       var dup = applyDup(o, d);
       copyDup(res, dup);
@@ -12038,7 +12120,7 @@
         var d = DINO_BY_ID[id], o = state.owned[id], st = effStats(d, o);
         h += '<div class="pslot' + (partyMode && partyMode.t === 'slot' && partyMode.i === i ? ' sel' : '') + '" role="button" tabindex="0" data-slot="' + i + '">' +
           '<span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id), effRarity(d, o)) +
-          '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ♥</span>' : '') + '</div>' +
+          '<div class="pn">' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + (isFav(id) ? '<span class="pfav" aria-label="お気に入り" style="color:#f5a623"> ♥</span>' : '') + '</div>' +
           '<div class="pl">レベル' + o.lv + (starOf(d, o) ? ' <span class="star-mark">★×' + starOf(d, o) + '</span>' : '') + '</div>' +
           '<div class="pst"><div><span>' + fg('速', 'はや') + 'さ</span><b>' + st.speed + '</b></div><div><span>スタミナ</span><b>' + st.stamina + '</b></div><div><span>パワー</span><b>' + st.power + '</b></div><div><span>ガッツ</span><b>' + st.guts + '</b></div></div>' +
           terrMarksHTML(d, o) +
@@ -12193,7 +12275,7 @@
       return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d, o) +
         (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') + (fuseNewSet && fuseNewSet[d.id] ? '<span class="fuse-new">✨あたらしいかも</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true, effRarity(d, o)) +
-        '<div class="name">' + esc(d.name) + (o.shiny === true ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="plv">レベル' + o.lv + '' + '</div>' +
+        '<div class="name">' + dinoNameHTML(d) + (o.shiny === true ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="plv">レベル' + o.lv + '' + '</div>' +
         (function () { var st2 = effStats(d, o); return '<div class="pstats">速' + st2.speed + ' ス' + st2.stamina + '<br>パ' + st2.power + ' ガ' + st2.guts + '</div>' + terrMarksHTML(d, o); })() + '</button>';
     }).join('') : '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>';
   }
@@ -12207,7 +12289,7 @@
     box.innerHTML = '<h3>' + fg('育成', 'いくせい') + 'コーナー</h3>' +
       '<div class="train-chips">' + chips + '</div>' +
       '<div class="train-target">' + dinoSVG(d, false, false, isShiny(id), effRarity(d, o)) +
-      '<div class="tt">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + '<br>レベル' + o.lv + (maxed ? '（さいだい）' : '') + '<br>' + expBarHTML(o) + '<span style="font-weight:normal;font-size:13px">' + (maxed ? 'さいだい！' : fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeedOf(o) + '　' + toNextHTML(o)) + '</span>' +
+      '<div class="tt">' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + '<br>レベル' + o.lv + (maxed ? '（さいだい）' : '') + '<br>' + expBarHTML(o) + '<span style="font-weight:normal;font-size:13px">' + (maxed ? 'さいだい！' : fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeedOf(o) + '　' + toNextHTML(o)) + '</span>' +
       '<br><span class="cap-note" style="font-weight:normal;font-size:12px;color:#7a4b00">' + capNoteHTML(o, id) + '</span></div></div>' +
       '<div class="row">' +
       '<button class="bigbtn" id="snackBtn"' + (maxed || state.snacks < 1 ? ' disabled' : '') + '>🍪 おやつ ×' + state.snacks + '<br><span style="font-size:13px">' + fg('経験値', 'けいけんち') + ' ＋' + SNACK_EXP + '</span></button>' +
@@ -13360,7 +13442,7 @@
       if (!id) { h += '<div class="pslot empty' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '">＋ いれる</div>'; continue; }
       var d = DINO_BY_ID[id], o = state.owned[id];
       h += '<div class="pslot' + (sel || '') + '" role="button" tabindex="0" data-rs="' + i + '"><span class="pno">' + (i + 1) + '</span>' + dinoSVG(d, false, false, isShiny(id)) +
-        '<div class="pn">' + esc(d.name) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="pl">レベル' + o.lv + '</div></div>';
+        '<div class="pn">' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="pl">レベル' + o.lv + '</div></div>';
     }
     var rc = partyComboList();
     h += '</div>' + (rc.length ? '<div class="note combo-line">コンボ：' + rc.map(function (c) { return c.def.name; }).join('／') + '</div>' : '') +
@@ -13496,7 +13578,7 @@
       h += '<div class="note">つかまえたい ' + fg('恐竜', 'きょうりゅう') + 'を 1ぴき えらんでね（1レースに 1かいだけ）</div><div class="cap-list">' + c.cands.map(function (d) {
         var reg = state.registered[d.id] === true;
         return '<button class="cap-btn" data-cap="' + d.id + '">' + dinoSVG(d, false, false, false) +
-          '<span class="pname">' + esc(d.name) + '</span><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' +
+          '<span class="pname">' + dinoNameHTML(d) + '</span><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' +
           '<span class="cap-rate">' + fg('成功率', 'せいこうりつ') + ' ' + Math.round(captureRate(d.rarity, c.rank) * 100) + '%</span>' +
           (reg ? '' : '<span class="cap-new">NEW</span>') + '</button>';
       }).join('') + '</div><div class="note">つかまえなくても だいじょうぶ。' + fg('順位', 'じゅんい') + 'と ' + fg('経験値', 'けいけんち') + 'は ' + fg('入', 'はい') + 'ってるよ</div>';
@@ -15421,13 +15503,14 @@
   (function checkSecSets() {
     try {
       var sec = DINOS.filter(function (d) { return d.rarity === 'SEC'; }).map(function (d) { return d.id; });
+      COMP_SEC_IDS.forEach(function (id) { if (DINO_BY_ID[id] && DINO_BY_ID[id].rarity !== 'SEC') console.warn('[SEC集合ずれ] ' + id + ' は rarity SEC であること'); });
       var diff = function (name, a, b) {
         var miss = a.filter(function (x) { return b.indexOf(x) < 0; }), extra = b.filter(function (x) { return a.indexOf(x) < 0; });
         if (miss.length || extra.length) console.warn('[SEC集合ずれ] ' + name + ' 不足:[' + miss.join(',') + '] 余分:[' + extra.join(',') + ']');
       };
       diff('SEC_AFFINITY', sec, Object.keys(SEC_AFFINITY));
       diff('SEC_SUPER', sec, Object.keys(SEC_SUPER));
-      diff('KOURYU_OTHERS', sec.filter(function (x) { return x !== 'kouryu'; }), KOURYU_OTHERS);
+      diff('KOURYU_OTHERS', sec.filter(function (x) { return x !== 'kouryu' && COMP_SEC_IDS.indexOf(x) < 0; }), KOURYU_OTHERS);
     } catch (e) { console.warn('[SEC集合ずれ] チェック失敗', e); }
   })();
 
@@ -15467,12 +15550,13 @@
     img.addEventListener('dragstart', function (e) { e.preventDefault(); });
   })();
   maybeGrantKouryu();
+  maybeGrantCompSecs();
   renderCoins();
   renderPity();
   uiReady = true;
   renderProgress();
   saveState();
-  if (state.guideDone) showDailyBonus(); else showGuide();
+  if (state.guideDone) { showDailyBonus(); if (!$('modalBg').classList.contains('show')) flushDexQueue(); } else showGuide();   // 起動時に付与された報酬（コンプ報酬の加入など）は、ほかのモーダルが無ければすぐ知らせる
 })();
 </script>
 </body>
