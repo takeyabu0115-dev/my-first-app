@@ -125,11 +125,14 @@ const SEC_AFFINITY = {
   kirin: { good: 'grass', good2: 'water', bad: 'fire', good3: 'wind' }, jormungandr: { good: 'water', good2: 'ice', bad: 'fire', good3: 'wind' },
   hydra: { good: 'water', good2: 'grass', bad: 'fire', good3: 'stone' }, fenrir: { good: 'ice', good2: 'stone', bad: 'fire', good3: 'wind' },
   kraken: { good: 'water', good2: 'stone', bad: 'fire', good3: 'ice' }, chimera: { good: 'fire', good2: 'stone', bad: 'water', good3: 'wind' },
-  pegasus: { good: 'wind', good2: 'grass', bad: 'fire', good3: 'water' }, kouryu: { good: 'stone', good2: 'fire', bad: 'water', good3: 'wind' }
+  pegasus: { good: 'wind', good2: 'grass', bad: 'fire', good3: 'water' }, kouryu: { good: 'stone', good2: 'fire', bad: 'water', good3: 'wind' },
+  bahamut: { good: 'water', good2: 'ice', bad: 'fire', good3: 'wind' }, typhon: { good: 'fire', good2: 'wind', bad: 'ice', good3: 'stone' },
+  soseiryu: { good: 'wind', good2: 'fire', bad: 'ice', good3: 'stone' }   // コンプ報酬3体（2026-12-16 第2期）
 };
 const SEC_SUPER = {
   dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi', kirin: 'shibafu', jormungandr: 'koori',
-  hydra: 'numa', fenrir: 'yuki', kraken: 'ike', chimera: 'kougen', pegasus: 'arashi', kouryu: 'kusamura'
+  hydra: 'numa', fenrir: 'yuki', kraken: 'ike', chimera: 'kougen', pegasus: 'arashi', kouryu: 'kusamura',
+  bahamut: 'ike', typhon: 'yougan', soseiryu: 'kougen'
 };
 const COURSES = [
   { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], gim: { 1: 'hurdle', 3: 'hurdle' }, diff: 'easy' },
@@ -164,7 +167,7 @@ const STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
 // --- 基礎ステータス変換（2026-12-09 index.html の baseStat を転記：帯の拡大＋特化型） ---
 const STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
 // 神枠・コンプ報酬の専用帯（2026-12-16：黄龍の専用帯を表に一般化し、コンプ報酬3体の帯を追加。index.html の STAT_SPECIAL_BANDS と同じ。種データは第2期で追加）
-const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], typhon: [1640, 1800], kouryu: [1804, 1980], soseiryu: [2000, 2180] };
+const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], typhon: [1640, 1800], kouryu: [1804, 1980], soseiryu: [2250, 2450] };
 const STAT_TYPE_TILT = {
   bigCarn: [0.05, -0.06, 0.08, -0.07], smallCarn: [0.08, -0.03, -0.08, 0.03],
   sauropod: [-0.08, 0.08, 0.06, -0.06], ceratops: [-0.08, -0.05, 0.07, 0.06],
@@ -237,7 +240,8 @@ const CPU_RATES = {};
 { const m = process.env.MID_RATES ? process.env.MID_RATES.split(',').map(Number) : [30, 32, 24, 10, 4]; CPU_RATES.mid = [['UR', m[4]], ['SSR', m[3]], ['SR', m[2]], ['R', m[1]], ['N', m[0]]]; }
 if (STAGE) { const t = STAGES[STAGE]; CPU_RATES.hard = [['SEC', 0.5], ['UR', t.UR], ['SSR', t.SSR], ['SR', t.SR], ['R', t.R], ['N', t.N]]; }
 const POOL = {};
-DINOS.forEach(d => { (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
+const COMP_REWARD_IDS = ['bahamut', 'typhon', 'soseiryu'];   // コンプ報酬3体はCPU・ガチャの抽選に出ない（本体 REWARD_ONLY_IDS）。※黄龍も本体では抽選外だが、このハーネスは従来から抽選に含めてきた（過去の測定値との連続性のため変えない）
+DINOS.forEach(d => { if (COMP_REWARD_IDS.includes(d.id)) return; (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
 function rollDino(exclude, rates) {
   for (let tries = 0; tries < 200; tries++) {
     const r = rollRarity(rates);
@@ -587,6 +591,7 @@ function main() {
     { key: 'E-初級', label: '初級 UR Lv1 giga ダッシュあり', my: E('giga', 1), diff: 'easy', dash: true },
     { key: 'E-上級', label: '上級 UR Lv1 giga ダッシュあり', my: E('giga', 1), diff: 'hard', dash: true }
   ];
+  if (process.env.LADDER) ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus', 'bahamut', 'typhon', 'kouryu', 'soseiryu'].forEach(id => conds.push({ key: 'LAD-' + id, label: '階段: 上級 SEC Lv10 ' + id + ' ダッシュあり', my: E(id, 10), diff: 'hard', dash: true }));   // LADDER=1 のときだけ追加（SEC15種の強さ階段。既定出力は不変）
   // 標準条件（3体チーム＋交代）。中央値の種は自動選択（ハードコードしない）
   const MED = {}; ['N', 'R', 'SR'].forEach(r => { MED[r] = medianDino(r); });
   console.log('\n--- 中央値の種（星0基礎値の速さの中央値に最も近い種） ---');
