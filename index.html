@@ -9283,6 +9283,25 @@
       { file: 'tenonto-body.png', layer: 'body' },
       { file: 'tenonto-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [82, 28, 116, 76], pivot: [97, 42] }
     ] },
+    stegoceras: { pattern: 'biped', w: 168, h: 102, parts: [
+      { file: 'stegoceras-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [40, 54, 66, 102], pivot: [56, 84] },
+      { file: 'stegoceras-body.png', layer: 'body' },
+      { file: 'stegoceras-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [80, 48, 122, 102], pivot: [94, 69] }
+    ] },
+    tuojiang: { pattern: 'quadruped', w: 168, h: 94, parts: [
+      { file: 'tuojiang-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [80, 52, 104, 94], pivot: [91, 70] },
+      { file: 'tuojiang-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [122, 55, 144, 94], pivot: [134, 71] },
+      { file: 'tuojiang-body.png', layer: 'body' },
+      { file: 'tuojiang-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 52, 76, 94], pivot: [66, 70] },
+      { file: 'tuojiang-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [100, 52, 126, 94], pivot: [115, 71] }
+    ] },
+    niger: { pattern: 'quadruped', w: 168, h: 82, parts: [
+      { file: 'niger-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [70, 45, 90, 82], pivot: [79, 59] },
+      { file: 'niger-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [112, 45, 130, 82], pivot: [116, 60] },
+      { file: 'niger-body.png', layer: 'body' },
+      { file: 'niger-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [42, 45, 64, 82], pivot: [52, 60] },
+      { file: 'niger-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 45, 108, 82], pivot: [94, 62] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
