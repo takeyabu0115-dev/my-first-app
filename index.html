@@ -9394,6 +9394,25 @@
       { file: 'archaeornithomimus-body.png', layer: 'body' },
       { file: 'archaeornithomimus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [80, 56, 150, 113], pivot: [106, 71] }
     ] },
+    zhuchengosaurus: { pattern: 'biped', w: 168, h: 83, parts: [
+      { file: 'zhuchengosaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [30, 44, 62, 83], pivot: [48, 68] },
+      { file: 'zhuchengosaurus-body.png', layer: 'body' },
+      { file: 'zhuchengosaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [82, 40, 118, 83], pivot: [96, 55] }
+    ] },
+    xinjiangtitan: { pattern: 'quadruped', w: 168, h: 81, parts: [
+      { file: 'xinjiangtitan-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [55, 52, 68, 81], pivot: [65, 65] },
+      { file: 'xinjiangtitan-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [99, 52, 112, 81], pivot: [103, 65] },
+      { file: 'xinjiangtitan-body.png', layer: 'body' },
+      { file: 'xinjiangtitan-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [70, 52, 84, 81], pivot: [74, 65] },
+      { file: 'xinjiangtitan-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 52, 102, 81], pivot: [96, 65] }
+    ] },
+    ruyangosaurus: { pattern: 'quadruped', w: 168, h: 55, parts: [
+      { file: 'ruyangosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [58, 30, 74, 55], pivot: [67, 41] },
+      { file: 'ruyangosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [108, 30, 130, 55], pivot: [117, 40] },
+      { file: 'ruyangosaurus-body.png', layer: 'body' },
+      { file: 'ruyangosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [78, 30, 95, 55], pivot: [83, 41] },
+      { file: 'ruyangosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [98, 30, 111, 55], pivot: [105, 40] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
