@@ -9334,6 +9334,21 @@
       { file: 'camara-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [44, 36, 66, 69], pivot: [57, 51] },
       { file: 'camara-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [102, 40, 124, 69], pivot: [106, 53] }
     ] },
+    troodon: { pattern: 'biped', w: 168, h: 70, parts: [
+      { file: 'troodon-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [30, 34, 104, 70], pivot: [56, 50] },
+      { file: 'troodon-body.png', layer: 'body' },
+      { file: 'troodon-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [106, 40, 168, 70], pivot: [133, 53] }
+    ] },
+    psittaco: { pattern: 'biped', w: 168, h: 73, parts: [
+      { file: 'psittaco-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [93, 44, 112, 73], pivot: [98, 64] },
+      { file: 'psittaco-body.png', layer: 'body' },
+      { file: 'psittaco-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [68, 44, 95, 73], pivot: [80, 57] }
+    ] },
+    hypsilo: { pattern: 'biped', w: 168, h: 80, parts: [
+      { file: 'hypsilo-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [52, 44, 94, 80], pivot: [66, 55] },
+      { file: 'hypsilo-body.png', layer: 'body' },
+      { file: 'hypsilo-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [94, 42, 120, 80], pivot: [98, 59] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
