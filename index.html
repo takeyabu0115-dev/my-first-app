@@ -10201,6 +10201,25 @@
       { file: 'ischyrosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [54, 42, 76, 80], pivot: [67, 59] },
       { file: 'ischyrosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [84, 42, 104, 80], pivot: [93, 58] }
     ] },
+    glyptodontopelta: { pattern: 'quadruped', w: 168, h: 73, parts: [
+      { file: 'glyptodontopelta-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [64, 44, 84, 73], pivot: [73, 56] },
+      { file: 'glyptodontopelta-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [88, 44, 104, 73], pivot: [95, 55] },
+      { file: 'glyptodontopelta-body.png', layer: 'body' },
+      { file: 'glyptodontopelta-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [36, 40, 64, 73], pivot: [49, 55] },
+      { file: 'glyptodontopelta-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [100, 40, 134, 73], pivot: [113, 46] }
+    ] },
+    minotaurasaurus: { pattern: 'quadruped', w: 168, h: 84, parts: [
+      { file: 'minotaurasaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [60, 48, 86, 84], pivot: [72, 63] },
+      { file: 'minotaurasaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [111, 46, 132, 84], pivot: [115, 62] },
+      { file: 'minotaurasaurus-body.png', layer: 'body' },
+      { file: 'minotaurasaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [28, 44, 60, 84], pivot: [44, 55] },
+      { file: 'minotaurasaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [82, 44, 112, 84], pivot: [96, 62] }
+    ] },
+    aoniraptor: { pattern: 'biped', w: 168, h: 80, parts: [
+      { file: 'aoniraptor-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [50, 38, 86, 80], pivot: [60, 57] },
+      { file: 'aoniraptor-body.png', layer: 'body' },
+      { file: 'aoniraptor-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [82, 38, 116, 80], pivot: [96, 44] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
