@@ -9302,6 +9302,23 @@
       { file: 'niger-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [42, 45, 64, 82], pivot: [52, 60] },
       { file: 'niger-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [90, 45, 108, 82], pivot: [94, 62] }
     ] },
+    struthio: { pattern: 'biped', w: 168, h: 92, parts: [
+      { file: 'struthio-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [64, 42, 88, 92], pivot: [80, 64] },
+      { file: 'struthio-body.png', layer: 'body' },
+      { file: 'struthio-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [90, 42, 118, 92], pivot: [94, 65] }
+    ] },
+    dracorex: { pattern: 'biped', w: 168, h: 80, parts: [
+      { file: 'dracorex-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [54, 36, 78, 80], pivot: [72, 56] },
+      { file: 'dracorex-body.png', layer: 'body' },
+      { file: 'dracorex-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [88, 36, 112, 80], pivot: [94, 55] }
+    ] },
+    giraffatitan: { pattern: 'quadruped', w: 168, h: 94, parts: [
+      { file: 'giraffatitan-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [63, 52, 78, 94], pivot: [70, 70] },
+      { file: 'giraffatitan-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [97, 52, 112, 94], pivot: [99, 70] },
+      { file: 'giraffatitan-body.png', layer: 'body' },
+      { file: 'giraffatitan-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 52, 64, 94], pivot: [55, 71] },
+      { file: 'giraffatitan-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [82, 52, 99, 94], pivot: [89, 71] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
