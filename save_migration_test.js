@@ -158,24 +158,42 @@ const FIXTURES = [
     expect: { coinsMin: 100, bonus0: true, lv: { giga: 20, tyranno: 23, nodo: 30, draconyx: 20 }, count: { giga: 1, tyranno: 4, nodo: 12, draconyx: 6 }, migTotsu: true },
   },
   {
-    name: '5d. 黄龍の凸連動：他のSEC11種の凸の最小値＝1（count 2）。レベルは移行では動かさない',
+    name: '5d. 黄龍の凸連動：他のSEC11種の凸の最小値＝1（count 2）。連動ぶんのレベルは移行では動かさない（2026-12-16：凸1スタート化で、count 1 の旧黄龍は凸1へ引き上げ＋Lv+1 → Lv6）',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: Object.assign({ kouryu: own(1, 0, { lv: 5 }) },
         SEC11.reduce((o, id, i) => { o[id] = own(i === 0 ? 2 : 4, 0, { lv: 7 }); return o; }, {})),   // dragon だけ count 2（凸1）、ほかは凸3 → 最小 1
       registered: SEC11.concat(['kouryu']),
     }),
-    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2, dragon: 2 }, lv: { kouryu: 5 }, migTotsu: true },
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2, dragon: 2 }, lv: { kouryu: 6 }, migTotsu: true },
   },
   {
-    name: '5e. 黄龍の凸連動：SEC 1種でも未所持なら凸0のまま（count 1）',
+    name: '5e. 黄龍の凸連動：SEC 1種でも未所持でも黄龍は凸1スタート（2026-12-16 変更：旧は凸0のまま count 1 → いまは count 2・Lv+1）',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: Object.assign({ kouryu: own(1, 0, { lv: 5 }) },
         SEC11.slice(0, 10).reduce((o, id) => { o[id] = own(5, 0, { lv: 7 }); return o; }, {})),   // pegasus だけ未所持
       registered: SEC11.concat(['kouryu']),
     }),
-    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 1 }, lv: { kouryu: 5 }, migTotsu: true },
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2 }, lv: { kouryu: 6 }, migTotsu: true },
+  },
+  {
+    name: '5f. 黄龍の色違いなし（2026-12-16）：旧セーブの色違い黄龍は通常色へ。凸1スタート化は1回だけ（Lv5→6）',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: Object.assign({ kouryu: own(1, 0, { lv: 5, shiny: true }) }, { dragon: own(1, 0, { lv: 7, shiny: true }) }),
+      registered: SEC11.concat(['kouryu']),
+    }),
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2, dragon: 1 }, lv: { kouryu: 6, dragon: 7 }, noShiny: ['kouryu'], shiny: ['dragon'], migTotsu: true },
+  },
+  {
+    name: '5g. 黄龍がすでに凸3（count 4・Lv9）なら 凸1スタート化では動かない',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: Object.assign({ kouryu: own(4, 0, { lv: 9 }) }, SEC11.reduce((o, id) => { o[id] = own(4, 0, { lv: 7 }); return o; }, {})),
+      registered: SEC11.concat(['kouryu']),
+    }),
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 4 }, lv: { kouryu: 9 }, migTotsu: true },
   },
 ];
 
@@ -197,7 +215,7 @@ const snap = (raw) => {
   const d = raw ? JSON.parse(raw) : null;
   if (!d) return null;
   const owned = {};
-  Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, star: d.owned[id].star || 0, lv: d.owned[id].lv, bonus: d.owned[id].bonus, exp: d.owned[id].exp }; });
+  Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, shiny: d.owned[id].shiny, star: d.owned[id].star || 0, lv: d.owned[id].lv, bonus: d.owned[id].bonus, exp: d.owned[id].exp }; });
   return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu };
 };
 
@@ -261,6 +279,8 @@ async function main() {
       if (ex.bonus0) chk('かぶりボーナス bonus が全員 0', Object.keys(a1.owned).every(id => a1.owned[id].bonus === 0), JSON.stringify(Object.keys(a1.owned).filter(id => a1.owned[id].bonus !== 0).map(id => id + ':' + a1.owned[id].bonus)));
       if (ex.lv) Object.keys(ex.lv).forEach(id => chk('レベル ' + id + ' = ' + ex.lv[id], a1.owned[id] && a1.owned[id].lv === ex.lv[id], '実測 ' + (a1.owned[id] ? a1.owned[id].lv : '所持なし')));
       if (ex.count) Object.keys(ex.count).forEach(id => chk('所持数 count ' + id + ' = ' + ex.count[id], a1.owned[id] && a1.owned[id].count === ex.count[id], '実測 ' + (a1.owned[id] ? a1.owned[id].count : '所持なし')));
+      if (ex.noShiny) chk('色違いなし ' + ex.noShiny.join(','), ex.noShiny.every(id => a1.owned[id] && a1.owned[id].shiny !== true), JSON.stringify(ex.noShiny.map(id => a1.owned[id] && a1.owned[id].shiny)));
+      if (ex.shiny) chk('色違いは保持 ' + ex.shiny.join(','), ex.shiny.every(id => a1.owned[id] && a1.owned[id].shiny === true), JSON.stringify(ex.shiny.map(id => a1.owned[id] && a1.owned[id].shiny)));
       if (ex.migTotsu) chk('移行フラグ migTotsu が書かれる', a1.migTotsu === true, 'migTotsu=' + a1.migTotsu);
       if (ex.shards !== undefined && fx.save) chk('移行フラグ done が3つ書かれる', a1.flags.r1 === 'done' && a1.flags.r2 === 'done' && a1.flags.r3 === 'done', JSON.stringify(a1.flags));
       // 移行は1回だけ：再読み込み2回で変化なし

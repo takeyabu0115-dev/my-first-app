@@ -163,6 +163,8 @@ function newRoll(rarity) {
 const STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
 // --- 基礎ステータス変換（2026-12-09 index.html の baseStat を転記：帯の拡大＋特化型） ---
 const STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
+// 神枠・コンプ報酬の専用帯（2026-12-16：黄龍の専用帯を表に一般化し、コンプ報酬3体の帯を追加。index.html の STAT_SPECIAL_BANDS と同じ。種データは第2期で追加）
+const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], typhon: [1640, 1800], kouryu: [1804, 1980], soseiryu: [2000, 2180] };
 const STAT_TYPE_TILT = {
   bigCarn: [0.05, -0.06, 0.08, -0.07], smallCarn: [0.08, -0.03, -0.08, 0.03],
   sauropod: [-0.08, 0.08, 0.06, -0.06], ceratops: [-0.08, -0.05, 0.07, 0.06],
@@ -190,7 +192,7 @@ const _statBaseCache = {};
 function statBaseValues(dino) {
   const hit = _statBaseCache[dino.id];
   if (hit) return hit;
-  const ob = STAT_OLD_BANDS[dino.rarity] || STAT_OLD_BANDS.N, nb = dino.id === 'kouryu' ? [1804, 1980] : (STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N);   // 黄龍の専用帯
+  const ob = STAT_OLD_BANDS[dino.rarity] || STAT_OLD_BANDS.N, nb = STAT_SPECIAL_BANDS[dino.id] || (STAT_NEW_BANDS[dino.rarity] || STAT_NEW_BANDS.N);   // 黄龍の専用帯
   const v = STAT_KEYS.map((key, k) => {
     const o = ob[k], t = o[1] > o[0] ? Math.min(1, Math.max(0, (dino[key] - o[0]) / (o[1] - o[0]))) : 0.5;
     return nb[0] + t * (nb[1] - nb[0]);
@@ -469,6 +471,8 @@ function selfCheck() {
   // 基礎値変換：旧帯の固定表・完全一致補正の表がソースと同じか／全種の星0基礎値がソースの実関数と一致するか／tクランプの存在
   const srcOld = vm.runInNewContext('(' + extractLiteral(/var STAT_OLD_BANDS = \{/, /\n  \};/, '{', '}') + ')');
   check('旧帯の固定表 STAT_OLD_BANDS', eq(srcOld, STAT_OLD_BANDS), '');
+  const srcSpecial = vm.runInNewContext('(' + SRC.match(/var STAT_SPECIAL_BANDS = (\{[^}]*\});/)[1].replace(/;$/, '') + ')');
+  check('専用帯 STAT_SPECIAL_BANDS（黄龍・コンプ報酬3体）', eq(srcSpecial, STAT_SPECIAL_BANDS), JSON.stringify(srcSpecial));
   const srcTie = vm.runInNewContext('(' + extractLiteral(/var STAT_TIE_RANK = \{/, /\n  \};/, '{', '}') + ')');
   check('完全一致補正 STAT_TIE_RANK', eq(srcTie, STAT_TIE_RANK) && num(/var STAT_TIE_STEP = ([0-9.]+)/) === STAT_TIE_STEP, Object.keys(srcTie).length + '種');
   check('式 tのクランプ(0〜1)', /Math\.min\(1, Math\.max\(0, \(raws\[k\] - o\.min\) \/ \(o\.max - o\.min\)\)\)/.test(SRC), '');
