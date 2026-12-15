@@ -10188,6 +10188,19 @@
       { file: 'coronosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [64, 45, 84, 79], pivot: [73, 60] },
       { file: 'coronosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [94, 45, 116, 79], pivot: [102, 60] }
     ] },
+    camelotia: { pattern: 'biped', w: 168, h: 95, parts: [
+      { file: 'camelotia-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [36, 46, 74, 95], pivot: [60, 54] },
+      { file: 'camelotia-body.png', layer: 'body' },
+      { file: 'camelotia-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [72, 42, 124, 95], pivot: [91, 67] }
+    ] },
+    ornithostoma: { pattern: 'glide', w: 168, h: 58, parts: [] },
+    ischyrosaurus: { pattern: 'quadruped', w: 168, h: 80, parts: [
+      { file: 'ischyrosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [44, 42, 62, 80], pivot: [57, 59] },
+      { file: 'ischyrosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [98, 42, 118, 80], pivot: [105, 58] },
+      { file: 'ischyrosaurus-body.png', layer: 'body' },
+      { file: 'ischyrosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [54, 42, 76, 80], pivot: [67, 59] },
+      { file: 'ischyrosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [84, 42, 104, 80], pivot: [93, 58] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
