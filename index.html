@@ -9476,6 +9476,23 @@
     helicoprion: { pattern: 'glide', w: 168, h: 64, parts: [] },
     trilobite: { pattern: 'glide', w: 168, h: 68, parts: [] },
     coelacanth: { pattern: 'glide', w: 168, h: 72, parts: [] },
+    paralititan: { pattern: 'quadruped', w: 168, h: 77, parts: [
+      { file: 'paralititan-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [60, 50, 77, 77], pivot: [69, 62] },
+      { file: 'paralititan-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [91, 50, 104, 77], pivot: [95, 61] },
+      { file: 'paralititan-body.png', layer: 'body' },
+      { file: 'paralititan-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [74, 44, 91, 77], pivot: [82, 59] },
+      { file: 'paralititan-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [100, 44, 115, 77], pivot: [103, 58] }
+    ] },
+    achillobator: { pattern: 'biped', w: 168, h: 93, parts: [
+      { file: 'achillobator-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [36, 52, 72, 93], pivot: [60, 70] },
+      { file: 'achillobator-body.png', layer: 'body' },
+      { file: 'achillobator-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [76, 46, 120, 93], pivot: [92, 62] }
+    ] },
+    charonosaurus: { pattern: 'biped', w: 168, h: 84, parts: [
+      { file: 'charonosaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [88, 48, 112, 84], pivot: [97, 63] },
+      { file: 'charonosaurus-body.png', layer: 'body' },
+      { file: 'charonosaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [60, 46, 88, 84], pivot: [75, 63] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
