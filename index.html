@@ -9366,6 +9366,19 @@
       { file: 'mutta-body.png', layer: 'body' },
       { file: 'mutta-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [88, 42, 124, 90], pivot: [106, 82] }
     ] },
+    dsungaripterus: { pattern: 'glide', w: 168, h: 72, parts: [] },
+    miragaia: { pattern: 'quadruped', w: 168, h: 64, parts: [
+      { file: 'miragaia-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [64, 38, 86, 64], pivot: [72, 48] },
+      { file: 'miragaia-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [96, 36, 114, 64], pivot: [96, 45] },
+      { file: 'miragaia-body.png', layer: 'body' },
+      { file: 'miragaia-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 36, 70, 64], pivot: [53, 48] },
+      { file: 'miragaia-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [84, 36, 102, 64], pivot: [89, 47] }
+    ] },
+    meraxes: { pattern: 'biped', w: 168, h: 82, parts: [
+      { file: 'meraxes-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [36, 46, 72, 82], pivot: [55, 62] },
+      { file: 'meraxes-body.png', layer: 'body' },
+      { file: 'meraxes-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [80, 44, 114, 82], pivot: [94, 53] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
