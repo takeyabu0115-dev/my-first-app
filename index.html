@@ -9646,6 +9646,25 @@
       { file: 'anzu-body.png', layer: 'body' },
       { file: 'anzu-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [96, 46, 154, 79], pivot: [115, 60] }
     ] },
+    zhenyuanlong: { pattern: 'biped', w: 168, h: 85, parts: [
+      { file: 'zhenyuanlong-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [40, 52, 66, 85], pivot: [53, 67] },
+      { file: 'zhenyuanlong-body.png', layer: 'body' },
+      { file: 'zhenyuanlong-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [70, 52, 126, 85], pivot: [88, 62] }
+    ] },
+    omeisaurus: { pattern: 'quadruped', w: 168, h: 85, parts: [
+      { file: 'omeisaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [52, 55, 68, 85], pivot: [61, 68] },
+      { file: 'omeisaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [68, 55, 80, 85], pivot: [73, 61] },
+      { file: 'omeisaurus-body.png', layer: 'body' },
+      { file: 'omeisaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [36, 55, 52, 85], pivot: [46, 69] },
+      { file: 'omeisaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [76, 55, 98, 85], pivot: [87, 69] }
+    ] },
+    futalognkosaurus: { pattern: 'quadruped', w: 168, h: 89, parts: [
+      { file: 'futalognkosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [70, 58, 84, 89], pivot: [73, 70] },
+      { file: 'futalognkosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [104, 58, 118, 89], pivot: [107, 71] },
+      { file: 'futalognkosaurus-body.png', layer: 'body' },
+      { file: 'futalognkosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [54, 58, 72, 89], pivot: [64, 72] },
+      { file: 'futalognkosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [88, 58, 104, 89], pivot: [96, 72] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
