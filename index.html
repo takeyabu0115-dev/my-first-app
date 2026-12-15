@@ -9543,6 +9543,29 @@
       { file: 'tarchia-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [48, 38, 67, 70], pivot: [57, 51] },
       { file: 'tarchia-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [86, 38, 118, 70], pivot: [98, 49] }
     ] },
+    acanthopholis: { pattern: 'quadruped', w: 168, h: 68, parts: [
+      { file: 'acanthopholis-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [76, 32, 97, 68], pivot: [86, 47] },
+      { file: 'acanthopholis-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [118, 30, 144, 68], pivot: [128, 46] },
+      { file: 'acanthopholis-body.png', layer: 'body' },
+      { file: 'acanthopholis-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 32, 68, 68], pivot: [63, 48] },
+      { file: 'acanthopholis-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [104, 32, 120, 68], pivot: [111, 48] }
+    ] },
+    olorotitan: { pattern: 'quadruped', w: 168, h: 89, parts: [
+      { file: 'olorotitan-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [52, 52, 70, 89], pivot: [64, 67] },
+      { file: 'olorotitan-body.png', layer: 'body' },
+      { file: 'olorotitan-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [84, 48, 106, 89], pivot: [91, 66] },
+      { file: 'olorotitan-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [113, 58, 127, 89], pivot: [115, 70] }
+    ] },
+    tsintao: { pattern: 'biped', w: 168, h: 91, parts: [
+      { file: 'tsintao-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [48, 52, 84, 91], pivot: [70, 70] },
+      { file: 'tsintao-body.png', layer: 'body' },
+      { file: 'tsintao-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [94, 48, 134, 91], pivot: [108, 62] }
+    ] },
+    altirhinus: { pattern: 'biped', w: 168, h: 88, parts: [
+      { file: 'altirhinus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [38, 52, 78, 88], pivot: [59, 68] },
+      { file: 'altirhinus-body.png', layer: 'body' },
+      { file: 'altirhinus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [84, 48, 130, 88], pivot: [100, 58] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
