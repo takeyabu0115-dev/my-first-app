@@ -169,7 +169,7 @@ const STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
 // --- 基礎ステータス変換（2026-12-09 index.html の baseStat を転記：帯の拡大＋特化型） ---
 const STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
 // 神枠・コンプ報酬の専用帯（2026-12-16：黄龍の専用帯を表に一般化し、コンプ報酬3体の帯を追加。index.html の STAT_SPECIAL_BANDS と同じ。種データは第2期で追加）
-const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1530, 1710], azidahaka: [1570, 1750], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [2000, 2240], soseiryu: [2250, 2450] };
+const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450] };
 const STAT_TYPE_TILT = {
   bigCarn: [0.05, -0.06, 0.08, -0.07], smallCarn: [0.08, -0.03, -0.08, 0.03],
   sauropod: [-0.08, 0.08, 0.06, -0.06], ceratops: [-0.08, -0.05, 0.07, 0.06],

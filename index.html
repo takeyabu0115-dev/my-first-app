@@ -3828,10 +3828,10 @@
     pegasus: [962, 957, 976],  // SEC：速さ寄り。速さ998（DINOS側）
     kouryu: [995, 999, 990],   // 神枠：速さ999（DINOS側）。基礎値は専用帯でSEC帯の上に出る
     bahamut: [985, 990, 965],  // コンプ報酬：速さ985（DINOS側）。専用帯 1480〜1630
-    fafnir: [985, 980, 975],   // コンプ報酬（R）：速さ972（DINOS側）。専用帯 1530〜1710
-    azidahaka: [985, 990, 980],   // コンプ報酬（SR）：速さ978（DINOS側）。専用帯 1570〜1750
+    fafnir: [985, 980, 975],   // コンプ報酬（R）：速さ972（DINOS側）。専用帯 1527〜1707
+    azidahaka: [985, 990, 980],   // コンプ報酬（SR）：速さ978（DINOS側）。専用帯 1576〜1756
     typhon: [990, 997, 985],   // コンプ報酬：速さ975（DINOS側）。専用帯 1640〜1800
-    revelation: [992, 996, 990],   // コンプ報酬（通常SEC）：速さ990（DINOS側）。専用帯 2000〜2240
+    revelation: [992, 996, 990],   // コンプ報酬（通常SEC）：速さ990（DINOS側）。専用帯 1996〜2236
     soseiryu: [999, 999, 999]  // コンプ報酬（最上位）：速さ999（DINOS側）。専用帯 2250〜2450（黄龍からさらに大きく上）
   };
   DINOS.forEach(function (d) {
@@ -9019,7 +9019,7 @@
     azidahaka: { pattern: 'glide', w: 168, h: 125, parts: [] },
     typhon: { pattern: 'glide', w: 168, h: 122, parts: [] },
     revelation: { pattern: 'glide', w: 168, h: 127, parts: [] },
-    soseiryu: { pattern: 'glide', w: 168, h: 114, parts: [] },
+    soseiryu: { pattern: 'glide', w: 168, h: 126, parts: [] },
     dragon: { pattern: 'glide', w: 188, h: 119, parts: [] },
     deinonychus: { pattern: 'biped', w: 168, h: 85, parts: [
       { file: 'deinonychus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [90, 44, 122, 74], pivot: [103, 45] },
@@ -10620,7 +10620,7 @@
   // 変更A：レア度の帯を広げる。旧帯の中での位置（割合）を保ったまま、新しい帯へ線形に写す。旧帯の min/max は DINOS データの実測値（レア度×ステータス別）
   // 神枠・コンプ報酬の専用帯（SEC帯1400〜1560の上）。階段：バハムート＜テュフォン＜黄龍＜創生竜。黄龍は 2026-12-15 に旧1640〜1800 から上下限とも+10%。
   // 第1期は帯の定義のみ（種データは第2期）。根拠は comp-sec-phase1-core.log の「ステータス設計」
-  var STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1530, 1710], azidahaka: [1570, 1750], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [2000, 2240], soseiryu: [2250, 2450] };
+  var STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450] };
   var STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
   // 変更B-2：タイプごとの「型」の傾き [速さ, スタミナ, パワー, ガッツ]（その種の平均に対する割合、最大±8%。4値の合計は0＝ゼロサムで、種の合計は変わらない）
   var STAT_TYPE_TILT = {
