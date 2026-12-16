@@ -9195,7 +9195,13 @@
     therizino: { pattern: 'glide', w: 168, h: 138, parts: [] },
     griffin: { pattern: 'glide', w: 146, h: 117, parts: [] },
     pegasus: { pattern: 'glide', w: 168, h: 119, parts: [] },
-    fenrir: { pattern: 'glide', w: 168, h: 116, parts: [] },
+    fenrir: { pattern: 'quadruped', w: 168, h: 116, parts: [
+      { file: 'fenrir-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [62, 80, 92, 116], pivot: [70, 86] },
+      { file: 'fenrir-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [122, 80, 150, 116], pivot: [127, 86] },
+      { file: 'fenrir-body.png', layer: 'body' },
+      { file: 'fenrir-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [34, 80, 58, 116], pivot: [42, 86] },
+      { file: 'fenrir-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [99, 80, 127, 116], pivot: [111, 87] }
+    ] },
     giga: { pattern: 'biped', w: 168, h: 72, parts: [
       { file: 'giga-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [82, 30, 112, 64], pivot: [91, 45] },
       { file: 'giga-body.png', layer: 'body' },
