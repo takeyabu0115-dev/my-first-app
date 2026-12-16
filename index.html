@@ -4097,7 +4097,7 @@
     soseiryu: { rars: null, label: 'ぜんぶ' }   // null＝報酬3体を除く全種
   };
   var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬6体（がったい素材の除外 fuseBlocked もこれ）：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
-  var TOTSU_START = 1;                                      // REWARD_ONLY_IDS は入手した時点で凸1（レベルも +1）。凸の最大は TOTSU_MAX（10）のまま
+  var TOTSU_START = TOTSU_MAX;                              // REWARD_ONLY_IDS は入手した時点で凸+10（最大。レベルも +10＝Lv11）（2026-12-16 拓也決定「凸は最初から全部十」。旧：凸1スタート）。かぶり手段がないため
   function isRewardOnly(id) { return REWARD_ONLY_IDS.indexOf(id) >= 0; }
   function totsuFloorOf(id) { return isRewardOnly(id) ? TOTSU_START : 0; }
   function canBeShiny(id) { return !isRewardOnly(id); }
@@ -4706,7 +4706,7 @@
           if (traitOf(o)) s.owned[id].trait = o.trait;   // 特性（実のID）：無い・変な値は付けない（null 扱い）
         });
       }
-      // 入手時1凸（2026-12-16）：黄龍・コンプ報酬3体の所持個体が凸1未満なら、凸1にしてレベルを +1（冪等：凸1以上になれば二度と動かない）
+      // 入手時凸+10（2026-12-16）：黄龍・コンプ報酬6体の所持個体が凸10未満なら、凸10（count 11）にして不足ぶんだけレベルを上げる（冪等：凸10になれば二度と動かない）
       REWARD_ONLY_IDS.forEach(function (id) {
         var ro = s.owned[id];
         if (ro && totsuOf(ro) < TOTSU_START) { var gap = TOTSU_START - totsuOf(ro); ro.count = 1 + TOTSU_START; ro.lv = Math.min(lvCap(ro), ro.lv + gap); if (ro.lv >= lvCap(ro)) ro.exp = 0; }
@@ -4876,7 +4876,7 @@
       } else if (k.indexOf('comp:') === 0) {
         var cd = DINO_BY_ID[k.slice(5)], cr = COMP_SEC_RULES[k.slice(5)];
         if (cd && cr) h += '<div style="font-size:46px">🎊👑🎊</div><h3>コンプリート ほうしゅう！</h3>' + dinoSVG(cd, false, false, false) + '<h3>' + dinoNameHTML(cd) + totsuBadgeHTML(state.owned[cd.id]) + '</h3>' +
-          '<p class="note">' + compSecClearTextHTML(cd.id) + '<br>' + dinoNameHTML(cd) + ' が なかまに なったよ！<br>はじめから ' + fg('凸', 'とつ') + '1（レベル＋1）だよ</p>';
+          '<p class="note">' + compSecClearTextHTML(cd.id) + '<br>' + dinoNameHTML(cd) + ' が なかまに なったよ！<br>はじめから ' + fg('凸', 'とつ') + '＋10（さいだい）だよ</p>';
       } else if (k === 'god') {
         var gd = DINO_BY_ID['kouryu'];
         h += '<div style="font-size:46px">👑🐉👑</div><h3>' + fg('黄', 'こう') + fg('龍', 'りゅう') + ' あらわる！</h3>' +
@@ -10770,12 +10770,8 @@
   }
   // 凸の説明（図鑑詳細・育成コーナー）。黄龍は専用（連動条件と進み具合）
   function kouryuTotsuHTML(o) {
-    var rows = KOURYU_OTHERS.map(function (id) { var x = state.owned[id]; return { name: DINO_BY_ID[id].name, t: x ? totsuOf(x) : 0, has: !!x }; });
-    var cur = o ? totsuOf(o) : 0;
-    var low = rows.filter(function (r) { return r.t <= cur; });   // 黄龍は入手時に凸1なので、次の凸に必要なのは「全員が いまの凸＋1 以上」。足りない子＝凸が いまの凸以下の子
-    var min = low.length ? Math.min.apply(null, low.map(function (r) { return r.t; })) : cur;
-    var names = low.slice(0, 3).map(function (r) { return esc(r.name); }).join('・') + (low.length > 3 ? ' ほか' : '');
-    return 'とつは ほかの シークレット ぜんいんの とつに あわせて あがるよ（はじめから 凸1）<br>いま ' + fg('凸', 'とつ') + cur + (cur >= TOTSU_MAX ? '（さいだい）' : '　つぎの ' + fg('凸', 'とつ') + 'まで あと ' + low.length + 'しゅ：' + names + '（いま ' + fg('凸', 'とつ') + min + (low.some(function (r) { return !r.has; }) ? '・まだ いない子も' : '') + '）');
+    // 2026-12-16：黄龍は入手時から凸10（最大）。他のSEC11種との連動は、いつも最大なので説明不要
+    return fg('凸', 'とつ') + (o ? totsuOf(o) : TOTSU_MAX) + '（さいだい）　はじめから さいだいだよ';
   }
   function capNoteHTML(o, id) {
     var t = totsuOf(o), cap = lvCap(o);
@@ -10978,7 +10974,7 @@
     }
     var res = { dino: d, isNew: false, tot: 0, maxed: false, kouryu: 0, pity: false, shiny: false, rescue: 0, piece: 0 };
     if (!o) {
-      var tf = totsuFloorOf(d.id);   // 黄龍・コンプ報酬3体は入手した時点で凸1（レベルも +1）
+      var tf = totsuFloorOf(d.id);   // 黄龍・コンプ報酬6体は入手した時点で凸+10（レベルも +10）
       state.owned[d.id] = { count: 1 + tf, bonus: 0, lv: 1 + tf, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
       res.isNew = true;
       if (canBeShiny(d.id) && Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }   // 色違いは新規入手のときだけ決まる

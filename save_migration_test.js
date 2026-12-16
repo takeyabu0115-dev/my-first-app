@@ -113,9 +113,9 @@ const FIXTURES = [
     expect: { kouryu: false, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '4b. 黄龍：UR 全種登録・黄龍なし → 起動時に遡及で特別加入（凸1・色違いなし）',
+    name: '4b. 黄龍：UR 全種登録・黄龍なし → 起動時に遡及で特別加入（凸+10・色違いなし）',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { giga: own(1, 0) }, registered: RAR.UR.slice() }),
-    expect: { kouryu: true, shards: 0, coinsMin: 4000, count: { kouryu: 2 }, noShiny: ['kouryu'] },
+    expect: { kouryu: true, shards: 0, coinsMin: 4000, count: { kouryu: 11 }, noShiny: ['kouryu'] },
   },
   {
     name: '4c. 黄龍：すでに加入済み（SEC11種のみ登録＝旧条件）→ 黄龍を失わない',
@@ -132,9 +132,9 @@ const FIXTURES = [
     expect: { kouryu: false, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '4e. バハムート：N 全種登録 → 遡及で加入（凸1・色違いなし）。R 以上は未登録',
+    name: '4e. バハムート：N 全種登録 → 遡及で加入（凸+10・色違いなし）。R 以上は未登録',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { teleocrater: own(1, 0) }, registered: RAR.N.slice() }),
-    expect: { has: { bahamut: true, typhon: false, kouryu: false, soseiryu: false }, count: { bahamut: 2 }, noShiny: ['bahamut'], shards: 0, coinsMin: 4000 },
+    expect: { has: { bahamut: true, typhon: false, kouryu: false, soseiryu: false }, count: { bahamut: 11 }, noShiny: ['bahamut'], shards: 0, coinsMin: 4000 },
   },
   {
     name: '4f. バハムート：N 1種欠け（R・SR・SSR は全種登録＝旧条件の一部）→ 加入しない',
@@ -142,9 +142,9 @@ const FIXTURES = [
     expect: { has: { bahamut: false }, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '4g. テュフォン：SSR 全種登録 → 遡及で加入（凸1・色違いなし）。UR は未登録',
+    name: '4g. テュフォン：SSR 全種登録 → 遡及で加入（凸+10・色違いなし）。UR は未登録',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.SSR.slice() }),
-    expect: { has: { typhon: true, bahamut: false, kouryu: false }, count: { typhon: 2 }, noShiny: ['typhon'], shards: 0, coinsMin: 4000 },
+    expect: { has: { typhon: true, bahamut: false, kouryu: false }, count: { typhon: 11 }, noShiny: ['typhon'], shards: 0, coinsMin: 4000 },
   },
   {
     name: '4h. テュフォン：SSR 1種欠け → 加入しない。UR 全種登録でも テュフォンは来ない（黄龍は来る）',
@@ -154,13 +154,13 @@ const FIXTURES = [
   {
     name: '4i. 旧条件で入手済みのバハムート・テュフォンは取り上げない（登録なしでも所持が残る）',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { bahamut: own(3, 0, { lv: 5 }), typhon: own(2, 0, { lv: 4 }) }, registered: ['bahamut', 'typhon'] }),
-    expect: { has: { bahamut: true, typhon: true }, count: { bahamut: 3, typhon: 2 }, shards: 0, coinsMin: 4000 },
+    expect: { has: { bahamut: true, typhon: true }, count: { bahamut: 11, typhon: 11 }, lv: { bahamut: 13, typhon: 13 }, shards: 0, coinsMin: 4000 },
   },
   // ---- 2026-12-16 第B期：新規コンプ報酬3体（ファフニール＝R／アジ・ダハーカ＝SR／黙示録の龍＝通常SEC11種。黄龍・報酬SECは条件に入れない） ----
   {
-    name: '6a. ファフニール：R 全種登録 → 遡及で加入（凸1・色違いなし）。SR 以上は未登録',
+    name: '6a. ファフニール：R 全種登録 → 遡及で加入（凸+10・色違いなし）。SR 以上は未登録',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { yi: own(1, 0) }, registered: RAR.R.slice() }),
-    expect: { has: { fafnir: true, azidahaka: false, bahamut: false, typhon: false, revelation: false }, count: { fafnir: 2 }, noShiny: ['fafnir'], shards: 0, coinsMin: 4000 },
+    expect: { has: { fafnir: true, azidahaka: false, bahamut: false, typhon: false, revelation: false }, count: { fafnir: 11 }, noShiny: ['fafnir'], shards: 0, coinsMin: 4000 },
   },
   {
     name: '6b. ファフニール：R 1種欠け（N・SR・SSR・UR は全種登録）→ 加入しない',
@@ -168,9 +168,9 @@ const FIXTURES = [
     expect: { has: { fafnir: false, azidahaka: false }, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '6c. アジ・ダハーカ：SR 全種登録 → 遡及で加入（凸1・色違いなし）。R は未登録',
+    name: '6c. アジ・ダハーカ：SR 全種登録 → 遡及で加入（凸+10・色違いなし）。R は未登録',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.SR.slice() }),
-    expect: { has: { azidahaka: true, fafnir: false, typhon: false }, count: { azidahaka: 2 }, noShiny: ['azidahaka'], shards: 0, coinsMin: 4000 },
+    expect: { has: { azidahaka: true, fafnir: false, typhon: false }, count: { azidahaka: 11 }, noShiny: ['azidahaka'], shards: 0, coinsMin: 4000 },
   },
   {
     name: '6d. アジ・ダハーカ：SR 1種欠け（R は全種登録）→ アジは加入しない（ファフニールは来る）',
@@ -178,9 +178,9 @@ const FIXTURES = [
     expect: { has: { azidahaka: false, fafnir: true }, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '6e. 黙示録の龍：通常SEC11種を登録（黄龍・報酬SECは未登録）→ 遡及で加入（凸1・色違いなし）。黄龍・創生竜は来ない',
+    name: '6e. 黙示録の龍：通常SEC11種を登録（黄龍・報酬SECは未登録）→ 遡及で加入（凸+10・色違いなし）。黄龍・創生竜は来ない',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { dragon: own(1, 0) }, registered: SEC11.slice() }),
-    expect: { has: { revelation: true, kouryu: false, soseiryu: false, fafnir: false }, count: { revelation: 2 }, noShiny: ['revelation'], shards: 0, coinsMin: 4000 },
+    expect: { has: { revelation: true, kouryu: false, soseiryu: false, fafnir: false }, count: { revelation: 11 }, noShiny: ['revelation'], shards: 0, coinsMin: 4000 },
   },
   {
     name: '6f. 黙示録の龍：通常SEC 1種欠け（黄龍・ファフニール・アジ・バハムートの報酬SEC＋R/SR は登録）→ 加入しない',
@@ -188,14 +188,14 @@ const FIXTURES = [
     expect: { has: { revelation: false }, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '6g. 基礎ロスター全1241種（黄龍は入手前なので未登録の1240種＋UR全種で黄龍が先に加入）を登録 → 報酬6体＋黄龍が全部加入（凸1・色違いなし）',
+    name: '6g. 基礎ロスター全1241種（黄龍は入手前なので未登録の1240種＋UR全種で黄龍が先に加入）を登録 → 報酬6体＋黄龍が全部加入（凸+10・色違いなし）',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: [].concat(RAR.N, RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'].includes(id))) }),
-    expect: { has: { bahamut: true, fafnir: true, azidahaka: true, typhon: true, kouryu: true, revelation: true, soseiryu: true }, count: { fafnir: 2, azidahaka: 2, revelation: 2, soseiryu: 2 }, noShiny: ['fafnir', 'azidahaka', 'revelation', 'soseiryu'], shards: 0, coinsMin: 4000 },
+    expect: { has: { bahamut: true, fafnir: true, azidahaka: true, typhon: true, kouryu: true, revelation: true, soseiryu: true }, count: { fafnir: 11, azidahaka: 11, revelation: 11, soseiryu: 11 }, noShiny: ['fafnir', 'azidahaka', 'revelation', 'soseiryu'], shards: 0, coinsMin: 4000 },
   },
   {
-    name: '6h. 既に所持のファフニール（Lv5・凸3）は取り上げず二重付与もしない',
+    name: '6h. 既に所持のファフニール（Lv5・凸3）は取り上げず二重付与もしない（凸10へ引き上げ・Lv+7 → Lv12）',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { fafnir: own(4, 0, { lv: 5 }) }, registered: RAR.R.concat(['fafnir']) }),
-    expect: { has: { fafnir: true }, count: { fafnir: 4 }, lv: { fafnir: 5 }, shards: 0, coinsMin: 4000 },
+    expect: { has: { fafnir: true }, count: { fafnir: 11 }, lv: { fafnir: 12 }, shards: 0, coinsMin: 4000 },
   },
   // ---- 2026-12-15 レベル＆凸への移行（かぶりボーナス bonus を 0 に戻す。lv と count はそのまま。凸 = count-1 は自動） ----
   {
@@ -230,42 +230,56 @@ const FIXTURES = [
     expect: { coinsMin: 100, bonus0: true, lv: { giga: 20, tyranno: 23, nodo: 30, draconyx: 20 }, count: { giga: 1, tyranno: 4, nodo: 12, draconyx: 6 }, migTotsu: true },
   },
   {
-    name: '5d. 黄龍の凸連動：他のSEC11種の凸の最小値＝1（count 2）。連動ぶんのレベルは移行では動かさない（2026-12-16：凸1スタート化で、count 1 の旧黄龍は凸1へ引き上げ＋Lv+1 → Lv6）',
+    name: '5d. 黄龍の凸連動：他のSEC11種の凸の最小値＝1（count 2）。2026-12-16 凸+10スタート化：count 1・Lv5 の旧黄龍は凸10（count 11）へ引き上げ＋Lv+10 → Lv15',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: Object.assign({ kouryu: own(1, 0, { lv: 5 }) },
         SEC11.reduce((o, id, i) => { o[id] = own(i === 0 ? 2 : 4, 0, { lv: 7 }); return o; }, {})),   // dragon だけ count 2（凸1）、ほかは凸3 → 最小 1
       registered: SEC11.concat(['kouryu']),
     }),
-    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2, dragon: 2 }, lv: { kouryu: 6 }, migTotsu: true },
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 11, dragon: 2 }, lv: { kouryu: 15 }, migTotsu: true },
   },
   {
-    name: '5e. 黄龍の凸連動：SEC 1種でも未所持でも黄龍は凸1スタート（2026-12-16 変更：旧は凸0のまま count 1 → いまは count 2・Lv+1）',
+    name: '5e. 黄龍の凸連動：SEC 1種でも未所持でも黄龍は凸+10スタート（count 11・Lv5→15）',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: Object.assign({ kouryu: own(1, 0, { lv: 5 }) },
         SEC11.slice(0, 10).reduce((o, id) => { o[id] = own(5, 0, { lv: 7 }); return o; }, {})),   // pegasus だけ未所持
       registered: SEC11.concat(['kouryu']),
     }),
-    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2 }, lv: { kouryu: 6 }, migTotsu: true },
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 11 }, lv: { kouryu: 15 }, migTotsu: true },
   },
   {
-    name: '5f. 黄龍の色違いなし（2026-12-16）：旧セーブの色違い黄龍は通常色へ。凸1スタート化は1回だけ（Lv5→6）',
+    name: '5f. 黄龍の色違いなし（2026-12-16）：旧セーブの色違い黄龍は通常色へ。凸+10スタート化は1回だけ（Lv5→15）',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: Object.assign({ kouryu: own(1, 0, { lv: 5, shiny: true }) }, { dragon: own(1, 0, { lv: 7, shiny: true }) }),
       registered: SEC11.concat(['kouryu']),
     }),
-    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 2, dragon: 1 }, lv: { kouryu: 6, dragon: 7 }, noShiny: ['kouryu'], shiny: ['dragon'], migTotsu: true },
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 11, dragon: 1 }, lv: { kouryu: 15, dragon: 7 }, noShiny: ['kouryu'], shiny: ['dragon'], migTotsu: true },
   },
   {
-    name: '5g. 黄龍がすでに凸3（count 4・Lv9）なら 凸1スタート化では動かない',
+    name: '5g. 黄龍がすでに凸3（count 4・Lv9）でも 凸10（count 11）へ引き上げ・Lv+7 → Lv16',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: Object.assign({ kouryu: own(4, 0, { lv: 9 }) }, SEC11.reduce((o, id) => { o[id] = own(4, 0, { lv: 7 }); return o; }, {})),
       registered: SEC11.concat(['kouryu']),
     }),
-    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 4 }, lv: { kouryu: 9 }, migTotsu: true },
+    expect: { coinsMin: 4000, bonus0: true, kouryu: true, count: { kouryu: 11 }, lv: { kouryu: 16 }, migTotsu: true },
+  },
+  {
+    name: '7a. 報酬7体の凸+10化（2026-12-16）：旧セーブで count 1／count 2（凸1）／count 5 の報酬個体 → 全員 count 11（凸10）・不足ぶんだけレベル加算・lv は上限30以内。色違いは外れる。かぶり数は減らない',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: {
+        bahamut: own(2, 0, { lv: 6 }), fafnir: own(1, 0, { lv: 3 }), azidahaka: own(5, 0, { lv: 12 }), typhon: own(2, 0, { lv: 2 }),
+        revelation: own(11, 0, { lv: 30 }), soseiryu: own(2, 0, { lv: 20 }), kouryu: own(2, 0, { lv: 2 }), giga: own(1, 0, { lv: 4 }),
+      },
+      registered: ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'kouryu', 'giga'],
+    }),
+    expect: { coinsMin: 4000, kouryu: true,
+      count: { bahamut: 11, fafnir: 11, azidahaka: 11, typhon: 11, revelation: 11, soseiryu: 11, kouryu: 11, giga: 1 },
+      lv: { bahamut: 15, fafnir: 13, azidahaka: 18, typhon: 11, revelation: 30, soseiryu: 29, kouryu: 11, giga: 4 }, noShiny: ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'kouryu'] },
   },
 ];
 
