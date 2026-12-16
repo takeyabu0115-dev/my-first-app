@@ -10498,6 +10498,52 @@
       { file: 'datonglong-body.png', layer: 'body' },
       { file: 'datonglong-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [82, 38, 130, 83], pivot: [97, 56] }
     ] },
+    kukufeldia: { pattern: 'biped', w: 168, h: 90, parts: [
+      { file: 'kukufeldia-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [58, 46, 90, 90], pivot: [74, 55] },
+      { file: 'kukufeldia-body.png', layer: 'body' },
+      { file: 'kukufeldia-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [84, 44, 120, 90], pivot: [104, 55] }
+    ] },
+    megatherium: { pattern: 'quadruped', w: 168, h: 85, parts: [
+      { file: 'megatherium-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [44, 48, 70, 85], pivot: [61, 63] },
+      { file: 'megatherium-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [100, 48, 128, 85], pivot: [116, 63] },
+      { file: 'megatherium-body.png', layer: 'body' },
+      { file: 'megatherium-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [66, 46, 98, 85], pivot: [81, 63] },
+      { file: 'megatherium-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [122, 46, 154, 85], pivot: [133, 63] }
+    ] },
+    camposipterus: { pattern: 'glide', w: 168, h: 72, parts: [] },
+    lonchodraco: { pattern: 'glide', w: 168, h: 84, parts: [] },
+    lusotitan: { pattern: 'quadruped', w: 168, h: 106, parts: [
+      { file: 'lusotitan-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [73, 60, 87, 106], pivot: [79, 80] },
+      { file: 'lusotitan-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [90, 60, 103, 106], pivot: [96, 80] },
+      { file: 'lusotitan-body.png', layer: 'body' },
+      { file: 'lusotitan-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [56, 60, 74, 106], pivot: [64, 81] },
+      { file: 'lusotitan-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [103, 60, 119, 106], pivot: [107, 81] }
+    ] },
+    paraceratherium: { pattern: 'quadruped', w: 168, h: 93, parts: [
+      { file: 'paraceratherium-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [52, 52, 68, 93], pivot: [66, 70] },
+      { file: 'paraceratherium-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [86, 52, 100, 93], pivot: [94, 70] },
+      { file: 'paraceratherium-body.png', layer: 'body' },
+      { file: 'paraceratherium-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [32, 52, 54, 93], pivot: [40, 70] },
+      { file: 'paraceratherium-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [98, 52, 112, 93], pivot: [102, 77] }
+    ] },
+    pelorosaurus: { pattern: 'quadruped', w: 168, h: 89, parts: [
+      { file: 'pelorosaurus-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [79, 55, 92, 89], pivot: [84, 70] },
+      { file: 'pelorosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [110, 55, 124, 89], pivot: [113, 70] },
+      { file: 'pelorosaurus-body.png', layer: 'body' },
+      { file: 'pelorosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [62, 50, 80, 89], pivot: [73, 68] },
+      { file: 'pelorosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [95, 50, 109, 89], pivot: [100, 68] }
+    ] },
+    phuwiangosaurus: { pattern: 'quadruped', w: 168, h: 86, parts: [
+      { file: 'phuwiangosaurus-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [106, 56, 122, 86], pivot: [111, 69] },
+      { file: 'phuwiangosaurus-body.png', layer: 'body' },
+      { file: 'phuwiangosaurus-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [61, 52, 79, 86], pivot: [70, 67] },
+      { file: 'phuwiangosaurus-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [92, 52, 107, 86], pivot: [98, 67] }
+    ] },
+    jiangxisaurus: { pattern: 'biped', w: 168, h: 85, parts: [
+      { file: 'jiangxisaurus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [68, 40, 93, 85], pivot: [84, 59] },
+      { file: 'jiangxisaurus-body.png', layer: 'body' },
+      { file: 'jiangxisaurus-leg-near.png', layer: 'front', phase: 0, swing: 13, box: [91, 40, 120, 85], pivot: [103, 60] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
