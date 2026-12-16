@@ -757,7 +757,8 @@
   body.race-live .track .course-tag { top: 2px; font-size: 12px; padding: 1.1em 8px 0; }
   body.race-live .track .finish { top: 32px; bottom: 0; }
   body.race-live .track .lane { flex: 1 1 0; min-height: 0; height: auto; margin: 2px 0; }
-  body.race-live .lane .label { font-size: 10px; line-height: 1.3; top: 1px; white-space: nowrap; will-change: transform; }
+  body.race-live .lane .label { font-size: 10px; line-height: 1.3; top: 1px; white-space: nowrap; }
+  body.race-live .lane .label .bate-chip { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #d32f2f; color: #fff; font-size: 9px; line-height: 12px; vertical-align: 1px; }
   body.race-live .runner { top: 0; display: flex; align-items: flex-end; }
   body.race-live .runner svg { height: min(calc(100% - 19px), 40px); width: auto; max-width: 60px; margin-left: 8px; }
   body.race-live .runner svg.ghost { top: auto; bottom: 0; }
@@ -923,6 +924,8 @@
   .sk-ring { position: absolute; left: 16px; top: 50%; width: 38px; height: 38px; margin-top: -19px; box-sizing: border-box; border: 3px solid #ff8f00; border-radius: 50%; animation: skRing .45s ease-out forwards; }
   .sk-spark { position: absolute; top: 30%; width: 7px; height: 7px; background: #ff8f00; transform: rotate(45deg); opacity: 0; animation: skSpark .6s ease-out forwards; }
   .sk-pop { position: absolute; left: 0; top: -12px; white-space: nowrap; font-size: 13px; font-weight: bold; color: #fff; text-shadow: -1px -1px 0 var(--pc), 1px -1px 0 var(--pc), -1px 1px 0 var(--pc), 1px 1px 0 var(--pc); opacity: 0; animation: skPop .7s ease-out forwards; }
+  .sk-pop.lane { top: 1px; z-index: 4; pointer-events: none; animation: skPopL .8s ease-out forwards; }   /* レーン左端（名前ラベルの下の段）に出す。恐竜の頭上には出さない */
+  @keyframes skPopL { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
   .sk-pop.r { left: auto; right: 0; }   /* ゴール近くは右はしをそろえて、トラックの外にはみ出さない */
   .runner:has(.sk-fx), .runner:has(.sk-down) { z-index: 3; }   /* 名前ポップと▼がなまえラベルの下にかくれないように（演出のあいだだけ） */
   .sk-down { position: absolute; left: 29px; top: 0; font-size: 14px; line-height: 1; pointer-events: none; z-index: 5; opacity: 0; animation: skDown .5s ease-out forwards; }
@@ -13866,7 +13869,7 @@
 
   var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
   function labelHTML(r, mk) {
-    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : 'CPU：')) + dinoNameHTML(r.dino) + (r.me ? totsuBadgeHTML(state.owned[r.dino.id]) : '') + '<span class="mk">' + (mk || '') + '</span>';
+    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : 'CPU：')) + dinoNameHTML(r.dino) + '<span class="mk">' + (mk || '') + '</span><span class="bate-chip" style="display:none">💦バテバテ</span>';   // 凸バッジは出さない（編成・結果で見られる）。バテバテは文字追記でなく赤いチップ
   }
 
   // ===== 実況（文の生成は副作用なしの関数。pick は 0以上1未満の乱数を返す関数）=====
@@ -14597,7 +14600,9 @@
     } else if (type === 'rankUp') {
       if (!v || v.px == null) return;
       var rdel = F.skillAt && F.skillAt[a.i] != null ? Math.max(0, F.skillAt[a.i] + 750 - now) : 0;
-      F.texts.push({ txt: 'ランクアップ！', x: v.px, y: v.py - 22, t0: now + rdel, life: 1.0, col: '#ffd54a', edge: '#c14b00', sz: 16 });
+      var rln = R.geo && R.geo.lanes && R.geo.lanes[a.i], rlb = document.getElementById('lbl' + a.i);   // 浮き文字は恐竜の上でなく、自分のレーンの左端（名前ラベルの右どなり）に出す
+      var rtx = rln ? rln.r.x + (rlb ? rlb.offsetLeft + rlb.offsetWidth : 0) + 62 : v.px, rty = rln ? rln.r.y + rln.r.h * 0.5 + 8 : v.py - 22;
+      F.texts.push({ txt: 'ランクアップ！', x: rtx, y: rty, t0: now + rdel, life: 1.0, col: '#ffd54a', edge: '#c14b00', sz: 16 });
       for (i = 0; i < 12; i++) cvFxAdd(F, { k: 's', x: v.px + (cvFxRnd(F) - 0.5) * 50, y: v.py + (cvFxRnd(F) - 0.5) * 24, vx: (cvFxRnd(F) - 0.5) * 50, vy: -15 - cvFxRnd(F) * 40, age: 0, life: 0.6 + cvFxRnd(F) * 0.5, sz: 3 + cvFxRnd(F) * 3, col: cvFxRnd(F) < 0.5 ? '#fff59d' : '#ffffff' });
     } else if (type === 'goal') {
       if (!v || v.px == null) return;
@@ -14866,7 +14871,6 @@
 
     var track = $('track');
     var els = runners.map(function (r, i) { return $('runner' + i); });
-    var lbls = runners.map(function (r, i) { return $('lbl' + i); });
     var meEl = els[runners.indexOf(meRunner)];
     var cv = null, cvGhost = false, cvNow = 0, lanesEls = track.querySelectorAll('.lane');
     var fxOn = raceFxEnabled();   // フェーズ2の演出（カットイン・デッドヒート・ランクアップ・ゴール演出・音・振動）。切っても結果は変わらない
@@ -15251,7 +15255,9 @@
       runners.forEach(function (r, i) {
         var m = terrainMultP(r.dino, course.segs[segIndex(r.pos)], r.st.power, r.trait, r.rar);
         var mk = document.querySelector('#lbl' + i + ' .mk');
-        if (mk) mk.textContent = (m > 1 ? ' ◎' : (m < 1 ? ' △' : '')) + (r.sta <= 0 && r.finishTime === null ? ' 💦バテバテ' : '');
+        if (mk) mk.textContent = (m > 1 ? ' ◎' : (m < 1 ? ' △' : ''));
+        var bc = document.querySelector('#lbl' + i + ' .bate-chip');
+        if (bc) bc.style.display = (r.sta <= 0 && r.finishTime === null) ? '' : 'none';
       });
     }
     // ハードル区間に入った瞬間に1回ジャンプ（svgのWeb Animationsで、既存の走行アニメやrunnerのtranslateXと独立）
@@ -15312,12 +15318,19 @@
         fx.className = 'sk-fx'; fx.setAttribute('aria-hidden', 'true');
         var h = '<span class="sk-ring" style="border-color:' + col.c + '"></span>';
         if (!ringOnly) {
-          h += '<span class="sk-spark" style="left:22px;background:' + col.c + '"></span><span class="sk-spark" style="left:34px;background:' + col.c + '"></span><span class="sk-spark" style="left:46px;background:' + col.c + '"></span>' +
-            '<span class="sk-pop' + (r.pos > 0.6 ? ' r' : '') + '" style="--pc:' + col.pop + '">' + esc(sk.name) + '</span>';
+          h += '<span class="sk-spark" style="left:22px;background:' + col.c + '"></span><span class="sk-spark" style="left:34px;background:' + col.c + '"></span><span class="sk-spark" style="left:46px;background:' + col.c + '"></span>';
         }
         fx.innerHTML = h;
         el.appendChild(fx);
         skillFxLife(fx, fx.lastChild);
+        if (!ringOnly && el.parentNode) {   // とくぎ名は恐竜の頭上でなく、そのレーンの左端（名前ラベルの右どなり）に出す
+          var pop = document.createElement('span'), lb = $('lbl' + i);
+          pop.className = 'sk-pop lane'; pop.setAttribute('aria-hidden', 'true'); pop.style.setProperty('--pc', col.pop);
+          pop.style.left = ((lb ? lb.offsetLeft + lb.offsetWidth : 0) + 8) + 'px';
+          pop.textContent = sk.name;
+          el.parentNode.appendChild(pop);
+          skillFxLife(pop, pop);
+        }
         if (!ringOnly) skillFxAnim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateY(-4px)', offset: 0.35 }, { transform: 'scale(1)' }], 300, [{ o: 0, s: 1, x: 0, y: 0 }, { o: 0.35, s: 1.08, x: 0, y: -4 }, { o: 1, s: 1, x: 0, y: 0 }]);
       }
       if (ringOnly || !targets) return;
@@ -15384,9 +15397,7 @@
       runners.forEach(function (r, i) {
         r.tx = r.pos * width;
         els[i].style.transform = 'translateX(' + (r.pos * width) + 'px)';
-        // 名前ラベルも恐竜に追随させる（右端でははみ出さないようクランプ）。レーン上部の帯に置くので恐竜とは重ならない
-        var lx = Math.min(r.pos * width, Math.max(0, track.clientWidth - lbls[i].offsetWidth - 6));
-        lbls[i].style.transform = 'translateX(' + lx + 'px)';
+        // 名前ラベルはレーン左端に固定（恐竜を追わない）。走る動きに重ならないようにする（表示だけ）
         // 伸び：スタート直後（約0.5秒）と、自分のダッシュ中だけ。見た目だけ
         var st = !reduced && r.finishTime === null && (t < 0.5 || (r.me && dashBonus > 0));
         if (st !== !!r.stretching) { r.stretching = st; if (!cv) els[i].classList.toggle('stretch', st); }
