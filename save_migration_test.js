@@ -49,6 +49,14 @@ const own = (count, star, extra) => Object.assign({ count: count, bonus: 0, lv: 
 // 黄龍以外の SEC 11種（index.html の KOURYU_OTHERS と同じ並び。ここは「見本の中身」でありロジックの複製ではない）
 const SEC11 = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];
 
+// DINOS から取った「レア度ごとの種ID」（報酬の黄龍・バハムート等は含まない）。見本の中身を作るためだけ。ロジックの複製ではない
+const RAR = (() => {
+  const html = fs.readFileSync(INDEX_PATH, 'utf8'), r = { N: [], R: [], SR: [], SSR: [], UR: [], SEC: [] };
+  const re = /^\s*\{ id: '([\w-]+)',\s*name: '[^']*',\s*rarity:\s*'(N|R|SR|SSR|UR|SEC)'/gm; let m;
+  while ((m = re.exec(html))) r[m[2]].push(m[1]);
+  return r;
+})();
+
 const FIXTURES = [
   {
     name: '1. 旧セーブ（移行フラグなし・星つき格上げ種あり）',
@@ -98,32 +106,55 @@ const FIXTURES = [
     save: Object.assign({}, FLAGS_ALL, { coins: 5000, owned: {} }),
     expect: { shards: 0, ownedCount: 0, coinsMin: 5000 },
   },
+  // ---- 2026-12-16 第A期：コンプ報酬の条件付け替え（バハムート＝N／テュフォン＝SSR／黄龍＝UR 全種。種の一覧は index.html の DINOS から読む） ----
   {
-    name: '4a. 黄龍：他SEC 10/11種登録・黄龍なし → 加入しない',
-    save: Object.assign({}, FLAGS_ALL, {
-      coins: 4000,
-      owned: { dragon: own(1, 0), giga: own(1, 0) },
-      registered: SEC11.slice(0, 10).concat(['giga']),
-    }),
+    name: '4a. 黄龍：UR 1種欠け（SEC11種はそろい）・黄龍なし → 加入しない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { dragon: own(1, 0), giga: own(1, 0) }, registered: SEC11.concat(RAR.UR.slice(1)) }),
     expect: { kouryu: false, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '4b. 黄龍：他SEC 11/11種登録・黄龍なし → 起動時に特別加入',
-    save: Object.assign({}, FLAGS_ALL, {
-      coins: 4000,
-      owned: { dragon: own(1, 0), giga: own(1, 0) },
-      registered: SEC11.concat(['giga']),
-    }),
-    expect: { kouryu: true, shards: 0, coinsMin: 4000 },
+    name: '4b. 黄龍：UR 全種登録・黄龍なし → 起動時に遡及で特別加入（凸1・色違いなし）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { giga: own(1, 0) }, registered: RAR.UR.slice() }),
+    expect: { kouryu: true, shards: 0, coinsMin: 4000, count: { kouryu: 2 }, noShiny: ['kouryu'] },
   },
   {
-    name: '4c. 黄龍：すでに加入済みのセーブ → 黄龍を失わない',
+    name: '4c. 黄龍：すでに加入済み（SEC11種のみ登録＝旧条件）→ 黄龍を失わない',
     save: Object.assign({}, FLAGS_ALL, {
       coins: 4000,
       owned: { kouryu: own(1, 0), dragon: own(1, 0) },
       registered: SEC11.concat(['kouryu']),
     }),
     expect: { kouryu: true, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4d. 黄龍：旧条件（SEC11種だけ登録・UR は未登録）→ 加入しない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { dragon: own(1, 0) }, registered: SEC11.slice() }),
+    expect: { kouryu: false, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4e. バハムート：N 全種登録 → 遡及で加入（凸1・色違いなし）。R 以上は未登録',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { teleocrater: own(1, 0) }, registered: RAR.N.slice() }),
+    expect: { has: { bahamut: true, typhon: false, kouryu: false, soseiryu: false }, count: { bahamut: 2 }, noShiny: ['bahamut'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4f. バハムート：N 1種欠け（R・SR・SSR は全種登録＝旧条件の一部）→ 加入しない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.N.slice(1).concat(RAR.R, RAR.SR, RAR.SSR) }),
+    expect: { has: { bahamut: false }, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4g. テュフォン：SSR 全種登録 → 遡及で加入（凸1・色違いなし）。UR は未登録',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.SSR.slice() }),
+    expect: { has: { typhon: true, bahamut: false, kouryu: false }, count: { typhon: 2 }, noShiny: ['typhon'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4h. テュフォン：SSR 1種欠け → 加入しない。UR 全種登録でも テュフォンは来ない（黄龍は来る）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.SSR.slice(1).concat(RAR.UR) }),
+    expect: { has: { typhon: false, kouryu: true }, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '4i. 旧条件で入手済みのバハムート・テュフォンは取り上げない（登録なしでも所持が残る）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { bahamut: own(3, 0, { lv: 5 }), typhon: own(2, 0, { lv: 4 }) }, registered: ['bahamut', 'typhon'] }),
+    expect: { has: { bahamut: true, typhon: true }, count: { bahamut: 3, typhon: 2 }, shards: 0, coinsMin: 4000 },
   },
   // ---- 2026-12-15 レベル＆凸への移行（かぶりボーナス bonus を 0 に戻す。lv と count はそのまま。凸 = count-1 は自動） ----
   {
@@ -276,6 +307,7 @@ async function main() {
       if (ex.ownedCount !== undefined) chk('所持 = ' + ex.ownedCount + '種', Object.keys(a1.owned).length === ex.ownedCount, '実測 ' + Object.keys(a1.owned).length);
       if (ex.stars) Object.keys(ex.stars).forEach(id => chk('星の切り詰め ' + id + ' → 星' + ex.stars[id], a1.owned[id] && a1.owned[id].star === ex.stars[id], '実測 ' + (a1.owned[id] ? a1.owned[id].star : '所持なし')));
       if (ex.kouryu !== undefined) chk('黄龍 ' + (ex.kouryu ? '所持あり' : '加入しない'), !!a1.owned.kouryu === ex.kouryu, '所持=' + !!a1.owned.kouryu);
+      if (ex.has) Object.keys(ex.has).forEach(id => chk(id + ' ' + (ex.has[id] ? '所持あり' : '加入しない'), !!a1.owned[id] === ex.has[id], '所持=' + !!a1.owned[id]));
       if (ex.bonus0) chk('かぶりボーナス bonus が全員 0', Object.keys(a1.owned).every(id => a1.owned[id].bonus === 0), JSON.stringify(Object.keys(a1.owned).filter(id => a1.owned[id].bonus !== 0).map(id => id + ':' + a1.owned[id].bonus)));
       if (ex.lv) Object.keys(ex.lv).forEach(id => chk('レベル ' + id + ' = ' + ex.lv[id], a1.owned[id] && a1.owned[id].lv === ex.lv[id], '実測 ' + (a1.owned[id] ? a1.owned[id].lv : '所持なし')));
       if (ex.count) Object.keys(ex.count).forEach(id => chk('所持数 count ' + id + ' = ' + ex.count[id], a1.owned[id] && a1.owned[id].count === ex.count[id], '実測 ' + (a1.owned[id] ? a1.owned[id].count : '所持なし')));

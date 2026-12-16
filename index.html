@@ -4075,12 +4075,13 @@
   // 黄龍は count を「1＋連動した凸」として持つ（被りの救済などは起きない）。連動で凸が増えた分だけレベルも即 +1（lvUp が true のとき）。count は下がらない。増えた凸の数を返す
   var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];   // 黄龍の特別加入・凸の連動の対象（stateFromRaw より前に必要なのでここで定義）
   // ===== コンプ報酬シークレット（2026-12-16 第1期＝仕組み、第2期＝種データ・スプライト）=====
-  // バハムート＝N／R／SR／SSR 全種コンプ、テュフォン＝UR 全種コンプ、創生竜＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
+  // 第A期（2026-12-16 条件の付け替え）：バハムート＝N 全種コンプ、テュフォン＝SSR 全種コンプ、黄龍＝UR 全種コンプ、創生竜＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
   // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創生竜。ガチャ・捕獲・合体・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
   var COMP_SEC_IDS = ['bahamut', 'typhon', 'soseiryu'];
   var COMP_SEC_RULES = {
-    bahamut:  { rars: ['N', 'R', 'SR', 'SSR'], label: 'N・R・SR・SSR' },
-    typhon:   { rars: ['UR'], label: 'UR' },
+    bahamut:  { rars: ['N'], label: 'N' },
+    typhon:   { rars: ['SSR'], label: 'SSR' },
+    kouryu:   { rars: ['UR'], label: 'UR' },   // 黄龍（COMP_SEC_IDS には入れない＝創生竜の数え方・報酬3体の扱いは従来どおり。maybeGrantKouryu が使う）
     soseiryu: { rars: null, label: 'ぜんぶ' }   // null＝報酬3体を除く全種
   };
   var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬3体：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
@@ -4110,8 +4111,8 @@
     var d = COMP_RUBY_BY_NAME[n]; return d ? dinoNameHTML(d) : esc(n);
   }
   function compSecClearTextHTML(id) {
-    if (id === 'bahamut') return 'N・R・SR・SSR の ぜんぶを ずかんに とうろくした！';
-    if (id === 'typhon') return 'UR の ぜんぶを ずかんに とうろくした！';
+    if (id === 'bahamut') return 'N の ぜんぶを ずかんに とうろくした！';
+    if (id === 'typhon') return 'SSR の ぜんぶを ずかんに とうろくした！';
     return fg('黄', 'こう') + fg('龍', 'りゅう') + 'も ふくめて ' + fg('全', 'ぜん') + 'ぶの なかまを ずかんに ' + fg('登録', 'とうろく') + 'した！';
   }
   function kouryuLinkedTotsu(st) {
@@ -4864,7 +4865,7 @@
         var gd = DINO_BY_ID['kouryu'];
         h += '<div style="font-size:46px">👑🐉👑</div><h3>' + fg('黄', 'こう') + fg('龍', 'りゅう') + ' あらわる！</h3>' +
           (gd ? dinoSVG(gd, false, false, false) : '') +
-          '<p class="note">シークレット 11しゅるいを すべて あつめた！<br>きょうりゅうの かみさま <b>' + fg('黄', 'こう') + fg('龍', 'りゅう') + '</b> が なかまに なったよ！</p>';
+          '<p class="note">UR の ぜんぶを ずかんに とうろくした！<br>きょうりゅうの かみさま <b>' + fg('黄', 'こう') + fg('龍', 'りゅう') + '</b> が なかまに なったよ！</p>';
       } else if (k === 'main') {
         h += '<div style="font-size:46px">🎊🏆🎊</div><h3>ずかん かんせい！</h3>' +
           '<p class="note">' + fg('全', 'ぜん') + fg('種', 'しゅ') + fg('類', 'るい') + 'の ' + fg('恐竜', 'きょうりゅう') + 'を ずかんに ' + fg('登録', 'とうろく') + 'したよ！<br>' +
@@ -10907,13 +10908,8 @@
       var nm2 = dinoNameHTML(best.inf.d);
       out.push({ near: best.sum, html: best.n === 0 ? '⭐ ' + nm2 + ' が ほしあげ できるよ！' : '⭐ ' + nm2 + ' の ほしあげまで ' + best.near.t });
     }
-    // 4) 黄龍：他のSEC 11種をそろえると加入（maybeGrantKouryu）。SECを1種でも持っているときだけ。残り5種以上は後回し
-    if (state.registered['kouryu'] !== true) {
-      var got = KOURYU_OTHERS.filter(function (id) { return state.registered[id] === true; }).length, left = KOURYU_OTHERS.length - got;
-      if (got > 0 && left > 0) out.push({ near: left >= 5 ? 1 + left : left / KOURYU_OTHERS.length, html: 'あと ' + left + fg('種', 'しゅ') + ' SECを あつめると なかまが ふえるよ' });
-    }
-    // 5) コンプ報酬シークレット：条件ごとの「あと何種か」。残りが少ない（全体の10%以下か30種以下）ものだけ。種データが無い間は出ない
-    COMP_SEC_IDS.forEach(function (id) {
+    // 4) コンプ報酬シークレット（黄龍＝UR 全種を含む）：条件ごとの「あと何種か」。残りが少ない（全体の10%以下か30種以下）ものだけ。種データが無い間は出ない
+    COMP_SEC_IDS.concat(['kouryu']).forEach(function (id) {
       if (state.registered[id] === true) return;
       var pr = compSecProgress(state.registered, id);
       if (!pr || pr.done || pr.left > Math.max(30, pr.total * 0.1)) return;
@@ -10971,15 +10967,16 @@
     } else {
       copyDup(res, applyDup(o, d));   // かぶり＝凸+1（レベル即+1）。凸10のあとは救済コイン。ほしあげの専用カケラも applyDup の中
     }
-    maybeGrantKouryu();   // 黄龍：他のSEC 11種がそろったら特別加入
+    maybeGrantKouryu();   // 黄龍：UR 全種がそろったら特別加入
     maybeGrantCompSecs();   // コンプ報酬3体：条件をそろえたら特別加入
     return res;
   }
 
-  // 黄龍（神枠）：他のシークレット11種をすべて図鑑登録したら、特別に加入する。ガチャ・捕獲・合体では手に入らない
+  // 黄龍（神枠）：UR を全種図鑑登録したら、特別に加入する（2026-12-16 第A期で旧条件「他のSEC11種」から付け替え。旧条件では付与されない）。ガチャ・捕獲・合体では手に入らない
   function maybeGrantKouryu() {
     if (!state || !state.registered || state.registered['kouryu'] === true) return false;
-    for (var i = 0; i < KOURYU_OTHERS.length; i++) if (state.registered[KOURYU_OTHERS[i]] !== true) return false;
+    var kp = compSecProgress(state.registered, 'kouryu');
+    if (!kp || !kp.done) return false;
     if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {};
     state.secFirst['kouryu'] = true;   // 通常のSEC初回ボーナス（sec:キュー）は出さず、専用の god キューで知らせる
     grantDino(DINO_BY_ID['kouryu']);
@@ -11571,7 +11568,6 @@
   function progressSuffix(id) { var pr = compSecProgress(state.registered, id); return pr ? '（いま ' + pr.have + ' / ' + pr.total + '）' : ''; }
   function dexRouteHTML(d) {
     if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
-    if (d.id === 'kouryu') return 'シークレット 11しゅを ぜんぶ あつめると なかまに なるよ';
     if (COMP_SEC_RULES[d.id]) return d.id === 'soseiryu' ? 'ずかんの ぜんぶの なかまを あつめると なかまに なるよ' : (COMP_SEC_RULES[d.id].label + ' の ぜんぶを ずかんに とうろくすると なかまに なるよ') + progressSuffix(d.id);
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
