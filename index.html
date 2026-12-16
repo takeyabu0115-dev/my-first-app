@@ -447,6 +447,7 @@
   .modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal h3 { margin: 10px 0 6px; font-size: 20px; }
   .trait-btn { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 2px solid #f5a623; border-radius: 10px; background: #fff4d6; color: #7a4b00; font-size: 15px; font-weight: bold; }
+  .fuse-no { background: #e8e8e8; border-color: #888; color: #444; }
   .fuse-new { position: absolute; bottom: 2px; left: 2px; z-index: 2; padding: 2px 7px; border-radius: 999px; background: #ffef9e; border: 2px solid #e0a800; color: #7a4b00; font-size: 12px; font-weight: bold; }
   .route-btn { display: inline-block; margin: 2px 4px 2px 0; padding: 8px 12px; min-height: 44px; border: 2px solid #7fb069; border-radius: 999px; background: #eef7e6; color: #2b2b2b; font-size: 14px; font-weight: bold; cursor: pointer; }
   .fruit-list { display: grid; gap: 6px; margin-bottom: 8px; }
@@ -11852,8 +11853,11 @@
     return any[Math.floor(Math.random() * any.length)];
   }
   // 合体の実行。成功すると結果、できないとき null。確認モーダルを通ったときだけ呼ぶ
+  // がったいの素材にできない種：黄龍＋コンプ報酬3体（REWARD_ONLY_IDS）。消すと図鑑登録が残るため再入手できなくなる
+  function fuseBlocked(id) { return isRewardOnly(id); }
   function doFuse(a, b, type) {
     if (racing || busy) return null;
+    if (fuseBlocked(a) || fuseBlocked(b)) return null;
     if (!a || !b || a === b || !state.owned[a] || !state.owned[b] || state.coins < FUSE_COST) return null;
     if (!TYPE_LABEL.hasOwnProperty(type)) type = pickFuseType(a, b);
     state.coins -= FUSE_COST;
@@ -12008,7 +12012,7 @@
   var fuseSel = [null, null];
   var fuseMsgHTML = '';
   function fuseSanitize() {
-    fuseSel = fuseSel.map(function (id) { return id && state.owned[id] ? id : null; });
+    fuseSel = fuseSel.map(function (id) { return id && state.owned[id] && !fuseBlocked(id) ? id : null; });
     if (fuseSel[0] && fuseSel[0] === fuseSel[1]) fuseSel[1] = null;
   }
   function renderFuse() {
@@ -12308,9 +12312,9 @@
     $('partyFound').innerHTML = list.length + fg('匹', 'ひき');
     $('partyList').innerHTML = list.length ? list.map(function (d) {
       var o = state.owned[d.id], at = state.party.indexOf(d.id);
-      var dis = (partyMode.t === 'slot' && add && at >= 0) || (partyMode.t === 'fuse' && fuseSel[1 - partyMode.k] === d.id);
+      var dis = (partyMode.t === 'slot' && add && at >= 0) || (partyMode.t === 'fuse' && (fuseSel[1 - partyMode.k] === d.id || fuseBlocked(d.id)));
       return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d, o) +
-        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') + (fuseNewSet && fuseNewSet[d.id] ? '<span class="fuse-new">✨あたらしいかも</span>' : '') +
+        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') + (fuseNewSet && fuseNewSet[d.id] ? '<span class="fuse-new">✨あたらしいかも</span>' : '') + (partyMode.t === 'fuse' && fuseBlocked(d.id) ? '<span class="fuse-new fuse-no">がったい できない</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true, effRarity(d, o)) +
         '<div class="name">' + dinoNameHTML(d) + (o.shiny === true ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="plv">レベル' + o.lv + '' + '</div>' +
         (function () { var st2 = effStats(d, o); return '<div class="pstats">速' + st2.speed + ' ス' + st2.stamina + '<br>パ' + st2.power + ' ガ' + st2.guts + '</div>' + terrMarksHTML(d, o); })() + '</button>';
@@ -12394,7 +12398,7 @@
     if (!state.owned[id]) return;
     if (partyMode.t === 'train') { trainId = id; trainMsgHTML = ''; partyMode = null; renderParty(); return; }
     if (partyMode.t === 'fuse') {
-      if (fuseSel[1 - partyMode.k] === id) return;   // 同じ種は選べない
+      if (fuseSel[1 - partyMode.k] === id || fuseBlocked(id)) return;   // 同じ種・黄龍・報酬3体は選べない
       fuseSel[partyMode.k] = id; fuseMsgHTML = ''; partyMode = null; renderParty();
       $('fuseBox').scrollIntoView && $('fuseBox').scrollIntoView({ block: 'nearest' });
       return;
