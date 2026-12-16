@@ -4115,7 +4115,7 @@
     return { have: have, total: total, left: total - have, done: total > 0 && have >= total };
   }
   // 表示名：創生竜は黄龍と同じく漢字にふりがな（fg）。fg は後で定義されるが呼ぶのは実行時のみ
-  var COMP_RUBY = { soseiryu: [['創', 'そう'], ['生', 'せい'], ['竜', 'りゅう']], revelation: [['黙', 'もく'], ['示', 'し'], ['録', 'ろく'], ['の', null], ['龍', 'りゅう']] };
+  var COMP_RUBY = { kouryu: [['黄', 'こう'], ['龍', 'りゅう']], trilobite: [['三', 'さん'], ['葉', 'よう'], ['虫', 'ちゅう']], soseiryu: [['創', 'そう'], ['生', 'せい'], ['竜', 'りゅう']], revelation: [['黙', 'もく'], ['示', 'し'], ['録', 'ろく'], ['の', null], ['龍', 'りゅう']] };
   function dinoNameHTML(d) { var rb = COMP_RUBY[d.id]; return rb ? rb.map(function (x) { return x[1] ? fg(x[0], x[1]) : esc(x[0]); }).join('') : esc(d.name); }
   // 名前の文字列（レース結果・実況など、種オブジェクトでなく d.name を渡す画面）用：ふりがな付きの種名ならその HTML、それ以外は従来どおり esc
   var COMP_RUBY_BY_NAME = null;
