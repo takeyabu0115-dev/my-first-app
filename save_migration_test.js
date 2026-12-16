@@ -156,6 +156,47 @@ const FIXTURES = [
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { bahamut: own(3, 0, { lv: 5 }), typhon: own(2, 0, { lv: 4 }) }, registered: ['bahamut', 'typhon'] }),
     expect: { has: { bahamut: true, typhon: true }, count: { bahamut: 3, typhon: 2 }, shards: 0, coinsMin: 4000 },
   },
+  // ---- 2026-12-16 第B期：新規コンプ報酬3体（ファフニール＝R／アジ・ダハーカ＝SR／黙示録の龍＝通常SEC11種。黄龍・報酬SECは条件に入れない） ----
+  {
+    name: '6a. ファフニール：R 全種登録 → 遡及で加入（凸1・色違いなし）。SR 以上は未登録',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { yi: own(1, 0) }, registered: RAR.R.slice() }),
+    expect: { has: { fafnir: true, azidahaka: false, bahamut: false, typhon: false, revelation: false }, count: { fafnir: 2 }, noShiny: ['fafnir'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6b. ファフニール：R 1種欠け（N・SR・SSR・UR は全種登録）→ 加入しない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.R.slice(1).concat(RAR.SR.slice(1)) }),
+    expect: { has: { fafnir: false, azidahaka: false }, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6c. アジ・ダハーカ：SR 全種登録 → 遡及で加入（凸1・色違いなし）。R は未登録',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.SR.slice() }),
+    expect: { has: { azidahaka: true, fafnir: false, typhon: false }, count: { azidahaka: 2 }, noShiny: ['azidahaka'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6d. アジ・ダハーカ：SR 1種欠け（R は全種登録）→ アジは加入しない（ファフニールは来る）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: RAR.SR.slice(1).concat(RAR.R) }),
+    expect: { has: { azidahaka: false, fafnir: true }, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6e. 黙示録の龍：通常SEC11種を登録（黄龍・報酬SECは未登録）→ 遡及で加入（凸1・色違いなし）。黄龍・創生竜は来ない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { dragon: own(1, 0) }, registered: SEC11.slice() }),
+    expect: { has: { revelation: true, kouryu: false, soseiryu: false, fafnir: false }, count: { revelation: 2 }, noShiny: ['revelation'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6f. 黙示録の龍：通常SEC 1種欠け（黄龍・ファフニール・アジ・バハムートの報酬SEC＋R/SR は登録）→ 加入しない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: SEC11.slice(1).concat(['kouryu', 'bahamut', 'typhon', 'fafnir', 'azidahaka']) }),
+    expect: { has: { revelation: false }, shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6g. 基礎ロスター全1241種（黄龍は入手前なので未登録の1240種＋UR全種で黄龍が先に加入）を登録 → 報酬6体＋黄龍が全部加入（凸1・色違いなし）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: [].concat(RAR.N, RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'].includes(id))) }),
+    expect: { has: { bahamut: true, fafnir: true, azidahaka: true, typhon: true, kouryu: true, revelation: true, soseiryu: true }, count: { fafnir: 2, azidahaka: 2, revelation: 2, soseiryu: 2 }, noShiny: ['fafnir', 'azidahaka', 'revelation', 'soseiryu'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '6h. 既に所持のファフニール（Lv5・凸3）は取り上げず二重付与もしない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { fafnir: own(4, 0, { lv: 5 }) }, registered: RAR.R.concat(['fafnir']) }),
+    expect: { has: { fafnir: true }, count: { fafnir: 4 }, lv: { fafnir: 5 }, shards: 0, coinsMin: 4000 },
+  },
   // ---- 2026-12-15 レベル＆凸への移行（かぶりボーナス bonus を 0 に戻す。lv と count はそのまま。凸 = count-1 は自動） ----
   {
     name: '5a. 凸移行：bonus が 0 に戻る（lv・count・exp はそのまま）',
