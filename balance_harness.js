@@ -129,7 +129,7 @@ const SEC_AFFINITY = {
   bahamut: { good: 'water', good2: 'ice', bad: 'fire', good3: 'wind' },
   fafnir: { good: 'grass', good2: 'stone', bad: 'ice', good3: 'water' }, azidahaka: { good: 'stone', good2: 'wind', bad: 'ice', good3: 'grass' },   // 第B期（2026-12-16）
   typhon: { good: 'fire', good2: 'wind', bad: 'ice', good3: 'stone' }, revelation: { good: 'fire', good2: 'wind', bad: 'water', good3: 'stone' },
-  soseiryu: { good: 'wind', good2: 'fire', bad: 'ice', good3: 'stone' }   // コンプ報酬（第2期＋第B期）
+  soseiryu: { good: 'wind', good2: 'fire', good3: 'stone' }   // 2026-12-17 苦手なし（氷は○）。コンプ報酬（第2期＋第B期）
 };
 const SEC_SUPER = {
   dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi', kirin: 'shibafu', jormungandr: 'koori',
@@ -259,7 +259,7 @@ function rollDino(exclude, rates) {
 // ---------- 地形・スタミナ ----------
 function affinityOf(dino) {
   const r = dino.rarity;
-  if (r === 'SEC' && SEC_AFFINITY[dino.id]) { const sa = SEC_AFFINITY[dino.id]; const g = [sa.good, sa.good2]; if (sa.good3) g.push(sa.good3); return { goods: g, bads: [sa.bad], softBad: true }; }
+  if (r === 'SEC' && SEC_AFFINITY[dino.id]) { const sa = SEC_AFFINITY[dino.id]; const g = [sa.good, sa.good2]; if (sa.good3) g.push(sa.good3); return { goods: g, bads: sa.bad ? [sa.bad] : [], softBad: true }; }
   const a = AFFINITY[dino.type];
   if (!a) return { goods: [], bads: [], softBad: false };
   // レア度の階段（2026-12-15）：N・R=得意1苦手1／SR・SSR=得意2／UR・SEC=得意3。苦手は常に1つ（bad2は使わない）

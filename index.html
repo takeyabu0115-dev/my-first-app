@@ -9057,7 +9057,7 @@
     azidahaka: { pattern: 'glide', w: 168, h: 118, parts: [] },
     typhon: { pattern: 'glide', w: 168, h: 122, parts: [] },
     revelation: { pattern: 'glide', w: 168, h: 99, parts: [] },
-    soseiryu: { pattern: 'glide', w: 143, h: 91, parts: [] },
+    soseiryu: { pattern: 'glide', w: 143, h: 87, parts: [] },
     dragon: { pattern: 'glide', w: 168, h: 115, parts: [] },
     deinonychus: { pattern: 'biped', w: 168, h: 85, parts: [
       { file: 'deinonychus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [90, 44, 122, 74], pivot: [103, 45] },
@@ -12892,7 +12892,7 @@
     azidahaka:   { good: 'stone', good2: 'wind', bad: 'ice', good3: 'grass' },
     typhon:      { good: 'fire',  good2: 'wind',  bad: 'ice',  good3: 'stone' },
     revelation:  { good: 'fire',  good2: 'wind',  bad: 'water', good3: 'stone' },
-    soseiryu:    { good: 'wind',  good2: 'fire',  bad: 'ice',  good3: 'stone' }
+    soseiryu:    { good: 'wind',  good2: 'fire',  good3: 'stone' }   // 2026-12-17 拓也の決定：苦手（氷△）なし＝氷は○。◎は据え置き
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
   var SEC_SUPER = {
@@ -12907,7 +12907,7 @@
     if (dino.rarity === 'SEC' && SEC_AFFINITY[dino.id]) {
       var sa = SEC_AFFINITY[dino.id];
       var sg = [sa.good, sa.good2]; if (sa.good3) sg.push(sa.good3);
-      return { goods: sg, bads: [sa.bad], softBad: true };
+      return { goods: sg, bads: sa.bad ? [sa.bad] : [], softBad: true };   // bad 無し（創生竜）は苦手なし
     }
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = rar || dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };
