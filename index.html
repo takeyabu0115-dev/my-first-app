@@ -10666,7 +10666,7 @@
   // 静止画：dinoSVG と同じ viewBox の <svg> に <image> を入れて返す（接地 y=76・横は基準の約8割）。呼び出し側は今までどおり svg として扱える
   var spriteGlowSeq = 0;
   var SPRITE_HALO = [{ r: 4, op: 0.28 }, { r: 2, op: 0.55 }];   // 輪郭の太らせ幅（スプライトのドット数）と濃さ。外側（薄い）→内側（濃い）の順に重ねる。図鑑（SVG）とレース（Canvas）で共通
-  function spriteGlowCol(rar) { return (rar === 'SSR' || rar === 'UR' || rar === 'SEC') ? (AURA_COL[rar] || '#ffb3f0') : null; }   // グロー対象＝実効レア度 SSR/UR/SEC（色は AURA_COL。SEC は虹の代わりに桃色の光）
+  function spriteGlowCol(rar) { return (rar === 'SSR' || rar === 'UR' || rar === 'SEC') ? AURA_COL[rar] : null; }   // グロー対象＝実効レア度 SSR/UR/SEC（色は AURA_COL。図鑑（SVG）とレース（Canvas）で共通）
   // 表示サイズ＝基準幅×実寸係数 sf（sizeScale 0.62→0.8倍・1.0→1.2倍）。高さが接地線から viewBox 上端までを超えるときは縦横比を保って縮める（テリジノサウルス対策）。図鑑・レース共通
   function spriteDispSize(dino, a, vb) {
     var sf = 0.8 + (sizeScale(dino) - 0.62) / 0.38 * 0.4, w = SPRITE_FULL_W * vb.w / 120 * sf, h = w * a.h / a.w;
@@ -10724,8 +10724,8 @@
       (run && !staticPh ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="0.3s" repeatCount="indefinite"/>' : '') + au.g + body + '</g>';
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>';
   }
-  // 高レアのオーラ（第3段）：同じ形の単色シルエットを少し大きくして後ろに2枚重ねる（ぼかしフィルタなし）。SSR=白金／UR=金／SEC=虹。シルエット表示では出さない
-  var AURA_COL = { SSR: '#ffe9a0', UR: '#ffc928' };
+  // 高レアのオーラ（第3段）：同じ形の単色シルエットを少し大きくして後ろに2枚重ねる（ぼかしフィルタなし）。SSR=白金／UR=金／SEC=金（#ffc400。旧：虹）。シルエット表示では出さない
+  var AURA_COL = { SSR: '#ffe9a0', UR: '#ffc928', SEC: '#ffc400' };   // SEC＝金（黄龍専用オーラの金グラデ中間色。2026-12-17 ユーザー決定でSEC全18種を金に統一。旧：スプライトは桃色 #ffb3f0・コード描画は虹）
   // 黄龍のきらめき（4つ星の形・点滅の値と周期）。SMIL 版（図鑑等）と、レースの Canvas 版（Path2D で描く）で共有する
   var KOURYU_SPK = [
     { d: 'M14 12 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z', v: [0.2, 1, 0.2], dur: 1.8 },
@@ -10738,12 +10738,6 @@
     var draw = DRAW[dino.id];
     if (!draw) return none;
     var fill = AURA_COL[r], defs = '';
-    if (r === 'SEC') {
-      var gid = p.gid + 'a', cols = ['#ff5a5a', '#ffb13d', '#ffe94d', '#5ee06a', '#4cc9ff', '#8b6cff', '#ff6ad5'];
-      fill = 'url(#' + gid + ')';
-      defs = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">' +
-        cols.map(function (c, i) { return '<stop offset="' + (i / 6).toFixed(2) + '" stop-color="' + c + '"/>'; }).join('') + '</linearGradient></defs>';
-    }
     var ap = new Pen(dino, true, false, false);
     ap.edge = ap.er;   // オーラの輪郭も本体と同じ鋭い版で揃える
     var raw = draw(ap);
