@@ -20,8 +20,8 @@
  * [速度]            v = speed*factor*cmult*gm*staMult(sta/staMax,guts)*dashMult*TRACK_TIME_K(1/38400)。factor=0.8..1.2、0.4秒ごとに再抽選
  * [スタミナ(レース中)] 毎レース満タン開始。消費 = STA_DRAIN 930 * 進んだ距離 * k、k: 苦手地形×1.3(STA_BAD_K) / 重い地形×1.2(STA_HEAVY_K) / ダッシュ中×2(STA_DASH_K)
  *   staMult: 残り50%以上は1.0、以下で 1-(STA_DROP_MAX 0.25 - STA_DROP_GUTS 0.13*guts/1500(guts は0..1500にクランプ))*((0.5-ratio)/0.5)
- * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ(連打、2026-12-10): 1回押すごとに げんき-DASH_COST 100、速度ボーナス+DASH_STEP 0.05（上限 DASH_CAP 0.20＝最大×1.20）。
- *                   DASH_HOLD 0.9秒 押さないと DASH_DECAY 0.3秒ごとに-0.05 で 0 に戻る。ボーナスが付いている間はレース中スタミナ消費×2。げんき<DASH_COST なら押せない。CPU のダッシュ(とくぎ経由)は従来のまま
+ * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ(連打、2026-12-10／2026-12-17弱体化): 1回押すごとに げんき-DASH_COST 200、速度ボーナス+DASH_STEP 0.05（上限 DASH_CAP 0.15＝最大×1.15）。
+ *                   DASH_HOLD 0.6秒 押さないと DASH_DECAY 0.3秒ごとに-0.05 で 0 に戻る。ボーナスが付いている間はレース中スタミナ消費×2。げんき<DASH_COST なら押せない。CPU のダッシュ(とくぎ経由)は従来のまま
  *   ※ダッシュ規則はこのハーネスで固定: 'opt'(=dash:true) 上限まで積んだら減り始める直前にだけ押し足す／'mash' 0.125秒ごとに押し続ける（測定用。条件表は opt）
  * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.5/UR1/SSR5/SR14/R30/N49.5 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
  *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+320/上級+600)を加算（速さのみ）
@@ -87,7 +87,7 @@ const C = {
   SEG_N: 6, TRACK_TIME_K: 1 / 38400,
   GOOD_MULT: 1.15, BAD_MULT: 0.9, HEAVY_GOOD_MULT: 1.25, HEAVY_BAD_MULT: 0.8,
   SR_BAD_MULT: 0.95, SR_HEAVY_BAD_MULT: 0.9, SUPER_GOOD_MULT: 1.30,
-  DASH_STEP: 0.05, DASH_CAP: 0.2, DASH_HOLD: 0.9, DASH_DECAY: 0.3, DASH_COST: Number(process.env.DC || 100),
+  DASH_STEP: 0.05, DASH_CAP: 0.15, DASH_HOLD: 0.6, DASH_DECAY: 0.3, DASH_COST: Number(process.env.DC || 200),
   DASH_MULT: 1.4, DASH_TIME: 1, STAMINA_REGEN: 60,
   STA_DRAIN: Number(process.env.SD || 930), STA_BAD_K: 1.3, STA_HEAVY_K: 1.2, STA_DASH_K: 2,
   STA_DROP_MAX: 0.25, STA_DROP_GUTS: 0.13,

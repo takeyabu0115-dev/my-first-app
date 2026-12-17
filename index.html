@@ -4408,10 +4408,10 @@
     start:   { name: 'スタートダッシュの実', kana: 'スタートダッシュの', desc: 'スタートから 3びょうかん はやさ ＋10%' },
     stamina: { name: 'スタミナながもちの実', kana: 'スタミナながもちの', desc: 'スタミナが へるのが 15%ゆっくりに なる' },
     spurt:   { name: 'ラストスパートの実',   kana: 'ラストスパートの', desc: 'さいごの くかん（6こめ）で はやさ ＋8%' },
-    dash:    { name: 'ダッシュじょうずの実', kana: 'ダッシュじょうずの', desc: 'ダッシュの のびが おおきくなる（さいだい ＋20% → ＋27%）' }
+    dash:    { name: 'ダッシュじょうずの実', kana: 'ダッシュじょうずの', desc: 'ダッシュの のびが おおきくなる（さいだい ＋15% → ＋20.6%）' }
   };
   var FRUIT_ORDER = ['mizu', 'sabaku', 'yuki', 'iwa', 'kaze', 'start', 'stamina', 'spurt', 'dash'];
-  var START_FRUIT_MULT = 1.10, START_FRUIT_TIME = 3, STAMINA_FRUIT_K = 0.85, SPURT_FRUIT_MULT = 1.08, DASH_FRUIT_K = 1.375;   // ダッシュじょうずの実：1回ごとのアップと上限が 1.375ばい（＋5%→＋6.9%、上限 ＋20%→＋27.5%）
+  var START_FRUIT_MULT = 1.10, START_FRUIT_TIME = 3, STAMINA_FRUIT_K = 0.85, SPURT_FRUIT_MULT = 1.08, DASH_FRUIT_K = 1.375;   // ダッシュじょうずの実：1回ごとのアップと上限が 1.375ばい（＋5%→＋6.9%、上限 ＋15%→＋20.6%）
   function fruitNameHTML(id) { return FRUITS[id] ? FRUITS[id].kana + fg('実', 'み') : ''; }
   function traitOf(o) { return (o && typeof o.trait === 'string' && FRUITS.hasOwnProperty(o.trait)) ? o.trait : null; }
   function fruitCount(st, id) { return (st.fruits && st.fruits[id] | 0) || 0; }
@@ -12922,7 +12922,7 @@
 
   // ダッシュ
   // 自分のダッシュは「連打」：1回押すたびに速さ＋DASH_STEP が積み上がる（上限 DASH_CAP）。DASH_HOLD 秒 押さないと DASH_DECAY 秒ごとに DASH_STEP ずつ減って 0 に戻る。1回押すごとに げんき DASH_COST
-  var DASH_STEP = 0.05, DASH_CAP = 0.2, DASH_HOLD = 0.9, DASH_DECAY = 0.3, DASH_COST = 100;
+  var DASH_STEP = 0.05, DASH_CAP = 0.15, DASH_HOLD = 0.6, DASH_DECAY = 0.3, DASH_COST = 200;   // 2026-12-17 弱体化：上限+20%→+15%・無入力猶予0.9→0.6秒・げんき100→200/回
   // CPU のダッシュ（とくぎ経由）は従来のまま：速さ×DASH_MULT を DASH_TIME 秒
   var DASH_MULT = 1.4, DASH_TIME = 1;
   var STAMINA_REGEN = 60;  // げんきの上限は その恐竜のスタミナ（実効値）
