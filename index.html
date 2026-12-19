@@ -2576,8 +2576,8 @@
     { id: 'anomalocaris', name: 'アノマロカリス', rarity: 'UR', era: 'カンブリア紀', size: '約1m', speed: 664, type: 'marine', color: '#96503c' },
     { id: 'ammonite', name: 'アンモナイト', rarity: 'UR', era: '古生代〜白亜紀', size: '約30cm', speed: 820, type: 'marine', color: '#a8622a' },
     { id: 'dunkleosteus', name: 'ダンクレオステウス', rarity: 'UR', era: 'デボン紀後期', size: '約6m', speed: 760, type: 'marine', color: '#3e6a8f' },
-    // コンプ報酬シークレット3体（2026-12-16 第2期）：ガチャ・CPUには出ない（REWARD_ONLY_IDS）。第3期で並びを バハムート→テュフォン→黄龍→創生竜 に確定（黄龍は最終の創生竜の一個前＝図鑑No.1243）。2026-12-20 拓也の指摘で創生竜を全体の末尾（S21・No.1250）へ是正＝後付けの特別シークレット3体（ベヒーモス・スルト・ヨグ）は創生竜の前（S18〜S20）。ほかの既存種の順序は不変
-    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・がったい・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は配列順の自動採番（ベヒーモス1247・スルト1248・ヨグ1249、末尾の創生竜は1250＝2026-12-20 に創生竜を最後へ是正）
+    // コンプ報酬シークレット3体（2026-12-16 第2期）：ガチャ・CPUには出ない（REWARD_ONLY_IDS）。第3期で並びを バハムート→テュフォン→黄龍→創世龍 に確定（黄龍＝S16）。2026-12-20 拓也の指摘で創世龍を全体の末尾（S21・No.1250）へ是正＝後付けの特別シークレット3体（ベヒーモス・スルト・ヨグ）は創世龍の前（S18〜S20）。ほかの既存種の順序は不変
+    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・がったい・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は配列順の自動採番（ベヒーモス1247・スルト1248・ヨグ1249、末尾の創世龍は1250＝2026-12-20 に創世龍を最後へ是正）
     { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' },
     { id: 'phoenix', name: 'フェニックス', rarity: 'SEC', era: '伝説', size: '約6m', speed: 985, type: 'dragon', color: '#ff7a2e' },
     { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#9c6b30' },
@@ -2598,7 +2598,7 @@
     { id: 'behemoth', name: 'ベヒーモス', rarity: 'SEC', era: '伝説', size: '約20m', speed: 960, type: 'dragon', color: '#c9b48a' },
     { id: 'surtr', name: 'スルト', rarity: 'SEC', era: '伝説', size: '約12m', speed: 960, type: 'dragon', color: '#3a1d1a' },
     { id: 'yog', name: 'ヨグ＝ソトース', rarity: 'SEC', era: '伝説', size: 'ふしぎな大きさ', speed: 960, type: 'dragon', color: '#8f7be0' },
-    { id: 'soseiryu', name: '創生竜', rarity: 'SEC', era: '伝説', size: '約60m', speed: 999, type: 'dragon', color: '#f2c230' },
+    { id: 'soseiryu', name: '創世龍', rarity: 'SEC', era: '伝説', size: '約60m', speed: 999, type: 'dragon', color: '#f2c230' },
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
@@ -3881,7 +3881,7 @@
     'ファフニール': fg('北欧神話', 'ほくおうしんわ') + 'に' + fg('出', 'で') + 'てくる、' + fg('財宝', 'ざいほう') + 'を' + fg('守', 'まも') + 'る' + fg('竜', 'りゅう') + '。もとは' + fg('小人', 'こびと') + 'の' + fg('姿', 'すがた') + 'だったが、' + fg('黄金', 'おうごん') + 'への' + fg('欲', 'よく') + 'が' + fg('強', 'つよ') + 'すぎて' + fg('竜', 'りゅう') + 'の' + fg('姿', 'すがた') + 'になってしまった。' + fg('宝', 'たから') + 'の' + fg('山', 'やま') + 'に' + fg('寝', 'ね') + 'そべって' + fg('見張', 'みは') + 'り' + fg('続', 'つづ') + 'け、' + fg('英雄', 'えいゆう') + 'シグルドに' + fg('退治', 'たいじ') + 'された。',
     'アジ・ダハーカ': 'ペルシアの' + fg('神話', 'しんわ') + 'に' + fg('出', 'で') + 'てくる、' + fg('三', 'みっ') + 'つの' + fg('頭', 'あたま') + 'を' + fg('持', 'も') + 'つ' + fg('魔竜', 'まりゅう') + '。' + fg('両肩', 'りょうかた') + 'からも' + fg('蛇', 'へび') + 'が' + fg('生', 'は') + 'えていて、' + fg('世界', 'せかい') + 'を' + fg('苦', 'くる') + 'しめる' + fg('暴', 'あば') + 'れ' + fg('者', 'もの') + 'だった。' + fg('英雄', 'えいゆう') + 'フレイドゥーンに' + fg('倒', 'たお') + 'され、' + fg('山', 'やま') + 'の' + fg('下', 'した') + 'に' + fg('鎖', 'くさり') + 'でつながれたという。',
     '黙示録の龍': '『ヨハネの' + fg('黙示録', 'もくしろく') + '』に' + fg('出', 'で') + 'てくる、' + fg('大', 'おお') + 'きな' + fg('赤', 'あか') + 'い' + fg('龍', 'りゅう') + '。' + fg('七', 'なな') + 'つの' + fg('頭', 'あたま') + 'と' + fg('十本', 'じっぽん') + 'の' + fg('角', 'つの') + 'を' + fg('持', 'も') + 'ち、' + fg('頭', 'あたま') + 'には' + fg('七', 'なな') + 'つの' + fg('冠', 'かんむり') + 'をのせている。' + fg('尾', 'お') + 'の' + fg('一振', 'ひとふ') + 'りで' + fg('天', 'てん') + 'の' + fg('星', 'ほし') + 'の' + fg('三分', 'さんぶん') + 'の' + fg('一', 'いち') + 'を' + fg('払', 'はら') + 'い' + fg('落', 'お') + 'としたと' + fg('書', 'か') + 'かれる、' + fg('世界', 'せかい') + 'の' + fg('終', 'お') + 'わりに' + fg('現', 'あらわ') + 'れる' + fg('龍', 'りゅう') + '。',
-    '創生竜': fg('全部', 'ぜんぶ') + 'の' + fg('仲間', 'なかま') + 'を' + fg('集', 'あつ') + 'めた' + fg('者', 'もの') + 'だけが' + fg('会', 'あ') + 'える、' + fg('始', 'はじ') + 'まりの' + fg('竜', 'りゅう') + '。この' + fg('竜', 'りゅう') + 'が' + fg('一声', 'ひとこえ') + fg('鳴', 'な') + 'いて、' + fg('最初', 'さいしょ') + 'の' + fg('恐竜', 'きょうりゅう') + 'たちが' + fg('生', 'う') + 'まれたと' + fg('伝', 'つた') + 'えられているよ。',
+    '創世龍': fg('全部', 'ぜんぶ') + 'の' + fg('仲間', 'なかま') + 'を' + fg('集', 'あつ') + 'めた' + fg('者', 'もの') + 'だけが' + fg('会', 'あ') + 'える、' + fg('始', 'はじ') + 'まりの' + fg('竜', 'りゅう') + '。この' + fg('竜', 'りゅう') + 'が' + fg('一声', 'ひとこえ') + fg('鳴', 'な') + 'いて、' + fg('最初', 'さいしょ') + 'の' + fg('恐竜', 'きょうりゅう') + 'たちが' + fg('生', 'う') + 'まれたと' + fg('伝', 'つた') + 'えられているよ。',
     'ティラノサウルス': fg('最強', 'さいきょう') + 'の ' + fg('肉食恐竜', 'にくしょくきょうりゅう') + '。' + fg('大', 'おお') + 'きな あごの ちからは ' + fg('車', 'くるま') + 'も かみくだくほどで、' + fg('白亜紀', 'はくあき') + 'の ' + fg('王様', 'おうさま') + 'と ' + fg('呼', 'よ') + 'ばれている。',
     'トリケラトプス': '3' + fg('本', 'ほん') + 'の ' + fg('角', 'つの') + 'と ' + fg('大', 'おお') + 'きな フリルが' + fg('自慢', 'じまん') + 'の ' + fg('草食恐竜', 'そうしょくきょうりゅう') + '。ティラノサウルスとも たたかえる ' + fg('強', 'つよ') + 'さが ある。',
     'スピノサウルス': fg('背中', 'せなか') + 'の ' + fg('大', 'おお') + 'きな ' + fg('帆', 'ほ') + 'が ' + fg('特徴', 'とくちょう') + 'の ' + fg('肉食恐竜', 'にくしょくきょうりゅう') + '。ティラノサウルスより ' + fg('大', 'おお') + 'きく、' + fg('水辺', 'みずべ') + 'で ' + fg('魚', 'さかな') + 'を とっていたと ' + fg('言', 'い') + 'われる。',
@@ -4613,8 +4613,8 @@
   // 黄龍は count を「1＋連動した凸」として持つ（被りの救済などは起きない）。連動で凸が増えた分だけレベルも即 +1（lvUp が true のとき）。count は下がらない。増えた凸の数を返す
   var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];   // 黄龍の特別加入・凸の連動の対象（stateFromRaw より前に必要なのでここで定義）
   // ===== コンプ報酬シークレット（2026-12-16 第1期＝仕組み、第2期＝種データ・スプライト）=====
-  // 第A期（2026-12-16 条件の付け替え）：バハムート＝N 全種コンプ、テュフォン＝SSR 全種コンプ、黄龍＝UR 全種コンプ、創生竜＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
-  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創生竜。ガチャ・捕獲・合体・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
+  // 第A期（2026-12-16 条件の付け替え）：バハムート＝N 全種コンプ、テュフォン＝SSR 全種コンプ、黄龍＝UR 全種コンプ、創世龍＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
+  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創世龍。ガチャ・捕獲・合体・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
   var COMP_SEC_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'];   // 強さ順（判定もこの順）
   var COMP_SEC_RULES = {
     bahamut:  { rars: ['N'], label: 'N' },
@@ -4622,7 +4622,7 @@
     azidahaka: { rars: ['SR'], label: 'SR' },
     typhon:   { rars: ['SSR'], label: 'SSR' },
     revelation: { rars: null, ids: KOURYU_OTHERS, label: 'SEC（ふつうの 11しゅ）' },   // 通常SEC＝報酬専用でないSEC11種（黄龍・報酬SECは含めない）
-    kouryu:   { rars: ['UR'], label: 'UR' },   // 黄龍（COMP_SEC_IDS には入れない＝創生竜の数え方・報酬3体の扱いは従来どおり。maybeGrantKouryu が使う）
+    kouryu:   { rars: ['UR'], label: 'UR' },   // 黄龍（COMP_SEC_IDS には入れない＝創世龍の数え方・報酬3体の扱いは従来どおり。maybeGrantKouryu が使う）
     soseiryu: { rars: null, label: 'ぜんぶ' }   // null＝報酬3体を除く全種
   };
   var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬6体（がったい素材の除外 fuseBlocked もこれ）：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
@@ -4641,15 +4641,15 @@
     var have = 0, total = 0;
     DINOS.forEach(function (d) {
       if (COMP_SEC_IDS.indexOf(d.id) >= 0) return;   // 報酬SEC自身は数えない
-      if (isSpecialSec(d.id)) return;   // 特別SEC3体は数えない（創生竜の総数 1241 を変えない）
+      if (isSpecialSec(d.id)) return;   // 特別SEC3体は数えない（創世龍の総数 1241 を変えない）
       if (rule.rars && rule.rars.indexOf(d.rarity) < 0) return;
       if (rule.ids && rule.ids.indexOf(d.id) < 0) return;
       total++; if (reg && reg[d.id] === true) have++;
     });
     return { have: have, total: total, left: total - have, done: total > 0 && have >= total };
   }
-  // 表示名：創生竜は黄龍と同じく漢字にふりがな（fg）。fg は後で定義されるが呼ぶのは実行時のみ
-  var COMP_RUBY = { kouryu: [['黄', 'こう'], ['龍', 'りゅう']], trilobite: [['三', 'さん'], ['葉', 'よう'], ['虫', 'ちゅう']], soseiryu: [['創', 'そう'], ['生', 'せい'], ['竜', 'りゅう']], revelation: [['黙', 'もく'], ['示', 'し'], ['録', 'ろく'], ['の', null], ['龍', 'りゅう']] };
+  // 表示名：創世龍は黄龍と同じく漢字にふりがな（fg）。fg は後で定義されるが呼ぶのは実行時のみ
+  var COMP_RUBY = { kouryu: [['黄', 'こう'], ['龍', 'りゅう']], trilobite: [['三', 'さん'], ['葉', 'よう'], ['虫', 'ちゅう']], soseiryu: [['創', 'そう'], ['世', 'せい'], ['龍', 'りゅう']], revelation: [['黙', 'もく'], ['示', 'し'], ['録', 'ろく'], ['の', null], ['龍', 'りゅう']] };
   function dinoNameHTML(d) { var rb = COMP_RUBY[d.id]; return rb ? rb.map(function (x) { return x[1] ? fg(x[0], x[1]) : esc(x[0]); }).join('') : esc(d.name); }
   // 名前の文字列（レース結果・実況など、種オブジェクトでなく d.name を渡す画面）用：ふりがな付きの種名ならその HTML、それ以外は従来どおり esc
   var COMP_RUBY_BY_NAME = null;
@@ -11389,7 +11389,7 @@
   var STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
   // ===== 基礎ステータスの変換（2026-12-09：帯の拡大＋特化型。DINOS の生データは書き換えず、基礎値はここで一元変換する。適用順序＝帯換算→偏差・傾き→クランプ→Lv・個体差・かぶり加算。CPU速さ補正 DIFFS/RANKS/CAP_BONUS と固定値定数（STA_DRAIN 等）も新スケールに合わせて再調整済み）=====
   // 変更A：レア度の帯を広げる。旧帯の中での位置（割合）を保ったまま、新しい帯へ線形に写す。旧帯の min/max は DINOS データの実測値（レア度×ステータス別）
-  // 神枠・コンプ報酬の専用帯（SEC帯1400〜1560の上）。階段：バハムート＜テュフォン＜黄龍＜創生竜。黄龍は 2026-12-15 に旧1640〜1800 から上下限とも+10%。
+  // 神枠・コンプ報酬の専用帯（SEC帯1400〜1560の上）。階段：バハムート＜テュフォン＜黄龍＜創世龍。黄龍は 2026-12-15 に旧1640〜1800 から上下限とも+10%。
   // 第1期は帯の定義のみ（種データは第2期）。根拠は comp-sec-phase1-core.log の「ステータス設計」
   var STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450], behemoth: [1500, 1680], surtr: [1620, 1800], yog: [1850, 2100] };
   var STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
@@ -11770,7 +11770,7 @@
     saveState();
     return true;
   }
-  // コンプ報酬シークレット：条件（compSecProgress）をそろえたら特別加入。強さ順（バハムート→テュフォン→創生竜）に判定する＝同時に満たしても順に加入。種データが無い間は何もしない
+  // コンプ報酬シークレット：条件（compSecProgress）をそろえたら特別加入。強さ順（バハムート→テュフォン→創世龍）に判定する＝同時に満たしても順に加入。種データが無い間は何もしない
   var _compGranting = false;
   function maybeGrantCompSecs() {
     if (!state || !state.registered || _compGranting) return false;
@@ -13549,7 +13549,7 @@
     revelation:  { good: 'fire',  good2: 'wind',  bad: 'water', good3: 'stone' },
     behemoth:    { good: 'grass', good2: 'stone', bad: 'water', good3: 'fire' },   // 2026-12-19 特別SEC：大地の巨獣
     surtr:       { good: 'fire',  good2: 'stone', bad: 'ice',   good3: 'wind' },   // 特別SEC：炎（水は得意に入れない）
-    yog:         { good: 'wind',  good2: 'ice',   good3: 'grass' },               // 特別SEC：風を最も厚く、苦手なし（創生竜と同じ扱い）
+    yog:         { good: 'wind',  good2: 'ice',   good3: 'grass' },               // 特別SEC：風を最も厚く、苦手なし（創世龍と同じ扱い）
     soseiryu:    { good: 'wind',  good2: 'fire',  good3: 'stone' }   // 2026-12-17 拓也の決定：苦手（氷△）なし＝氷は○。◎は据え置き
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
@@ -13566,7 +13566,7 @@
     if (dino.rarity === 'SEC' && SEC_AFFINITY[dino.id]) {
       var sa = SEC_AFFINITY[dino.id];
       var sg = [sa.good, sa.good2]; if (sa.good3) sg.push(sa.good3);
-      return { goods: sg, bads: sa.bad ? [sa.bad] : [], softBad: true };   // bad 無し（創生竜）は苦手なし
+      return { goods: sg, bads: sa.bad ? [sa.bad] : [], softBad: true };   // bad 無し（創世龍）は苦手なし
     }
     var a = AFFINITY[dino.type], x = AFFINITY_EXTRA[dino.type], r = rar || dino.rarity;
     if (!a) return { goods: [], bads: [], softBad: false };

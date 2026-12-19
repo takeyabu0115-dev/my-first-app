@@ -179,7 +179,7 @@ const FIXTURES = [
     expect: { has: { azidahaka: false, fafnir: true }, shards: 0, coinsMin: 4000 },
   },
   {
-    name: '6e. 黙示録の龍：通常SEC11種を登録（黄龍・報酬SECは未登録）→ 遡及で加入（凸+10・色違いなし）。黄龍・創生竜は来ない',
+    name: '6e. 黙示録の龍：通常SEC11種を登録（黄龍・報酬SECは未登録）→ 遡及で加入（凸+10・色違いなし）。黄龍・創世龍は来ない',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { dragon: own(1, 0) }, registered: SEC11.slice() }),
     expect: { has: { revelation: true, kouryu: false, soseiryu: false, fafnir: false }, count: { revelation: 11 }, noShiny: ['revelation'], shards: 0, coinsMin: 4000 },
   },
@@ -293,12 +293,12 @@ const FIXTURES = [
     expect: { coinsMin: 4000, has: { behemoth: true, surtr: true, yog: true, soseiryu: false }, count: { behemoth: 11, surtr: 1, yog: 1 }, lv: { behemoth: 21, surtr: 1, yog: 1 }, noShiny: ['behemoth', 'surtr', 'yog'], shards: 0 },
   },
   {
-    name: '8b. 既存セーブ（特別SEC3体なし）で基礎1241種を全登録 → 創生竜が従来どおり加入（compSecProgress の総数が 1241 のまま＝3体を数えていない）',
+    name: '8b. 既存セーブ（特別SEC3体なし）で基礎1241種を全登録 → 創世龍が従来どおり加入（compSecProgress の総数が 1241 のまま＝3体を数えていない）',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: [].concat(RAR.N, RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'behemoth', 'surtr', 'yog'].includes(id))) }),
     expect: { has: { soseiryu: true, behemoth: false, surtr: false, yog: false }, count: { soseiryu: 11 }, noShiny: ['soseiryu'], shards: 0, coinsMin: 4000 },
   },
   {
-    name: '8c. 基礎1241種のうちN1種だけ欠け・特別SEC3体は所持 → 創生竜は加入しない（3体で穴埋めされない）',
+    name: '8c. 基礎1241種のうちN1種だけ欠け・特別SEC3体は所持 → 創世龍は加入しない（3体で穴埋めされない）',
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { behemoth: own(11, 0, { lv: 21 }), surtr: own(1), yog: own(1) }, registered: [].concat(RAR.N.slice(1), RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'].includes(id))) }),
     expect: { has: { soseiryu: false, behemoth: true }, count: { behemoth: 11 }, shards: 0, coinsMin: 4000 },
   },
