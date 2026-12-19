@@ -74,6 +74,7 @@ const STATS = vm.runInNewContext('(' + statsText + ')');
 const DINO_BY_ID = {};
 DINOS.forEach(d => { DINO_BY_ID[d.id] = d; const s = STATS[d.id]; d.stamina = s[0]; d.power = s[1]; d.guts = s[2]; });
 
+const CH1B_DEFAULT = 1300, CH1L_DEFAULT = 1.8;   // index.html の CH_R1_BONUS / CH_R1_LEN と同期（セルフチェックで照合）
 // ---------- 再現した定数（セルフチェックで index.html の文字列と照合する） ----------
 const C = {
   LV_STEP: 15, EXP_MAX_LV: 20, TOTSU_MAX: 10, LV_ABS_MAX: 30,   // 2026-12-15 レベル＆凸：かぶりボーナス（MAX_BONUS/DUP_BONUS）と MAX_LV を廃止し、EXP_MAX_LV/TOTSU_MAX/LV_ABS_MAX に置き換え
@@ -155,6 +156,7 @@ const COURSES = [
   { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, diff: 'mid', opt: true },
   { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'mid', opt: true },
   { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'hard', opt: true },
+  { id: 'adventure2', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi', 'iwaba', 'yougan'], gim: { 2: 'hurdle', 4: 'slope', 6: 'slope' }, diff: 'hard', opt: true },   // r1専用の8区間（2026-12-19。本体は only:'r1'。ここでも opt:true＝cond.course 指定時だけ）
   { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, diff: 'hard', opt: true }
 ];
 
@@ -223,8 +225,8 @@ function effStat(dino, o, k) { return (NO_TRANSFORM ? dino[STAT_KEYS[k]] : baseS
 function effStats(dino, o) { return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) }; }
 // STATSUM=1：コンプ報酬の強さ階段の確認用（Lv10・個体差0・かぶり0の4ステ合計を出して終了。乱数・測定には影響しない）
 if (process.env.STATSUM) { ['dragon', 'jormungandr', 'hydra', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'kouryu', 'revelation', 'soseiryu'].forEach(id => { const d = DINO_BY_ID[id]; const b = statBaseValues(d).map(x => Math.round(x)); const t = b.reduce((x, y) => x + y, 0) + 9 * 15 * 4; console.log(id, '基礎[速/ス/パ/ガ]=' + JSON.stringify(b), 'Lv10合計=' + t); }); process.exit(0); }
-function cpuStats(dino, diffBonus, otherBonus) {
-  const st = effStats(dino, { lv: 1, roll: newRoll(dino.rarity) });
+function cpuStats(dino, diffBonus, otherBonus, maxLv) {
+  const st = effStats(dino, { lv: maxLv || 1, roll: newRoll(dino.rarity) });   // maxLv＝r1の最大個体モデル（本体 makeCpuMaxOwned：lv=LV_ABS_MAX。凸はレベルに換算済み）
   st.speed += diffBonus;
   if (otherBonus) { st.stamina += otherBonus; st.power += otherBonus; st.guts += otherBonus; }   // チャレンジ限定の otherBonus 方式（CH1_OTHER 等で指定したときだけ。既定0＝乱数消費も結果も不変）
   return st;
@@ -249,6 +251,16 @@ if (STAGE) { const t = STAGES[STAGE]; CPU_RATES.hard = [['SEC', 0.5], ['UR', t.U
 const POOL = {};
 const COMP_REWARD_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'behemoth', 'surtr', 'yog'];   // 2026-12-19：特別SEC3体（SPECIAL_SEC_IDS）も抽選外   // コンプ報酬6体はCPU・ガチャの抽選に出ない（本体 REWARD_ONLY_IDS）。※黄龍も本体では抽選外だが、このハーネスは従来から抽選に含めてきた（過去の測定値との連続性のため変えない）
 DINOS.forEach(d => { if (COMP_REWARD_IDS.includes(d.id)) return; (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
+// r1 専用の敵プール（本体 chRollCpu）：SEC（報酬6体・黄龍を含む）＋UR。特別シークレット3体は除外。rates は [['SEC',50],['UR',50]]
+const SPECIAL_SEC = ['behemoth', 'surtr', 'yog'];
+function rollDinoR1(exclude, rates) {
+  for (let tries = 0; tries < 200; tries++) {
+    const r = rollRarity(rates);
+    const pool = DINOS.filter(d => d.rarity === r && !exclude[d.id] && !SPECIAL_SEC.includes(d.id));
+    if (pool.length) return pool[Math.floor(rnd() * pool.length)];
+  }
+  throw new Error('r1 敵プールが空');
+}
 function rollDino(exclude, rates) {
   for (let tries = 0; tries < 200; tries++) {
     const r = rollRarity(rates);
@@ -326,7 +338,7 @@ function gimMult(kind, dino, power) {
   if (kind === 'slope') return slopeMult(power);
   return 1;
 }
-function segIndex(pos) { const i = Math.floor(pos * C.SEG_N); return i < 0 ? 0 : (i > C.SEG_N - 1 ? C.SEG_N - 1 : i); }
+function segIndex(pos, n) { n = n || C.SEG_N; const i = Math.floor(pos * n); return i < 0 ? 0 : (i > n - 1 ? n - 1 : i); }   // n＝そのコースの区間数（本体 segN()。通常コースは6、adventure2 は8）
 
 
 // 現実的な編成: ガチャを n 回引き（RATES、同種のかぶり→凸=min(10,回数-1)＝レベル+凸。2026-12-15 に旧かぶりbonusから置き換え）、手持ちから3体を選ぶ。
@@ -347,6 +359,30 @@ function gachaTeam(n, pick, lv, allow) {   // allow: 手持ちのうち使える
   return list.slice(0, 3);
 }
 
+// r1 用の固定編成（2026-12-19）：プレイヤー側は「全部持っている」前提で候補を直接並べる（ガチャ抽選は使わない）。個体差 roll はレースごとに抽選
+// fx = { pool:['SEC'|'UR'..], lv, n(体数), mode:'adapt'|'top', course }。
+//   'top'  : 実効4ステ合計（速さ+スタミナ+パワー+ガッツ）の大きい順に n 体（地形は見ない＝地形無対策）
+//   'adapt': 本体「おまかせ編成」（autoPickParty）と同じ式。点数＝コースの地形適性の平均（terrainMultP）×強さ（(速さ×2+スタミナ+パワー+ガッツ)/5 ÷ 候補最大）。1体ずつ貪欲、同タイプは ×0.9 ずつ
+const BASE_EXCL = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'kouryu', 'revelation', 'soseiryu', 'behemoth', 'surtr', 'yog'];   // fx.base＝通常シークレット12種だけ（コンプ報酬6体・黄龍・特別3体を除く）
+function fixedTeam(fx) {
+  const course = COURSES.find(c => c.id === fx.course);
+  const cands = DINOS.filter(d => fx.pool.includes(d.rarity) && !(fx.base && BASE_EXCL.includes(d.id))).map(d => {
+    const st = effStats(d, { lv: fx.lv, roll: newRoll(d.rarity) });
+    let sum = 0; course.segs.forEach(tid => { sum += terrainMultP(d, tid, st.power); });
+    return { dino: d, st, total: st.speed + st.stamina + st.power + st.guts, aff: sum / course.segs.length, pow: (st.speed * 2 + st.stamina + st.power + st.guts) / 5 };
+  });
+  if (process.env.SHOWTEAM && !fixedTeam._shown) { fixedTeam._shown = 1; console.log('[SHOWTEAM]'); }
+  if (fx.mode === 'top') return cands.sort((a, b) => b.total - a.total).slice(0, fx.n);
+  const maxPow = cands.reduce((m, c) => Math.max(m, c.pow), 1), picked = [], used = {};
+  while (picked.length < fx.n && cands.length) {
+    let best = -1, bs = -1;
+    cands.forEach((c, i) => { const sc = c.aff * (c.pow / maxPow) * (used[c.dino.type] ? Math.pow(0.9, used[c.dino.type]) : 1); if (sc > bs + 1e-12) { bs = sc; best = i; } });
+    const c = cands.splice(best, 1)[0]; picked.push(c); used[c.dino.type] = (used[c.dino.type] || 0) + 1;
+  }
+  if (process.env.SHOWTEAM && !fixedTeam._shown2) { fixedTeam._shown2 = 1; console.log('[SHOWTEAM adapt] ' + picked.map(c => c.dino.id + JSON.stringify([c.st.speed, c.st.stamina, c.st.power, c.st.guts]) + ' aff=' + c.aff.toFixed(3)).join(' / ')); }
+  return picked;
+}
+
 // ---------- 1レース ----------
 // my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
 function runRace(my, diffId, useDash, courseId, ch) {   // ch（チャレンジ）: { rates, bonus, other } を渡したときだけ CPU の抽選表・速さボーナス・他ステ加算を差し替える
@@ -354,16 +390,18 @@ function runRace(my, diffId, useDash, courseId, ch) {   // ch（チャレンジ�
   const list = COURSES.filter(c => c.diff === diffId && (!c.opt || (process.env.MIX && c.id !== 'sky')));
   const course = courseId ? COURSES.find(c => c.id === courseId) : list[Math.floor(rnd() * list.length)];   // courseId 指定時は乱数を消費しない
   const exclude = {}; const cpus = [];
-  for (let i = 0; i < 3; i++) { const d = rollDino(exclude, ch ? ch.rates : CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
-  const myDino = my.gacha ? null : DINO_BY_ID[my.id];
+  const fxTeam = my.fixed ? fixedTeam(my.fixed) : null;
+  if (ch && ch.maxCpu) fxTeam.forEach(m => { exclude[m.dino.id] = true; });   // r1：プレイヤーのパーティ種とは重複させない（本体 partyEx）
+  for (let i = 0; i < 3; i++) { const d = (ch && ch.maxCpu) ? rollDinoR1(exclude, ch.rates) : rollDino(exclude, ch ? ch.rates : CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
+  const myDino = (my.gacha || my.fixed) ? null : DINO_BY_ID[my.id];
   // チーム条件（my.team=3）: 同じ種を3体、各自の個体差を抽選（かぶり bonus・Lv は共通）。単体条件は従来どおり1回だけ抽選（乱数消費を変えない）
   const team = [];
   // 現実的な編成条件（my.gacha=引く回数、my.pick='top'|'random'）: ガチャを引いて手持ちを作り、強い順（実効4ステ合計）またはランダムで3体選ぶ。各自 Lv・個体差・かぶりbonus を持つ
-  const gTeam = my.gacha ? gachaTeam(my.gacha, my.pick, my.lv, my.allow) : null;
+  const gTeam = my.gacha ? gachaTeam(my.gacha, my.pick, my.lv, my.allow) : fxTeam;
   if (gTeam) { gTeam.forEach(m => team.push({ dino: m.dino, st: m.st, sta: m.st.stamina, gen: m.st.stamina })); }
   else if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
   const myStats = team.length ? team[0].st : effStats(myDino, { lv: my.lv, roll: newRoll(myDino.rarity) });
-  const runners = [{ dino: gTeam ? gTeam[0].dino : myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, ch ? ch.bonus : diff.bonus, ch ? ch.other : 0), me: false })));
+  const runners = [{ dino: gTeam ? gTeam[0].dino : myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, ch ? ch.bonus : diff.bonus, ch ? ch.other : 0, ch && ch.maxCpu ? C.LV_ABS_MAX : 0), me: false })));
   // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
   let meR = null;
@@ -411,11 +449,11 @@ function runRace(my, diffId, useDash, courseId, ch) {   // ch（チャレンジ�
       while (t >= r.nextChange) { r.factor = 0.8 + rnd() * 0.4; r.nextChange += 0.4; }
       let m = 1;
       if (r.me && dashBonus > 0) m = 1 + dashBonus;
-      r.seg = segIndex(r.pos);
+      r.seg = segIndex(r.pos, course.segs.length);
       const tid = course.segs[r.seg];
       const cmult = terrainMultP(r.dino, tid, r.st.power);
       const gm = gimMult(course.gim[r.seg] || null, r.dino, r.st.power);
-      const lenM = diff.len || 1;
+      const lenM = (ch && ch.len) || diff.len || 1;   // r1専用 len（本体 curLen）
       const v = r.speed * r.factor * cmult * gm * staMult(r.sta / r.staMax, r.st.guts) * m * C.TRACK_TIME_K / lenM;
       const np = r.pos + v * dt;
       const dd = (np >= 1 ? 1 : np) - r.pos;
@@ -513,7 +551,13 @@ function selfCheck() {
     const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
     check('定数 ' + n, v === C[n], 'src=' + v + ' harness=' + C[n]);
   }
-  for (const [n, v] of [['CH_R1_BONUS', Number(process.env.CH1B || 1300)], ['CH_R2_BONUS', Number(process.env.CH2B || 1040)]]) check('定数 ' + n + '（チャレンジ）', num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) === v, 'src=' + num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) + ' harness=' + v);
+  for (const [n, v] of [['CH_R1_BONUS', Number(process.env.CH1B || CH1B_DEFAULT)], ['CH_R1_LEN', Number(process.env.CH1L || CH1L_DEFAULT)], ['CH_R2_BONUS', Number(process.env.CH2B || 1040)]]) check('定数 ' + n + '（チャレンジ）', num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) === v, 'src=' + num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) + ' harness=' + v);
+  { const m = SRC.match(/r1: \{ id: 'r1',[^\n]*\}/); const line = m ? m[0] : '';
+    check('CH_RACES.r1（course=adventure2／len=CH_R1_LEN／rates SEC50・UR50／cpuMax）', /course: 'adventure2'/.test(line) && /len: CH_R1_LEN/.test(line) && /rates: \[ \{ r: 'SEC', p: 50 \}, \{ r: 'UR', p: 50 \} \]/.test(line) && /cpuMax: true/.test(line), line.slice(0, 120)); }
+  check('r1 敵プール（特別SEC3体除外）', /d\.rarity === r && !exclude\[d\.id\] && !isSpecialSec\(d\.id\)/.test(SRC) && SPECIAL_SEC.join() === 'behemoth,surtr,yog' && SRC.includes("var SPECIAL_SEC_IDS = ['behemoth', 'surtr', 'yog']"), '');
+  check('r1 敵個体（lv=LV_ABS_MAX・count=1+TOTSU_MAX）', /function makeCpuMaxOwned\(d\) \{ return \{ lv: LV_ABS_MAX, count: 1 \+ TOTSU_MAX, roll: newRoll\(d\.rarity\) \}; \}/.test(SRC), '');
+  check('SEG_N のコース依存化（segN()=segs.length）', /function segN\(\) \{ return \(course && course\.segs && course\.segs\.length\) \|\| SEG_N; \}/.test(SRC) && !/[^a-zA-Z_]SEG_N - 1/.test(SRC.replace(/function segN[^\n]*/, '')), '');
+  check('r1専用コースは抽選に入れない（coursesFor が only を除外）', /c\.diff === diffId && !c\.only/.test(SRC), '');
   const tk = SRC.match(/TRACK_TIME_K = 1 \/ (\d+)/);
   check('定数 TRACK_TIME_K', !!tk && 1 / Number(tk[1]) === C.TRACK_TIME_K, 'src=1/' + (tk && tk[1]));
   // 地形倍率・地形表・相性表・コース（ソースのリテラルを評価して比較）
@@ -530,7 +574,7 @@ function selfCheck() {
   check('SEC超とくい SEC_SUPER', eq(lit('SEC_SUPER', '{', '}'), SEC_SUPER), '');
   check('定数 SUPER_GOOD_MULT', Number((SRC.match(/var SUPER_GOOD_MULT = ([0-9.]+)/) || [])[1]) === C.SUPER_GOOD_MULT, '');
   const srcCourses = lit('COURSES', '[', ']');
-  check('コース表 COURSES(segs/gim/diff)', srcCourses.length === COURSES.length && srcCourses.every((c, i) => c.id === COURSES[i].id && eq(c.segs, COURSES[i].segs) && eq(c.gim, COURSES[i].gim) && c.diff === COURSES[i].diff && c.segs.length === C.SEG_N), srcCourses.length + 'コース');
+  check('コース表 COURSES(segs/gim/diff)', srcCourses.length === COURSES.length && srcCourses.every((c, i) => c.id === COURSES[i].id && eq(c.segs, COURSES[i].segs) && eq(c.gim, COURSES[i].gim) && c.diff === COURSES[i].diff && c.segs.length === (c.id === 'adventure2' ? 8 : C.SEG_N)), srcCourses.length + 'コース');
   const srcRoll = vm.runInNewContext('(' + (SRC.match(/var ROLL_SPEED = (\{[^}]*\})/) || ['', '{}'])[1] + ')');
   check('個体差 ROLL_SPEED', eq(srcRoll, C.ROLL_SPEED), '');
   const srcRates = vm.runInNewContext('(' + (SRC.match(/var RATES = (\[[^\n]*\]);/) || ['', '[]'])[1] + ')');
@@ -637,7 +681,10 @@ function main() {
 
   // ===== チャレンジレース（2026-12-19 第C段）：CPU の抽選表・速さボーナスを CH_* で差し替え、コースを固定。既存条件の乱数・値には影響しない（ch 指定の条件だけが通る） =====
   // 値は index.html の CH_R1_BONUS / CH_R2_BONUS（セルフチェックで一致確認）。CH1B/CH2B/CH1O（環境変数）で候補を試せる（その間セルフチェックは不一致になる）
-  const CH1 = { rates: [['UR', 40], ['SSR', 60]], bonus: Number(process.env.CH1B || 1300), other: Number(process.env.CH1O || 0) };
+  const CH1 = { rates: [['UR', 40], ['SSR', 60]], bonus: 1300, other: Number(process.env.CH1O || 0) };   // 旧r1モデル（〜2026-12-19 再設計前。Lv1＋速さ+1300、大冒険6区間・上級len1.3）。「参考：現行最大」比較のため固定値のまま残す
+  // 新r1モデル（2026-12-19 超むずい再設計）：CPU＝SEC/UR 最大個体（Lv30）、コース adventure2（8区間）、専用 len。値は index.html の CH_R1_BONUS／CH_R1_LEN（セルフチェックで一致確認）。CH1B／CH1L／CH1S（SEC比率%）で候補を試せる（その間セルフチェックは不一致になる）
+  const CH1S = Number(process.env.CH1S || 50);
+  const CH1N = { rates: [['SEC', CH1S], ['UR', 100 - CH1S]], bonus: Number(process.env.CH1B || CH1B_DEFAULT), other: 0, len: Number(process.env.CH1L || CH1L_DEFAULT), maxCpu: true };
   const CH2 = { rates: [['SR', 30], ['R', 40], ['N', 30]], bonus: Number(process.env.CH2B || 1040), other: 0 };
   const G = (pick, lv, allow, n) => ({ gacha: n, pick, lv, allow });
   const UR_SEC = ['UR', 'SEC'], HI = ['SSR', 'UR', 'SEC'], LOW = ['N', 'R', 'SR'];
@@ -650,6 +697,18 @@ function main() {
     { key: 'CH1-乱Lv30', label: 'チャレンジ1 大冒険 UR/SEC 上位10体からランダム3体 Lv30（参考）', my: G('top10rand', 30, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
     { key: 'CH1-無育成', label: 'チャレンジ1 大冒険 SSR/UR/SEC 最上位3体 Lv1（育てていない高レア）', my: G('top', 1, HI, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
     { key: 'CH1-低', label: 'チャレンジ1 大冒険 N/R/SR 最上位3体 Lv1（低レア中心）', my: G('top', 1, LOW, 200), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    // ---- 新r1（超むずい）。プレイヤー側は候補を直接並べる固定編成（fixedTeam）。定義は fixedTeam の注釈と成果物ログを参照 ----
+    { key: 'CH1B-想定解', label: '新r1 通常SEC12種から3体 Lv30・地形適応・交代+ダッシュ（報酬SEC・黄龍なし）', my: { fixed: { pool: ['SEC'], base: true, lv: 30, n: 3, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1B-2体', label: '新r1 通常SEC12種から2体のみ', my: { fixed: { pool: ['SEC'], base: true, lv: 30, n: 2, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1B-無対策', label: '新r1 UR+通常SEC 総合力上位3体 Lv30（地形無視）', my: { fixed: { pool: ['UR', 'SEC'], base: true, lv: 30, n: 3, mode: 'top', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1B-Lv25', label: '新r1 UR+通常SEC 地形適応3体 Lv25', my: { fixed: { pool: ['UR', 'SEC'], base: true, lv: 25, n: 3, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-想定解', label: '新r1 SEC3体 Lv30・地形適応編成(おまかせ式)・交代+ダッシュ【想定解】', my: { fixed: { pool: ['SEC'], lv: 30, n: 3, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-2体', label: '新r1 想定解のうち2体だけで交代運用（3体目なし）', my: { fixed: { pool: ['SEC'], lv: 30, n: 2, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-無対策', label: '新r1 UR/SEC 総合力上位3体 Lv30・地形は見ない・交代+ダッシュ', my: { fixed: { pool: ['UR', 'SEC'], lv: 30, n: 3, mode: 'top', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-Lv25', label: '新r1 UR/SEC 地形適応3体 Lv25（よく育てた）', my: { fixed: { pool: ['UR', 'SEC'], lv: 25, n: 3, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-Lv25無対策', label: '新r1 UR/SEC 総合力上位3体 Lv25（参考）', my: { fixed: { pool: ['UR', 'SEC'], lv: 25, n: 3, mode: 'top', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-Lv20', label: '新r1 UR/SEC 地形適応3体 Lv20（参考）', my: { fixed: { pool: ['UR', 'SEC'], lv: 20, n: 3, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: true, course: 'adventure2', ch: CH1N },
+    { key: 'CH1N-想定解ダッシュなし', label: '新r1 想定解でダッシュを使わない（参考）', my: { fixed: { pool: ['SEC'], lv: 30, n: 3, mode: 'adapt', course: 'adventure2' } }, diff: 'hard', dash: false, course: 'adventure2', ch: CH1N },
     { key: 'CH2-最大', label: 'チャレンジ2 荒野 N/R/SR 最上位3体 Lv30（育て切り）交代+ダッシュ', my: G('top', 30, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
     { key: 'CH2-Lv10top', label: 'チャレンジ2 荒野 N/R/SR 最上位3体 Lv10（参考）', my: G('top', 10, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
     { key: 'CH2-Lv10', label: 'チャレンジ2 荒野 N/R/SR 上位10体からランダム3体 Lv10（中途半端）', my: G('top10rand', 10, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
@@ -666,7 +725,7 @@ function main() {
   console.log('\n--- 全条件の結果（各' + RACES + 'レース、seed=' + SEED + '、条件ごとにseedから再スタート） ---');
   const pct = (n) => (n / RACES * 100).toFixed(1) + '%';
   console.log(table(['条件', '内容', '勝率', '1位', '2位', '3位', '4位', '平均コイン', '平均ダッシュ回数', '平均交代回数'],
-    out.map(({ c, r }) => [c.key, c.label, (r.winRate * 100).toFixed(1) + '%', pct(r.dist[0]), pct(r.dist[1]), pct(r.dist[2]), pct(r.dist[3]), r.avgCoins.toFixed(1), r.avgDashes.toFixed(2), c.my.team ? r.avgSwaps.toFixed(2) : '-'])));
+    out.map(({ c, r }) => [c.key, c.label, (r.winRate * 100).toFixed(1) + '%', pct(r.dist[0]), pct(r.dist[1]), pct(r.dist[2]), pct(r.dist[3]), r.avgCoins.toFixed(1), r.avgDashes.toFixed(2), (c.my.team || c.my.fixed) ? r.avgSwaps.toFixed(2) : '-'])));
   if (BATE) {
     console.log('\n--- バテ時間の割合（時間ベース、スタミナ0で走っていた時間÷その走者の走行時間（ゴール前にレースが終わった最下位走者は終了時刻まで）、' + RACES + 'レース平均） ---');
     console.log('STA_EMPTY_MULT=' + C.STA_EMPTY_MULT + '、DASH_STA_MIN=' + C.DASH_STA_MIN + '。プレイヤー=自分のレーン（交代しても通算）、CPU=相手3体の平均。バテあり率=プレイヤーが1回でもバテたレースの割合');

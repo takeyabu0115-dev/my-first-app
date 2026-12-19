@@ -609,7 +609,7 @@
   .c-satoyama { background: #7fae45; }
   .c-gorge { background: #8a6a4e; }
   .c-sunset { background: #d9772b; }
-  .c-adventure { background: #3f8a4a; }
+  .c-adventure, .c-adventure2 { background: #3f8a4a; }
   .c-hikyo { background: #8a3b5a; }
   .t-badland { background: #c98a52; }
   .t-badland .lane { background-color: #e0b27a; background-image: radial-gradient(circle at 25% 40%, rgba(120,60,20,.4) 2px, transparent 3px), radial-gradient(circle at 70% 75%, rgba(120,60,20,.35) 3px, transparent 4px), repeating-linear-gradient(0deg, rgba(160,90,40,.12) 0 3px, transparent 3px 9px); background-size: 60px 40px, 80px 40px, auto; }
@@ -4695,13 +4695,24 @@
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
   // ===== チャレンジモード（2026-12-19 第B段）：初回クリアの1回だけ特別シークレットがもらえる2つの挑戦。state.challenge = { r1, r2 }（初回クリア済みフラグ）。難易度 state.difficulty には触れない =====
   // CPU 速さボーナスは第C段のハーネスで確定した値。レア度抽選（rates）はレース1＝SSR・URのみ／レース2＝N・R・SRのみ（SEC は CPU に出さない）。賞金・経験値は diff のテーブルを使う
+  var CH_R1_LEN = 1.8;      // レース1専用のコースの長さ倍率（2026-12-19 超むずい再設計：上級の1.3から延長。スタミナ2体では足りない長さ）
   var CH_R1_BONUS = 1300;   // レース1（超高難易度）CPU 速さボーナス（2026-12-19 第C段でハーネス確定：初期値1000→1300。最大育成（UR/SEC最上位3体 Lv30）45%台）
   var CH_R2_BONUS = 1040;   // レース2（制限）CPU 速さボーナス（同：初期値450→1040。N/R/SR 最上位3体 Lv30 で5割前後）
   var CH_RACES = {
-    r1: { id: 'r1', title: '超高難易度レース', ruby: '<span class="fg">超高難易度<span class="r">ちょうこうなんいど</span></span>レース', diff: 'hard', course: 'adventure', bonus: CH_R1_BONUS, rates: [ { r: 'SSR', p: 60 }, { r: 'UR', p: 40 } ], reward: 'behemoth', count: 11, lv: 21, limit: null },
+    r1: { id: 'r1', title: '超高難易度レース', ruby: '<span class="fg">超高難易度<span class="r">ちょうこうなんいど</span></span>レース', diff: 'hard', course: 'adventure2', len: CH_R1_LEN, bonus: CH_R1_BONUS, rates: [ { r: 'SEC', p: 50 }, { r: 'UR', p: 50 } ], cpuMax: true, reward: 'behemoth', count: 11, lv: 21, limit: null },
     r2: { id: 'r2', title: '制限レース', ruby: '<span class="fg">制限<span class="r">せいげん</span></span>レース', diff: 'mid', course: 'badland', bonus: CH_R2_BONUS, rates: [ { r: 'N', p: 30 }, { r: 'R', p: 40 }, { r: 'SR', p: 30 } ], reward: 'surtr', count: 1, lv: 1, limit: ['N', 'R', 'SR'] }
   };
   var CH_ORDER = ['r1', 'r2'];
+  // r1（cpuMax）専用の敵：SEC（コンプ報酬6体・黄龍を含む。特別シークレット3体＝SPECIAL_SEC_IDS は除く）と UR を rates の比で抽選し、最大育成個体（Lv30＝凸10相当）で走らせる。rollDino の除外仕様は変えない
+  function chRollCpu(cr, exclude) {
+    for (var tries = 0; tries < 200; tries++) {
+      var r = rollRarity(cr.rates);
+      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && !isSpecialSec(d.id); });
+      if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    }
+    return undefined;
+  }
+  function makeCpuMaxOwned(d) { return { lv: LV_ABS_MAX, count: 1 + TOTSU_MAX, roll: newRoll(d.rarity) }; }   // 凸は「レベル上限+1＆レベル+1」に一本化されているので、最大育成＝Lv30（プレイヤーの最大育成と同じ土俵）
   // 制限レースの参加条件：元のレア度（星上げ後の実効レア度ではなく d.rarity）が limit に入っていること
   function chLimitBlocks(cr, d) { return !!(cr && cr.limit && d && cr.limit.indexOf(d.rarity) < 0); }
   function chPartyBlocked(key, party) {
@@ -13466,6 +13477,7 @@
     { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, family: 'stone', diff: 'mid', ruby: '<span class="fg">渓谷<span class="r">けいこく</span></span>' },
     { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'mid', ruby: '<span class="fg">夕焼け<span class="r">ゆうやけ</span></span>' },
     { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">大冒険<span class="r">だいぼうけん</span></span>' },
+    { id: 'adventure2', only: 'r1', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi', 'iwaba', 'yougan'], gim: { 2: 'hurdle', 4: 'slope', 6: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">大冒険<span class="r">だいぼうけん</span></span>・<span class="fg">極<span class="r">きわみ</span></span>' },   // r1（超高難易度）専用の8区間コース（2026-12-19）。only 付きは coursesFor の抽選に入れない
     { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, family: 'fire', diff: 'hard', ruby: '<span class="fg">秘境<span class="r">ひきょう</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
@@ -13934,7 +13946,7 @@
     sea:      { sky: ['#bfe9ff', '#eaf8ff'], far: { k: 'hill', c: '#6f9bb8', at: [[80, 14], [260, 12]] },                            near: { k: 'sail', c: '#ffffff', at: [[50, 18], [150, 14], [250, 18], [320, 12]] } }
   };
   // 混ぜこぜコースの遠景は、雰囲気の近い既存の遠景を使い回す（見た目だけ）
-  FV_THEMES.satoyama = FV_THEMES.grass; FV_THEMES.gorge = FV_THEMES.mountain; FV_THEMES.sunset = FV_THEMES.badland; FV_THEMES.adventure = FV_THEMES.jungle; FV_THEMES.hikyo = FV_THEMES.volcano;
+  FV_THEMES.satoyama = FV_THEMES.grass; FV_THEMES.gorge = FV_THEMES.mountain; FV_THEMES.sunset = FV_THEMES.badland; FV_THEMES.adventure = FV_THEMES.jungle; FV_THEMES.adventure2 = FV_THEMES.jungle; FV_THEMES.hikyo = FV_THEMES.volcano;
   function fvShape(k, x, h, c, lava) {
     var B = 34, w = h * 0.9, o = '';
     if (k === 'peak') o = '<path d="M' + (x - w) + ' ' + B + 'L' + x + ' ' + (B - h) + 'L' + (x + w) + ' ' + B + 'Z" fill="' + c + '"/>';
@@ -13968,18 +13980,21 @@
   var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
   function curDiff() { return challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
   function tourCpuRates() { var ri = rankInfo(state.rank); return ri.cpuLv ? ri.rates : undefined; }   // ひよこ〜ゴールドは従来どおり（RATES）
+  // コースの長さ倍率：チャレンジは専用 len（CH_RACES.*.len）があればそれ、なければ難易度の len（r2・通常・大会・捕獲は従来どおり）
+  function curLen() { var cr = challengeMode ? CH_RACES[chSel] : null; return (cr && cr.len) || curDiff().len || 1; }
   function curBonus() { return challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
-  function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
+  function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId && !c.only; }); }   // only 付き（r1専用コース）は通常の抽選に入れない
   function pickCourse() {
     if (challengeMode) { var fixed = COURSES.filter(function (c) { return c.id === CH_RACES[chSel].course; })[0]; if (fixed) { course = fixed; return; } }   // チャレンジはコース固定（レース1＝大冒険／レース2＝荒野）
     var list = coursesFor(curDiff().id);
     course = list[Math.floor(Math.random() * list.length)];
   }
-  var SEG_N = 6;
-  // 進んだ距離(0〜1)から区間番号(0〜5)。ゴール(1)は最終区間
+  var SEG_N = 6;   // 既定の区間数（通常コースは全て6区間）。r1専用コースだけ8区間＝現在のコースの segs.length を使う（segN）
+  function segN() { return (course && course.segs && course.segs.length) || SEG_N; }
+  // 進んだ距離(0〜1)から区間番号(0〜segN-1)。ゴール(1)は最終区間
   function segIndex(pos) {
-    var i = Math.floor(pos * SEG_N);
-    return i < 0 ? 0 : (i > SEG_N - 1 ? SEG_N - 1 : i);
+    var n = segN(), i = Math.floor(pos * n);
+    return i < 0 ? 0 : (i > n - 1 ? n - 1 : i);
   }
   // 地形の倍率（レア度の適応込み・パワーなし）
   // asLight=true のときは、重い地形でも軽い地形の倍率を使う（ドラゴンの飛行）
@@ -15510,7 +15525,7 @@
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
         var cpuRates = challengeMode ? CH_RACES[chSel].rates : (tourMode ? tourCpuRates() : (curDiff().id === 'mid' ? CPU_RATES.mid : undefined));   // 通常レースの中級だけ専用のレア度表
-        d = rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
+        d = (challengeMode && CH_RACES[chSel].cpuMax && chRollCpu(CH_RACES[chSel], ex2)) || rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
       }
       exclude[d.id] = true;
       cpus.push(d);
@@ -15530,7 +15545,7 @@
     // CPUにはレベルが無い（基礎値＋難易度補正で戦う）ため、とくぎの解放数はプレイヤーチームの平均レベルに合わせて決める（育ち具合が対等になるように）
     var cpuSkillLv = Math.round(team.reduce(function (a, m) { return a + m.lv; }, 0) / Math.max(1, team.length));
     var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny, trait: team[0].trait, rar: team[0].rar }].concat(
-      cpus.map(function (d) { return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus(), (tourMode && !captureMode && !challengeMode) ? makeCpuOwned(rankInfo(state.rank), d.rarity) : null), me: false, skillLv: cpuSkillLv }; })
+      cpus.map(function (d) { return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus(), (tourMode && !captureMode && !challengeMode) ? makeCpuOwned(rankInfo(state.rank), d.rarity) : ((challengeMode && CH_RACES[chSel].cpuMax) ? makeCpuMaxOwned(d) : null)), me: false, skillLv: cpuSkillLv }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
@@ -15706,7 +15721,7 @@
     var TB_TXT = { good: '◎とくい', even: '○ふつう', bad: '△にがて' };
     function tbHTML(lbl, aff) { return '<span class="tb ' + aff + '">' + lbl + TB_TXT[aff] + '</span>'; }
     function renderSwapBtns() {
-      var si = segIndex(meRunner.pos), nowT = course.segs[si], nxtT = si + 1 < SEG_N ? course.segs[si + 1] : null;
+      var si = segIndex(meRunner.pos), nowT = course.segs[si], nxtT = si + 1 < segN() ? course.segs[si + 1] : null;
       var mt = $('myTerr');
       if (mt) {
         var cm = team[cur], aN = memberAff(cm, nowT), aX = nxtT ? memberAff(cm, nxtT) : null;
@@ -15886,7 +15901,7 @@
     function step(dt) {
       var prevT = t;
       t += dt;
-      var lenM = curDiff().len || 1;   // コースの長さの倍率（難易度ごと）。進む速さとスタミナ消費の両方に効く
+      var lenM = curLen();   // コースの長さの倍率（難易度ごと）。進む速さとスタミナ消費の両方に効く
       while (dashBonus > 0 && prevT >= dashDecayAt) {   // 押さない時間が続くと、段階的に減って 0 に戻る
         dashBonus = Math.max(0, Math.round((dashBonus - DASH_STEP * (meRunner.trait === 'dash' ? DASH_FRUIT_K : 1)) * 1e6) / 1e6);
         dashDecayAt += DASH_DECAY;
@@ -15905,7 +15920,7 @@
         m *= skillSpeedMult(r.fx, prevT);
         r.seg = segIndex(r.pos);
         if (r.trait === 'start' && prevT < START_FRUIT_TIME) m *= START_FRUIT_MULT;      // スタートダッシュの実：開始から3秒間 ＋10%
-        else if (r.trait === 'spurt' && r.seg === SEG_N - 1) m *= SPURT_FRUIT_MULT;     // ラストスパートの実：6区間目 ＋8%
+        else if (r.trait === 'spurt' && r.seg === segN() - 1) m *= SPURT_FRUIT_MULT;     // ラストスパートの実：最終区間 ＋8%
         if (r.me && cbx.speed) m *= comboSpeedMult(combos, prevT, (r.trait === 'start' && prevT < START_FRUIT_TIME) ? START_FRUIT_MULT : 1);   // コンボの速度（合計 ×1.07 まで）
         r.cmult = terrainMultP(r.dino, course.segs[r.seg], r.st.power, r.trait, r.rar);
         if (r.me && cbx.fams.length && cbx.fams.indexOf(TERRAINS[course.segs[r.seg]].fam) >= 0) r.cmult = comboCmult(r.cmult);   // とくいそろいチーム（ちけいつよしの判定より前）
@@ -15966,7 +15981,7 @@
         var firstSeg = curSeg === -1;
         curSeg = si;
         var fam = course.segs[si];
-        if (!firstSeg && meRunner.finishTime === null && si === SEG_N - 1) {
+        if (!firstSeg && meRunner.finishTime === null && si === segN() - 1) {
           say('final', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby }, true);
         } else if (!firstSeg && meRunner.finishTime === null) {
           say('segment', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby, gim: gimOf(course, si), aff: affOf(meRunner, fam) }, true);
