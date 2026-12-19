@@ -223,9 +223,10 @@ function effStat(dino, o, k) { return (NO_TRANSFORM ? dino[STAT_KEYS[k]] : baseS
 function effStats(dino, o) { return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) }; }
 // STATSUM=1：コンプ報酬の強さ階段の確認用（Lv10・個体差0・かぶり0の4ステ合計を出して終了。乱数・測定には影響しない）
 if (process.env.STATSUM) { ['dragon', 'jormungandr', 'hydra', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'kouryu', 'revelation', 'soseiryu'].forEach(id => { const d = DINO_BY_ID[id]; const b = statBaseValues(d).map(x => Math.round(x)); const t = b.reduce((x, y) => x + y, 0) + 9 * 15 * 4; console.log(id, '基礎[速/ス/パ/ガ]=' + JSON.stringify(b), 'Lv10合計=' + t); }); process.exit(0); }
-function cpuStats(dino, diffBonus) {
+function cpuStats(dino, diffBonus, otherBonus) {
   const st = effStats(dino, { lv: 1, roll: newRoll(dino.rarity) });
   st.speed += diffBonus;
+  if (otherBonus) { st.stamina += otherBonus; st.power += otherBonus; st.guts += otherBonus; }   // チャレンジ限定の otherBonus 方式（CH1_OTHER 等で指定したときだけ。既定0＝乱数消費も結果も不変）
   return st;
 }
 
@@ -330,7 +331,8 @@ function segIndex(pos) { const i = Math.floor(pos * C.SEG_N); return i < 0 ? 0 :
 
 // 現実的な編成: ガチャを n 回引き（RATES、同種のかぶり→凸=min(10,回数-1)＝レベル+凸。2026-12-15 に旧かぶりbonusから置き換え）、手持ちから3体を選ぶ。
 // pick='top': 実効4ステ合計（Lv・個体差・かぶり込み）が大きい順に3体（最強が先頭＝最初の走者）。pick='random': 手持ちの種から一様に3体（重複なし）
-function gachaTeam(n, pick, lv) {
+function gachaTeam(n, pick, lv, allow) {   // allow: 手持ちのうち使えるレア度（チャレンジの制限・UR/SEC編成用）。未指定なら従来どおり
+
   const own = {};
   for (let i = 0; i < n; i++) { const d = rollDino({}, null); own[d.id] = (own[d.id] || 0) + 1; }
   const list = Object.keys(own).map(id => {
@@ -338,6 +340,7 @@ function gachaTeam(n, pick, lv) {
     const st = effStats(d, { lv: Math.min(C.LV_ABS_MAX, lv + Math.min(C.TOTSU_MAX, own[id] - 1)), roll: newRoll(d.rarity) });
     return { dino: d, st, total: st.speed + st.stamina + st.power + st.guts };
   });
+  if (allow) { for (let q = list.length - 1; q >= 0; q--) if (!allow.includes(list[q].dino.rarity)) list.splice(q, 1); }
   if (pick === 'top') list.sort((a, b) => b.total - a.total);
   else if (pick === 'top10rand') { list.sort((a, b) => b.total - a.total); const t10 = list.slice(0, 10); for (let k = t10.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = t10[k]; t10[k] = t10[j]; t10[j] = t; } return t10.slice(0, 3); }
   else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = list[k]; list[k] = list[j]; list[j] = t; }
@@ -346,21 +349,21 @@ function gachaTeam(n, pick, lv) {
 
 // ---------- 1レース ----------
 // my: { id, lv, bonus }、diffId、useDash。戻り値: { rank, coins, dashes }
-function runRace(my, diffId, useDash, courseId) {
+function runRace(my, diffId, useDash, courseId, ch) {   // ch（チャレンジ）: { rates, bonus, other } を渡したときだけ CPU の抽選表・速さボーナス・他ステ加算を差し替える
   const diff = C.DIFFS[diffId];
   const list = COURSES.filter(c => c.diff === diffId && (!c.opt || (process.env.MIX && c.id !== 'sky')));
   const course = courseId ? COURSES.find(c => c.id === courseId) : list[Math.floor(rnd() * list.length)];   // courseId 指定時は乱数を消費しない
   const exclude = {}; const cpus = [];
-  for (let i = 0; i < 3; i++) { const d = rollDino(exclude, CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
+  for (let i = 0; i < 3; i++) { const d = rollDino(exclude, ch ? ch.rates : CPU_RATES[diffId]); exclude[d.id] = true; cpus.push(d); }
   const myDino = my.gacha ? null : DINO_BY_ID[my.id];
   // チーム条件（my.team=3）: 同じ種を3体、各自の個体差を抽選（かぶり bonus・Lv は共通）。単体条件は従来どおり1回だけ抽選（乱数消費を変えない）
   const team = [];
   // 現実的な編成条件（my.gacha=引く回数、my.pick='top'|'random'）: ガチャを引いて手持ちを作り、強い順（実効4ステ合計）またはランダムで3体選ぶ。各自 Lv・個体差・かぶりbonus を持つ
-  const gTeam = my.gacha ? gachaTeam(my.gacha, my.pick, my.lv) : null;
+  const gTeam = my.gacha ? gachaTeam(my.gacha, my.pick, my.lv, my.allow) : null;
   if (gTeam) { gTeam.forEach(m => team.push({ dino: m.dino, st: m.st, sta: m.st.stamina, gen: m.st.stamina })); }
   else if (my.team) for (let i = 0; i < my.team; i++) { const st = effStats(myDino, { lv: my.lv, roll: newRoll(myDino.rarity) }); team.push({ st, sta: st.stamina, gen: st.stamina }); }
   const myStats = team.length ? team[0].st : effStats(myDino, { lv: my.lv, roll: newRoll(myDino.rarity) });
-  const runners = [{ dino: gTeam ? gTeam[0].dino : myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, diff.bonus), me: false })));
+  const runners = [{ dino: gTeam ? gTeam[0].dino : myDino, st: myStats, me: true }].concat(cpus.map(d => ({ dino: d, st: cpuStats(d, ch ? ch.bonus : diff.bonus, ch ? ch.other : 0), me: false })));
   // レーン順シャッフル（実機と同じ乱数消費の形。結果には無関係）
   for (let k = runners.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const tmp = runners[k]; runners[k] = runners[j]; runners[j] = tmp; }
   let meR = null;
@@ -450,7 +453,7 @@ function medianDino(rarity) {
 function simulate(cond) {
   const dist = [0, 0, 0, 0]; let coins = 0, dashes = 0, swaps = 0, bateMe = 0, bateCpu = 0, bateAny = 0;
   for (let i = 0; i < RACES; i++) {
-    const r = runRace(cond.my, cond.diff, cond.dash, cond.course);
+    const r = runRace(cond.my, cond.diff, cond.dash, cond.course, cond.ch);
     dist[r.rank - 1]++; coins += r.coins; dashes += r.dashes; swaps += r.swaps;
     if (BATE) { bateMe += r.bateMe; bateCpu += r.bateCpu; if (r.bateMe > 0) bateAny++; }
   }
@@ -510,6 +513,7 @@ function selfCheck() {
     const v = num(new RegExp('\\b' + n + ' *= *([0-9.]+)'));
     check('定数 ' + n, v === C[n], 'src=' + v + ' harness=' + C[n]);
   }
+  for (const [n, v] of [['CH_R1_BONUS', Number(process.env.CH1B || 1300)], ['CH_R2_BONUS', Number(process.env.CH2B || 1040)]]) check('定数 ' + n + '（チャレンジ）', num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) === v, 'src=' + num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) + ' harness=' + v);
   const tk = SRC.match(/TRACK_TIME_K = 1 \/ (\d+)/);
   check('定数 TRACK_TIME_K', !!tk && 1 / Number(tk[1]) === C.TRACK_TIME_K, 'src=1/' + (tk && tk[1]));
   // 地形倍率・地形表・相性表・コース（ソースのリテラルを評価して比較）
@@ -629,6 +633,28 @@ function main() {
     { key: 'R-強-上級-Lv30', label: '上級 ガチャ200回→強い順3体 Lv30（Lv+凸の上限30。参考・新）', my: { gacha: 200, pick: 'top', lv: 30 }, diff: 'hard', dash: true },
     { key: 'R-中-上級-Lv30', label: '上級 ガチャ200回→上位10体からランダム3体 Lv30（参考・新）', my: { gacha: 200, pick: 'top10rand', lv: 30 }, diff: 'hard', dash: true },
     { key: 'R-中-上級', label: '上級 ガチャ200回→上位10体からランダム3体 Lv1 交代+ダッシュ', my: { gacha: 200, pick: 'top10rand', lv: 1 }, diff: 'hard', dash: true }
+  );
+
+  // ===== チャレンジレース（2026-12-19 第C段）：CPU の抽選表・速さボーナスを CH_* で差し替え、コースを固定。既存条件の乱数・値には影響しない（ch 指定の条件だけが通る） =====
+  // 値は index.html の CH_R1_BONUS / CH_R2_BONUS（セルフチェックで一致確認）。CH1B/CH2B/CH1O（環境変数）で候補を試せる（その間セルフチェックは不一致になる）
+  const CH1 = { rates: [['UR', 40], ['SSR', 60]], bonus: Number(process.env.CH1B || 1300), other: Number(process.env.CH1O || 0) };
+  const CH2 = { rates: [['SR', 30], ['R', 40], ['N', 30]], bonus: Number(process.env.CH2B || 1040), other: 0 };
+  const G = (pick, lv, allow, n) => ({ gacha: n, pick, lv, allow });
+  const UR_SEC = ['UR', 'SEC'], HI = ['SSR', 'UR', 'SEC'], LOW = ['N', 'R', 'SR'];
+  conds.push(
+    { key: 'CH1-よく育Lv20', label: 'チャレンジ1 大冒険 UR/SEC 最上位3体 Lv20（よく育てた）', my: G('top', 20, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-よく育Lv25', label: 'チャレンジ1 大冒険 UR/SEC 最上位3体 Lv25（よく育てた）', my: G('top', 25, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-最大', label: 'チャレンジ1 大冒険 UR/SEC 最上位3体 全員Lv30（最大育成）交代+ダッシュ', my: G('top', 30, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-乱Lv25', label: 'チャレンジ1 大冒険 UR/SEC 上位10体からランダム3体 Lv25（参考）', my: G('top10rand', 25, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-乱Lv20', label: 'チャレンジ1 大冒険 UR/SEC 上位10体からランダム3体 Lv20（参考）', my: G('top10rand', 20, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-乱Lv30', label: 'チャレンジ1 大冒険 UR/SEC 上位10体からランダム3体 Lv30（参考）', my: G('top10rand', 30, UR_SEC, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-無育成', label: 'チャレンジ1 大冒険 SSR/UR/SEC 最上位3体 Lv1（育てていない高レア）', my: G('top', 1, HI, 600), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH1-低', label: 'チャレンジ1 大冒険 N/R/SR 最上位3体 Lv1（低レア中心）', my: G('top', 1, LOW, 200), diff: 'hard', dash: true, course: 'adventure', ch: CH1 },
+    { key: 'CH2-最大', label: 'チャレンジ2 荒野 N/R/SR 最上位3体 Lv30（育て切り）交代+ダッシュ', my: G('top', 30, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
+    { key: 'CH2-Lv10top', label: 'チャレンジ2 荒野 N/R/SR 最上位3体 Lv10（参考）', my: G('top', 10, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
+    { key: 'CH2-Lv10', label: 'チャレンジ2 荒野 N/R/SR 上位10体からランダム3体 Lv10（中途半端）', my: G('top10rand', 10, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
+    { key: 'CH2-Lv1', label: 'チャレンジ2 荒野 N/R/SR 最上位3体 Lv1（無育成）', my: G('top', 1, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 },
+    { key: 'CH2-Lv1乱', label: 'チャレンジ2 荒野 N/R/SR ランダム3体 Lv1（無育成・参考）', my: G('random', 1, LOW, 200), diff: 'mid', dash: true, course: 'badland', ch: CH2 }
   );
   const out = [];
   const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;   // 測定を絞る用（例 ONLY='^(H|R-.*-中級)$'）。未指定なら全条件

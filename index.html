@@ -4587,9 +4587,9 @@
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
   // ===== チャレンジモード（2026-12-19 第B段）：初回クリアの1回だけ特別シークレットがもらえる2つの挑戦。state.challenge = { r1, r2 }（初回クリア済みフラグ）。難易度 state.difficulty には触れない =====
-  // CPU 速さボーナスは次段のハーネスで調整する値（初期値）。レア度抽選（rates）はレース1＝SSR・URのみ／レース2＝N・R・SRのみ（SEC は CPU に出さない）。賞金・経験値は diff のテーブルを使う
-  var CH_R1_BONUS = 1000;   // レース1（超高難易度）CPU 速さボーナス
-  var CH_R2_BONUS = 450;    // レース2（制限）CPU 速さボーナス
+  // CPU 速さボーナスは第C段のハーネスで確定した値。レア度抽選（rates）はレース1＝SSR・URのみ／レース2＝N・R・SRのみ（SEC は CPU に出さない）。賞金・経験値は diff のテーブルを使う
+  var CH_R1_BONUS = 1300;   // レース1（超高難易度）CPU 速さボーナス（2026-12-19 第C段でハーネス確定：初期値1000→1300。最大育成（UR/SEC最上位3体 Lv30）45%台）
+  var CH_R2_BONUS = 1040;   // レース2（制限）CPU 速さボーナス（同：初期値450→1040。N/R/SR 最上位3体 Lv30 で5割前後）
   var CH_RACES = {
     r1: { id: 'r1', title: '超高難易度レース', ruby: '<span class="fg">超高難易度<span class="r">ちょうこうなんいど</span></span>レース', diff: 'hard', course: 'adventure', bonus: CH_R1_BONUS, rates: [ { r: 'SSR', p: 60 }, { r: 'UR', p: 40 } ], reward: 'behemoth', count: 11, lv: 21, limit: null },
     r2: { id: 'r2', title: '制限レース', ruby: '<span class="fg">制限<span class="r">せいげん</span></span>レース', diff: 'mid', course: 'badland', bonus: CH_R2_BONUS, rates: [ { r: 'N', p: 30 }, { r: 'R', p: 40 }, { r: 'SR', p: 30 } ], reward: 'surtr', count: 1, lv: 1, limit: ['N', 'R', 'SR'] }
@@ -4610,6 +4610,18 @@
   var CAP_BONUS = 50;    // 初級ボーナスに足す分（初級0＋50＝50。中級250より弱い）
   var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
   var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
+  // ===== 捕獲限定の特別シークレット（2026-12-19 第C段・ヨグ＝ソトース）：野生3枠のうち1枠が 1レース3% で差し替わる専用抽選（rollWild・出現重みには混ぜない）。
+  // 持っていたら出ない（owned で判定・セーブ値なし）。基礎ステータスそのまま＋速さ+400 で走る（通常の野生の CAP_BONUS 50 は受けない）。捕獲率は15%固定（CAP_WIN_UP も効かない）=====
+  var YOG_ID = 'yog', YOG_APPEAR = 0.03, YOG_CAP_RATE = 0.15, YOG_SPEED_BONUS = 400;
+  // 出現するか（rnd は 0以上1未満の乱数を返す関数）。所持済みなら乱数を使わず false
+  function yogAppears(owned, rnd) { return !(owned && owned[YOG_ID]) && rnd() < YOG_APPEAR; }
+  // 野生3体のうち1枠を yog に差し替える（差し替える枠は rnd で決める）。差し替えたら true
+  function applyYogSlot(wilds, owned, rnd) {
+    if (!wilds.length || !yogAppears(owned, rnd)) return false;
+    wilds[Math.min(wilds.length - 1, Math.floor(rnd() * wilds.length))] = DINO_BY_ID[YOG_ID];
+    return true;
+  }
+  function wildBonus(d) { return d && d.id === YOG_ID ? YOG_SPEED_BONUS : DIFFS.easy.bonus + CAP_BONUS; }
   // rnd は 0以上1未満の乱数を返す関数。exclude は同じレースで出た種。registered は登録ずみの種ID
   function rollWild(dinos, registered, exclude, rnd, boostId) {
     exclude = exclude || {};
@@ -4628,6 +4640,7 @@
     for (var j = 0; j < pool.length; j++) { y -= ws[j]; if (y < 0) return pool[j]; }
     return pool[pool.length - 1];
   }
+  function captureRateOf(d, myRank) { return d && d.id === YOG_ID ? YOG_CAP_RATE : captureRate(d && d.rarity, myRank); }   // yog だけ15%固定（1位でも上がらない）
   function captureRate(rarity, myRank) {
     if (!CAP_RATE.hasOwnProperty(rarity)) return 0;
     var r = CAP_RATE[rarity];
@@ -4639,7 +4652,7 @@
     var mi = -1;
     order.forEach(function (r, i) { if (r.me) mi = i; });
     if (mi < 0 || !myFinished) return [];
-    return order.slice(mi + 1).filter(function (r) { return !r.me && r.dino && CAP_RATE.hasOwnProperty(r.dino.rarity); }).map(function (r) { return r.dino; });
+    return order.slice(mi + 1).filter(function (r) { return !r.me && r.dino && (CAP_RATE.hasOwnProperty(r.dino.rarity) || r.dino.id === YOG_ID); }).map(function (r) { return r.dino; });
   }
   // ===== きょうのイチオシ（日付で決まる。端末の日付から決定的に1種。乱数は使わない） =====
   // 捕獲で出る種（N〜SSR）の中から選ぶ。dateStr が変な値なら null
@@ -11355,7 +11368,7 @@
   }
   // CPU：レース組み立て時に1回だけ個体差を抽選（レベル1・かぶり0）。結果は runner.st に保持し、そのレース中は再抽選しない（セーブしない）
   function cpuStats(dino, diffBonus) {
-    var st = effStats(dino, { lv: 1, roll: newRoll(dino.rarity) });
+    var st = effStats(dino, { lv: 1, roll: dino.id === YOG_ID ? [0, 0, 0, 0] : newRoll(dino.rarity) });
     st.speed += diffBonus;
     return st;
   }
@@ -12219,7 +12232,7 @@
   function dexRouteHTML(d) {
     if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
     if (COMP_SEC_RULES[d.id]) return d.id === 'soseiryu' ? 'ずかんの ぜんぶの なかまを あつめると なかまに なるよ' : (COMP_SEC_RULES[d.id].label + ' の ぜんぶを ずかんに とうろくすると なかまに なるよ') + progressSuffix(d.id);
-    if (isSpecialSec(d.id)) return d.id === 'behemoth' ? 'チャレンジの ごほうび（ちょうむずかしい レースで はじめて 1い）' : (d.id === 'surtr' ? 'チャレンジの ごほうび（N・R・SR だけの レースで はじめて 1い）' : 'とくべつな ほうほうで なかまに なるよ');
+    if (isSpecialSec(d.id)) return d.id === 'behemoth' ? 'チャレンジの ごほうび（ちょうむずかしい レースで はじめて 1い）' : (d.id === 'surtr' ? 'チャレンジの ごほうび（N・R・SR だけの レースで はじめて 1い）' : 'ほかくレースで ごくたまに あえるらしい…。ぬいて かって、つかまえよう！');
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
     if (d.rarity !== 'SEC') btns.push('<button class="route-btn" type="button" data-route="fuse">がったい</button>');
@@ -13792,7 +13805,7 @@
   var challengeMode = false; // チャレンジモードか（セーブしない。state.difficulty は変えない）
   var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
   function curDiff() { return challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
-  function curBonus() { return challengeMode ? CH_RACES[chSel].bonus : captureMode ? DIFFS.easy.bonus + CAP_BONUS : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
+  function curBonus() { return challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
   function pickCourse() {
     if (challengeMode) { var fixed = COURSES.filter(function (c) { return c.id === CH_RACES[chSel].course; })[0]; if (fixed) { course = fixed; return; } }   // チャレンジはコース固定（レース1＝大冒険／レース2＝荒野）
@@ -14307,7 +14320,7 @@
   function captureHTML(res) {
     var c = res.capture;
     if (!c) return '';
-    var h = '<div class="cap-box"><div class="cap-h">🦖 ' + fg('捕獲', 'ほかく') + 'ターイム！</div>';
+    var h = '<div class="cap-box"><div class="cap-h">🦖 ' + fg('捕獲', 'ほかく') + 'ターイム！</div>' + (c.yog ? '<div class="cap-res">⚠️ ' + nameStrHTML(DINO_BY_ID[YOG_ID].name) + 'が ' + fg('出', 'で') + 'たよ！</div>' : '');
     if (c.done) {
       h += '<div class="cap-res">' + (c.outcome && c.outcome.ok ? 'つかまえた！ ' + esc(c.outcome.name) + ' が なかまに なったよ' : 'にげられてしまった…') + '</div>';
     } else if (!c.cands.length) {
@@ -14317,7 +14330,7 @@
         var reg = state.registered[d.id] === true;
         return '<button class="cap-btn" data-cap="' + d.id + '">' + dinoSVG(d, false, false, false) +
           '<span class="pname">' + dinoNameHTML(d) + '</span><span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' +
-          '<span class="cap-rate">' + fg('成功率', 'せいこうりつ') + ' ' + Math.round(captureRate(d.rarity, c.rank) * 100) + '%</span>' +
+          '<span class="cap-rate">' + fg('成功率', 'せいこうりつ') + ' ' + Math.round(captureRateOf(d, c.rank) * 100) + '%</span>' +
           (reg ? '' : '<span class="cap-new">NEW</span>') + '</button>';
       }).join('') + '</div><div class="note">つかまえなくても だいじょうぶ。' + fg('順位', 'じゅんい') + 'と ' + fg('経験値', 'けいけんち') + 'は ' + fg('入', 'はい') + 'ってるよ</div>';
     }
@@ -14330,9 +14343,10 @@
     var d = c.cands.filter(function (x) { return x.id === id; })[0];
     if (!d) return;
     c.done = true;   // 先に閉じる：二重タップで何回も試せない
-    var ok = Math.random() < captureRate(d.rarity, c.rank);
+    var ok = Math.random() < captureRateOf(d, c.rank);
     var res = null, newT = [], gotTb = [];
     if (ok) {
+      if (d.id === YOG_ID) { if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {}; state.secFirst[d.id] = true; }   // 特別シークレットは初登録の1000コインなし（ベヒーモス・スルトと同じ）
       res = grantDino(d);
       weeklyAdd(state, 'wcap1', 1, todayStr());
       c.outcome = { ok: true, name: d.name };
@@ -14400,6 +14414,7 @@
   function commentaryText(kind, c, pick) {
     var n = c.name != null ? nm(c.name) : '';
     if (kind === 'start') {
+      if (c.yog) return '⚠️ ' + nm(DINO_BY_ID[YOG_ID].name) + 'が あらわれた！ ' + fg('勝', 'か') + 'てば つかまえる ' + fg('機会', 'きかい') + 'が あるかも！';   // ヨグ出現の専用実況（捕獲レースだけ）
       // コンボあり：実況欄は2行ぶんしかない（実測 scrollHeight>clientHeight で切れた）ので、開始実況に コンボ名だけを相乗りさせた短い文にする
       if (c.comboNames && c.comboNames.length) return 'スタート！ コンボ：' + c.comboNames.map(function (x) { return esc(x) + '！'; }).join(' ');
       return cmPick([
@@ -15313,7 +15328,9 @@
       exclude[d.id] = true;
       cpus.push(d);
     }
-    // 図鑑の「みた」：相手に出てきた種をレース開始時に記録
+    // 捕獲レースだけ：ヨグ＝ソトースの専用抽選（未所持のときだけ 3%）。差し替えた枠は通常の野生と同じく以降の処理に乗る
+    var yogHere = captureMode && applyYogSlot(cpus, state.owned, Math.random);
+    // 図鑑の「みた」：相手に出てきた種をレース開始時に記録（yog は seen になるが、SEC なので図鑑は登録するまで「？？？」のまま＝dexStage）
     if (markSeen(cpus)) saveState();
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
@@ -15326,7 +15343,7 @@
     // CPUにはレベルが無い（基礎値＋難易度補正で戦う）ため、とくぎの解放数はプレイヤーチームの平均レベルに合わせて決める（育ち具合が対等になるように）
     var cpuSkillLv = Math.round(team.reduce(function (a, m) { return a + m.lv; }, 0) / Math.max(1, team.length));
     var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny, trait: team[0].trait, rar: team[0].rar }].concat(
-      cpus.map(function (d) { return { dino: d, st: cpuStats(d, curBonus()), me: false, skillLv: cpuSkillLv }; })
+      cpus.map(function (d) { return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus()), me: false, skillLv: cpuSkillLv }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
@@ -16038,7 +16055,7 @@
         if (cdOver.parentNode) cdOver.parentNode.removeChild(cdOver);
         counting = false;
         last = null;
-        say('start', { courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start'), comboNames: combos.map(function (c) { return c.def.name; }) }, true);
+        say('start', { yog: yogHere, courseRuby: course.ruby, diffRuby: curDiff().ruby, name: meRunner.dino.name, pers: persLine(meRunner.dino.id, state.owned[meRunner.dino.id], 'start'), comboNames: combos.map(function (c) { return c.def.name; }) }, true);
         requestAnimationFrame(frame);
         return;
       }
@@ -16096,7 +16113,7 @@
     saveState();
     var capCands = captureMode ? captureCandidates(order, myFinished) : [];
     raceResult = {
-      capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null } : null,
+      capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null, yog: runners.some(function (r) { return r.dino && r.dino.id === YOG_ID; }) } : null,
       tour: tourMode, diffId: curDiff().id, chMode: challengeMode, chId: challengeMode ? chSel : null,
       myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
