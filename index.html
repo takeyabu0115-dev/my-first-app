@@ -4707,6 +4707,7 @@
   var CAP_BONUS = 50;    // 初級ボーナスに足す分（初級0＋50＝50。中級250より弱い）
   var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
   var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
+  var CAP_PITY_STEP = 1, CAP_PITY_MAX = 10;   // 見送り天井（裏技・UIには出さない）：見送り1回ごとに SR・SSR の重みを +1、最大 +10（拓也の発案 2026-12-19）
   // ===== 捕獲限定の特別シークレット（2026-12-19 第C段・ヨグ＝ソトース）：野生3枠のうち1枠が 1レース3% で差し替わる専用抽選（rollWild・出現重みには混ぜない）。
   // 持っていたら出ない（owned で判定・セーブ値なし）。基礎ステータスそのまま＋速さ+400 で走る（通常の野生の CAP_BONUS 50 は受けない）。捕獲率は15%固定（CAP_WIN_UP も効かない）=====
   var YOG_ID = 'yog', YOG_APPEAR = 0.03, YOG_CAP_RATE = 0.15, YOG_SPEED_BONUS = 400;
@@ -4720,15 +4721,18 @@
   }
   function wildBonus(d) { return d && d.id === YOG_ID ? YOG_SPEED_BONUS : DIFFS.easy.bonus + CAP_BONUS; }
   // rnd は 0以上1未満の乱数を返す関数。exclude は同じレースで出た種。registered は登録ずみの種ID
-  function rollWild(dinos, registered, exclude, rnd, boostId) {
+  // skip は見送り回数（state.capSkip）。0・未指定・変な値なら従来と完全に同じ。SR・SSR の重みだけ min(skip, CAP_PITY_MAX)×CAP_PITY_STEP を足す（乱数の回数は変えない）
+  function rollWild(dinos, registered, exclude, rnd, boostId, skip) {
+    var pity = (typeof skip === 'number' && skip > 0) ? Math.min(skip, CAP_PITY_MAX) * CAP_PITY_STEP : 0;
     exclude = exclude || {};
     registered = registered && typeof registered === 'object' ? registered : {};
     var ok = function (d) { return d && CAP_RATE.hasOwnProperty(d.rarity) && !exclude[d.id] && !isSpecialSec(d.id); };
     var total = 0;
     var avail = CAP_WEIGHTS.filter(function (w) { return dinos.some(function (d) { return d.rarity === w.r && ok(d); }); });
-    avail.forEach(function (w) { total += w.p; });
+    var effP = function (w) { return w.p + ((w.r === 'SR' || w.r === 'SSR') ? pity : 0); };
+    avail.forEach(function (w) { total += effP(w); });
     var x = rnd() * total, rar = null;
-    for (var i = 0; i < avail.length; i++) { x -= avail[i].p; if (x < 0) { rar = avail[i].r; break; } }
+    for (var i = 0; i < avail.length; i++) { x -= effP(avail[i]); if (x < 0) { rar = avail[i].r; break; } }
     if (!rar && avail.length) rar = avail[avail.length - 1].r;
     if (!rar) return null;
     var pool = dinos.filter(function (d) { return d.rarity === rar && ok(d); });
@@ -4942,7 +4946,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, capSkip: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -5322,6 +5326,8 @@
       s.partyPresets = sanitizePresets(d && d.partyPresets);
       // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
       if (d && typeof d.gachaPity === 'number' && Number.isInteger(d.gachaPity) && d.gachaPity >= 0 && d.gachaPity <= PITY_MAX) s.gachaPity = d.gachaPity;
+      // 捕獲の見送りカウンタ（裏技）：0以上の数値だけ（整数に丸める）。それ以外は0
+      s.capSkip = (d && typeof d.capSkip === 'number' && isFinite(d.capSkip) && d.capSkip >= 0) ? Math.min(Math.floor(d.capSkip), STAT_MAX) : 0;
       // お気に入り：実在して入手済みのIDだけ、重複なし
       s.favorites = [];
       if (d && Array.isArray(d.favorites)) {
@@ -14442,6 +14448,15 @@
     }
     return h + '</div>';
   }
+  // 見送りの精算（裏技）：候補が出ていたのに捕獲を一度も試さなかった結果を離れるとき、1レースにつき1回だけ capSkip +1。精算済みフラグで二重加算を防ぐ
+  function settleCapSkip(res) {
+    var c = res && res.capture;
+    if (!c || c.skipSettled) return;
+    c.skipSettled = true;
+    if (c.done || !c.cands || c.cands.length < 1) return;
+    state.capSkip = (typeof state.capSkip === 'number' && state.capSkip >= 0 ? state.capSkip : 0) + 1;
+    saveState();
+  }
   // 捕獲を1回だけ試す。成功率は captureRate。結果はモーダルで見せる
   function tryCapture(id) {
     var c = raceResult && raceResult.capture;
@@ -14454,6 +14469,7 @@
     if (ok) {
       if (d.id === YOG_ID) { if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {}; state.secFirst[d.id] = true; }   // 特別シークレットは初登録の1000コインなし（ベヒーモス・スルトと同じ）
       res = grantDino(d);
+      state.capSkip = 0;   // 見送り天井のリセット（下の saveState に乗せる）
       weeklyAdd(state, 'wcap1', 1, todayStr());
       c.outcome = { ok: true, name: d.name };
       gotTb = claimTypeBadges();
@@ -15416,6 +15432,7 @@
     setTabsLocked(true);
     setRaceLive(true);
     renderCoins();
+    settleCapSkip(raceResult);   // 捕獲を試さず見送った結果を捨てるときに数える（もういっかいも startRace 経由でここを通る）
     raceResult = null;
 
     var exclude = {};
@@ -15425,7 +15442,7 @@
     if (!captureMode) state.party.forEach(function (id) { if (state.owned[id]) partyEx[id] = true; });
     for (var i = 0; i < 3; i++) {
       var d;
-      if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude, true);
+      if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr()), state.capSkip) || rollDino(exclude, true);
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
         var cpuRates = challengeMode ? CH_RACES[chSel].rates : ((!tourMode && curDiff().id === 'mid') ? CPU_RATES.mid : undefined);   // 通常レースの中級だけ専用のレア度表
