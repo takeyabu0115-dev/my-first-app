@@ -301,6 +301,27 @@ const FIXTURES = [
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { behemoth: own(11, 0, { lv: 21 }), surtr: own(1), yog: own(1) }, registered: [].concat(RAR.N.slice(1), RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'].includes(id))) }),
     expect: { has: { soseiryu: false, behemoth: true }, count: { behemoth: 11 }, shards: 0, coinsMin: 4000 },
   },
+  // ---- 2026-12-19 第B段：チャレンジ初回クリアフラグ（state.challenge = { r1, r2 }） ----
+  {
+    name: '9a. フラグ欠損の旧セーブ（challenge なし）→ 壊れず読める・r1／r2 とも未クリア（false）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, has: { giga: true, behemoth: false, surtr: false }, challenge: { r1: false, r2: false }, shards: 0 },
+  },
+  {
+    name: '9b. クリア済みフラグ（r1: true）＋ベヒーモス所持 → 保持される・r2 は未クリアのまま・再読み込みで変化なし',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: { r1: true, r2: false }, owned: { behemoth: own(11, 0, { lv: 21 }) }, registered: ['behemoth'] }),
+    expect: { coinsMin: 4000, has: { behemoth: true, surtr: false }, count: { behemoth: 11 }, lv: { behemoth: 21 }, challenge: { r1: true, r2: false }, shards: 0 },
+  },
+  {
+    name: '9c. 不正なフラグ値（r1: "yes"／r2: 1）→ 未クリア（false）扱い（true だけが有効）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: { r1: 'yes', r2: 1 }, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0 },
+  },
+  {
+    name: '9d. challenge が配列・文字列など不正な型 → 壊れず未クリア（false／false）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: [true, true], owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0 },
+  },
 ];
 
 // ---------- 静的サーバー（index.html を無改造で配るだけ） ----------
@@ -322,7 +343,7 @@ const snap = (raw) => {
   if (!d) return null;
   const owned = {};
   Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, shiny: d.owned[id].shiny, star: d.owned[id].star || 0, lv: d.owned[id].lv, bonus: d.owned[id].bonus, exp: d.owned[id].exp }; });
-  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu };
+  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu, challenge: d.challenge };
 };
 
 async function main() {
@@ -378,6 +399,7 @@ async function main() {
         chk('コインが数値で0以上', typeof a1.coins === 'number' && a1.coins >= 0, 'coins=' + a1.coins);
       }
       if (ex.coinsMin !== undefined) chk('コイン ≥ ' + ex.coinsMin, a1.coins >= ex.coinsMin, 'coins=' + a1.coins);
+      if (ex.challenge !== undefined) chk('チャレンジ初回クリアフラグ = ' + JSON.stringify(ex.challenge), JSON.stringify(a1.challenge) === JSON.stringify(ex.challenge), '実測 ' + JSON.stringify(a1.challenge));
       if (ex.shards !== undefined) chk('カケラ = ' + ex.shards, a1.shards === ex.shards, '実測 ' + a1.shards);
       if (ex.ownedCount !== undefined) chk('所持 = ' + ex.ownedCount + '種', Object.keys(a1.owned).length === ex.ownedCount, '実測 ' + Object.keys(a1.owned).length);
       if (ex.stars) Object.keys(ex.stars).forEach(id => chk('星の切り詰め ' + id + ' → 星' + ex.stars[id], a1.owned[id] && a1.owned[id].star === ex.stars[id], '実測 ' + (a1.owned[id] ? a1.owned[id].star : '所持なし')));

@@ -668,6 +668,13 @@
   .cap-new { position: absolute; top: 2px; right: 2px; background: #e53935; color: #fff; border-radius: 6px; font-size: 11px; padding: 0 4px; font-weight: bold; }
   .mode-btn { flex: 1; min-height: 36px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 13px; font-weight: bold; color: #444; padding: 2px 2px; line-height: 1.4; white-space: nowrap; }
   #raceBody > .diff-note { font-size: 11px; line-height: 1.6; margin: 0 0 2px; }
+  .ch-row { display: flex; gap: 6px; margin-bottom: 3px; }
+  .ch-btn { flex: 1; min-height: 44px; border: 2px solid #bbb; border-radius: 10px; background: #fff; font-size: 12px; color: #444; padding: 2px 2px; line-height: 1.35; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ch-btn b { font-size: 13px; }
+  .ch-btn.sel { border-color: #e65100; background: #fff3e0; color: #bf360c; }
+  .ch-done { color: #2e7d32; font-weight: bold; font-size: 12px; }
+  .ch-todo { color: #888; font-size: 11px; }
+  #raceBody .ch-note { font-size: 12px; line-height: 1.4; margin: 0 0 3px; }
   .mode-btn.sel { border-color: #8e44ad; background: #f3e5f5; color: #6c3483; }
   .rank-card { background: #fff; border: 3px solid #8e44ad; border-radius: 14px; padding: 6px 10px; margin-bottom: 6px; text-align: center; }
   .rank-big { font-size: 24px; font-weight: bold; line-height: 1.4; }
@@ -4574,6 +4581,21 @@
     hard: { id: 'hard', ruby: '<span class="fg">上級<span class="r">じょうきゅう</span></span>', bonus: 600, len: 1.3,  prizes: [1200, 800, 480, 320], exps: [60, 40, 30, 20] }
   };
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
+  // ===== チャレンジモード（2026-12-19 第B段）：初回クリアの1回だけ特別シークレットがもらえる2つの挑戦。state.challenge = { r1, r2 }（初回クリア済みフラグ）。難易度 state.difficulty には触れない =====
+  // CPU 速さボーナスは次段のハーネスで調整する値（初期値）。レア度抽選（rates）はレース1＝SSR・URのみ／レース2＝N・R・SRのみ（SEC は CPU に出さない）。賞金・経験値は diff のテーブルを使う
+  var CH_R1_BONUS = 1000;   // レース1（超高難易度）CPU 速さボーナス
+  var CH_R2_BONUS = 450;    // レース2（制限）CPU 速さボーナス
+  var CH_RACES = {
+    r1: { id: 'r1', title: '超高難易度レース', ruby: '<span class="fg">超高難易度<span class="r">ちょうこうなんいど</span></span>レース', diff: 'hard', course: 'adventure', bonus: CH_R1_BONUS, rates: [ { r: 'SSR', p: 60 }, { r: 'UR', p: 40 } ], reward: 'behemoth', count: 11, lv: 21, limit: null },
+    r2: { id: 'r2', title: '制限レース', ruby: '<span class="fg">制限<span class="r">せいげん</span></span>レース', diff: 'mid', course: 'badland', bonus: CH_R2_BONUS, rates: [ { r: 'N', p: 30 }, { r: 'R', p: 40 }, { r: 'SR', p: 30 } ], reward: 'surtr', count: 1, lv: 1, limit: ['N', 'R', 'SR'] }
+  };
+  var CH_ORDER = ['r1', 'r2'];
+  // 制限レースの参加条件：元のレア度（星上げ後の実効レア度ではなく d.rarity）が limit に入っていること
+  function chPartyBlocked(key, party) {
+    var cr = CH_RACES[key];
+    if (!cr || !cr.limit) return [];
+    return (party || []).filter(function (id) { var d = DINO_BY_ID[id]; return d && cr.limit.indexOf(d.rarity) < 0; });
+  }
   // CAPTURE-START
   // ===== 捕獲レース（ほかく）=====
   // 相手は野生の恐竜。レア度は N・R 中心、SR 少なめ、SSR まれ。UR・SEC は出さない。コイン賞金なし、経験値は初級テーブル
@@ -4805,7 +4827,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -5219,6 +5241,8 @@
       if (d && d.secFirst && typeof d.secFirst === 'object' && !Array.isArray(d.secFirst)) {
         Object.keys(d.secFirst).forEach(function (id) { if (DINO_BY_ID.hasOwnProperty(id) && DINO_BY_ID[id].rarity === 'SEC' && d.secFirst[id] === true) s.secFirst[id] = true; });
       }
+      // チャレンジレースの初回クリア済みフラグ（2026-12-19 第B段）：欠損・不正値（true 以外）は未クリア（false）。報酬の付与は初回クリアの1回だけ
+      s.challenge = { r1: !!(d && d.challenge && typeof d.challenge === 'object' && d.challenge.r1 === true), r2: !!(d && d.challenge && typeof d.challenge === 'object' && d.challenge.r2 === true) };
       // デイリーボーナス：最終受け取り日（実在する YYYY-MM-DD だけ）と連続日数。変な値は初期化
       if (d && typeof d.lastDaily === 'string' && dateStrOk(d.lastDaily)) {
         s.lastDaily = d.lastDaily;
@@ -5292,6 +5316,10 @@
         var cd = DINO_BY_ID[k.slice(5)], cr = COMP_SEC_RULES[k.slice(5)];
         if (cd && cr) h += '<div style="font-size:46px">🎊👑🎊</div><h3>コンプリート ほうしゅう！</h3>' + dinoSVG(cd, false, false, false) + '<h3>' + dinoNameHTML(cd) + totsuBadgeHTML(state.owned[cd.id]) + '</h3>' +
           '<p class="note">' + compSecClearTextHTML(cd.id) + '<br>' + dinoNameHTML(cd) + ' が なかまに なったよ！<br>はじめから ' + fg('凸', 'とつ') + '＋10（さいだい）だよ</p>';
+      } else if (k.indexOf('chal:') === 0) {
+        var hd = DINO_BY_ID[k.slice(5)];
+        if (hd && state.owned[hd.id]) h += '<div style="font-size:46px">🔥🏆🔥</div><h3>チャレンジ クリア！</h3>' + dinoSVG(hd, false, false, false) + '<h3>' + dinoNameHTML(hd) + totsuBadgeHTML(state.owned[hd.id]) + '</h3>' +
+          '<p class="note">とくべつな シークレット <b>' + dinoNameHTML(hd) + '</b> が なかまに なったよ！<br>レベル ' + state.owned[hd.id].lv + ' から はじまるよ</p>';
       } else if (k === 'god') {
         var gd = DINO_BY_ID['kouryu'];
         h += '<div style="font-size:46px">👑🐉👑</div><h3>' + fg('黄', 'こう') + fg('龍', 'りゅう') + ' あらわる！</h3>' +
@@ -11602,6 +11630,25 @@
     return any;
   }
 
+  // チャレンジ報酬（特別シークレット）：初回クリアの1回だけ。所持済みなら付与しない（再入手なし）。grantDino は totsuFloorOf 前提なので使わず、count／lv を直接指定する。通常のSEC初回コインは出さず専用の chal: キューで知らせる
+  // 戻り値＝この呼び出しで新しく付与したか。フラグは1位のたびに立てる（立っていれば2回目以降は何もしない）
+  function grantChallengeReward(key) {
+    var cr = CH_RACES[key];
+    if (!cr || !state || !DINO_BY_ID[cr.reward]) return false;
+    if (!state.challenge || typeof state.challenge !== 'object') state.challenge = { r1: false, r2: false };
+    var first = state.challenge[key] !== true;
+    state.challenge[key] = true;
+    if (!first || state.owned[cr.reward]) return false;
+    var id = cr.reward;
+    state.registered[id] = true;
+    state.seen[id] = true;
+    if (!state.secFirst || typeof state.secFirst !== 'object') state.secFirst = {};
+    state.secFirst[id] = true;
+    state.owned[id] = { count: cr.count, bonus: 0, lv: cr.lv, exp: 0, roll: newRoll('SEC'), pers: pickPers() };
+    dexQueue.push('chal:' + id);
+    return true;
+  }
+
   function doPull(n) {
     var cost = n * 100;
     if (busy || racing || state.coins < cost) return;
@@ -12164,6 +12211,7 @@
   function dexRouteHTML(d) {
     if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
     if (COMP_SEC_RULES[d.id]) return d.id === 'soseiryu' ? 'ずかんの ぜんぶの なかまを あつめると なかまに なるよ' : (COMP_SEC_RULES[d.id].label + ' の ぜんぶを ずかんに とうろくすると なかまに なるよ') + progressSuffix(d.id);
+    if (isSpecialSec(d.id)) return d.id === 'behemoth' ? 'チャレンジの ごほうび（ちょうむずかしい レースで はじめて 1い）' : (d.id === 'surtr' ? 'チャレンジの ごほうび（N・R・SR だけの レースで はじめて 1い）' : 'とくべつな ほうほうで なかまに なるよ');
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
     if (d.rarity !== 'SEC') btns.push('<button class="route-btn" type="button" data-route="fuse">がったい</button>');
@@ -13733,10 +13781,13 @@
 
   var tourMode = !!(state && state.tour);   // たいかいモードか（大会の途中なら最初からたいかい）
   var captureMode = false;   // ほかくモードか（セーブしない。起動時はいつも ふつう／たいかい）
-  function curDiff() { return captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
-  function curBonus() { return captureMode ? DIFFS.easy.bonus + CAP_BONUS : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
+  var challengeMode = false; // チャレンジモードか（セーブしない。state.difficulty は変えない）
+  var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
+  function curDiff() { return challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
+  function curBonus() { return challengeMode ? CH_RACES[chSel].bonus : captureMode ? DIFFS.easy.bonus + CAP_BONUS : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
   function pickCourse() {
+    if (challengeMode) { var fixed = COURSES.filter(function (c) { return c.id === CH_RACES[chSel].course; })[0]; if (fixed) { course = fixed; return; } }   // チャレンジはコース固定（レース1＝大冒険／レース2＝荒野）
     var list = coursesFor(curDiff().id);
     course = list[Math.floor(Math.random() * list.length)];
   }
@@ -13923,9 +13974,26 @@
   }
   function modeHTML() {
     return '<div class="mode-row" id="modeRow">' +
-      '<button class="mode-btn' + (tourMode || captureMode ? '' : ' sel') + '" data-mode="free">ふつうの レース</button>' +
+      '<button class="mode-btn' + (tourMode || captureMode || challengeMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
       '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button>' +
-      '<button class="mode-btn' + (captureMode ? ' sel' : '') + '" data-mode="capture">🦖 ほかく</button></div>';
+      '<button class="mode-btn' + (captureMode ? ' sel' : '') + '" data-mode="capture">🦖 ほかく</button>' +
+      '<button class="mode-btn' + (challengeMode ? ' sel' : '') + '" data-mode="challenge">🔥 チャレンジ</button></div>';
+  }
+  // チャレンジの選択UI：2つの挑戦（クリア済みマーク付き）＋ 選んだ挑戦の短い説明。レース2は「いまのパーティー」の事前表示つき（案A）
+  function chClearMark(k) { return state.challenge && state.challenge[k] === true ? '<span class="ch-done">✅ クリアずみ</span>' : '<span class="ch-todo">まだ</span>'; }
+  function chNoteHTML() {
+    var cr = CH_RACES[chSel], h = '<span class="ch-prize">ごほうび：シークレット1たい（はじめて1いに なった ときだけ）</span>';
+    if (cr.limit) {
+      var bad = chPartyBlocked(chSel, state.party);
+      h += '<br>いまの パーティー：' + (state.party.length ? state.party.map(function (id) { return dinoNameHTML(DINO_BY_ID[id]); }).join('・') : 'まだ いないよ') + '（' +
+        (state.party.length && !bad.length ? 'ぜんいん OK' : (bad.length >= state.party.length ? 'ぜんいん でられない' : (bad.length ? bad.map(function (id) { return dinoNameHTML(DINO_BY_ID[id]); }).join('・') + 'は でられない' : ''))) + '）';
+    }
+    return h;
+  }
+  function challengeHTML() {
+    return '<div class="ch-row" id="chRow">' + CH_ORDER.map(function (k) {
+      return '<button class="ch-btn' + (chSel === k ? ' sel' : '') + '" data-ch="' + k + '"><b>' + (k === 'r1' ? 'ちょうむずかしい' : 'N・R・SR だけ') + '</b>' + CH_RACES[k].ruby + chClearMark(k) + '</button>';
+    }).join('') + '</div><div class="note ch-note" id="chNote">' + chNoteHTML() + '</div>';
   }
   function tourHeaderHTML() {
     var t = state.tour, ri = rankInfo(state.rank);
@@ -13975,6 +14043,7 @@
   function raceHelpHTML() {
     var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。◆は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
     if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
+    if (challengeMode) h += '<div class="note">🔥 チャレンジ！ はじめて 1いに なると、とくべつな シークレットが なかまに なるよ（1かいだけ）。<br>ちょうむずかしい：てきが ものすごく つよい！ ／ N・R・SR だけ：SSR・UR・シークレットは でられないよ</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
   }
@@ -13993,7 +14062,7 @@
     renderRaceSetup();
   }
   function courseHTML() {
-    return (tourMode || captureMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+    return (tourMode || captureMode || challengeMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true);
   }
 
@@ -14010,6 +14079,7 @@
     state.party = state.party.filter(function (id, i) { return state.owned[id] && state.party.indexOf(id) === i; }).slice(0, PARTY_MAX);
     var html = modeHTML();
     if (tourMode) html += tourHeaderHTML();
+    if (challengeMode) html += challengeHTML();
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<div class="start-strip" id="startStrip"></div>';
@@ -14026,14 +14096,24 @@
       var t = e.target.closest ? e.target.closest('.mode-btn') : null;
       if (!t || racing) return;
       var m = t.getAttribute('data-mode');
-      var wantTour = m === 'tour', wantCap = m === 'capture';
-      if (wantTour === tourMode && wantCap === captureMode) return;
+      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge';
+      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode) return;
       tourMode = wantTour;
       captureMode = wantCap;
+      challengeMode = wantCh;
       pickCourse();
       renderRaceSetup();
     });
     if ($('tourQuit')) $('tourQuit').addEventListener('click', function () { if (!racing) openTourQuit(); });
+    if ($('chRow')) $('chRow').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.ch-btn') : null;
+      if (!t || racing) return;
+      var k = t.getAttribute('data-ch');
+      if (!CH_RACES.hasOwnProperty(k) || k === chSel) return;
+      chSel = k;
+      pickCourse();
+      renderRaceSetup();
+    });
     if ($('startStrip')) $('startStrip').addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.stchip') : null;
       if (!t || racing) return;
@@ -14055,8 +14135,8 @@
   // 「もういっかい」：同じモード・同じ難易度で再戦（たいかいでは出さない）
   function raceAgain() {
     var res = raceResult;
-    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode) return;
-    if (!captureMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
+    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || (challengeMode && res.chId !== chSel)) return;
+    if (!captureMode && !challengeMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
     startRace();
   }
 
@@ -14112,6 +14192,7 @@
     h += '<div class="note">パーティーの きりかえ</div><div class="rchips pre">' + presetChipsHTML('race') + '</div>' +
       '<button class="tour-quit" id="partyEdit">パーティーを へんしゅう</button>';
     box.innerHTML = h;
+    if ($('chNote')) $('chNote').innerHTML = chNoteHTML();   // チャレンジ：パーティーが変わったら制限の事前表示も更新
     var sb = $('startRace');
     if (sb) sb.disabled = !state.party.length;
   }
@@ -14472,6 +14553,15 @@
   }
   function startRace() {
     if (racing || !state.party.length || !state.owned[state.party[0]]) return;
+    if (challengeMode) {   // 制限レース：SSR・UR・シークレットがパーティーにいたら開始しない（案A。元のレア度で判定）
+      var blocked = chPartyBlocked(chSel, state.party);
+      if (blocked.length) {
+        $('modal').innerHTML = '<h3>🚫 このレースは N・R・SR だけだよ</h3><p class="note">' + blocked.map(function (id) { return dinoNameHTML(DINO_BY_ID[id]); }).join('・') + ' は でられないよ。<br>パーティーを かえてね。</p><button class="bigbtn green" id="chBlockOk">わかった</button>';
+        $('modalBg').classList.add('show');
+        $('chBlockOk').addEventListener('click', closeModal);
+        return;
+      }
+    }
     racing = true;
     try { startRaceInner(); } catch (err) { raceAbort(err); }
   }
@@ -15209,7 +15299,7 @@
       if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr())) || rollDino(exclude, true);
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
-        var cpuRates = (!tourMode && curDiff().id === 'mid') ? CPU_RATES.mid : undefined;   // 通常レースの中級だけ専用のレア度表
+        var cpuRates = challengeMode ? CH_RACES[chSel].rates : ((!tourMode && curDiff().id === 'mid') ? CPU_RATES.mid : undefined);   // 通常レースの中級だけ専用のレア度表
         d = rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
       }
       exclude[d.id] = true;
@@ -15993,12 +16083,13 @@
     var tr = tourMode ? tourAdvance(state, myRank) : null;
     if (tr && tr.done && tr.won) { if (!state.memories || typeof state.memories !== 'object') state.memories = {}; state.party.forEach(function (pid) { state.memories[pid] = Object.assign({}, state.memories[pid], { tour: true }); }); }
     if (tr && tr.won) weeklyAdd(state, 'wtour1', 1, mt);
+    var chClear = (challengeMode && myRank === 1) ? grantChallengeReward(chSel) : false;   // チャレンジ：1位で初回クリアなら特別シークレットを付与（2回目以降は通常報酬のみ）
     var newTitles = claimTitles(state);
     saveState();
     var capCands = captureMode ? captureCandidates(order, myFinished) : [];
     raceResult = {
       capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null } : null,
-      tour: tourMode, diffId: curDiff().id,
+      tour: tourMode, diffId: curDiff().id, chMode: challengeMode, chId: challengeMode ? chSel : null,
       myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
@@ -16026,6 +16117,7 @@
           var cu = document.querySelector('.race-result h3 .coin-up');
           if (cu) countUpText(cu, 0, gotCoin, String);
         }
+        if (chClear && currentPage === 'race') flushDexQueue();   // チャレンジ初回クリアの知らせ（chal:）
         if (tr && currentPage === 'race') {
           openTourModal(tr);
           if (tr.promoted || tr.trophy) snd.fanfare(1);
