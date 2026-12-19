@@ -4788,9 +4788,10 @@
     { name: 'ブロンズ', bonus: 250, diff: 'easy' },
     { name: 'シルバー', bonus: 320, diff: 'mid' },
     { name: 'ゴールド', bonus: 400, diff: 'mid' },
-    { name: 'プラチナ', bonus: 680, diff: 'hard' },
-    { name: 'マスター', bonus: 800, diff: 'hard' },   // 階級名は仮称（ダイヤモンド／マスターで未確定）：ここ1か所を書き換えれば全UIに反映される
-    { name: 'チャンピオン', bonus: 900, diff: 'hard' }
+    // プラチナ以上の大会CPUは「育成個体」（2026-12-20 改訂2）：cpuLv／cpuCount の仮想 owned で全ステータスを作る（ヘルパー makeCpuOwned）。rates＝種のレア度抽選表（SECなし）。bonus は速さへの微調整
+    { name: 'プラチナ', bonus: 430, diff: 'hard', cpuLv: 40, cpuCount: 7, rates: [ { r: 'UR', p: 35 }, { r: 'SSR', p: 45 }, { r: 'SR', p: 20 } ] },
+    { name: 'マスター', bonus: 200, diff: 'hard', cpuLv: 55, cpuCount: 11, rates: [ { r: 'UR', p: 60 }, { r: 'SSR', p: 40 } ] },   // 階級名は仮称（ダイヤモンド／マスターで未確定）：ここ1か所を書き換えれば全UIに反映される
+    { name: 'チャンピオン', bonus: 300, diff: 'hard', cpuLv: 55, cpuCount: 11, rates: [ { r: 'UR', p: 70 }, { r: 'SSR', p: 30 } ] }
   ];
   var RANK_MAX = RANKS.length - 1;
   // 階級インデックスの意味づけ：2026-12-19 に プラチナとチャンピオンの間へマスターを挿入（旧 rank 5＝チャンピオン → 新 rank 6）。
@@ -4807,6 +4808,10 @@
   var TOUR_RACES = 3, TOUR_WIN_PTS = 12;
   var TOUR_POINTS = [5, 3, 2, 1];   // 1位〜4位
   var PROMO_COINS = 2000, PROMO_SNACKS = 2, CHAMP_COINS = 1000, CHAMP_SNACKS = 1;
+  // 大会CPUの仮想 owned（育成個体）：階級に cpuLv があるときだけ。凸は「レベル上限+1＆レベル+1」に一本化されているので lv/count でプレイヤーの育成個体と同じ土俵になる
+  function makeCpuOwned(ri, rarity) {
+    return (ri && ri.cpuLv) ? { lv: ri.cpuLv, count: ri.cpuCount | 0, roll: newRoll(rarity) } : null;
+  }
   function rankInfo(r) { return RANKS[(Number.isInteger(r) && r >= 0 && r <= RANK_MAX) ? r : 0]; }
   function tourPoints(rank) { return TOUR_POINTS[(rank | 0) - 1] || 0; }
   // 保存値の検査：変な値は null（＝大会していない）
@@ -11506,8 +11511,8 @@
     return { speed: effStat(dino, o, 0), stamina: effStat(dino, o, 1), power: effStat(dino, o, 2), guts: effStat(dino, o, 3) };
   }
   // CPU：レース組み立て時に1回だけ個体差を抽選（レベル1・かぶり0）。結果は runner.st に保持し、そのレース中は再抽選しない（セーブしない）
-  function cpuStats(dino, diffBonus) {
-    var st = effStats(dino, { lv: 1, roll: dino.id === YOG_ID ? [0, 0, 0, 0] : newRoll(dino.rarity) });
+  function cpuStats(dino, diffBonus, virtualOwned) {
+    var st = effStats(dino, virtualOwned || { lv: 1, roll: dino.id === YOG_ID ? [0, 0, 0, 0] : newRoll(dino.rarity) });
     st.speed += diffBonus;
     return st;
   }
@@ -13962,6 +13967,7 @@
   var challengeMode = false; // チャレンジモードか（セーブしない。state.difficulty は変えない）
   var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
   function curDiff() { return challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
+  function tourCpuRates() { var ri = rankInfo(state.rank); return ri.cpuLv ? ri.rates : undefined; }   // ひよこ〜ゴールドは従来どおり（RATES）
   function curBonus() { return challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId; }); }
   function pickCourse() {
@@ -15503,7 +15509,7 @@
       if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr()), state.capSkip) || rollDino(exclude, true);
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
-        var cpuRates = challengeMode ? CH_RACES[chSel].rates : ((!tourMode && curDiff().id === 'mid') ? CPU_RATES.mid : undefined);   // 通常レースの中級だけ専用のレア度表
+        var cpuRates = challengeMode ? CH_RACES[chSel].rates : (tourMode ? tourCpuRates() : (curDiff().id === 'mid' ? CPU_RATES.mid : undefined));   // 通常レースの中級だけ専用のレア度表
         d = rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
       }
       exclude[d.id] = true;
@@ -15524,7 +15530,7 @@
     // CPUにはレベルが無い（基礎値＋難易度補正で戦う）ため、とくぎの解放数はプレイヤーチームの平均レベルに合わせて決める（育ち具合が対等になるように）
     var cpuSkillLv = Math.round(team.reduce(function (a, m) { return a + m.lv; }, 0) / Math.max(1, team.length));
     var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny, trait: team[0].trait, rar: team[0].rar }].concat(
-      cpus.map(function (d) { return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus()), me: false, skillLv: cpuSkillLv }; })
+      cpus.map(function (d) { return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus(), (tourMode && !captureMode && !challengeMode) ? makeCpuOwned(rankInfo(state.rank), d.rarity) : null), me: false, skillLv: cpuSkillLv }; })
     );
     runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
