@@ -129,12 +129,14 @@ const SEC_AFFINITY = {
   bahamut: { good: 'water', good2: 'ice', bad: 'fire', good3: 'wind' },
   fafnir: { good: 'grass', good2: 'stone', bad: 'ice', good3: 'water' }, azidahaka: { good: 'stone', good2: 'wind', bad: 'ice', good3: 'grass' },   // 第B期（2026-12-16）
   typhon: { good: 'fire', good2: 'wind', bad: 'ice', good3: 'stone' }, revelation: { good: 'fire', good2: 'wind', bad: 'water', good3: 'stone' },
+  behemoth: { good: 'grass', good2: 'stone', bad: 'water', good3: 'fire' }, surtr: { good: 'fire', good2: 'stone', bad: 'ice', good3: 'wind' }, yog: { good: 'wind', good2: 'ice', good3: 'grass' },   // 2026-12-19 特別SEC3体
   soseiryu: { good: 'wind', good2: 'fire', good3: 'stone' }   // 2026-12-17 苦手なし（氷は○）。コンプ報酬（第2期＋第B期）
 };
 const SEC_SUPER = {
   dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi', kirin: 'shibafu', jormungandr: 'koori',
   hydra: 'numa', fenrir: 'yuki', kraken: 'ike', chimera: 'kougen', pegasus: 'arashi', kouryu: 'kusamura',
-  bahamut: 'ike', fafnir: 'numa', azidahaka: 'sunachi', typhon: 'yougan', revelation: 'yakeato', soseiryu: 'kougen'
+  bahamut: 'ike', fafnir: 'numa', azidahaka: 'sunachi', typhon: 'yougan', revelation: 'yakeato', soseiryu: 'kougen',
+  behemoth: 'shibafu', surtr: 'yougan', yog: 'arashi'   // 2026-12-19 特別SEC3体
 };
 const COURSES = [
   { id: 'grass', segs: ['shibafu', 'shibafu', 'kusamura', 'shibafu', 'ike', 'shibafu'], gim: { 1: 'hurdle', 3: 'hurdle' }, diff: 'easy' },
@@ -169,7 +171,7 @@ const STAT_KEYS = ['speed', 'stamina', 'power', 'guts'];
 // --- 基礎ステータス変換（2026-12-09 index.html の baseStat を転記：帯の拡大＋特化型） ---
 const STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
 // 神枠・コンプ報酬の専用帯（2026-12-16：黄龍の専用帯を表に一般化し、コンプ報酬3体の帯を追加。index.html の STAT_SPECIAL_BANDS と同じ。種データは第2期で追加）
-const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450] };
+const STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450], behemoth: [1500, 1680], surtr: [1620, 1800], yog: [1850, 2100] };
 const STAT_TYPE_TILT = {
   bigCarn: [0.05, -0.06, 0.08, -0.07], smallCarn: [0.08, -0.03, -0.08, 0.03],
   sauropod: [-0.08, 0.08, 0.06, -0.06], ceratops: [-0.08, -0.05, 0.07, 0.06],
@@ -244,7 +246,7 @@ const CPU_RATES = {};
 { const m = process.env.MID_RATES ? process.env.MID_RATES.split(',').map(Number) : [30, 32, 24, 10, 4]; CPU_RATES.mid = [['UR', m[4]], ['SSR', m[3]], ['SR', m[2]], ['R', m[1]], ['N', m[0]]]; }
 if (STAGE) { const t = STAGES[STAGE]; CPU_RATES.hard = [['SEC', 0.5], ['UR', t.UR], ['SSR', t.SSR], ['SR', t.SR], ['R', t.R], ['N', t.N]]; }
 const POOL = {};
-const COMP_REWARD_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'];   // コンプ報酬6体はCPU・ガチャの抽選に出ない（本体 REWARD_ONLY_IDS）。※黄龍も本体では抽選外だが、このハーネスは従来から抽選に含めてきた（過去の測定値との連続性のため変えない）
+const COMP_REWARD_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'behemoth', 'surtr', 'yog'];   // 2026-12-19：特別SEC3体（SPECIAL_SEC_IDS）も抽選外   // コンプ報酬6体はCPU・ガチャの抽選に出ない（本体 REWARD_ONLY_IDS）。※黄龍も本体では抽選外だが、このハーネスは従来から抽選に含めてきた（過去の測定値との連続性のため変えない）
 DINOS.forEach(d => { if (COMP_REWARD_IDS.includes(d.id)) return; (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
 function rollDino(exclude, rates) {
   for (let tries = 0; tries < 200; tries++) {

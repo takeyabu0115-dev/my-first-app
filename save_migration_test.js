@@ -281,6 +281,26 @@ const FIXTURES = [
       count: { bahamut: 11, fafnir: 11, azidahaka: 11, typhon: 11, revelation: 11, soseiryu: 11, kouryu: 11, giga: 1 },
       lv: { bahamut: 15, fafnir: 13, azidahaka: 18, typhon: 11, revelation: 30, soseiryu: 29, kouryu: 11, giga: 4 }, noShiny: ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'kouryu'] },
   },
+  // ---- 2026-12-19 特別シークレット3体（SPECIAL_SEC_IDS）追加・第A段 ----
+  {
+    name: '8a. 特別SEC3体を所持（behemoth count 11・Lv21／surtr count 1・Lv1／yog count 1・Lv1）→ 壊れず読める・凸フロア対象外（count・Lv そのまま）・色違いなし・図鑑登録される',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4000,
+      owned: { behemoth: own(11, 0, { lv: 21 }), surtr: own(1, 0, { lv: 1, shiny: true }), yog: own(1, 0, { lv: 1 }) },
+      registered: ['behemoth', 'surtr', 'yog'],
+    }),
+    expect: { coinsMin: 4000, has: { behemoth: true, surtr: true, yog: true, soseiryu: false }, count: { behemoth: 11, surtr: 1, yog: 1 }, lv: { behemoth: 21, surtr: 1, yog: 1 }, noShiny: ['behemoth', 'surtr', 'yog'], shards: 0 },
+  },
+  {
+    name: '8b. 既存セーブ（特別SEC3体なし）で基礎1241種を全登録 → 創生竜が従来どおり加入（compSecProgress の総数が 1241 のまま＝3体を数えていない）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: {}, registered: [].concat(RAR.N, RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'behemoth', 'surtr', 'yog'].includes(id))) }),
+    expect: { has: { soseiryu: true, behemoth: false, surtr: false, yog: false }, count: { soseiryu: 11 }, noShiny: ['soseiryu'], shards: 0, coinsMin: 4000 },
+  },
+  {
+    name: '8c. 基礎1241種のうちN1種だけ欠け・特別SEC3体は所持 → 創生竜は加入しない（3体で穴埋めされない）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, owned: { behemoth: own(11, 0, { lv: 21 }), surtr: own(1), yog: own(1) }, registered: [].concat(RAR.N.slice(1), RAR.R, RAR.SR, RAR.SSR, RAR.UR, RAR.SEC.filter(id => !['kouryu', 'bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'].includes(id))) }),
+    expect: { has: { soseiryu: false, behemoth: true }, count: { behemoth: 11 }, shards: 0, coinsMin: 4000 },
+  },
 ];
 
 // ---------- 静的サーバー（index.html を無改造で配るだけ） ----------

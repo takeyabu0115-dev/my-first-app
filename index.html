@@ -2574,7 +2574,11 @@
     { id: 'typhon', name: 'テュフォン', rarity: 'SEC', era: '伝説', size: '約40m', speed: 975, type: 'dragon', color: '#3a2a2a' },
     { id: 'kouryu', name: '黄龍', rarity: 'SEC', era: '伝説', size: '約50m', speed: 999, type: 'dragon', color: '#edb200' },
     { id: 'revelation', name: '黙示録の龍', rarity: 'SEC', era: '伝説', size: '約50m', speed: 990, type: 'dragon', color: '#b01818' },
-    { id: 'soseiryu', name: '創生竜', rarity: 'SEC', era: '伝説', size: '約60m', speed: 999, type: 'dragon', color: '#f2c230' }
+    { id: 'soseiryu', name: '創生竜', rarity: 'SEC', era: '伝説', size: '約60m', speed: 999, type: 'dragon', color: '#f2c230' },
+    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・がったい・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は末尾追加の自動採番（1248〜1250）
+    { id: 'behemoth', name: 'ベヒーモス', rarity: 'SEC', era: '伝説', size: '約20m', speed: 960, type: 'dragon', color: '#c9b48a' },
+    { id: 'surtr', name: 'スルト', rarity: 'SEC', era: '伝説', size: '約12m', speed: 960, type: 'dragon', color: '#3a1d1a' },
+    { id: 'yog', name: 'ヨグ＝ソトース', rarity: 'SEC', era: '伝説', size: 'ふしぎな大きさ', speed: 960, type: 'dragon', color: '#8f7be0' }
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
@@ -3836,7 +3840,10 @@
     azidahaka: [985, 990, 980],   // コンプ報酬（SR）：速さ978（DINOS側）。専用帯 1576〜1756
     typhon: [990, 997, 985],   // コンプ報酬：速さ975（DINOS側）。専用帯 1640〜1800
     revelation: [992, 996, 990],   // コンプ報酬（通常SEC）：速さ990（DINOS側）。専用帯 1996〜2236
-    soseiryu: [999, 999, 999]  // コンプ報酬（最上位）：速さ999（DINOS側）。専用帯 2250〜2450（黄龍からさらに大きく上）
+    soseiryu: [999, 999, 999],  // コンプ報酬（最上位）：速さ999（DINOS側）。専用帯 2250〜2450（黄龍からさらに大きく上）
+    behemoth: [999, 990, 999],  // 特別SEC（タンク型）：速さ960（DINOS側）。専用帯 1500〜1680。実効 [速1518,体1626,力1680,根1577]
+    surtr: [990, 999, 999],     // 特別SEC（パワー型）：速さ960（DINOS側）。専用帯 1620〜1800。実効 [速1645,体1678,力1800,根1688]
+    yog: [999, 960, 999]        // 特別SEC（ガッツ・スタミナ寄り）：速さ960（DINOS側）。専用帯 1850〜2100。実効 [速1883,体2060,力1985,根2000]
   };
   DINOS.forEach(function (d) {
     var s = STATS[d.id];
@@ -4420,6 +4427,9 @@
     'リャオニンゴプテルス': 'リャオニンゴプテルスは、' + fg('中国', 'ちゅうごく') + 'の' + fg('遼寧省', 'りょうねいしょう') + 'で' + fg('見', 'み') + 'つかった' + fg('大', 'おお') + 'きな' + fg('翼竜', 'よくりゅう') + 'です。' + fg('白亜紀', 'はくあき') + fg('前期', 'ぜんき') + 'にくらし、' + fg('翼', 'つばさ') + 'を' + fg('広', 'ひろ') + 'げるとおよそ5メートルもありました。' + fg('長', 'なが') + 'いくちばしには' + fg('大', 'おお') + 'きな' + fg('歯', 'は') + 'がならび、' + fg('前', 'まえ') + 'の' + fg('歯', 'は') + 'は' + fg('翼竜', 'よくりゅう') + 'の' + fg('中', 'なか') + 'でも' + fg('最大級', 'さいだいきゅう') + 'の' + fg('大', 'おお') + 'きさでした。' + fg('名前', 'なまえ') + 'にも' + fg('産地', 'さんち') + 'の「' + fg('遼寧', 'りょうねい') + '」が' + fg('入', 'はい') + 'っています。',
     'サンタナダクティルス': 'サンタナダクティルスは、ブラジルのサンタナ' + fg('層', 'そう') + 'から' + fg('知', 'し') + 'られる' + fg('翼竜', 'よくりゅう') + 'です。' + fg('白亜紀', 'はくあき') + fg('前期', 'ぜんき') + 'にくらした' + fg('大', 'おお') + 'きな' + fg('翼竜', 'よくりゅう') + 'でしたが、' + fg('模式種', 'もしきしゅ') + 'は' + fg('肩', 'かた') + 'と' + fg('腕', 'うで') + 'の' + fg('骨', 'ほね') + 'だけで' + fg('知', 'し') + 'られていて、' + fg('同', 'おな') + 'じ' + fg('名前', 'なまえ') + 'で' + fg('呼', 'よ') + 'ばれてきたものの' + fg('中', 'なか') + 'には、あとで' + fg('別', 'べつ') + 'の' + fg('種類', 'しゅるい') + 'と' + fg('考', 'かんが') + 'え' + fg('直', 'なお') + 'されたものもあります。' + fg('今', 'いま') + 'は' + fg('疑問名', 'ぎもんめい') + 'とする' + fg('見方', 'みかた') + 'もあります。',
     'ブラジレオダクティルス': 'ブラジレオダクティルスは、ブラジルの' + fg('白亜紀', 'はくあき') + 'の' + fg('地層', 'ちそう') + 'から' + fg('見', 'み') + 'つかった' + fg('翼竜', 'よくりゅう') + 'で、' + fg('細長', 'ほそなが') + 'い' + fg('口', 'くち') + 'と' + fg('長', 'なが') + 'いあごが' + fg('特徴', 'とくちょう') + 'です。' + fg('名前', 'なまえ') + 'は「ブラジルの' + fg('指', 'ゆび') + '」という' + fg('意味', 'いみ') + 'で、' + fg('見', 'み') + 'つかった' + fg('土地', 'とち') + 'がそのまま' + fg('名前', 'なまえ') + 'に' + fg('入', 'はい') + 'っています。',
+    'ベヒーモス': 'むかしの' + fg('本', 'ほん') + '『ヨブ' + fg('記', 'き') + '』に' + fg('出', 'で') + 'てくる、' + fg('大地', 'だいち') + 'の' + fg('巨獣', 'きょじゅう') + '。ウシのように' + fg('草', 'くさ') + 'を' + fg('食', 'た') + 'べ、' + fg('尾', 'お') + 'は' + fg('杉', 'すぎ') + 'の' + fg('木', 'き') + 'のように' + fg('太', 'ふと') + 'く、' + fg('骨', 'ほね') + 'は' + fg('青銅', 'せいどう') + 'の' + fg('管', 'くだ') + '、' + fg('手足', 'てあし') + 'は' + fg('鉄', 'てつ') + 'の' + fg('棒', 'ぼう') + 'のようだと' + fg('語', 'かた') + 'られたよ。' + fg('川', 'かわ') + 'があふれても' + fg('少', 'すこ') + 'しも' + fg('動', 'うご') + 'じない、' + fg('力持', 'ちからも') + 'ちでおだやかな' + fg('獣', 'けもの') + 'なんだ。',
+    'スルト': fg('北欧神話', 'ほくおうしんわ') + 'に' + fg('出', 'で') + 'てくる、' + fg('炎', 'ほのお') + 'の' + fg('国', 'くに') + 'ムスペルヘイムの' + fg('番人', 'ばんにん') + '。その' + fg('名', 'な') + 'は『' + fg('黒', 'くろ') + 'い' + fg('者', 'もの') + '』という' + fg('意味', 'いみ') + 'で、' + fg('炎', 'ほのお') + 'の' + fg('剣', 'けん') + 'を' + fg('持', 'も') + 'って' + fg('国境', 'こっきょう') + 'を' + fg('守', 'まも') + 'っている。' + fg('世界', 'せかい') + 'の' + fg('終', 'お') + 'わり『ラグナロク』では' + fg('神様', 'かみさま') + 'のフレイと' + fg('戦', 'たたか') + 'って' + fg('勝', 'か') + 'ち、' + fg('剣', 'けん') + 'の' + fg('炎', 'ほのお') + 'が' + fg('世界', 'せかい') + 'を' + fg('焼', 'や') + 'きつくすと' + fg('伝', 'つた') + 'えられるよ。',
+    'ヨグ＝ソトース': 'ラヴクラフトの' + fg('物語', 'ものがたり') + 'に' + fg('出', 'で') + 'てくる、' + fg('時間', 'じかん') + 'と' + fg('空間', 'くうかん') + 'をこえた' + fg('不思議', 'ふしぎ') + 'な' + fg('存在', 'そんざい') + '。『' + fg('門', 'もん') + '』そのものであり、その' + fg('鍵', 'かぎ') + 'でもあるとされ、' + fg('過去', 'かこ') + '・' + fg('今', 'いま') + '・' + fg('未来', 'みらい') + 'のすべてを' + fg('知', 'し') + 'っている。' + fg('後', 'のち') + 'の' + fg('作品', 'さくひん') + 'では、' + fg('虹色', 'にじいろ') + 'に' + fg('光', 'ひか') + 'る' + fg('球体', 'きゅうたい') + 'が' + fg('集', 'あつ') + 'まった' + fg('姿', 'すがた') + 'で' + fg('描', 'えが') + 'かれているよ。'
   };
   DINOS.forEach(function (d) { if (DESC_BY_NAME[d.name]) d.desc = DESC_BY_NAME[d.name]; });
   var DESC_TYPE = { bigCarn: fg('大', 'おお') + 'きな ' + fg('肉食恐竜', 'にくしょくきょうりゅう'), smallCarn: fg('小', 'ちい') + 'さな ' + fg('肉食恐竜', 'にくしょくきょうりゅう'), sauropod: fg('首', 'くび') + 'の ' + fg('長', 'なが') + 'い ' + fg('草食恐竜', 'そうしょくきょうりゅう'), ceratops: fg('角', 'つの') + 'と フリルの ' + fg('草食恐竜', 'そうしょくきょうりゅう'),
@@ -4499,8 +4509,12 @@
   var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬6体（がったい素材の除外 fuseBlocked もこれ）：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
   var TOTSU_START = TOTSU_MAX;                              // REWARD_ONLY_IDS は入手した時点で凸+10（最大。レベルも +10＝Lv11）（2026-12-16 拓也決定「凸は最初から全部十」。旧：凸1スタート）。かぶり手段がないため
   function isRewardOnly(id) { return REWARD_ONLY_IDS.indexOf(id) >= 0; }
+  // 特別シークレット3体（2026-12-19 第A段）：REWARD_ONLY_IDS とは別枠。ガチャ・CPU・通常の野生に出ない／色違いなし／がったい素材不可／compSecProgress の数に入れない。
+  // 凸フロア（totsuFloorOf）と読み込み時の凸+10引き上げ（REWARD_ONLY_IDS ループ）は対象外のまま（ベヒーモスの凸+10は次段の付与時に count で直接設定する）
+  var SPECIAL_SEC_IDS = ['behemoth', 'surtr', 'yog'];
+  function isSpecialSec(id) { return SPECIAL_SEC_IDS.indexOf(id) >= 0; }
   function totsuFloorOf(id) { return isRewardOnly(id) ? TOTSU_START : 0; }
-  function canBeShiny(id) { return !isRewardOnly(id); }
+  function canBeShiny(id) { return !isRewardOnly(id) && !isSpecialSec(id); }
   // 条件の進み具合：{ have, total, left, done }。reg＝registered。種データ（DINOS）に報酬の種がまだ無いときは null
   function compSecProgress(reg, id) {
     var rule = COMP_SEC_RULES[id];
@@ -4508,6 +4522,7 @@
     var have = 0, total = 0;
     DINOS.forEach(function (d) {
       if (COMP_SEC_IDS.indexOf(d.id) >= 0) return;   // 報酬SEC自身は数えない
+      if (isSpecialSec(d.id)) return;   // 特別SEC3体は数えない（創生竜の総数 1241 を変えない）
       if (rule.rars && rule.rars.indexOf(d.rarity) < 0) return;
       if (rule.ids && rule.ids.indexOf(d.id) < 0) return;
       total++; if (reg && reg[d.id] === true) have++;
@@ -4572,7 +4587,7 @@
   function rollWild(dinos, registered, exclude, rnd, boostId) {
     exclude = exclude || {};
     registered = registered && typeof registered === 'object' ? registered : {};
-    var ok = function (d) { return d && CAP_RATE.hasOwnProperty(d.rarity) && !exclude[d.id]; };
+    var ok = function (d) { return d && CAP_RATE.hasOwnProperty(d.rarity) && !exclude[d.id] && !isSpecialSec(d.id); };
     var total = 0;
     var avail = CAP_WEIGHTS.filter(function (w) { return dinos.some(function (d) { return d.rarity === w.r && ok(d); }); });
     avail.forEach(function (w) { total += w.p; });
@@ -9420,6 +9435,9 @@
     typhon: { pattern: 'glide', w: 168, h: 122, parts: [] },
     revelation: { pattern: 'glide', w: 168, h: 99, parts: [] },
     soseiryu: { pattern: 'glide', w: 168, h: 102, parts: [] },
+    behemoth: { pattern: 'glide', w: 168, h: 107, parts: [] },
+    surtr: { pattern: 'glide', w: 156, h: 137, parts: [] },
+    yog: { pattern: 'glide', w: 168, h: 92, parts: [] },
     dragon: { pattern: 'glide', w: 168, h: 115, parts: [] },
     deinonychus: { pattern: 'biped', w: 168, h: 85, parts: [
       { file: 'deinonychus-leg-far.png', layer: 'back', phase: Math.PI, swing: 9, box: [90, 44, 122, 74], pivot: [103, 45] },
@@ -11183,7 +11201,7 @@
   // 変更A：レア度の帯を広げる。旧帯の中での位置（割合）を保ったまま、新しい帯へ線形に写す。旧帯の min/max は DINOS データの実測値（レア度×ステータス別）
   // 神枠・コンプ報酬の専用帯（SEC帯1400〜1560の上）。階段：バハムート＜テュフォン＜黄龍＜創生竜。黄龍は 2026-12-15 に旧1640〜1800 から上下限とも+10%。
   // 第1期は帯の定義のみ（種データは第2期）。根拠は comp-sec-phase1-core.log の「ステータス設計」
-  var STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450] };
+  var STAT_SPECIAL_BANDS = { bahamut: [1480, 1630], fafnir: [1527, 1707], azidahaka: [1576, 1756], typhon: [1640, 1800], kouryu: [1804, 1980], revelation: [1996, 2236], soseiryu: [2250, 2450], behemoth: [1500, 1680], surtr: [1620, 1800], yog: [1850, 2100] };
   var STAT_NEW_BANDS = { N: [300, 580], R: [500, 820], SR: [680, 1060], SSR: [860, 1280], UR: [1020, 1480], SEC: [1400, 1560] };
   // 変更B-2：タイプごとの「型」の傾き [速さ, スタミナ, パワー, ガッツ]（その種の平均に対する割合、最大±8%。4値の合計は0＝ゼロサムで、種の合計は変わらない）
   var STAT_TYPE_TILT = {
@@ -11518,10 +11536,10 @@
     for (var tries = 0; tries < 200; tries++) {
       var r = rollRarity(rates);
       if (noSec && r === 'SEC') continue;
-      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && !isRewardOnly(d.id); });   // 黄龍はガチャからは出ない（11種コンプリートの特別加入のみ）
+      var pool = DINOS.filter(function (d) { return d.rarity === r && !exclude[d.id] && !isRewardOnly(d.id) && !isSpecialSec(d.id); });   // 黄龍はガチャからは出ない（11種コンプリートの特別加入のみ）
       if (pool.length) return noSec ? pool[Math.floor(Math.random() * pool.length)] : gachaPick(pool);
     }
-    var rest = DINOS.filter(function (d) { return !exclude[d.id] && !isRewardOnly(d.id) && !(noSec && d.rarity === 'SEC'); });
+    var rest = DINOS.filter(function (d) { return !exclude[d.id] && !isRewardOnly(d.id) && !isSpecialSec(d.id) && !(noSec && d.rarity === 'SEC'); });
     return rest.length ? rest[Math.floor(Math.random() * rest.length)] : undefined;
   }
 
@@ -12427,7 +12445,7 @@
   }
   // 合体の実行。成功すると結果、できないとき null。確認モーダルを通ったときだけ呼ぶ
   // がったいの素材にできない種：黄龍＋コンプ報酬3体（REWARD_ONLY_IDS）。消すと図鑑登録が残るため再入手できなくなる
-  function fuseBlocked(id) { return isRewardOnly(id); }
+  function fuseBlocked(id) { return isRewardOnly(id) || isSpecialSec(id); }
   function doFuse(a, b, type) {
     if (racing || busy) return null;
     if (fuseBlocked(a) || fuseBlocked(b)) return null;
@@ -13298,13 +13316,17 @@
     azidahaka:   { good: 'stone', good2: 'wind', bad: 'ice', good3: 'grass' },
     typhon:      { good: 'fire',  good2: 'wind',  bad: 'ice',  good3: 'stone' },
     revelation:  { good: 'fire',  good2: 'wind',  bad: 'water', good3: 'stone' },
+    behemoth:    { good: 'grass', good2: 'stone', bad: 'water', good3: 'fire' },   // 2026-12-19 特別SEC：大地の巨獣
+    surtr:       { good: 'fire',  good2: 'stone', bad: 'ice',   good3: 'wind' },   // 特別SEC：炎（水は得意に入れない）
+    yog:         { good: 'wind',  good2: 'ice',   good3: 'grass' },               // 特別SEC：風を最も厚く、苦手なし（創生竜と同じ扱い）
     soseiryu:    { good: 'wind',  good2: 'fire',  good3: 'stone' }   // 2026-12-17 拓也の決定：苦手（氷△）なし＝氷は○。◎は据え置き
   };
   // SECの「超とくい」地形（2026-12-09 拓也の承認）：各種1つだけ、その地形では倍率が SUPER_GOOD_MULT になる。SEC以外には一切影響しない
   var SEC_SUPER = {
     dragon: 'yougan', phoenix: 'yakeato', griffin: 'iwaba', cerberus: 'sunachi',
     kirin: 'shibafu', jormungandr: 'koori', hydra: 'numa', fenrir: 'yuki', kraken: 'ike', chimera: 'kougen', pegasus: 'arashi', kouryu: 'kusamura',
-    bahamut: 'ike', fafnir: 'numa', azidahaka: 'sunachi', typhon: 'yougan', revelation: 'yakeato', soseiryu: 'kougen'
+    bahamut: 'ike', fafnir: 'numa', azidahaka: 'sunachi', typhon: 'yougan', revelation: 'yakeato', soseiryu: 'kougen',
+    behemoth: 'shibafu', surtr: 'yougan', yog: 'arashi'
   };
   var SUPER_GOOD_MULT = 1.30;
   function isSuperGood(dino, tid) { return !!dino && dino.rarity === 'SEC' && SEC_SUPER[dino.id] === tid; }
