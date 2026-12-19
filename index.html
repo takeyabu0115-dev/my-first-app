@@ -4596,10 +4596,11 @@
   };
   var CH_ORDER = ['r1', 'r2'];
   // 制限レースの参加条件：元のレア度（星上げ後の実効レア度ではなく d.rarity）が limit に入っていること
+  function chLimitBlocks(cr, d) { return !!(cr && cr.limit && d && cr.limit.indexOf(d.rarity) < 0); }
   function chPartyBlocked(key, party) {
     var cr = CH_RACES[key];
     if (!cr || !cr.limit) return [];
-    return (party || []).filter(function (id) { var d = DINO_BY_ID[id]; return d && cr.limit.indexOf(d.rarity) < 0; });
+    return (party || []).filter(function (id) { return chLimitBlocks(cr, DINO_BY_ID[id]); });
   }
   // CAPTURE-START
   // ===== 捕獲レース（ほかく）=====
@@ -14225,8 +14226,13 @@
   //  3) 選び方は1体ずつの貪欲法。2体目以降は、すでに選んだ子と同じタイプなら点数を×0.9（タイプがばらける方向に少し寄せるだけ）。
   // 戻り値：選ばれた id の配列（最大 PARTY_MAX。所持が足りなければ全員）。state は読むだけで書き換えない
   var AUTO_TYPE_PENALTY = 0.9;
+  // 候補＝所持のうち、制限レース中は元のレア度が limit に入る個体だけ（chPartyBlocked と同じ物差し）
+  function autoPoolDinos() {
+    var cr = challengeMode ? CH_RACES[chSel] : null;
+    return DINOS.filter(function (d) { return state.owned[d.id] && !chLimitBlocks(cr, d); });
+  }
   function autoPickParty(crs) {
-    var cands = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) {
+    var cands = autoPoolDinos().map(function (d) {
       var o = state.owned[d.id], st = effStats(d, o), tr = traitOf(o), er = effRarity(d, o), sum = 0;
       crs.segs.forEach(function (tid) { sum += terrainMultP(d, tid, st.power, tr, er); });
       return { id: d.id, type: d.type, aff: sum / crs.segs.length, pow: (st.speed * 2 + st.stamina + st.power + st.guts) / 5 };
@@ -14246,8 +14252,12 @@
   }
   function onAutoParty() {
     if (racing || busy || !course) return;
-    var n = DINOS.filter(function (d) { return state.owned[d.id]; }).length;
-    if (n < PARTY_MAX) { racePartyMsg = fg('恐竜', 'きょうりゅう') + 'が ' + PARTY_MAX + 'ひき いないよ'; updatePartyUI(true); return; }
+    var n = autoPoolDinos().length;
+    if (n < PARTY_MAX) {
+      var lim = challengeMode && CH_RACES[chSel] && CH_RACES[chSel].limit;
+      racePartyMsg = lim ? 'このレースに でられる ' + fg('恐竜', 'きょうりゅう') + 'が ' + PARTY_MAX + 'ひき いないよ' : fg('恐竜', 'きょうりゅう') + 'が ' + PARTY_MAX + 'ひき いないよ';
+      updatePartyUI(true); return;
+    }
     var pick = autoPickParty(course).slice(0, PARTY_MAX);
     if (pick.length === state.party.length && pick.every(function (id, i) { return id === state.party[i]; })) {
       raceSlot = null; racePartyMsg = 'いまと おなじ へんせいだよ'; updatePartyUI(true); return;   // 同一編成：確認なし
