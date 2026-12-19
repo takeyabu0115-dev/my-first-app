@@ -197,8 +197,13 @@
   .cc-panel.sel { border-color: #e65100; box-shadow: 0 0 0 3px #ffcc80; }
   button.cc-panel { font: inherit; color: inherit; cursor: pointer; }
   .cc-img { display: block; }
-  .dex-nav { display: flex; gap: 8px; margin: 10px 0 2px; }
-  .dex-nav button { flex: 1; min-width: 0; min-height: 48px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer; }
+  /* 図鑑詳細の まえ／つぎ：画面下に固定（#modal の中に描画＝詳細を閉じれば一緒に消える）。末尾のスペーサで本文が隠れないようにする */
+  .dex-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; max-width: 400px; margin: 0 auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 3px solid #bdb59a; box-shadow: 0 -2px 6px rgba(0,0,0,.18); }
+  .dex-nav-mid { flex: 1.3; min-width: 0; text-align: center; font-size: 13px; font-weight: bold; line-height: 1.25; color: #2b2b2b; overflow: hidden; }
+  .dex-nav-mid .dn-no { display: block; font-size: 12px; color: #8a8a7a; }
+  .dex-nav-mid .dn-nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dex-nav-spacer { height: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .dex-nav button { flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 3px solid #bdb59a; border-radius: 12px; background: #fff; color: #2b2b2b; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer; }
   .dex-nav button:disabled { opacity: .35; cursor: default; }
   /* 図鑑詳細：タップでぴょんと跳ねてなきごえの吹き出し */
   .dex-tap { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -11973,11 +11978,14 @@
     var j = i + dir;
     return (j < 0 || j >= dexPageIds.length) ? null : dexPageIds[j];
   }
-  function dexNavHTML(id) {
-    var prev = dexListNeighborId(id, -1), next = dexListNeighborId(id, 1);
+  // nameShown：詳細ヘッダーで名前を出す種（みた／所持）だけ true。未遭遇は「？？？」のまま（名前漏れ防止）
+  function dexNavHTML(id, nameShown) {
+    var prev = dexListNeighborId(id, -1), next = dexListNeighborId(id, 1), d = DINO_BY_ID[id];
     return '<div class="dex-nav">' +
       '<button type="button" data-dexnav="prev"' + (prev ? '' : ' disabled') + '>◀ まえ</button>' +
-      '<button type="button" data-dexnav="next"' + (next ? '' : ' disabled') + '>つぎ ▶</button></div>';
+      '<div class="dex-nav-mid"><span class="dn-no">No. ' + DEX_NO[id] + '</span><span class="dn-nm">' + (nameShown && d ? dinoNameHTML(d) : '？？？') + '</span></div>' +
+      '<button type="button" data-dexnav="next"' + (next ? '' : ' disabled') + '>つぎ ▶</button></div>' +
+      '<div class="dex-nav-spacer"></div>';
   }
   function dexGo(id) {
     if (!id) return;
@@ -12046,7 +12054,7 @@
       $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
         (d.rarity === 'SEC' ? '<span class="sil-img">' + secSilHTML(d) + '</span>' : '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>') +
         '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>？？？</h3>' +
-        '<p class="note">まだ みつけていないよ</p>' + dexNavHTML(id);
+        '<p class="note">まだ みつけていないよ</p>' + dexNavHTML(id, false);
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
       return;
@@ -12064,9 +12072,9 @@
         '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>' +
         '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + dinoNameHTML(d) + '</h3>' +
         '<p class="note">レースで みたことがあるよ</p>' +
-        '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
-        '<table>' + rowsS + '</table>' + dexNavHTML(id) +
-        '<button class="bigbtn green" data-close="1">とじる</button>';
+        '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
+        '<table>' + rowsS + '</table>' +
+        '<button class="bigbtn green" data-close="1">とじる</button>' + dexNavHTML(id, true);
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
       Array.prototype.forEach.call($('modal').querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', closeModal); });
@@ -12101,11 +12109,11 @@
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       (o ? '<div id="dexMainImg" class="dex-tap">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : '<div class="dex-tap" id="dexMainImg2">' + dinoSVG(d, false, false, isShiny(id)) + '</div>') +
       '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
-      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' + dexNavHTML(id) +
+      '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
       (gone ? '' : growBoxHTML(id)) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>') +
-      '<table>' + rows + '</table>' + dexNavHTML(id);
+      '<table>' + rows + '</table>' + dexNavHTML(id, true);
     $('modalBg').classList.add('show');
     $('closeModal').addEventListener('click', closeModal);
     bindDexTap($('dexMainImg') || $('dexMainImg2'), d);
