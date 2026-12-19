@@ -4608,6 +4608,7 @@
   var CAP_WEIGHTS = [ { r: 'N', p: 48 }, { r: 'R', p: 34 }, { r: 'SR', p: 14 }, { r: 'SSR', p: 4 } ];
   var CAP_UNREG_W = 4;
   var CAP_DAILY_W = 2;   // きょうのイチオシの種は、同じレア度の中で出やすさ×2（未登録なら 4×2＝8）。出現の重みだけ。乱数の回数は変えない   // 同じレア度の中で、未登録の種は登録ずみの種の4倍えらばれやすい
+  var CAP_PRIZE = 100;   // ほかくレースのコイン賞金（順位によらず一律。拓也の決定 2026-12-19）
   var CAP_BONUS = 50;    // 初級ボーナスに足す分（初級0＋50＝50。中級250より弱い）
   var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
   var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
@@ -14064,7 +14065,7 @@
   }
   function raceHelpHTML() {
     var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。◆は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
-    if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインは もらえないけど ' + fg('経験値', 'けいけんち') + 'は もらえる</div>';
+    if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインも ' + CAP_PRIZE + 'まい もらえて ' + fg('経験値', 'けいけんち') + 'も もらえる</div>';
     if (challengeMode) h += '<div class="note">🔥 チャレンジ！ はじめて 1いに なると、とくべつな シークレットが なかまに なるよ（1かいだけ）。<br>ちょうむずかしい：てきが ものすごく つよい！ ／ N・R・SR だけ：SSR・UR・シークレットは でられないよ</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
@@ -14387,11 +14388,11 @@
     if (currentPage === 'race') renderRaceSetup();
   }
   function resultHTML(res) {
-    var head = res.myRank + fg('位', 'い') + '！' + (res.capMode ? '' : ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン');
+    var head = res.myRank + fg('位', 'い') + '！' + (res.prizes[res.myRank - 1] > 0 ? ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン' : '');
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + head + '</h3>' +
       captureHTML(res) + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
-        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + fg('位', 'い') + ' ' + nameStrHTML(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.capMode ? '' : '<span>+' + res.prizes[i] + '</span>') + '</li>';
+        return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + fg('位', 'い') + ' ' + nameStrHTML(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.prizes[i] > 0 ? '<span>+' + res.prizes[i] + '</span>' : '') + '</li>';
       }).join('') + '</ol>' +
       (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">もういっかい レース</button>') +
       res.grows.map(function (g) {
@@ -16093,7 +16094,7 @@
     });
     var myRank = 1, myFinished = false;
     order.forEach(function (r, i) { if (r.me) { myRank = i + 1; myFinished = r.finishTime !== null; } });
-    var prizes = captureMode ? [0, 0, 0, 0] : curDiff().prizes;   // ほかくレースはコイン賞金なし
+    var prizes = captureMode ? [CAP_PRIZE, CAP_PRIZE, CAP_PRIZE, CAP_PRIZE] : curDiff().prizes;   // ほかくレースは順位によらず一律 CAP_PRIZE コイン
     state.coins += prizes[myRank - 1];
     var snackGot = 0;
     if (myRank === 1) { addSnacks(state, 1); snackGot = 1; }   // 1位：おやつ1個

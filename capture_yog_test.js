@@ -124,7 +124,7 @@ async function main() {
     sv = await saved(a.page); const y = sv.owned.yog || {};
     chk('⑤ 成功で Lv1・凸0（count1）・exp0・bonus0 で加入', y.count === 1 && y.lv === 1 && y.exp === 0 && y.bonus === 0 && !y.shiny, JSON.stringify({ count: y.count, lv: y.lv, exp: y.exp, bonus: y.bonus, shiny: y.shiny }));
     chk('⑤ roll(4つ)と pers を持つ・registered.yog', Array.isArray(y.roll) && y.roll.length === 4 && !!y.pers && sv.registered.yog === true, JSON.stringify(y.roll));
-    chk('⑤ 初回SECボーナス1000コインなし（特別シークレットの扱い）', sv.coins === 5000, 'coins=' + sv.coins);
+    chk('⑤ 初回SECボーナス1000コインなし（特別シークレットの扱い）。ほかく賞金は一律100なので 5000+100（2026-12-19 仕様変更で期待値更新）', sv.coins === 5100, 'coins=' + sv.coins);
     await a.page.click('#capOk');
     await a.ctx.close();
     // ⑤ 加入後は出現しない（保存したセーブを引き継いで強制出現させても出ない）
