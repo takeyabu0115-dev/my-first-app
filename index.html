@@ -271,6 +271,9 @@
   .dex-row[data-key="terr"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
   .dex-row[data-key="rarity"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
   .dex-found { font-size: 18px; font-weight: bold; text-align: center; margin: 5px 0 3px; }
+  .dex-sec-head { grid-column: 1 / -1; margin-top: 6px; padding: 6px 8px; border-radius: 10px; background: #2b2540; color: #ffe27a; font-size: 17px; font-weight: bold; text-align: center; }
+  .dex-sec-head small { display: block; color: #e9e3ff; font-size: 13px; font-weight: normal; }
+  .dex-sec-note { grid-column: 1 / -1; text-align: center; font-size: 13px; color: #6b6550; }
   .dex-empty { text-align: center; font-size: 16px; padding: 24px 8px; color: #6b6550; grid-column: 1 / -1; }
   .reset-area { margin-top: 28px; }
   .reset-btn {
@@ -1019,6 +1022,10 @@
     <div class="prog" id="progDex"></div>
     <div class="dex-filter" id="dexFilter">
       <input type="search" class="dex-search" id="dexSearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
+      <div class="dex-row" data-key="view">
+        <div class="dex-row-label">みせかた</div>
+        <button class="dex-fbtn on" data-val="have">もっているだけ</button><button class="dex-fbtn" data-val="all">ぜんぶ</button>
+      </div>
       <div class="dex-row" data-key="rarity">
         <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="N">N</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SEC">SEC</button>
@@ -2596,7 +2603,11 @@
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
   var DEX_NO = {};
   DINOS.forEach(function (d, i) { DEX_NO[d.id] = i + 1; });
-  function dexNoHTML(d) { return '<div class="dex-no">No. ' + DEX_NO[d.id] + '</div>'; }
+  // 表示用の図鑑ラベル：通常種は 1〜（通常種だけを数えた連番）、SECは「S1」〜（SEC内の並び順）。DEX_NO は並び順インデックス（ソート・位置計算専用）
+  var DEX_LABEL = {};
+  (function () { var n = 0, sn = 0; DINOS.forEach(function (d) { DEX_LABEL[d.id] = d.rarity === 'SEC' ? 'S' + (++sn) : String(++n); }); })();
+  function dexNoText(id) { var l = DEX_LABEL[id]; return l.charAt(0) === 'S' ? l : 'No. ' + l; }
+  function dexNoHTML(d) { return '<div class="dex-no">' + dexNoText(d.id) + '</div>'; }
 
   // ===== 4ステータス（マスターデータ：[スタミナ, パワー, ガッツ]。速さは DINOS の speed） =====
   // レア度の帯：N 400〜620／R 480〜700／SR 560〜780／SSR 640〜860／UR 720〜920（4ステータス共通。最大999）
@@ -11918,7 +11929,7 @@
 
   // ===== ずかん =====
   // 図鑑の絞り込み条件（画面遷移でリセット、セーブしない）
-  var dexF = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: 'dex' };
+  var dexF = { q: '', view: 'have', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: 'dex' };
   var DEX_PAGE = 120, dexLimit = DEX_PAGE;   // 図鑑は120件ずつ描画（絞り込み・並び替えで先頭から数え直す）
   function toKata(str) {
     return String(str).replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
@@ -11930,14 +11941,22 @@
     for (var i = 0; i < KOURYU_OTHERS.length; i++) if (!(reg[KOURYU_OTHERS[i]] || owned[KOURYU_OTHERS[i]])) return true;
     return false;
   }
+  // Sゾーン（シークレット）を図鑑に出すか：SECを1体でもゲット（所持or登録）してから。それまでは「ぜんぶ」でも出さない
+  function secZoneOn(owned, reg) {
+    for (var i = 0; i < DINOS.length; i++) { var d = DINOS[i]; if (d.rarity === 'SEC' && (owned[d.id] || (reg && reg[d.id]))) return true; }
+    return false;
+  }
   // reg：登録済み（省略時は所持＝登録として扱う）。own: all／have（所持中）／reg（登録済みだが未所持）／not（未登録）
   function dexList(dinos, owned, f, favs, reg, seen) {
     reg = reg || owned;
     var q = toKata(f.q.trim());
     var kHide = kouryuHidden(owned, reg, seen);
+    var secOn = f.view === undefined ? true : secZoneOn(owned, reg);   // view は図鑑画面だけが持つ（パーティー選択は対象外）
     var list = dinos.filter(function (d) {
       if (kHide && d.id === 'kouryu') return false;   // 黄龍は他のSEC11種がそろうまで図鑑一覧から完全に除外（全フィルター・並び替え・検索の対象外）
       var o = !!owned[d.id], r = !!(reg[d.id] || owned[d.id]);
+      if (d.rarity === 'SEC' && !secOn) return false;
+      if (f.view === 'have' && f.own === 'all' && !o) return false;   // 標準＝所持のみ（「持っているか」を選んだときはそちらを優先）
       if (d.rarity === 'SEC' && !r && f.terr && f.terr !== 'all') return false;   // 未登録SECはキラキラシルエットで出すが、地形適性は正体が割れるので絞り込みの対象外
       if (f.rarity !== 'all' && d.rarity !== f.rarity) return false;
       if (f.terr && f.terr !== 'all' && affinityOf(d).goods.indexOf(f.terr) < 0) return false;   // とくいな地形（good2含む実効の得意で判定）
@@ -11962,7 +11981,7 @@
     return list;
   }
   function resetDexFilter() {
-    dexF = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: 'dex' };
+    dexF = { q: '', view: 'have', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: 'dex' };
     dexLimit = DEX_PAGE;
     $('dexSearch').value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#dexFilter .dex-row'), function (row) {
@@ -12009,7 +12028,16 @@
     });
     var list = dexList(DINOS, state.owned, dexF, state.favorites, state.registered, state.seen);
     var shown = list.slice(0, dexLimit);
+    var secHeadDone = false, secNote = 'Sは シークレットの ばんごうだよ';
     var html = shown.map(function (d) {
+      var head = '';
+      if (d.rarity === 'SEC' && !secHeadDone) {
+        secHeadDone = true;
+        head = dexF.sort === 'dex' ? '<div class="dex-sec-head">シークレット<small>' + secNote + '</small></div>' : '<div class="dex-sec-note">' + secNote + '</div>';
+      }
+      return head + dexItemHTML(d);
+    }).join('');
+    function dexItemHTML(d) {
       var o = state.owned[d.id], r = !!(state.registered[d.id] || o), sn = dexStage(d, state.owned, state.registered, state.seen) === 'seen';
       if (sn) return '<button class="dex-item seen" data-id="' + d.id + '">' + rarBadge(d) + '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>' + dexNoHTML(d) + '<div class="name">' + dinoNameHTML(d) + '<span class="seen-mark">みた</span></div></button>';
       if (d.rarity === 'SEC' && !r) return '<button class="dex-item unknown sec-unknown" data-id="' + d.id + '">' + secSilHTML(d) + dexNoHTML(d) + '<div class="name">？？？</div></button>';
@@ -12019,7 +12047,7 @@
         dinoSVG(d, !r, false, !!(o && o.shiny === true), o ? effRarity(d, o) : undefined) +
         dexNoHTML(d) +
         '<div class="name">' + (r ? dinoNameHTML(d) + (o && o.shiny === true ? shinyMark() : '') + (o ? totsuBadgeHTML(o) : goneMarkHTML()) : '？？？') + '</div></button>';
-    }).join('');
+    }
     var more = list.length - shown.length;
     if (more > 0) html += '<button class="dex-more" id="dexMore" type="button">もっと みる（あと ' + more + fg('匹', 'ひき') + '）</button>';
     if (!list.length && dexF.fav === 'fav' && !state.favorites.length) {
@@ -12069,9 +12097,10 @@
   function dexFullIds() {
     var f = { q: '', rarity: 'all', terr: 'all', own: 'all', fav: 'all', sort: dexF.sort };
     var ids = dexList(DINOS, state.owned, f, state.favorites, state.registered, state.seen).map(function (d) { return d.id; });
-    var kHide = kouryuHidden(state.owned, state.registered, state.seen);
+    var kHide = kouryuHidden(state.owned, state.registered, state.seen), secOn = secZoneOn(state.owned, state.registered);
     DINOS.forEach(function (d) {
       if (ids.indexOf(d.id) >= 0) return;
+      if (d.rarity === 'SEC' && !secOn) return;   // Sゾーンが出ていない間は番号めくりの対象にも入れない
       if (kHide && d.id === 'kouryu') return;   // 隠している間は番号めくりの対象にも入れない
       var pos = ids.length;   // 並び替え「名前」では未遭遇は最後尾
       if (dexF.sort === 'dex') pos = ids.filter(function (x) { return (DEX_NO[x] || 0) < DEX_NO[d.id]; }).length;
@@ -12082,7 +12111,7 @@
   }
   // 詳細を開いた時点の「めくり対象リスト」を決める：今のフィルタ結果の並びそのまま。開いた種がその中になければ（お気に入りピン等の一覧外から開いた場合）フィルタなしの並びにする
   function dexCaptureList(id) {
-    var unfiltered = !dexF.q.trim() && dexF.rarity === 'all' && dexF.terr === 'all' && dexF.own === 'all' && dexF.fav === 'all';
+    var unfiltered = !dexF.q.trim() && dexF.rarity === 'all' && dexF.terr === 'all' && dexF.own === 'all' && dexF.fav === 'all' && dexF.view === 'all';
     var ids = unfiltered ? dexFullIds() : dexList(DINOS, state.owned, dexF, state.favorites, state.registered, state.seen).map(function (d) { return d.id; });
     if (ids.indexOf(id) < 0) ids = dexFullIds();
     return ids;
@@ -12099,7 +12128,7 @@
     var prev = dexListNeighborId(id, -1), next = dexListNeighborId(id, 1), d = DINO_BY_ID[id];
     return '<div class="dex-nav">' +
       '<button type="button" data-dexnav="prev"' + (prev ? '' : ' disabled') + '>◀ まえ</button>' +
-      '<div class="dex-nav-mid"><span class="dn-no">No. ' + DEX_NO[id] + '</span><span class="dn-nm">' + (nameShown && d ? dinoNameHTML(d) : '？？？') + '</span></div>' +
+      '<div class="dex-nav-mid"><span class="dn-no">' + dexNoText(id) + '</span><span class="dn-nm">' + (nameShown && d ? dinoNameHTML(d) : '？？？') + '</span></div>' +
       '<button type="button" data-dexnav="next"' + (next ? '' : ' disabled') + '>つぎ ▶</button></div>' +
       '<div class="dex-nav-spacer"></div>';
   }
@@ -12169,7 +12198,7 @@
       // まだ（未遭遇）：一覧のタップ・ページめくりのどちらからも開ける（2026-12-15〜）。姿はシルエット・名前は出さない（SECもキラキラ付きシルエット。2026-12-12 ユーザー決定）
       $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
         (d.rarity === 'SEC' ? '<span class="sil-img">' + secSilHTML(d) + '</span>' : '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>') +
-        '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>？？？</h3>' +
+        '<h3><span class="dex-no-big">' + dexNoText(d.id) + '</span>？？？</h3>' +
         '<p class="note">まだ みつけていないよ</p>' + dexNavHTML(id, false);
       $('modalBg').classList.add('show');
       $('closeModal').addEventListener('click', closeModal);
@@ -12186,7 +12215,7 @@
         '<tr><td>でかた</td><td>' + dexRouteHTML(d) + '</td></tr>';
       $('modal').innerHTML = '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
         '<span class="sil-img">' + dinoSVG(d, true, false, false) + '</span>' +
-        '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + dinoNameHTML(d) + '</h3>' +
+        '<h3><span class="dex-no-big">' + dexNoText(d.id) + '</span>' + dinoNameHTML(d) + '</h3>' +
         '<p class="note">レースで みたことがあるよ</p>' +
         '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
         '<table>' + rowsS + '</table>' +
@@ -12224,7 +12253,7 @@
     $('modal').innerHTML =
       '<div class="modal-top"><button class="modal-x" id="closeModal" type="button">✕ とじる</button></div>' +
       (o ? '<div id="dexMainImg" class="dex-tap">' + dinoSVG(d, false, false, dexColorShiny, effRarity(d, o)) + '</div>' + colorCompareHTML(d, o, dexColorShiny) : '<div class="dex-tap" id="dexMainImg2">' + dinoSVG(d, false, false, isShiny(id)) + '</div>') +
-      '<h3><span class="dex-no-big">No. ' + DEX_NO[d.id] + '</span>' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
+      '<h3><span class="dex-no-big">' + dexNoText(d.id) + '</span>' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
       (gone ? '' : growBoxHTML(id)) +
       (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
