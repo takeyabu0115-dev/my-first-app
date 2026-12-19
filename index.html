@@ -683,6 +683,7 @@
   .ch-done { color: #2e7d32; font-weight: bold; font-size: 12px; }
   .ch-todo { color: #888; font-size: 11px; }
   #raceBody .ch-note { font-size: 12px; line-height: 1.4; margin: 0 0 3px; }
+  .mode-btn.locked { background: #eee; color: #888; border-style: dashed; }
   .mode-btn.sel { border-color: #8e44ad; background: #f3e5f5; color: #6c3483; }
   .rank-card { background: #fff; border: 3px solid #8e44ad; border-radius: 14px; padding: 6px 10px; margin-bottom: 6px; text-align: center; }
   .rank-big { font-size: 24px; font-weight: bold; line-height: 1.4; }
@@ -4787,10 +4788,22 @@
     { name: 'ブロンズ', bonus: 250, diff: 'easy' },
     { name: 'シルバー', bonus: 320, diff: 'mid' },
     { name: 'ゴールド', bonus: 400, diff: 'mid' },
-    { name: 'プラチナ', bonus: 520, diff: 'hard' },
-    { name: 'チャンピオン', bonus: 700, diff: 'hard' }
+    { name: 'プラチナ', bonus: 680, diff: 'hard' },
+    { name: 'マスター', bonus: 800, diff: 'hard' },   // 階級名は仮称（ダイヤモンド／マスターで未確定）：ここ1か所を書き換えれば全UIに反映される
+    { name: 'チャンピオン', bonus: 900, diff: 'hard' }
   ];
   var RANK_MAX = RANKS.length - 1;
+  // 階級インデックスの意味づけ：2026-12-19 に プラチナとチャンピオンの間へマスターを挿入（旧 rank 5＝チャンピオン → 新 rank 6）。
+  // セーブの rankScheme が RANK_SCHEME でなければ旧形式として1回だけ移行する（stateFromRaw）
+  var RANK_SCHEME = 2;
+  // ほかく・チャレンジの解放：チャンピオン階級に到達、または過去にチャレンジ／捕獲を使った実績がある（既存セーブ救済）
+  function championUnlocked(st) {
+    if (!st) return false;
+    if (Number.isInteger(st.rank) && st.rank >= RANK_MAX) return true;
+    if (st.challenge && (st.challenge.r1 === true || st.challenge.r2 === true)) return true;
+    var o = st.owned;
+    return !!(o && typeof o === 'object' && (o.behemoth || o.surtr || o.yog));
+  }
   var TOUR_RACES = 3, TOUR_WIN_PTS = 12;
   var TOUR_POINTS = [5, 3, 2, 1];   // 1位〜4位
   var PROMO_COINS = 2000, PROMO_SNACKS = 2, CHAMP_COINS = 1000, CHAMP_SNACKS = 1;
@@ -4957,7 +4970,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, capSkip: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, capSkip: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, rankScheme: RANK_SCHEME, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -5065,27 +5078,34 @@
     return dateStr(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - ((dt.getDay() + 6) % 7)));
   }
   // その週の3つ：週番号で3つ組（C(8,3)=56通り）を選ぶ。11は56と互いに素なので、翌週は必ず別の組み合わせになる
-  function weeklyKeysFor(wk) {
+  // 未解放（championUnlocked でない）のプレイヤーには wcap1（ほかく）を配らない：除いた pool で同じ方式に選ぶ。解放済みの選出は従来と同一
+  function weeklyKeysFor(wk, locked) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(wk);
     var week = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 / 7);
-    var N = WEEKLY_POOL.length, total = N * (N - 1) * (N - 2) / 6;
+    var pool = locked ? WEEKLY_POOL.filter(function (x) { return x.key !== 'wcap1'; }) : WEEKLY_POOL;
+    var N = pool.length, total = N * (N - 1) * (N - 2) / 6;
     var idx = (((week * 11) % total) + total) % total, n = 0, out = [];
     for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) for (var c = b + 1; c < N; c++) {
-      if (n++ === idx) out = [WEEKLY_POOL[a].key, WEEKLY_POOL[b].key, WEEKLY_POOL[c].key];
+      if (n++ === idx) out = [pool[a].key, pool[b].key, pool[c].key];
     }
     return out;
   }
-  function newWeekly(wk) {
-    return { week: wk, bonusClaimed: false, items: weeklyKeysFor(wk).map(function (k) { return { key: k, prog: 0, claimed: false }; }) };
+  function newWeekly(wk, locked) {
+    return { week: wk, bonusClaimed: false, items: weeklyKeysFor(wk, locked).map(function (k) { return { key: k, prog: 0, claimed: false }; }) };
   }
-  function sanitizeWeekly(raw, wk) {
-    if (!raw || typeof raw !== 'object' || raw.week !== wk || !Array.isArray(raw.items) || raw.items.length !== 3) return newWeekly(wk);
-    var keys = weeklyKeysFor(wk), out = { week: wk, bonusClaimed: false, items: [] };
+  function sanitizeWeekly(raw, wk, locked) {
+    if (!raw || typeof raw !== 'object' || raw.week !== wk || !Array.isArray(raw.items) || raw.items.length !== 3) return newWeekly(wk, locked);
+    // 未解放：wcap1 なしの組だけ有効（wcap1 入りの進行中ウィークリーは作り直す）。解放済み：従来の組に加え、未解放の間に配られた組も有効（解放した週に進捗を消さない）
+    var keys = weeklyKeysFor(wk, locked), out = { week: wk, bonusClaimed: false, items: [] };
+    if (!locked) {
+      var lk = weeklyKeysFor(wk, true);
+      if (lk.join() !== keys.join() && raw.items.every(function (x, i) { return x && x.key === lk[i]; })) keys = lk;
+    }
     for (var i = 0; i < 3; i++) {
       var it = raw.items[i], def = weeklyDef(keys[i]);
-      if (!it || typeof it !== 'object' || it.key !== keys[i]) return newWeekly(wk);
+      if (!it || typeof it !== 'object' || it.key !== keys[i]) return newWeekly(wk, locked);
       var p = Number(it.prog);
-      if (!Number.isInteger(p) || p < 0) return newWeekly(wk);
+      if (!Number.isInteger(p) || p < 0) return newWeekly(wk, locked);
       p = Math.min(p, def.goal);
       out.items.push({ key: keys[i], prog: p, claimed: it.claimed === true && p >= def.goal });
     }
@@ -5094,7 +5114,7 @@
   }
   function ensureWeekly(st, t) {
     var wk = weekStartStr(t);
-    if (!st.weekly || st.weekly.week !== wk) st.weekly = sanitizeWeekly(st.weekly, wk);
+    if (!st.weekly || st.weekly.week !== wk) st.weekly = sanitizeWeekly(st.weekly, wk, !championUnlocked(st));
     return st.weekly;
   }
   function weeklyAdd(st, key, n, t) {
@@ -5315,7 +5335,6 @@
       s.urPromoRefund2 = 'done';
       s.urPromoRefund3 = 'done';
       s.dailyMissions = sanitizeMissions(d && d.dailyMissions, todayStr());
-      s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()));
       // とくいわざの実：既知の種類だけ、1〜999の整数。無い・変な値は空（移行フラグ不要：欠けていれば空として読む）
       s.fruits = {};
       if (d && d.fruits && typeof d.fruits === 'object' && !Array.isArray(d.fruits)) {
@@ -5331,7 +5350,11 @@
       // おやつ：0以上の整数だけ。それ以外（無い・小数・負・文字）は0
       s.snacks = (d && typeof d.snacks === 'number' && Number.isInteger(d.snacks) && d.snacks >= 0 && d.snacks <= STAT_MAX) ? d.snacks : 0;
       // 階級・トロフィー・大会の途中経過：変な値は初期値
-      s.rank = (d && Number.isInteger(d.rank) && d.rank >= 0 && d.rank <= RANK_MAX) ? d.rank : 0;
+      // 旧形式（rankScheme が無い／違う）の rank は旧インデックス（0〜5、5＝チャンピオン）：5 だけ新6へ移す（2026-12-19 マスター挿入）。1回だけ（rankScheme を書く）
+      var rk0 = (d && Number.isInteger(d.rank)) ? d.rank : 0;
+      if (d && d.rankScheme !== RANK_SCHEME) { rk0 = rk0 === 5 ? 6 : (rk0 > 5 ? 0 : rk0); s.migrated = true; }
+      s.rank = (rk0 >= 0 && rk0 <= RANK_MAX) ? rk0 : 0;
+      s.rankScheme = RANK_SCHEME;
       s.trophies = (d && typeof d.trophies === 'number' && Number.isInteger(d.trophies) && d.trophies >= 0 && d.trophies <= STAT_MAX) ? d.trophies : 0;
       s.tour = sanitizeTour(d && d.tour);
       s.partyPresets = sanitizePresets(d && d.partyPresets);
@@ -5375,6 +5398,8 @@
       }
       // チャレンジレースの初回クリア済みフラグ（2026-12-19 第B段）：欠損・不正値（true 以外）は未クリア（false）。報酬の付与は初回クリアの1回だけ
       s.challenge = { r1: !!(d && d.challenge && typeof d.challenge === 'object' && d.challenge.r1 === true), r2: !!(d && d.challenge && typeof d.challenge === 'object' && d.challenge.r2 === true) };
+      // ウィークリー：解放判定（rank・challenge・owned）が出そろったここで検証する
+      s.weekly = sanitizeWeekly(d && d.weekly, weekStartStr(todayStr()), !championUnlocked(s));
       // デイリーボーナス：最終受け取り日（実在する YYYY-MM-DD だけ）と連続日数。変な値は初期化
       if (d && typeof d.lastDaily === 'string' && dateStrOk(d.lastDaily)) {
         s.lastDaily = d.lastDaily;
@@ -14129,8 +14154,8 @@
     return '<div class="mode-row" id="modeRow">' +
       '<button class="mode-btn' + (tourMode || captureMode || challengeMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
       '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button>' +
-      '<button class="mode-btn' + (captureMode ? ' sel' : '') + '" data-mode="capture">🦖 ほかく</button>' +
-      '<button class="mode-btn' + (challengeMode ? ' sel' : '') + '" data-mode="challenge">🔥 チャレンジ</button></div>';
+      '<button class="mode-btn' + (captureMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="capture">' + (championUnlocked(state) ? '🦖' : '🔒') + ' ほかく</button>' +
+      '<button class="mode-btn' + (challengeMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="challenge">' + (championUnlocked(state) ? '🔥' : '🔒') + ' チャレンジ</button></div>';
   }
   // チャレンジの選択UI：2つの挑戦（クリア済みマーク付き）＋ 選んだ挑戦の短い説明。レース2は「いまのパーティー」の事前表示つき（案A）
   function chClearMark(k) { return state.challenge && state.challenge[k] === true ? '<span class="ch-done">✅ クリアずみ</span>' : '<span class="ch-todo">まだ</span>'; }
@@ -14174,7 +14199,7 @@
         '<button class="bigbtn green" id="tourNext">' + fg('次', 'つぎ') + 'の レースへ</button><button class="tour-quit" id="tourQuit2">たいかいを やめる</button>';
     } else if (tr.promoted) {
       h = '<h3>🎉 ' + fg('優勝', 'ゆうしょう') + '！ ' + fg('昇級', 'しょうきゅう') + '！</h3><div class="rank-big">' + esc(ri.name) + ' → ' + esc(rankInfo(tr.rankAfter).name) + '</div>' +
-        '<p class="note">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '！ ボーナス ' + tr.coins + 'コイン ＋ 🍪おやつ ' + tr.snacks + 'こ ＋ ⭐ほしのカケラ ' + tr.shards + 'こ</p><button class="bigbtn green" id="tourNext">やったね！</button>';
+        '<p class="note">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '！ ボーナス ' + tr.coins + 'コイン ＋ 🍪おやつ ' + tr.snacks + 'こ ＋ ⭐ほしのカケラ ' + tr.shards + 'こ</p>' + (tr.rankAfter >= RANK_MAX ? '<p class="note">🎊 ' + fg('捕獲', 'ほかく') + 'と チャレンジが あそべるように なったよ！</p>' : '') + '<button class="bigbtn green" id="tourNext">やったね！</button>';
     } else if (tr.won) {
       h = '<h3>🏆 チャンピオンたいかい ' + fg('優勝', 'ゆうしょう') + '！</h3><div class="rank-big">🏆 トロフィー ' + (state.trophies | 0) + 'こ</div>' +
         '<p class="note">' + fg('合計', 'ごうけい') + ' ' + tr.total + fg('点', 'てん') + '！ ボーナス ' + tr.coins + 'コイン ＋ 🍪おやつ ' + tr.snacks + 'こ ＋ ⭐ほしのカケラ ' + tr.shards + 'こ ＋ トロフィー 1こ</p><button class="bigbtn green" id="tourNext">やったね！</button>';
@@ -14250,6 +14275,10 @@
       if (!t || racing) return;
       var m = t.getAttribute('data-mode');
       var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge';
+      if ((wantCap || wantCh) && !championUnlocked(state)) {   // ロック中：切り替えず案内だけ（二重の守り）
+        openHelp('🔒 ' + 'まだ あそべないよ', '<p class="note">たいかいで <b>' + esc(RANKS[RANK_MAX].name) + '</b>に なると あそべるよ！</p>');
+        return;
+      }
       if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode) return;
       tourMode = wantTour;
       captureMode = wantCap;

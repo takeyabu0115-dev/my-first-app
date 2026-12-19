@@ -57,6 +57,7 @@ const RAR = (() => {
   return r;
 })();
 
+const MONDAY = (() => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7)); const p2 = x => String(x).padStart(2, '0'); return m.getFullYear() + '-' + p2(m.getMonth() + 1) + '-' + p2(m.getDate()); })();   // 今週の月曜（ウィークリーの週キー）
 const FIXTURES = [
   {
     name: '1. 旧セーブ（移行フラグなし・星つき格上げ種あり）',
@@ -322,6 +323,52 @@ const FIXTURES = [
     save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: [true, true], owned: { giga: own(1) }, registered: ['giga'] }),
     expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0 },
   },
+  // ---- 2026-12-19 チャンピオン制：階級にマスターを挿入（旧 rank 5＝チャンピオン → 新 rank 6）。rankScheme=2 を1回だけ書く ----
+  {
+    name: '10a. 旧形式 rank 5（チャンピオン）→ 新 rank 6 へ移行・トロフィー保持・再読み込みで再シフトしない',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 5, trophies: 3, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 6, trophies: 3, shards: 0 },
+  },
+  {
+    name: '10b. 旧形式 rank 4（プラチナ）→ そのまま 4・未解放（wcap1 は配られない）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 4, trophies: 0, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 4, trophies: 0, noWcap1: true, shards: 0 },
+  },
+  {
+    name: '10c. 旧形式 rank 0／1／2／3 → 値不変（0 のまま・3 のまま）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 3, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 3, noWcap1: true, shards: 0 },
+  },
+  {
+    name: '10d. 移行済み（rankScheme=2）rank 5＝マスター → 5 のまま（6 へ上げない）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 5, rankScheme: 2, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 5, noWcap1: true, shards: 0 },
+  },
+  {
+    name: '10e. 移行済み rank 6（チャンピオン）→ 6 のまま',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 6, rankScheme: 2, trophies: 1, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 6, trophies: 1, shards: 0 },
+  },
+  {
+    name: '10f. 旧形式の範囲外 rank 6（不正）→ 0 に戻る',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 6, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 0, noWcap1: true, shards: 0 },
+  },
+  {
+    name: '10g. 新規（セーブなし）→ rank 0・rankScheme=2（移行は走らない）',
+    save: null,
+    expect: { rank: 0 },
+  },
+  {
+    name: '10h. 救済条件（チャレンジ r2 クリア済み・rank 1）→ rank は変えない（解放判定は別。wcap1 は配ってよい）',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 1, challenge: { r1: false, r2: true }, owned: { giga: own(1) }, registered: ['giga'] }),
+    expect: { coinsMin: 4000, rank: 1, shards: 0 },
+  },
+  {
+    name: '10i. wcap1 入りの進行中ウィークリー＋未解放 → wcap1 のない組へ作り直す',
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 2, owned: { giga: own(1) }, registered: ['giga'], weekly: { week: MONDAY, bonusClaimed: false, items: [{ key: 'wcap1', prog: 1, claimed: false }, { key: 'wrace5', prog: 2, claimed: false }, { key: 'wwin3', prog: 0, claimed: false }] } }),
+    expect: { coinsMin: 4000, rank: 2, noWcap1: true, shards: 0 },
+  },
 ];
 
 // ---------- 静的サーバー（index.html を無改造で配るだけ） ----------
@@ -343,7 +390,7 @@ const snap = (raw) => {
   if (!d) return null;
   const owned = {};
   Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, shiny: d.owned[id].shiny, star: d.owned[id].star || 0, lv: d.owned[id].lv, bonus: d.owned[id].bonus, exp: d.owned[id].exp }; });
-  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu, challenge: d.challenge };
+  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu, challenge: d.challenge, rank: d.rank, rankScheme: d.rankScheme, trophies: d.trophies, weeklyKeys: d.weekly && Array.isArray(d.weekly.items) ? d.weekly.items.map(x => x.key) : null };
 };
 
 async function main() {
@@ -400,6 +447,10 @@ async function main() {
       }
       if (ex.coinsMin !== undefined) chk('コイン ≥ ' + ex.coinsMin, a1.coins >= ex.coinsMin, 'coins=' + a1.coins);
       if (ex.challenge !== undefined) chk('チャレンジ初回クリアフラグ = ' + JSON.stringify(ex.challenge), JSON.stringify(a1.challenge) === JSON.stringify(ex.challenge), '実測 ' + JSON.stringify(a1.challenge));
+      if (ex.rank !== undefined) chk('階級 rank = ' + ex.rank + '（rankScheme=2 が書かれる）', a1.rank === ex.rank && a1.rankScheme === 2, '実測 rank=' + a1.rank + ' rankScheme=' + a1.rankScheme);
+      if (ex.trophies !== undefined) chk('トロフィー = ' + ex.trophies, a1.trophies === ex.trophies, '実測 ' + a1.trophies);
+      if (ex.noWcap1) chk('ウィークリーに wcap1 が無い（未解放）', a1.weeklyKeys && a1.weeklyKeys.length === 3 && !a1.weeklyKeys.includes('wcap1'), JSON.stringify(a1.weeklyKeys));
+      if (fx.save !== null || ex.rank !== undefined) chk('rank が再読み込みで再シフトしない（冪等）', a1.rank === (a2 && a2.rank) && a1.rank === (a3 && a3.rank), 'rank ' + a1.rank + '→' + (a2 && a2.rank) + '→' + (a3 && a3.rank));
       if (ex.shards !== undefined) chk('カケラ = ' + ex.shards, a1.shards === ex.shards, '実測 ' + a1.shards);
       if (ex.ownedCount !== undefined) chk('所持 = ' + ex.ownedCount + '種', Object.keys(a1.owned).length === ex.ownedCount, '実測 ' + Object.keys(a1.owned).length);
       if (ex.stars) Object.keys(ex.stars).forEach(id => chk('星の切り詰め ' + id + ' → 星' + ex.stars[id], a1.owned[id] && a1.owned[id].star === ex.stars[id], '実測 ' + (a1.owned[id] ? a1.owned[id].star : '所持なし')));

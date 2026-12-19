@@ -57,7 +57,7 @@ const FLAGS = { mig999: true, mig2000: true, mig5000: true, migTotsu: true, urPr
 const STRONG = { soseiryu: own(30), revelation: own(30), kouryu: own(30) };
 const WEAK = { teleocrater: own(1), yi: own(1), styraco: own(1) };
 const pad2 = n => String(n).padStart(2, '0'), _d = new Date(), TODAY = _d.getFullYear() + '-' + pad2(_d.getMonth() + 1) + '-' + pad2(_d.getDate());
-const save = (owned, extra) => Object.assign({ lastDaily: TODAY, guideDone: true, coins: 5000, owned, registered: Object.fromEntries(Object.keys(owned).map(k => [k, true])), party: Object.keys(owned) }, FLAGS, extra || {});
+const save = (owned, extra) => Object.assign({ lastDaily: TODAY, guideDone: true, coins: 5000, owned, registered: Object.fromEntries(Object.keys(owned).map(k => [k, true])), party: Object.keys(owned), rank: 6, rankScheme: 2 }, FLAGS, extra || {});
 async function main() {
   const html = fs.readFileSync(INDEX);
   const srv = http.createServer((req, res) => { const u = req.url.split('?')[0];

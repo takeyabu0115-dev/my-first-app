@@ -18,7 +18,7 @@ const FLAGS = { mig999: true, mig2000: true, mig5000: true, migTotsu: true, urPr
 const STRONG = { soseiryu: own(30), revelation: own(30), kouryu: own(30) };      // yog（基礎+400）を抜ける最強編成
 const WEAK = { teleocrater: own(1), yi: own(1), styraco: own(1) };                // まず抜けない編成
 const pad2 = n => String(n).padStart(2, '0'), _d = new Date(), TODAY = _d.getFullYear() + '-' + pad2(_d.getMonth() + 1) + '-' + pad2(_d.getDate());   // 起動時のログインボーナスのモーダルを出さないため lastDaily を今日にする
-const save = (owned, extra) => Object.assign({ lastDaily: TODAY, guideDone: true, coins: 5000, owned, registered: Object.fromEntries(Object.keys(owned).map(k => [k, true])), party: Object.keys(owned), secFirst: {}, challenge: { r1: false, r2: false } }, FLAGS, extra || {});
+const save = (owned, extra) => Object.assign({ lastDaily: TODAY, guideDone: true, coins: 5000, owned, registered: Object.fromEntries(Object.keys(owned).map(k => [k, true])), party: Object.keys(owned), secFirst: {}, challenge: { r1: false, r2: false }, rank: 6, rankScheme: 2 }, FLAGS, extra || {});
 const results = []; let fails = 0;
 const chk = (label, ok, detail) => { results.push({ label, ok: !!ok, detail }); if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + label + (detail !== undefined ? '  [' + detail + ']' : '')); };
 
