@@ -2576,8 +2576,8 @@
     { id: 'anomalocaris', name: 'アノマロカリス', rarity: 'UR', era: 'カンブリア紀', size: '約1m', speed: 664, type: 'marine', color: '#96503c' },
     { id: 'ammonite', name: 'アンモナイト', rarity: 'UR', era: '古生代〜白亜紀', size: '約30cm', speed: 820, type: 'marine', color: '#a8622a' },
     { id: 'dunkleosteus', name: 'ダンクレオステウス', rarity: 'UR', era: 'デボン紀後期', size: '約6m', speed: 760, type: 'marine', color: '#3e6a8f' },
-    // コンプ報酬シークレット3体（2026-12-16 第2期）：ガチャ・CPUには出ない（REWARD_ONLY_IDS）。第3期で並びを バハムート→テュフォン→黄龍→創生竜 に確定（黄龍は最終の創生竜の一個前＝図鑑No.1243）。ほかの既存種の順序は不変
-    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・がったい・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は末尾追加の自動採番（1248〜1250）
+    // コンプ報酬シークレット3体（2026-12-16 第2期）：ガチャ・CPUには出ない（REWARD_ONLY_IDS）。第3期で並びを バハムート→テュフォン→黄龍→創生竜 に確定（黄龍は最終の創生竜の一個前＝図鑑No.1243）。2026-12-20 拓也の指摘で創生竜を全体の末尾（S21・No.1250）へ是正＝後付けの特別シークレット3体（ベヒーモス・スルト・ヨグ）は創生竜の前（S18〜S20）。ほかの既存種の順序は不変
+    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・がったい・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は配列順の自動採番（ベヒーモス1247・スルト1248・ヨグ1249、末尾の創生竜は1250＝2026-12-20 に創生竜を最後へ是正）
     { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' },
     { id: 'phoenix', name: 'フェニックス', rarity: 'SEC', era: '伝説', size: '約6m', speed: 985, type: 'dragon', color: '#ff7a2e' },
     { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#9c6b30' },
@@ -2595,10 +2595,10 @@
     { id: 'typhon', name: 'テュフォン', rarity: 'SEC', era: '伝説', size: '約40m', speed: 975, type: 'dragon', color: '#3a2a2a' },
     { id: 'kouryu', name: '黄龍', rarity: 'SEC', era: '伝説', size: '約50m', speed: 999, type: 'dragon', color: '#edb200' },
     { id: 'revelation', name: '黙示録の龍', rarity: 'SEC', era: '伝説', size: '約50m', speed: 990, type: 'dragon', color: '#b01818' },
-    { id: 'soseiryu', name: '創生竜', rarity: 'SEC', era: '伝説', size: '約60m', speed: 999, type: 'dragon', color: '#f2c230' },
     { id: 'behemoth', name: 'ベヒーモス', rarity: 'SEC', era: '伝説', size: '約20m', speed: 960, type: 'dragon', color: '#c9b48a' },
     { id: 'surtr', name: 'スルト', rarity: 'SEC', era: '伝説', size: '約12m', speed: 960, type: 'dragon', color: '#3a1d1a' },
-    { id: 'yog', name: 'ヨグ＝ソトース', rarity: 'SEC', era: '伝説', size: 'ふしぎな大きさ', speed: 960, type: 'dragon', color: '#8f7be0' }
+    { id: 'yog', name: 'ヨグ＝ソトース', rarity: 'SEC', era: '伝説', size: 'ふしぎな大きさ', speed: 960, type: 'dragon', color: '#8f7be0' },
+    { id: 'soseiryu', name: '創生竜', rarity: 'SEC', era: '伝説', size: '約60m', speed: 999, type: 'dragon', color: '#f2c230' },
   ];
   var DINO_BY_ID = {};
   DINOS.forEach(function (d) { DINO_BY_ID[d.id] = d; });
