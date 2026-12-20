@@ -74,7 +74,7 @@ const STATS = vm.runInNewContext('(' + statsText + ')');
 const DINO_BY_ID = {};
 DINOS.forEach(d => { DINO_BY_ID[d.id] = d; const s = STATS[d.id]; d.stamina = s[0]; d.power = s[1]; d.guts = s[2]; });
 
-const CH1B_DEFAULT = 1300, CH1L_DEFAULT = 1.8;   // index.html の CH_R1_BONUS / CH_R1_LEN と同期（セルフチェックで照合）
+const CH1B_DEFAULT = 1460, CH1L_DEFAULT = 2.0;   // index.html の CH_R1_BONUS / CH_R1_LEN と同期（セルフチェックで照合）
 // ---------- 再現した定数（セルフチェックで index.html の文字列と照合する） ----------
 const C = {
   LV_STEP: 15, EXP_MAX_LV: 20, TOTSU_MAX: 10, LV_ABS_MAX: 30,   // 2026-12-15 レベル＆凸：かぶりボーナス（MAX_BONUS/DUP_BONUS）と MAX_LV を廃止し、EXP_MAX_LV/TOTSU_MAX/LV_ABS_MAX に置き換え
@@ -156,7 +156,7 @@ const COURSES = [
   { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, diff: 'mid', opt: true },
   { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'mid', opt: true },
   { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, diff: 'hard', opt: true },
-  { id: 'adventure2', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi', 'iwaba', 'yougan'], gim: { 2: 'hurdle', 4: 'slope', 6: 'slope' }, diff: 'hard', opt: true },   // r1専用の8区間（2026-12-19。本体は only:'r1'。ここでも opt:true＝cond.course 指定時だけ）
+  { id: 'adventure2', segs: process.env.CH1SEGS ? process.env.CH1SEGS.split(',') : ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi', 'kusamura', 'iwaba'], gim: { 2: 'hurdle', 4: 'slope', 6: 'slope' }, diff: 'hard', opt: true },   // r1専用の8区間（2026-12-19。本体は only:'r1'。ここでも opt:true＝cond.course 指定時だけ）
   { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, diff: 'hard', opt: true }
 ];
 
@@ -353,6 +353,7 @@ function gachaTeam(n, pick, lv, allow) {   // allow: 手持ちのうち使える
     return { dino: d, st, total: st.speed + st.stamina + st.power + st.guts };
   });
   if (allow) { for (let q = list.length - 1; q >= 0; q--) if (!allow.includes(list[q].dino.rarity)) list.splice(q, 1); }
+  if (allow && !list.length) return gachaTeam(n, pick, lv, allow);   // 2026-12-20：n連でallowのレア度が0体のレースは引き直す（従来はここで例外終了していた。クラッシュしていた場合だけ乱数が進む＝他の結果は不変）
   if (pick === 'top') list.sort((a, b) => b.total - a.total);
   else if (pick === 'top10rand') { list.sort((a, b) => b.total - a.total); const t10 = list.slice(0, 10); for (let k = t10.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = t10[k]; t10[k] = t10[j]; t10[j] = t; } return t10.slice(0, 3); }
   else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = list[k]; list[k] = list[j]; list[j] = t; }
@@ -553,7 +554,7 @@ function selfCheck() {
   }
   for (const [n, v] of [['CH_R1_BONUS', Number(process.env.CH1B || CH1B_DEFAULT)], ['CH_R1_LEN', Number(process.env.CH1L || CH1L_DEFAULT)], ['CH_R2_BONUS', Number(process.env.CH2B || 1040)]]) check('定数 ' + n + '（チャレンジ）', num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) === v, 'src=' + num(new RegExp('\\b' + n + ' *= *([0-9.]+)')) + ' harness=' + v);
   { const m = SRC.match(/r1: \{ id: 'r1',[^\n]*\}/); const line = m ? m[0] : '';
-    check('CH_RACES.r1（course=adventure2／len=CH_R1_LEN／rates SEC50・UR50／cpuMax）', /course: 'adventure2'/.test(line) && /len: CH_R1_LEN/.test(line) && /rates: \[ \{ r: 'SEC', p: 50 \}, \{ r: 'UR', p: 50 \} \]/.test(line) && /cpuMax: true/.test(line), line.slice(0, 120)); }
+    check('CH_RACES.r1（course=adventure2／len=CH_R1_LEN／rates SEC90・UR10／cpuMax）', /course: 'adventure2'/.test(line) && /len: CH_R1_LEN/.test(line) && /rates: \[ \{ r: 'SEC', p: 90 \}, \{ r: 'UR', p: 10 \} \]/.test(line) && /cpuMax: true/.test(line), line.slice(0, 120)); }
   check('r1 敵プール（特別SEC3体除外）', /d\.rarity === r && !exclude\[d\.id\] && !isSpecialSec\(d\.id\)/.test(SRC) && SPECIAL_SEC.join() === 'behemoth,surtr,yog' && SRC.includes("var SPECIAL_SEC_IDS = ['behemoth', 'surtr', 'yog']"), '');
   check('r1 敵個体（lv=LV_ABS_MAX・count=1+TOTSU_MAX）', /function makeCpuMaxOwned\(d\) \{ return \{ lv: LV_ABS_MAX, count: 1 \+ TOTSU_MAX, roll: newRoll\(d\.rarity\) \}; \}/.test(SRC), '');
   check('SEG_N のコース依存化（segN()=segs.length）', /function segN\(\) \{ return \(course && course\.segs && course\.segs\.length\) \|\| SEG_N; \}/.test(SRC) && !/[^a-zA-Z_]SEG_N - 1/.test(SRC.replace(/function segN[^\n]*/, '')), '');
@@ -683,7 +684,7 @@ function main() {
   // 値は index.html の CH_R1_BONUS / CH_R2_BONUS（セルフチェックで一致確認）。CH1B/CH2B/CH1O（環境変数）で候補を試せる（その間セルフチェックは不一致になる）
   const CH1 = { rates: [['UR', 40], ['SSR', 60]], bonus: 1300, other: Number(process.env.CH1O || 0) };   // 旧r1モデル（〜2026-12-19 再設計前。Lv1＋速さ+1300、大冒険6区間・上級len1.3）。「参考：現行最大」比較のため固定値のまま残す
   // 新r1モデル（2026-12-19 超むずい再設計）：CPU＝SEC/UR 最大個体（Lv30）、コース adventure2（8区間）、専用 len。値は index.html の CH_R1_BONUS／CH_R1_LEN（セルフチェックで一致確認）。CH1B／CH1L／CH1S（SEC比率%）で候補を試せる（その間セルフチェックは不一致になる）
-  const CH1S = Number(process.env.CH1S || 50);
+  const CH1S = Number(process.env.CH1S || 90);
   const CH1N = { rates: [['SEC', CH1S], ['UR', 100 - CH1S]], bonus: Number(process.env.CH1B || CH1B_DEFAULT), other: 0, len: Number(process.env.CH1L || CH1L_DEFAULT), maxCpu: true };
   const CH2 = { rates: [['SR', 30], ['R', 40], ['N', 30]], bonus: Number(process.env.CH2B || 1040), other: 0 };
   const G = (pick, lv, allow, n) => ({ gacha: n, pick, lv, allow });

@@ -4705,11 +4705,11 @@
   var DIFF_ORDER = ['easy', 'mid', 'hard'];
   // ===== チャレンジモード（2026-12-19 第B段）：初回クリアの1回だけ特別シークレットがもらえる2つの挑戦。state.challenge = { r1, r2 }（初回クリア済みフラグ）。難易度 state.difficulty には触れない =====
   // CPU 速さボーナスは第C段のハーネスで確定した値。レア度抽選（rates）はレース1＝SSR・URのみ／レース2＝N・R・SRのみ（SEC は CPU に出さない）。賞金・経験値は diff のテーブルを使う
-  var CH_R1_LEN = 1.8;      // レース1専用のコースの長さ倍率（2026-12-19 超むずい再設計：上級の1.3から延長。スタミナ2体では足りない長さ）
-  var CH_R1_BONUS = 1300;   // レース1（超高難易度）CPU 速さボーナス（2026-12-19 第C段でハーネス確定：初期値1000→1300。最大育成（UR/SEC最上位3体 Lv30）45%台）
+  var CH_R1_LEN = 2.0;      // レース1専用のコースの長さ倍率（2026-12-19 超むずい再設計：上級の1.3から延長。2026-12-20 ハーネス確定＝上限2.0）
+  var CH_R1_BONUS = 1460;   // レース1（超高難易度）CPU 速さボーナス（2026-12-20 拓也決定で上限拡大→ハーネス確定：1460。想定解 約42%／2体 約12%／無対策 約11%／Lv25 約5%）
   var CH_R2_BONUS = 1040;   // レース2（制限）CPU 速さボーナス（同：初期値450→1040。N/R/SR 最上位3体 Lv30 で5割前後）
   var CH_RACES = {
-    r1: { id: 'r1', title: '超高難易度レース', ruby: '<span class="fg">超高難易度<span class="r">ちょうこうなんいど</span></span>レース', diff: 'hard', course: 'adventure2', len: CH_R1_LEN, bonus: CH_R1_BONUS, rates: [ { r: 'SEC', p: 50 }, { r: 'UR', p: 50 } ], cpuMax: true, reward: 'behemoth', count: 11, lv: 21, limit: null },
+    r1: { id: 'r1', title: '超高難易度レース', ruby: '<span class="fg">超高難易度<span class="r">ちょうこうなんいど</span></span>レース', diff: 'hard', course: 'adventure2', len: CH_R1_LEN, bonus: CH_R1_BONUS, rates: [ { r: 'SEC', p: 90 }, { r: 'UR', p: 10 } ], cpuMax: true, reward: 'behemoth', count: 11, lv: 21, limit: null },
     r2: { id: 'r2', title: '制限レース', ruby: '<span class="fg">制限<span class="r">せいげん</span></span>レース', diff: 'mid', course: 'badland', bonus: CH_R2_BONUS, rates: [ { r: 'N', p: 30 }, { r: 'R', p: 40 }, { r: 'SR', p: 30 } ], reward: 'surtr', count: 1, lv: 1, limit: ['N', 'R', 'SR'] }
   };
   var CH_ORDER = ['r1', 'r2'];
@@ -13521,7 +13521,7 @@
     { id: 'gorge', segs: ['iwaba', 'ike', 'sunachi', 'numa', 'shibafu', 'iwaba'], gim: { 1: 'hurdle', 5: 'slope' }, family: 'stone', diff: 'mid', ruby: '<span class="fg">渓谷<span class="r">けいこく</span></span>' },
     { id: 'sunset', segs: ['kusamura', 'yakeato', 'kougen', 'sunachi', 'kusamura', 'kougen'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'mid', ruby: '<span class="fg">夕焼け<span class="r">ゆうやけ</span></span>' },
     { id: 'adventure', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi'], gim: { 2: 'hurdle', 4: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">大冒険<span class="r">だいぼうけん</span></span>' },
-    { id: 'adventure2', only: 'r1', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi', 'iwaba', 'yougan'], gim: { 2: 'hurdle', 4: 'slope', 6: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">大冒険<span class="r">だいぼうけん</span></span>・<span class="fg">極<span class="r">きわみ</span></span>' },   // r1（超高難易度）専用の8区間コース（2026-12-19）。only 付きは coursesFor の抽選に入れない
+    { id: 'adventure2', only: 'r1', segs: ['kusamura', 'iwaba', 'numa', 'koori', 'yougan', 'arashi', 'kusamura', 'iwaba'], gim: { 2: 'hurdle', 4: 'slope', 6: 'slope' }, family: 'grass', diff: 'hard', ruby: '<span class="fg">大冒険<span class="r">だいぼうけん</span></span>・<span class="fg">極<span class="r">きわみ</span></span>' },   // r1（超高難易度）専用の8区間コース（2026-12-19）。only 付きは coursesFor の抽選に入れない
     { id: 'hikyo', segs: ['yougan', 'yuki', 'ike', 'iwaba', 'arashi', 'kusamura'], gim: { 1: 'slope', 3: 'hurdle' }, family: 'fire', diff: 'hard', ruby: '<span class="fg">秘境<span class="r">ひきょう</span></span>' }
   ];
   // 地形10種：系統(fam)×軽い/重い。scene＝背景に使うシーンID
