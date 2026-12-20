@@ -270,6 +270,16 @@
   .dex-fbtn.on { background: #f5a623; border-color: #c97a10; color: #fff; }
   .dex-row[data-key="terr"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
   .dex-row[data-key="rarity"] .dex-fbtn { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; }
+  /* ずかんの条件エリア圧縮（見た目の縦幅のみ。ボタンは40px以上を保つ。パーティー用 #partyFilter には効かせない） */
+  #page-dex .prog { padding: 6px 8px 0; margin-bottom: 4px; }
+  #page-dex .prog-toggle { min-height: 40px; padding: 2px; }
+  #dexFilter .dex-search { min-height: 40px; padding: 4px 12px; }
+  #dexFilter .dex-row { margin-top: 2px; }
+  #dexFilter .dex-row-label { padding-top: 2px; font-size: 12px; }
+  #dexFilter .dex-fbtn { min-height: 44px; }
+  #dexFilter .filter-toggle { min-height: 40px; margin-top: 0; padding: 2px 4px; }
+  #page-dex .dex-filter { margin-bottom: 2px; }
+  #page-dex .dex-found { font-size: 16px; margin: 2px 0 2px; }
   .dex-found { font-size: 18px; font-weight: bold; text-align: center; margin: 5px 0 3px; }
   .dex-sec-head { grid-column: 1 / -1; margin-top: 6px; padding: 6px 8px; border-radius: 10px; background: #2b2540; color: #ffe27a; font-size: 17px; font-weight: bold; text-align: center; }
   .dex-sec-head small { display: block; color: #e9e3ff; font-size: 13px; font-weight: normal; }
@@ -1023,16 +1033,16 @@
     <div class="prog" id="progDex"></div>
     <div class="dex-filter" id="dexFilter">
       <input type="search" class="dex-search" id="dexSearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
-      <div class="dex-row" data-key="view">
-        <div class="dex-row-label">みせかた</div>
-        <button class="dex-fbtn on" data-val="have">もっているだけ</button><button class="dex-fbtn" data-val="all">ぜんぶ</button>
-      </div>
       <div class="dex-row" data-key="rarity">
         <div class="dex-row-label">レア<span class="fg">度<span class="r">ど</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="N">N</button><button class="dex-fbtn" data-val="R">R</button><button class="dex-fbtn" data-val="SR">SR</button><button class="dex-fbtn" data-val="SSR">SSR</button><button class="dex-fbtn" data-val="UR">UR</button><button class="dex-fbtn" data-val="SEC">SEC</button>
       </div>
       <button type="button" class="filter-toggle" id="dexFilterToggle" aria-expanded="false">▼ そのほかで さがす</button>
       <div id="dexFilterMore" hidden>
+      <div class="dex-row" data-key="view">
+        <div class="dex-row-label">みせかた</div>
+        <button class="dex-fbtn on" data-val="have">もっているだけ</button><button class="dex-fbtn" data-val="all">ぜんぶ</button>
+      </div>
       <div class="dex-row" data-key="terr">
         <div class="dex-row-label">とくいな<span class="fg">地形<span class="r">ちけい</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="grass">くさ</button><button class="dex-fbtn" data-val="stone">いし</button><button class="dex-fbtn" data-val="water">みず</button><button class="dex-fbtn" data-val="ice">こおり</button><button class="dex-fbtn" data-val="fire">ひ</button><button class="dex-fbtn" data-val="wind">かぜ</button>
