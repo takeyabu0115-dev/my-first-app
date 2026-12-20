@@ -23,7 +23,7 @@
  * [ダッシュ/げんき]  げんきゲージ=スタミナ実効値で満タン開始、毎秒 STAMINA_REGEN 60 回復(上限=スタミナ)。ダッシュ(連打、2026-12-10／2026-12-17弱体化): 1回押すごとに げんき-DASH_COST 200、速度ボーナス+DASH_STEP 0.05（上限 DASH_CAP 0.15＝最大×1.15）。
  *                   DASH_HOLD 0.6秒 押さないと DASH_DECAY 0.3秒ごとに-0.05 で 0 に戻る。ボーナスが付いている間はレース中スタミナ消費×2。げんき<DASH_COST なら押せない。CPU のダッシュ(とくぎ経由)は従来のまま
  *   ※ダッシュ規則はこのハーネスで固定: 'opt'(=dash:true) 上限まで積んだら減り始める直前にだけ押し足す／'mash' 0.125秒ごとに押し続ける（測定用。条件表は opt）
- * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.5/UR1/SSR5/SR14/R30/N49.5 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
+ * [CPU]             3体を rollDino で抽選: rarity をRATES(SEC0.1/UR1/SSR5/SR14/R30/N49.9 %)で抽選→同レア度の全種から一様、既出は除外（自分の種は除外しない）
  *                   ステータス = effStats(Lv1, かぶり0, newRoll(rarity)) で、speed に難易度補正(初級0/中級+320/上級+600)を加算（速さのみ）
  * [難易度・賞金]    DIFFS: easy bonus0 len1.0 prizes[600,400,240,160] / mid bonus320 len1.15 [900,600,360,240] / hard bonus600 len1.3 [1200,800,480,320]（len=コースの長さ倍率: 速度は /len、スタミナ消費は ×len）
  * [順位/コイン]     4走者（レーンはシャッフルだが結果に無関係）。3体ゴールした時点でレース終了。finishTime昇順、未ゴールは Infinity 扱いで pos 降順。
@@ -79,7 +79,7 @@ const CH1B_DEFAULT = 1300, CH1L_DEFAULT = 1.8;   // index.html の CH_R1_BONUS /
 const C = {
   LV_STEP: 15, EXP_MAX_LV: 20, TOTSU_MAX: 10, LV_ABS_MAX: 30,   // 2026-12-15 レベル＆凸：かぶりボーナス（MAX_BONUS/DUP_BONUS）と MAX_LV を廃止し、EXP_MAX_LV/TOTSU_MAX/LV_ABS_MAX に置き換え
   ROLL_SPEED: { N: [-30, 30], R: [-30, 30], SR: [-40, 40], SSR: [-30, 50], UR: [-30, 50], SEC: [-30, 50] },
-  RATES: [['SEC', 0.5], ['UR', 1], ['SSR', 5], ['SR', 14], ['R', 30], ['N', 49.5]],
+  RATES: [['SEC', 0.1], ['UR', 1], ['SSR', 5], ['SR', 14], ['R', 30], ['N', 49.9]],
   DIFFS: {
     easy: { bonus: Number(process.env.B_EASY || 0), len: Number(process.env.L_EASY || 1.0), prizes: [600, 400, 240, 160] },
     mid: { bonus: Number(process.env.B_MID || 320), len: Number(process.env.L_MID || 1.15), prizes: [900, 600, 360, 240] },
