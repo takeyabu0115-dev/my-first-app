@@ -251,7 +251,7 @@ if (STAGE) { const t = STAGES[STAGE]; CPU_RATES.hard = [['SEC', 0.5], ['UR', t.U
 const POOL = {};
 const COMP_REWARD_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'behemoth', 'surtr', 'yog'];   // 2026-12-19：特別SEC3体（SPECIAL_SEC_IDS）も抽選外   // コンプ報酬6体はCPU・ガチャの抽選に出ない（本体 REWARD_ONLY_IDS）。※黄龍も本体では抽選外だが、このハーネスは従来から抽選に含めてきた（過去の測定値との連続性のため変えない）
 DINOS.forEach(d => { if (COMP_REWARD_IDS.includes(d.id)) return; (POOL[d.rarity] = POOL[d.rarity] || []).push(d); });
-// r1 専用の敵プール（本体 chRollCpu）：SEC（報酬6体・黄龍を含む）＋UR。特別シークレット3体は除外。rates は [['SEC',50],['UR',50]]
+// r1 専用の敵プール（本体 chRollCpu）：SEC（報酬6体・黄龍を含む）＋UR。特別シークレット3体は除外。rates は [['SEC',90],['UR',10]]
 const SPECIAL_SEC = ['behemoth', 'surtr', 'yog'];
 function rollDinoR1(exclude, rates) {
   for (let tries = 0; tries < 200; tries++) {
