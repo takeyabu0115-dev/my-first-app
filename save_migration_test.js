@@ -295,6 +295,20 @@ const FIXTURES = [
     }),
     expect: { coinsMin: 4321, has: { spino: true, giga: true, tyranno: true }, count: { spino: 2, giga: 1, tyranno: 1 }, lv: { spino: 7, giga: 3, tyranno: 4 } },
   },
+  // ---- 2026-12-22 進化機能の撤去：進化済み個体（進化元は所持から外れ登録のみ・進化先を所持）と進化関連の未知項目を含む旧セーブでも落ちない・コインと所持は保持 ----
+  {
+    name: '11b. 進化撤去：進化済みの旧セーブ（allo→tyranno・compso→velo。元の種は登録のみで未所持／進化先はパーティー・お気に入り・たいかい優勝のおもいで・戦績あり）と進化関連の未知項目（evolveCount／evolutions／evoLog／stats.evolve）→ 壊れず読める・コインと所持は保持',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 5678,
+      evolveCount: 4, evolutions: 2, evoLog: [{ from: 'allo', to: 'tyranno' }, { from: 'compso', to: 'velo' }], evoSel: 'allo',
+      stats: { evolve: 2, evolutions: 2 },
+      owned: { tyranno: own(1, 0, { lv: 10 }), velo: own(1, 0, { lv: 10 }), spino: own(3, 0, { lv: 9 }) },
+      registered: ['compso', 'allo', 'tyranno', 'velo', 'spino'],
+      party: ['tyranno', 'velo', 'spino'], favorites: ['tyranno'],
+      memories: { tyranno: { tour: true } },
+    }),
+    expect: { coinsMin: 5678, has: { tyranno: true, velo: true, spino: true, allo: false, compso: false }, count: { tyranno: 1, velo: 1, spino: 3 }, lv: { tyranno: 10, velo: 10, spino: 9 } },
+  },
   // ---- 2026-12-19 特別シークレット3体（SPECIAL_SEC_IDS）追加・第A段 ----
   {
     name: '8a. 特別SEC3体を所持（behemoth count 11・Lv21／surtr count 1・Lv1／yog count 1・Lv1）→ 壊れず読める・凸フロア対象外（count・Lv そのまま）・色違いなし・図鑑登録される',

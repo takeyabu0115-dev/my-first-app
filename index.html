@@ -430,9 +430,7 @@
   .seen-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #8a7fb0; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-mark { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 8px; background: #6b7a90; color: #fff; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
   .gone-note { color: #51607a; font-weight: bold; }
-  .pslot-evo { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #c97a10; border-radius: 8px; background: #fff4d6; color: #c97a10; font-size: 12px; font-weight: bold; }
   .pslot-fruit { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #4e9a3d; border-radius: 8px; background: #eef9e6; color: #35702a; font-size: 12px; font-weight: bold; }
-  .evo-btn { background: #fff4d6; border: 3px solid #f5a623; color: #c97a10; margin: 0 0 10px; }
   .fuse-text { font-size: 16px; font-weight: bold; line-height: 1.6; text-align: center; margin: 6px 0; }
   .fuse-text.sub-type { color: #c97a10; }
   .modal svg.egg { width: 120px; height: 150px; max-height: none; background: none; display: inline-block; }
@@ -4755,7 +4753,6 @@
   // ===== レベルと凸（2026-12-15 作り替え）：経験値で上げられるレベルは Lv20 まで。かぶり1回＝凸+1（最大凸10）で、その個体のレベルが即 +1。最大 Lv30（＝20＋凸10） =====
   var EXP_MAX_LV = 20;      // 経験値で上げられる基本のレベル上限（凸が付くと、その分だけ上限も上がる）
   var TOTSU_MAX = 10;       // 凸の最大数（11回目以降のかぶりは救済コイン）
-  var EVOLVE_LV = 10;       // 進化に必要なレベル
   var STAR_LV_BASE = 10;    // ほしあげに必要なレベル：この値＋いまの星の数（星0→Lv10／星1→Lv11…）
   // ===== ほしあげ（星上げ）：低レアを育ててレア度を上げる。所持記録 owned[id].star（0〜4）が「元のレア度から何段上がったか」。DINOS／STATS は書き換えない =====
   var RARITY_ORDER = ['N', 'R', 'SR', 'SSR', 'UR'];
@@ -4789,7 +4786,7 @@
   var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];   // 黄龍の特別加入・凸の連動の対象（stateFromRaw より前に必要なのでここで定義）
   // ===== コンプ報酬シークレット（2026-12-16 第1期＝仕組み、第2期＝種データ・スプライト）=====
   // 第A期（2026-12-16 条件の付け替え）：バハムート＝N 全種コンプ、テュフォン＝SSR 全種コンプ、黄龍＝UR 全種コンプ、創世龍＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
-  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創世龍。ガチャ・捕獲・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
+  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創世龍。ガチャ・捕獲では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
   var COMP_SEC_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'];   // 強さ順（判定もこの順）
   var COMP_SEC_RULES = {
     bahamut:  { rars: ['N'], label: 'N' },
@@ -5333,7 +5330,7 @@
   // 戦績：変な値は0に。1位は参加数を超えない
   var STAT_MAX = 999999;
   function statInt(v) { v = Math.floor(Number(v)); return (v >= 0 && v <= STAT_MAX) ? v : 0; }
-  function sanitizeRaceStats(rs, reg) {   // reg: 登録済み（進化で所持から外れた種の戦績も残す）
+  function sanitizeRaceStats(rs, reg) {   // reg: 登録済み（所持から外れた種の戦績も残す）
     var out = { total: 0, wins: 0, byDino: {} };
     if (!rs || typeof rs !== 'object' || Array.isArray(rs)) return out;
     out.total = statInt(rs.total);
@@ -11833,7 +11830,7 @@
     return (t > 0 ? fg('凸', 'とつ') + t + '　' : '') + 'レベルの ' + fg('上限', 'じょうげん') + 'は レベル' + cap + '　' +
       (t >= TOTSU_MAX ? fg('凸', 'とつ') + 'は さいだい！' : 'あと ' + (TOTSU_MAX - t) + 'たい かぶると ' + fg('凸', 'とつ') + 'が あがって レベル ＋1');
   }
-  // かぶり結果の1行（ガチャ・進化・捕獲で共通）
+  // かぶり結果の1行（ガチャ・捕獲で共通）
   function dupLineHTML(r) {
     var pc = r.piece ? '<br>⭐ ' + fg('専用', 'せんよう') + 'の ほしのカケラ +' + r.piece : '';
     var kr = r.kouryu ? '<br>黄龍の ' + fg('凸', 'とつ') + 'も ＋' + r.kouryu + '！ レベルが あがった！' : '';
@@ -12569,7 +12566,7 @@
       '<h3><span class="dex-no-big">' + dexNoText(d.id) + '</span>' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
       (gone ? '' : growBoxHTML(id)) +
-      (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（しんかで いなくなったよ）</p>' :
+      (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ</p>' :
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>') +
       '<table>' + rows + '</table>' + dexNavHTML(id, true);
     $('modalBg').classList.add('show');
@@ -12588,7 +12585,7 @@
   function growBoxHTML(id) {
     var d = DINO_BY_ID[id], o = state.owned[id];
     if (!d || !o) return '';
-    var maxed = o.lv >= lvCap(o), locked = racing || busy, tr = traitOf(o), to = evolveTarget(id), inf = starUpInfo(id);
+    var maxed = o.lv >= lvCap(o), locked = racing || busy, tr = traitOf(o), inf = starUpInfo(id);
     var h = '<div class="grow-box" id="growBox"><h4>🌱 そだてる</h4>' +
       '<div class="grow-lv">レベル <b>' + o.lv + '</b>' + (maxed ? '（さいだい）' : '　' + expBarHTML(o) + '<span class="grow-sub">' + fg('経験値', 'けいけんち') + ' ' + o.exp + ' / ' + expNeedOf(o) + '</span>') + '</div>' +
       '<div class="grow-mat">🍪 おやつ ' + state.snacks + 'こ　🪙 ' + state.coins + 'コイン　⭐ ほしのカケラ ' + (pieceCount(id) + shardCount()) + 'こ</div>' +
@@ -12617,11 +12614,6 @@
     h += '<div class="grow-trait"><span>🍎 とくいわざ：' + (tr ? '<b>' + fruitNameHTML(tr) + '</b>' : 'なし') + '</span>' +
       '<button class="trait-btn" id="growTraitBtn" type="button">🍎 ' + (tr ? 'かえる・はずす' : '実を つかう') + '</button>' +
       '<div class="grow-sub">実の ざいこ：' + (function () { var t = FRUIT_ORDER.filter(function (k) { return fruitCount(state, k) > 0; }).map(function (k) { return fruitNameHTML(k) + '×' + fruitCount(state, k); }); return t.length ? t.join('　') : 'ないよ'; })() + '</div></div>';
-    if (to) {
-      var can = canEvolve(id);
-      h += '<button class="bigbtn evo-btn" id="growEvo"' + (can && !locked ? '' : ' disabled') + '>✨ しんか（→ ' + dinoNameHTML(DINO_BY_ID[to]) + '）</button>' +
-        (can ? '' : '<p class="note grow-why">レベル ' + EVOLVE_LV + ' に なると しんかできるよ（いま レベル' + o.lv + '）</p>');
-    }
     h += '</div>';
     return h;
   }
@@ -12637,7 +12629,6 @@
     if ((b = $('growSnack'))) b.addEventListener('click', function () { act(giveSnack(id), SNACK_EXP); });
     if ((b = $('growTrain'))) b.addEventListener('click', function () { act(doTraining(id), TRAIN_EXP); });
     if ((b = $('growStarBtn'))) b.addEventListener('click', function () { openStarUp(id); });
-    if ((b = $('growEvo'))) b.addEventListener('click', function () { openEvolveConfirm(id); });
     if ((b = $('growTraitBtn'))) b.addEventListener('click', function () { openTraitPicker(id, ''); });
   }
   // 図鑑詳細のタップ・リアクション：ぴょんと跳ねて、タイプ別のなきごえを吹き出しで出す（連打はアニメを重ねず、吹き出しは1個だけ付けかえる）
@@ -12672,21 +12663,12 @@
     });
   }
   // でかたヒント：未所持の種に、実際の入手経路だけを出す（SECはガチャのみ、黄龍は特別加入）
-  var EVO_FROM = null;
   function progressSuffix(id) { var pr = compSecProgress(state.registered, id); return pr ? '（いま ' + pr.have + ' / ' + pr.total + '）' : ''; }
   function dexRouteHTML(d) {
-    if (!EVO_FROM) { EVO_FROM = {}; Object.keys(EVOLVE).forEach(function (k) { (EVO_FROM[EVOLVE[k]] = EVO_FROM[EVOLVE[k]] || []).push(k); }); }
     if (COMP_SEC_RULES[d.id]) return d.id === 'soseiryu' ? 'ずかんの ぜんぶの なかまを あつめると なかまに なるよ' : (COMP_SEC_RULES[d.id].label + ' の ぜんぶを ずかんに とうろくすると なかまに なるよ') + progressSuffix(d.id);
     if (isSpecialSec(d.id)) return d.id === 'behemoth' ? 'チャレンジの ごほうび（ちょうむずかしい レースで はじめて 1い）' : (d.id === 'surtr' ? 'チャレンジの ごほうび（N・R・SR だけの レースで はじめて 1い）' : 'ほかくレースで ごくたまに あえるらしい…。ぬいて かって、つかまえよう！');
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
-    if (EVO_FROM[d.id]) {
-      var froms = EVO_FROM[d.id].filter(function (x) { return DINO_BY_ID[x]; });
-      var label = 'しんか（' + froms.map(function (x) { return dinoNameHTML(DINO_BY_ID[x]); }).join('／') + 'から）';
-      var ownedFrom = froms.filter(function (x) { return state.owned[x]; })[0];
-      if (ownedFrom) btns.push('<button class="route-btn" type="button" data-route="evo" data-from="' + ownedFrom + '">' + label + '</button>');
-      else btns.push(label);
-    }
     return btns.join(' ');
   }
   // おもいで（強さと無関係な個体の証）：はじめての1位＝種ごとの勝利数、たいかい優勝＝大会優勝時にパーティーだった記録、ほしあげ＝星1以上
@@ -12844,19 +12826,6 @@
   function closeModal() { dexDetailId = null; if (flushDexQueue()) return; $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg') && !busy && !guideOpen) closeModal(); });
 
-  // ===== 進化 =====
-  // 進化チェーン（元の種 → 進化先）。条件：Lv最大。進化先の基礎ステータス合計が進化元より高い組だけを入れている（逆転・同格は入れない）
-  var EVOLVE = {
-    compso: 'velo', velo: 'deinonychus', herrera: 'dilo', dilo: 'allo', allo: 'tyranno',
-    carno: 'abelisaurus', megalo: 'torvosaurus', baryonyx: 'spino', iguano: 'hadrosaurus', parasau: 'edmontosaurus',
-    proto: 'tricera', psittaco: 'proto', diplo: 'apato', apato: 'brachio', argentino: 'patagotitan',
-    rhamphorhynchus: 'pteranodon', pteranodon: 'quetzalcoatlus', ichthyosaurus: 'shonisaurus', plesiosaurus: 'elasmosaurus',
-    troodon: 'deinonychus',
-    stegoceras: 'pachy', pachy: 'stygimoloch', scolo: 'nodo', nodo: 'ankylo', kentro: 'stego',
-    clidastes: 'platecarpus', platecarpus: 'tylosaurus', tylosaurus: 'mosasaurus'
-  };
-  function evolveTarget(id) { return EVOLVE.hasOwnProperty(id) && DINO_BY_ID[EVOLVE[id]] ? EVOLVE[id] : null; }
-  function canEvolve(id) { var o = state.owned[id]; return !!(o && o.lv >= EVOLVE_LV && evolveTarget(id)); }
   // かぶり入手の共通処理：凸+1（レベルが即 +1。最大凸10・Lv30）。凸10のあとのかぶりは救済コイン。黄龍の凸は他のSEC11種の最小値に連動（syncKouryuTotsu）
   function applyDup(o, d) {
     var r = { tot: 0, maxed: false, kouryu: 0, rescue: 0, piece: 0 };
@@ -12869,59 +12838,6 @@
     return r;
   }
   function copyDup(res, dup) { res.tot = dup.tot; res.maxed = dup.maxed; res.kouryu = dup.kouryu; res.rescue = dup.rescue; res.piece = dup.piece; }
-  // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
-  function afterAcquire() {
-    maybeGrantCompSecs();   // 進化で図鑑がそろったときにも コンプ報酬を判定
-    var gotMs = claimMilestones(), gotTb = claimTypeBadges(), gotDex = claimDexComplete(), newT = claimTitles(state);
-    saveState(); renderCoins();
-    return { gotMs: gotMs, gotTb: gotTb, newT: newT };
-  }
-  function milestoneBannerHTML(gotMs) {
-    return (gotMs || []).map(function (m) {
-      return '<div class="sub" style="grid-column:1/-1;background:#fff3c4;border:2px solid #f5b800;border-radius:12px;padding:8px;font-size:14px;font-weight:bold;color:#7a4b00;text-align:center">🎉 ' +
-        m + fg('匹', 'ひき') + fg('集', 'あつ') + 'まったボーナス！ ' + (m * MILESTONE_COIN) + 'コイン ＋ 🍪おやつ 1こ ＋ ⭐ほしのカケラ ' + SHARD_MILESTONE + 'こ' + milestoneFruitHTML(m) + '</div>';
-    }).join('');
-  }
-  // 進化の実行。成功すると結果、できないとき null。元の種の記録は消え、進化先へ引き継ぐ（進化先が既にいればかぶり処理）
-  // おもいでの引き継ぎ：進化で、元の子の「たいかい優勝」を結果の子へ引き継ぐ
-  function carryMemory(fromIds, toId) {
-    if (!state.memories || typeof state.memories !== 'object') return;
-    for (var i = 0; i < fromIds.length; i++) { var m = state.memories[fromIds[i]]; if (m && m.tour === true) { state.memories[toId] = Object.assign({}, state.memories[toId], { tour: true }); return; } }
-  }
-  function doEvolve(id) {
-    if (racing || busy) return null;
-    var to = evolveTarget(id), o = state.owned[id];
-    if (!to || !o || o.lv < EVOLVE_LV) return null;
-    var res = { from: id, to: to, merged: false, tot: 0, maxed: false, kouryu: 0, rescue: 0, piece: 0 };
-    var pAt = state.party.indexOf(id), fAt = state.favorites.indexOf(id), t = state.owned[to];
-    carryMemory([id], to);
-    delete state.owned[id];
-    state.registered[to] = true;
-    if (!t) {
-      var n = { count: 1, bonus: 0, lv: Math.min(o.lv, EXP_MAX_LV), exp: o.lv >= EXP_MAX_LV ? 0 : Math.min(o.exp, expNeed(o.lv) - 1), roll: o.roll.slice(), pers: persOf(id, o) };   // 進化先は count 1（凸0）＝上限Lv20。超えていたら上限へ丸める（凸の分のレベルは持ち越せない）
-      if (o.shiny === true) n.shiny = true;
-      if (traitOf(o)) n.trait = o.trait;   // 特性は進化しても引き継ぐ
-      var carry = Math.min(starOf(DINO_BY_ID[id], o), starMax(DINO_BY_ID[to].rarity));   // ほしあげの星も引き継ぐ（進化先の元レア度からURまでに収まるように）
-      if (carry > 0) n.star = carry;
-      state.owned[to] = n;
-      if (pAt >= 0) state.party[pAt] = to;
-      if (fAt >= 0) state.favorites[fAt] = to;
-    } else {
-      res.merged = true;
-      var srcTrait = traitOf(o); if (srcTrait) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[srcTrait] = Math.min(999, fruitCount(state, srcTrait) + 1); }   // 統合で消える側の実は在庫へ戻す
-      var carry2 = Math.min(starOf(DINO_BY_ID[id], o), starMax(DINO_BY_ID[to].rarity));   // 統合：星は両者の大きい方（かぶり処理より先に決める）
-      if (carry2 > starOf(DINO_BY_ID[to], t)) t.star = carry2;
-      var dup = applyDup(t, DINO_BY_ID[to]);
-      copyDup(res, dup);
-      if (pAt >= 0) state.party.splice(pAt, 1);
-      if (fAt >= 0) state.favorites.splice(fAt, 1);
-      if (!state.party.length) state.party.push(to);
-    }
-    var g = afterAcquire();
-    res.gotMs = g.gotMs; res.gotTb = g.gotTb; res.newT = g.newT;
-    return res;
-  }
-
   var TYPE_LABEL = { bigCarn: 'おおがた にくしょく', smallCarn: 'こがた にくしょく', sauropod: 'くびなが', ceratops: 'つの', stego: 'せなかの いた', ankylo: 'よろい', ornitho: 'くちばし', pterosaur: 'かぜ', marine: 'うみ', dragon: 'ドラゴン' };
   // ===== ほしあげ：条件（レベル上限まで育てた＋なかよし＋カケラ）を満たしたら、実効レア度を1段上げる =====
   function pieceCount(id) { var n = state.starPieces && state.starPieces[id]; return (typeof n === 'number' && n > 0) ? Math.floor(n) : 0; }
@@ -13025,30 +12941,6 @@
     $('cfOk').addEventListener('click', function () { this.disabled = true; onOk(); });
   }
   function refreshAfterChange() { renderDex(); renderParty(); }
-  function openEvolveConfirm(id) {
-    if (racing || busy || !canEvolve(id)) return;
-    var from = DINO_BY_ID[id], to = DINO_BY_ID[evolveTarget(id)];
-    var dupNote = state.owned[to.id] ? '<p class="note">すでに ' + dinoNameHTML(to) + ' を もっているので、かぶりに なるよ</p>' : '';
-    showConfirm(dinoSVG(from, false, false, isShiny(id)) + '<h3>しんか</h3>' +
-      '<p class="fuse-text">' + dinoNameHTML(from) + 'が ' + dinoNameHTML(to) + 'に しんかするよ。<br>もとには もどれないよ</p>' + dupNote +
-      (starOf(from, state.owned[id]) ? '<p class="note">⭐ ほしあげは そのまま つづくよ。<br>ただし なかよし（レースの かいすう）は ' + dinoNameHTML(to) + 'で また 0から かぞえるよ</p>' : ''),
-      'しんかする', function () { runEvolve(id); });
-  }
-  function runEvolve(id) {
-    var r = doEvolve(id);
-    if (!r) { closeModal(); return; }
-    var from = DINO_BY_ID[r.from], to = DINO_BY_ID[r.to], sh = isShiny(r.to);
-    snd.fanfare(1);
-    $('modal').innerHTML = (r.gotMs && r.gotMs.length ? '<div class="fuse-banner">' + milestoneBannerHTML(r.gotMs) + '</div>' : '') + (r.gotTb && r.gotTb.length ? '<div class="fuse-banner">' + typeBadgeBannerHTML(r.gotTb) + '</div>' : '') + (r.newT && r.newT.length ? titleBannerHTML(r.newT) : '') +
-      dinoSVG(to, false, false, sh) +
-      '<h3>しんか！ ' + dinoNameHTML(from) + 'が ' + dinoNameHTML(to) + 'に なった！</h3>' + shinyLabel(r.to) +
-      '<span class="rar rar-' + to.rarity + '">' + to.rarity + '</span>' +
-      (r.merged ? '<p class="note">' + (dupLineHTML(r)) + '</p>' : '') +
-      '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
-    $('closeModal').addEventListener('click', closeModal);
-    refreshAfterChange();
-  }
-
   // ===== パーティー画面 =====
   // 保存は state.party（レース設定・図鑑詳細と共通）。選択状態や絞り込みは画面だけのもの（セーブしない）
   var partyMode = null;     // null | {t:'slot', i:枠の番号（人数と同じなら「追加」）} | {t:'train'}
@@ -13124,7 +13016,6 @@
           '<div class="pl pl-trait">とくいわざ：' + (traitOf(o) ? '<b>' + fruitNameHTML(traitOf(o)) + '</b>' : 'なし') + '</div>' +
           '<div class="pskill">とくぎ：' + skillDescHTML(d, o) + '</div>' +
           '<div class="pxp">' + expBarHTML(o) + toNextHTML(o) + '</div>' +
-          (canEvolve(id) ? '<button class="pslot-evo" data-evo="' + id + '">✨ しんか</button>' : '') +
           '<button class="pslot-fruit" data-fruit-for="' + id + '">🍎 ' + (traitOf(o) ? '実を かえる・はずす' : '実を つかう') + '</button>' +
           '<button class="pslot-off" data-off="' + i + '"' + (state.party.length <= 1 ? ' disabled' : '') + '>はずす</button></div>';
       }
@@ -13306,8 +13197,6 @@
   }
   $('partySlots').addEventListener('click', function (e) {
     if (Date.now() - slotLongAt < 500) return;
-    var evo = e.target.closest ? e.target.closest('.pslot-evo') : null;
-    if (evo) { openEvolveConfirm(evo.getAttribute('data-evo')); return; }
     var fr = e.target.closest ? e.target.closest('.pslot-fruit') : null;
     if (fr) { openTraitPicker(fr.getAttribute('data-fruit-for'), ''); return; }
     var off = e.target.closest ? e.target.closest('.pslot-off') : null;
@@ -13372,11 +13261,10 @@
   $('modal').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-route]') : null;
     if (!b) return;
-    var r = b.getAttribute('data-route'), from = b.getAttribute('data-from');
+    var r = b.getAttribute('data-route');
     closeModal();
     if (r === 'gacha') showPage('gacha');
     else if (r === 'race') showPage('race');
-    else if (r === 'evo' && from && DINO_BY_ID[from]) { showPage('dex'); openDetail(from); }
   });
 
   // ===== セーブデータの書き出し・読み込み =====
