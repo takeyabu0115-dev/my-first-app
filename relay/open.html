@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>移動中</title>
+<style>
+  body { background:#0b1020; color:#e8ecf8; font-family:sans-serif; margin:0; min-height:100vh;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; box-sizing:border-box; }
+  .spin { width:44px; height:44px; border-radius:50%; border:4px solid #2a3350; border-top-color:#67e8f9;
+          animation:sp 0.8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  p { color:#aebadd; font-size:14px; margin:0; text-align:center; }
+  a.btn { display:block; padding:16px 28px; background:#2563eb; color:#fff; border-radius:12px;
+          font-size:16px; text-decoration:none; text-align:center; opacity:0; pointer-events:none; transition:opacity .3s; }
+  a.btn.show { opacity:1; pointer-events:auto; }
+  a.btn.alt { background:#1e2a4a; color:#aebadd; }
+  .row { display:flex; flex-direction:column; gap:12px; width:100%; max-width:340px; }
+  form { display:flex; flex-direction:column; gap:12px; width:100%; max-width:340px; }
+  form[hidden] { display:none; }
+  input { padding:14px; border-radius:12px; border:1px solid #2a3350; background:#131a30; color:#e8ecf8; font-size:15px; width:100%; box-sizing:border-box; }
+  button { padding:14px; border-radius:12px; border:0; background:#2563eb; color:#fff; font-size:15px; }
+</style>
+</head>
+<body>
+<div class="spin" id="spin"></div>
+<p id="msg">移動しています…</p>
+<div class="row">
+  <a class="btn" id="go" href="#">自動で移動しない場合はここをタップ</a>
+  <a class="btn alt" id="web" href="#" hidden>Muse（Web版）で開く</a>
+</div>
+<form id="manual" hidden>
+  <input id="dest" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+         placeholder="スペースのスラッグ・チャットのID・muse.ai のURL">
+  <button type="submit">開く</button>
+</form>
+<script>
+'use strict';
+// === parseTarget begin ===
+// ハッシュ形式: #s/<slug> / #t/<uuid> / #<uuid>、末尾に &manual を付けると自動遷移しない。
+// 検証: スラッグは ASCII 小文字・数字・ハイフンのみ 128字上限、UUID は正規表現で厳格に照合。
+function parseTarget(hash) {
+  if (typeof hash !== 'string') return null;
+  var h = hash.replace(/^#/, '');
+  var manual = false;
+  if (h.slice(-7) === '&manual') { manual = true; h = h.slice(0, -7); }
+  var m;
+  if ((m = /^s\/([a-z0-9][a-z0-9-]{0,127})$/.exec(h))) {
+    return { dest: 'hatch://s/' + m[1], web: null, manual: manual };
+  }
+  if ((m = /^t\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(h))) {
+    return { dest: 'hatch://thread/' + m[1], web: 'https://muse.ai/chat/' + m[1], manual: manual };
+  }
+  if ((m = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(h))) {
+    return { dest: 'hatch://thread/' + m[1], web: 'https://muse.ai/chat/' + m[1], manual: manual };
+  }
+  return null;
+}
+// フォーム入力用: スラッグ / UUID / muse.ai のURL / hatch:// URL を受理する。
+function parseInput(raw) {
+  if (typeof raw !== 'string') return null;
+  var v = raw.trim();
+  var m;
+  if ((m = /^https:\/\/muse\.ai\/chat\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(v))) {
+    return { dest: 'hatch://thread/' + m[1], web: 'https://muse.ai/chat/' + m[1], manual: true };
+  }
+  if ((m = /^https:\/\/muse\.ai\/s\/([a-z0-9][a-z0-9-]{0,127})$/.exec(v))) {
+    return { dest: 'hatch://s/' + m[1], web: null, manual: true };
+  }
+  if ((m = /^hatch:\/\/(?:s|thread)\/.+$/.exec(v))) {
+    var inner = parseTarget('#' + (v.indexOf('hatch://s/') === 0 ? 's/' + v.slice(10) : 't/' + v.slice(15)));
+    if (inner) return inner;
+    return null;
+  }
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) {
+    return { dest: 'hatch://thread/' + v, web: 'https://muse.ai/chat/' + v, manual: true };
+  }
+  if (/^[a-z0-9][a-z0-9-]{0,127}$/.test(v)) {
+    return { dest: 'hatch://s/' + v, web: null, manual: true };
+  }
+  return null;
+}
+// === parseTarget end ===
+(function () {
+  var spin = document.getElementById('spin');
+  var msg = document.getElementById('msg');
+  var a = document.getElementById('go');
+  var web = document.getElementById('web');
+  var form = document.getElementById('manual');
+  function showForm(text) {
+    spin.style.display = 'none';
+    msg.textContent = text;
+    form.hidden = false;
+  }
+  function arm(t, auto) {
+    a.href = t.dest;
+    a.classList.add('show');
+    if (t.web) { web.href = t.web; web.hidden = false; web.classList.add('show'); }
+    if (auto && !t.manual) {
+      setTimeout(function () { a.classList.add('show'); }, 1500);
+      location.replace(t.dest);
+    } else {
+      spin.style.display = 'none';
+      msg.textContent = '下のボタンをタップして開いてください';
+    }
+  }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var t = parseInput(document.getElementById('dest').value);
+    if (t) { form.hidden = true; arm(t, false); }
+    else { msg.textContent = '行き先を読み取れませんでした。入力を確認してください'; }
+  });
+  var t = parseTarget(location.hash);
+  if (t) arm(t, true);
+  else showForm('移動先が指定されていません。下に行き先を貼ると開けます');
+})();
+</script>
+</body>
+</html>
