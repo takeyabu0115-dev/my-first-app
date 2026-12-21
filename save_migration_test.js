@@ -282,6 +282,19 @@ const FIXTURES = [
       count: { bahamut: 11, fafnir: 11, azidahaka: 11, typhon: 11, revelation: 11, soseiryu: 11, kouryu: 11, giga: 1 },
       lv: { bahamut: 15, fafnir: 13, azidahaka: 18, typhon: 11, revelation: 30, soseiryu: 29, kouryu: 11, giga: 4 }, noShiny: ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu', 'kouryu'] },
   },
+  // ---- 2026-12-22 がったい機能の撤去：がったい履歴のある旧セーブ相当（回数カウンタ等の未知キー）でも落ちない・コインと所持恐竜は保持 ----
+  {
+    name: '11a. がったい撤去：旧セーブに がったい関連の未知項目（fuseCount／fusions／fuseLog／fuseSel／stats.fuse）と、がったい由来の個体・おもいで（tour）を含む → 壊れず読める・コインと所持は保持',
+    save: Object.assign({}, FLAGS_ALL, {
+      coins: 4321,
+      fuseCount: 12, fusions: 3, fuseLog: [{ a: 'giga', b: 'tyranno', r: 'spino' }], fuseSel: ['giga', null], fuseMsgHTML: 'x',
+      stats: { fuse: 5, fuses: 5, gattai: 5 },
+      owned: { spino: own(2, 0, { lv: 7 }), giga: own(1, 0, { lv: 3 }), tyranno: own(1, 0, { lv: 4 }) },
+      registered: ['spino', 'giga', 'tyranno'],
+      memories: { spino: { tour: true } },
+    }),
+    expect: { coinsMin: 4321, has: { spino: true, giga: true, tyranno: true }, count: { spino: 2, giga: 1, tyranno: 1 }, lv: { spino: 7, giga: 3, tyranno: 4 } },
+  },
   // ---- 2026-12-19 特別シークレット3体（SPECIAL_SEC_IDS）追加・第A段 ----
   {
     name: '8a. 特別SEC3体を所持（behemoth count 11・Lv21／surtr count 1・Lv1／yog count 1・Lv1）→ 壊れず読める・凸フロア対象外（count・Lv そのまま）・色違いなし・図鑑登録される',

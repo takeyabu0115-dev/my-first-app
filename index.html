@@ -433,19 +433,8 @@
   .pslot-evo { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #c97a10; border-radius: 8px; background: #fff4d6; color: #c97a10; font-size: 12px; font-weight: bold; }
   .pslot-fruit { width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #4e9a3d; border-radius: 8px; background: #eef9e6; color: #35702a; font-size: 12px; font-weight: bold; }
   .evo-btn { background: #fff4d6; border: 3px solid #f5a623; color: #c97a10; margin: 0 0 10px; }
-  .fuse-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-  .fuse-plus { font-size: 22px; font-weight: bold; color: #c97a10; }
-  .fuse-slot { flex: 1 1 0; min-width: 0; min-height: 150px; padding: 4px; background: #fff; border: 3px solid #ddd; border-radius: 12px; text-align: center; color: #2b2b2b; }
-  .fuse-slot.empty { background: #f4f1e6; border-style: dashed; color: #888; font-weight: bold; font-size: 14px; }
-  .fuse-slot.sel { border-color: #f1c40f; background: #fff9db; }
-  .fuse-slot svg { width: 100%; height: auto; display: block; }
-  .fuse-slot .pn { font-size: 12px; font-weight: bold; line-height: 1.3; word-break: break-all; }
-  .fuse-slot .pl { font-size: 12px; font-weight: bold; color: #c97a10; }
-  #fuseBtn { width: 100%; margin-top: 4px; }
-  #fuseBtn:not(:disabled) { background: #ff7043; box-shadow: 0 4px 0 #b9441f; }
   .fuse-text { font-size: 16px; font-weight: bold; line-height: 1.6; text-align: center; margin: 6px 0; }
   .fuse-text.sub-type { color: #c97a10; }
-  .fuse-egg { text-align: center; padding: 20px 0 6px; }
   .modal svg.egg { width: 120px; height: 150px; max-height: none; background: none; display: inline-block; }
   /* 親用設定（ロゴ長押し）。長押し成立時にロゴが少し沈む */
   .logo img { transition: transform .15s; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -465,8 +454,6 @@
   .modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal h3 { margin: 10px 0 6px; font-size: 20px; }
   .trait-btn { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 2px solid #f5a623; border-radius: 10px; background: #fff4d6; color: #7a4b00; font-size: 15px; font-weight: bold; }
-  .fuse-no { background: #e8e8e8; border-color: #888; color: #444; }
-  .fuse-new { position: absolute; bottom: 2px; left: 2px; z-index: 2; padding: 2px 7px; border-radius: 999px; background: #ffef9e; border: 2px solid #e0a800; color: #7a4b00; font-size: 12px; font-weight: bold; }
   .route-btn { display: inline-block; margin: 2px 4px 2px 0; padding: 8px 12px; min-height: 44px; border: 2px solid #7fb069; border-radius: 999px; background: #eef7e6; color: #2b2b2b; font-size: 14px; font-weight: bold; cursor: pointer; }
   .fruit-list { display: grid; gap: 6px; margin-bottom: 8px; }
   .fruit-btn { display: grid; grid-template-columns: 1fr auto; text-align: left; min-height: 44px; padding: 14px 10px 4px; border: 2px solid #f5a623; border-radius: 10px; background: #fff; color: #5a4a1d; }
@@ -499,7 +486,6 @@
   .grow-sub { font-size: 13px; font-weight: normal; color: #555; }
   .grow-why { font-size: 14px; color: #b3261e; margin: 4px 0; }
   .grow-trait { margin: 6px 0; font-size: 15px; }
-  .grow-fuse { display: block; width: 100%; min-height: 44px; margin-top: 6px; font-size: 16px; }
   .star-panel { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; padding: 6px 8px; background: #fff9e0; border: 2px solid #f5b800; border-radius: 10px; font-size: 13px; font-weight: bold; color: #7a4b00; }
   .star-btn { min-height: 44px; padding: 6px 12px; border: 2px solid #c97a10; border-radius: 10px; background: #ffd34d; color: #5a3500; font-size: 15px; font-weight: bold; }
   .star-cond { text-align: left; font-size: 14px; margin: 4px 0; font-weight: bold; }
@@ -1095,7 +1081,6 @@
     </div>
     <div class="party-sec" id="partyRecord"></div>
     <div class="party-sec" id="trainBox"></div>
-    <div class="party-sec" id="fuseBox"></div>
   </section>
 
   <!-- レース -->
@@ -2587,7 +2572,7 @@
     { id: 'ammonite', name: 'アンモナイト', rarity: 'UR', era: '古生代〜白亜紀', size: '約30cm', speed: 820, type: 'marine', color: '#a8622a' },
     { id: 'dunkleosteus', name: 'ダンクレオステウス', rarity: 'UR', era: 'デボン紀後期', size: '約6m', speed: 760, type: 'marine', color: '#3e6a8f' },
     // コンプ報酬シークレット3体（2026-12-16 第2期）：ガチャ・CPUには出ない（REWARD_ONLY_IDS）。第3期で並びを バハムート→テュフォン→黄龍→創世龍 に確定（黄龍＝S16）。2026-12-20 拓也の指摘で創世龍を全体の末尾（S21・No.1250）へ是正＝後付けの特別シークレット3体（ベヒーモス・スルト・ヨグ）は創世龍の前（S18〜S20）。ほかの既存種の順序は不変
-    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・がったい・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は配列順の自動採番（ベヒーモス1247・スルト1248・ヨグ1249、末尾の創世龍は1250＝2026-12-20 に創世龍を最後へ是正）
+    // 特別シークレット3体（2026-12-19 第A段）：ガチャ・CPU・通常の野生・色違いの対象外（SPECIAL_SEC_IDS）。入手経路は次段で実装。No.は配列順の自動採番（ベヒーモス1247・スルト1248・ヨグ1249、末尾の創世龍は1250＝2026-12-20 に創世龍を最後へ是正）
     { id: 'dragon', name: 'ドラゴン', rarity: 'SEC', era: '伝説', size: '約15m', speed: 999, type: 'dragon', color: '#d9a21b' },
     { id: 'phoenix', name: 'フェニックス', rarity: 'SEC', era: '伝説', size: '約6m', speed: 985, type: 'dragon', color: '#ff7a2e' },
     { id: 'griffin', name: 'グリフィン', rarity: 'SEC', era: '伝説', size: '約4m', speed: 972, type: 'dragon', color: '#9c6b30' },
@@ -4804,7 +4789,7 @@
   var KOURYU_OTHERS = ['dragon', 'phoenix', 'griffin', 'cerberus', 'kirin', 'jormungandr', 'hydra', 'fenrir', 'kraken', 'chimera', 'pegasus'];   // 黄龍の特別加入・凸の連動の対象（stateFromRaw より前に必要なのでここで定義）
   // ===== コンプ報酬シークレット（2026-12-16 第1期＝仕組み、第2期＝種データ・スプライト）=====
   // 第A期（2026-12-16 条件の付け替え）：バハムート＝N 全種コンプ、テュフォン＝SSR 全種コンプ、黄龍＝UR 全種コンプ、創世龍＝全キャラコンプ（黄龍を含む）。判定は図鑑登録（registered）と元のレア度で行い、報酬3体自身は数えない。
-  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創世龍。ガチャ・捕獲・合体・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
+  // 並び（強さ・到達順）：バハムート → テュフォン → 黄龍 → 創世龍。ガチャ・捕獲・進化では出ない（条件を満たしたときだけ加入）。DINOS に種がまだ無い間は何も起きない
   var COMP_SEC_IDS = ['bahamut', 'fafnir', 'azidahaka', 'typhon', 'revelation', 'soseiryu'];   // 強さ順（判定もこの順）
   var COMP_SEC_RULES = {
     bahamut:  { rars: ['N'], label: 'N' },
@@ -4815,10 +4800,10 @@
     kouryu:   { rars: ['UR'], label: 'UR' },   // 黄龍（COMP_SEC_IDS には入れない＝創世龍の数え方・報酬3体の扱いは従来どおり。maybeGrantKouryu が使う）
     soseiryu: { rars: null, label: 'ぜんぶ' }   // null＝報酬3体を除く全種
   };
-  var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬6体（がったい素材の除外 fuseBlocked もこれ）：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
+  var REWARD_ONLY_IDS = ['kouryu'].concat(COMP_SEC_IDS);   // 黄龍＋コンプ報酬6体：ガチャ・CPU抽選に出ない／色違いなし／入手時に1凸
   var TOTSU_START = TOTSU_MAX;                              // REWARD_ONLY_IDS は入手した時点で凸+10（最大。レベルも +10＝Lv11）（2026-12-16 拓也決定「凸は最初から全部十」。旧：凸1スタート）。かぶり手段がないため
   function isRewardOnly(id) { return REWARD_ONLY_IDS.indexOf(id) >= 0; }
-  // 特別シークレット3体（2026-12-19 第A段）：REWARD_ONLY_IDS とは別枠。ガチャ・CPU・通常の野生に出ない／色違いなし／がったい素材不可／compSecProgress の数に入れない。
+  // 特別シークレット3体（2026-12-19 第A段）：REWARD_ONLY_IDS とは別枠。ガチャ・CPU・通常の野生に出ない／色違いなし／compSecProgress の数に入れない。
   // 凸フロア（totsuFloorOf）と読み込み時の凸+10引き上げ（REWARD_ONLY_IDS ループ）は対象外のまま（ベヒーモスの凸+10は次段の付与時に count で直接設定する）
   var SPECIAL_SEC_IDS = ['behemoth', 'surtr', 'yog'];
   function isSpecialSec(id) { return SPECIAL_SEC_IDS.indexOf(id) >= 0; }
@@ -5348,7 +5333,7 @@
   // 戦績：変な値は0に。1位は参加数を超えない
   var STAT_MAX = 999999;
   function statInt(v) { v = Math.floor(Number(v)); return (v >= 0 && v <= STAT_MAX) ? v : 0; }
-  function sanitizeRaceStats(rs, reg) {   // reg: 登録済み（進化・合体で所持から外れた種の戦績も残す）
+  function sanitizeRaceStats(rs, reg) {   // reg: 登録済み（進化で所持から外れた種の戦績も残す）
     var out = { total: 0, wins: 0, byDino: {} };
     if (!rs || typeof rs !== 'object' || Array.isArray(rs)) return out;
     out.total = statInt(rs.total);
@@ -11848,7 +11833,7 @@
     return (t > 0 ? fg('凸', 'とつ') + t + '　' : '') + 'レベルの ' + fg('上限', 'じょうげん') + 'は レベル' + cap + '　' +
       (t >= TOTSU_MAX ? fg('凸', 'とつ') + 'は さいだい！' : 'あと ' + (TOTSU_MAX - t) + 'たい かぶると ' + fg('凸', 'とつ') + 'が あがって レベル ＋1');
   }
-  // かぶり結果の1行（ガチャ・合体・進化・捕獲で共通）
+  // かぶり結果の1行（ガチャ・進化・捕獲で共通）
   function dupLineHTML(r) {
     var pc = r.piece ? '<br>⭐ ' + fg('専用', 'せんよう') + 'の ほしのカケラ +' + r.piece : '';
     var kr = r.kouryu ? '<br>黄龍の ' + fg('凸', 'とつ') + 'も ＋' + r.kouryu + '！ レベルが あがった！' : '';
@@ -12055,7 +12040,7 @@
     return res;
   }
 
-  // 黄龍（神枠）：UR を全種図鑑登録したら、特別に加入する（2026-12-16 第A期で旧条件「他のSEC11種」から付け替え。旧条件では付与されない）。ガチャ・捕獲・合体では手に入らない
+  // 黄龍（神枠）：UR を全種図鑑登録したら、特別に加入する（2026-12-16 第A期で旧条件「他のSEC11種」から付け替え。旧条件では付与されない）。ガチャ・捕獲では手に入らない
   function maybeGrantKouryu() {
     if (!state || !state.registered || state.registered['kouryu'] === true) return false;
     var kp = compSecProgress(state.registered, 'kouryu');
@@ -12584,7 +12569,7 @@
       '<h3><span class="dex-no-big">' + dexNoText(d.id) + '</span>' + dinoNameHTML(d) + (isShiny(id) ? shinyMark() : '') + (gone ? goneMarkHTML() : totsuBadgeHTML(o)) + '</h3>' + shinyLabel(id) +
       '<div class="dino-desc"><b>📖 かいせつ</b><p>' + descOf(d) + '</p></div>' +
       (gone ? '' : growBoxHTML(id)) +
-      (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（がったい・しんかで いなくなったよ）</p>' :
+      (gone ? '<p class="note gone-note">とうろくずみ。いまは いないよ（しんかで いなくなったよ）</p>' :
         favBtnHTML(id) + '<div id="partyBox">' + partyBtnHTML(id) + '</div>') +
       '<table>' + rows + '</table>' + dexNavHTML(id, true);
     $('modalBg').classList.add('show');
@@ -12637,7 +12622,7 @@
       h += '<button class="bigbtn evo-btn" id="growEvo"' + (can && !locked ? '' : ' disabled') + '>✨ しんか（→ ' + dinoNameHTML(DINO_BY_ID[to]) + '）</button>' +
         (can ? '' : '<p class="note grow-why">レベル ' + EVOLVE_LV + ' に なると しんかできるよ（いま レベル' + o.lv + '）</p>');
     }
-    h += '<button class="route-btn grow-fuse" type="button" data-route="fuse">がったいへ</button></div>';
+    h += '</div>';
     return h;
   }
   function growRefresh(id) { var k = dexNavKeep; dexNavKeep = true; try { openDetail(id); } finally { dexNavKeep = k; } }
@@ -12695,7 +12680,6 @@
     if (isSpecialSec(d.id)) return d.id === 'behemoth' ? 'チャレンジの ごほうび（ちょうむずかしい レースで はじめて 1い）' : (d.id === 'surtr' ? 'チャレンジの ごほうび（N・R・SR だけの レースで はじめて 1い）' : 'ほかくレースで ごくたまに あえるらしい…。ぬいて かって、つかまえよう！');
     var btns = ['<button class="route-btn" type="button" data-route="gacha">ガチャ</button>'];
     if (CAP_RATE.hasOwnProperty(d.rarity)) btns.push('<button class="route-btn" type="button" data-route="race">ほかくレース</button>');
-    if (d.rarity !== 'SEC') btns.push('<button class="route-btn" type="button" data-route="fuse">がったい</button>');
     if (EVO_FROM[d.id]) {
       var froms = EVO_FROM[d.id].filter(function (x) { return DINO_BY_ID[x]; });
       var label = 'しんか（' + froms.map(function (x) { return dinoNameHTML(DINO_BY_ID[x]); }).join('／') + 'から）';
@@ -12860,7 +12844,7 @@
   function closeModal() { dexDetailId = null; if (flushDexQueue()) return; $('modalBg').classList.remove('show'); }
   $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg') && !busy && !guideOpen) closeModal(); });
 
-  // ===== 進化・合体 =====
+  // ===== 進化 =====
   // 進化チェーン（元の種 → 進化先）。条件：Lv最大。進化先の基礎ステータス合計が進化元より高い組だけを入れている（逆転・同格は入れない）
   var EVOLVE = {
     compso: 'velo', velo: 'deinonychus', herrera: 'dilo', dilo: 'allo', allo: 'tyranno',
@@ -12887,7 +12871,7 @@
   function copyDup(res, dup) { res.tot = dup.tot; res.maxed = dup.maxed; res.kouryu = dup.kouryu; res.rescue = dup.rescue; res.piece = dup.piece; }
   // 入手後の共通処理：登録数ベースの節目・称号を受け取って保存
   function afterAcquire() {
-    maybeGrantCompSecs();   // 進化・合体で図鑑がそろったときにも コンプ報酬を判定
+    maybeGrantCompSecs();   // 進化で図鑑がそろったときにも コンプ報酬を判定
     var gotMs = claimMilestones(), gotTb = claimTypeBadges(), gotDex = claimDexComplete(), newT = claimTitles(state);
     saveState(); renderCoins();
     return { gotMs: gotMs, gotTb: gotTb, newT: newT };
@@ -12899,7 +12883,7 @@
     }).join('');
   }
   // 進化の実行。成功すると結果、できないとき null。元の種の記録は消え、進化先へ引き継ぐ（進化先が既にいればかぶり処理）
-  // おもいでの引き継ぎ：進化・合体で、元の子の「たいかい優勝」を結果の子へ引き継ぐ
+  // おもいでの引き継ぎ：進化で、元の子の「たいかい優勝」を結果の子へ引き継ぐ
   function carryMemory(fromIds, toId) {
     if (!state.memories || typeof state.memories !== 'object') return;
     for (var i = 0; i < fromIds.length; i++) { var m = state.memories[fromIds[i]]; if (m && m.tour === true) { state.memories[toId] = Object.assign({}, state.memories[toId], { tour: true }); return; } }
@@ -12938,71 +12922,7 @@
     return res;
   }
 
-  var FUSE_COST = 500, FUSE_UP_RATE = 0.4;
   var TYPE_LABEL = { bigCarn: 'おおがた にくしょく', smallCarn: 'こがた にくしょく', sauropod: 'くびなが', ceratops: 'つの', stego: 'せなかの いた', ankylo: 'よろい', ornitho: 'くちばし', pterosaur: 'かぜ', marine: 'うみ', dragon: 'ドラゴン' };
-  function fuseRank(r) { return r === 'SEC' ? RARITY_ORDER.length - 1 : Math.max(0, RARITY_ORDER.indexOf(r)); }
-  // 結果のタイプ：親のどちらかのタイプ（SEC以外の種があるタイプだけ）。確認の前に決めて見せる
-  function pickFuseType(a, b) {
-    function ok(t) { return DINOS.some(function (d) { return d.type === t && d.rarity !== 'SEC'; }); }
-    var types = [DINO_BY_ID[a].type, DINO_BY_ID[b].type].filter(ok);
-    if (!types.length) {
-      DINOS.forEach(function (d) { if (d.rarity !== 'SEC' && types.indexOf(d.type) < 0) types.push(d.type); });
-    }
-    return types[Math.floor(Math.random() * types.length)];
-  }
-  // 結果の種：レア度＝親の高い方を基準に40%で1つ上（上限UR・SECは結果にしない）。そのタイプ×レア度から、所持していない種を優先して抽選
-  // プールが空なら基準→近いレア度の順にずらす。親の種自身は、ほかに候補が無いときだけ入れる。呼ぶ時点で親の記録は消してある
-  function pickFuseResult(a, b, type) {
-    var base = Math.max(fuseRank(DINO_BY_ID[a].rarity), fuseRank(DINO_BY_ID[b].rarity));
-    var up = (base < RARITY_ORDER.length - 1 && Math.random() < FUSE_UP_RATE) ? base + 1 : base;
-    var order = [up];
-    if (base !== up) order.push(base);
-    for (var dist = 1; dist < RARITY_ORDER.length; dist++) {
-      [up - dist, up + dist].forEach(function (r) { if (r >= 0 && r < RARITY_ORDER.length && order.indexOf(r) < 0) order.push(r); });
-    }
-    for (var pass = 0; pass < 2; pass++) {
-      for (var i = 0; i < order.length; i++) {
-        var pool = DINOS.filter(function (d) { return d.type === type && d.rarity === RARITY_ORDER[order[i]] && (pass === 1 || (d.id !== a && d.id !== b)); });
-        if (!pool.length) continue;
-        var fresh = pool.filter(function (d) { return !state.owned[d.id]; });
-        if (fresh.length) pool = fresh;
-        return pool[Math.floor(Math.random() * pool.length)];
-      }
-    }
-    var any = DINOS.filter(function (d) { return d.rarity !== 'SEC'; });
-    return any[Math.floor(Math.random() * any.length)];
-  }
-  // 合体の実行。成功すると結果、できないとき null。確認モーダルを通ったときだけ呼ぶ
-  // がったいの素材にできない種：黄龍＋コンプ報酬3体（REWARD_ONLY_IDS）。消すと図鑑登録が残るため再入手できなくなる
-  function fuseBlocked(id) { return isRewardOnly(id) || isSpecialSec(id); }
-  function doFuse(a, b, type) {
-    if (racing || busy) return null;
-    if (fuseBlocked(a) || fuseBlocked(b)) return null;
-    if (!a || !b || a === b || !state.owned[a] || !state.owned[b] || state.coins < FUSE_COST) return null;
-    if (!TYPE_LABEL.hasOwnProperty(type)) type = pickFuseType(a, b);
-    state.coins -= FUSE_COST;
-    [a, b].forEach(function (pid) { var pt = traitOf(state.owned[pid]); if (pt) { if (!state.fruits || typeof state.fruits !== 'object') state.fruits = {}; state.fruits[pt] = Math.min(999, fruitCount(state, pt) + 1); } });   // 親の実は在庫へ戻す（付け替えと同じ扱い）
-    delete state.owned[a]; delete state.owned[b];
-    state.party = state.party.filter(function (id) { return id !== a && id !== b; });
-    state.favorites = state.favorites.filter(function (id) { return id !== a && id !== b; });
-    var d = pickFuseResult(a, b, type), o = state.owned[d.id];
-    carryMemory([a, b], d.id);
-    state.registered[d.id] = true;
-    var res = { dino: d, from: [a, b], isNew: false, shiny: false, tot: 0, maxed: false, kouryu: 0, rescue: 0, piece: 0 };
-    if (!o) {
-      state.owned[d.id] = { count: 1, bonus: 0, lv: 1, exp: 0, roll: newRoll(d.rarity), pers: pickPers() };
-      res.isNew = true;
-      if (canBeShiny(d.id) && Math.random() < shinyRate()) { state.owned[d.id].shiny = true; res.shiny = true; }
-    } else {
-      var dup = applyDup(o, d);
-      copyDup(res, dup);
-    }
-    if (!state.party.length) state.party.push(d.id);
-    var g = afterAcquire();
-    res.gotMs = g.gotMs; res.gotTb = g.gotTb; res.newT = g.newT;
-    return res;
-  }
-
   // ===== ほしあげ：条件（レベル上限まで育てた＋なかよし＋カケラ）を満たしたら、実効レア度を1段上げる =====
   function pieceCount(id) { var n = state.starPieces && state.starPieces[id]; return (typeof n === 'number' && n > 0) ? Math.floor(n) : 0; }
   function shardCount() { return Math.max(0, Math.floor(Number(state.starShards)) || 0); }
@@ -13129,91 +13049,6 @@
     refreshAfterChange();
   }
 
-  var fuseSel = [null, null];
-  var fuseMsgHTML = '';
-  function fuseSanitize() {
-    fuseSel = fuseSel.map(function (id) { return id && state.owned[id] && !fuseBlocked(id) ? id : null; });
-    if (fuseSel[0] && fuseSel[0] === fuseSel[1]) fuseSel[1] = null;
-  }
-  function renderFuse() {
-    fuseSanitize();
-    var have = Object.keys(state.owned).length, ready = !!(fuseSel[0] && fuseSel[1]);
-    var slot = function (k) {
-      var id = fuseSel[k];
-      if (!id) return '<button class="fuse-slot empty' + (partyMode && partyMode.t === 'fuse' && partyMode.k === k ? ' sel' : '') + '" data-fk="' + k + '">＋ えらぶ</button>';
-      var d = DINO_BY_ID[id];
-      return '<button class="fuse-slot' + (partyMode && partyMode.t === 'fuse' && partyMode.k === k ? ' sel' : '') + '" data-fk="' + k + '">' + dinoSVG(d, false, false, isShiny(id)) +
-        '<div class="pn">' + dinoNameHTML(d) + '</div><div class="pl">レベル' + state.owned[id].lv + '</div></button>';
-    };
-    var short = ready && state.coins < FUSE_COST;
-    $('fuseBox').innerHTML = '<h3>がったいコーナー</h3>' +
-      '<div class="fuse-row">' + slot(0) + '<span class="fuse-plus">＋</span>' + slot(1) + '</div>' +
-      '<button class="bigbtn" id="fuseBtn"' + (!ready || short || racing || busy ? ' disabled' : '') + '>がったい！<br><span style="font-size:13px">' + FUSE_COST + 'コイン</span></button>' +
-      '<div class="train-msg" id="fuseMsg" role="status">' + (have < 2 ? '2しゅるい いないと できないよ' : (short ? 'コインが たりないよ' : fuseMsgHTML)) + '</div>';
-  }
-  function eggCloneHTML() {
-    return $('egg').outerHTML.replace(/class="egg[^"]*"/, 'class="egg"').replace(/id="egg/g, 'id="fuseEgg')
-      .replace(/clipTop/g, 'clipTopF').replace(/clipBottom/g, 'clipBottomF').replace(/glowGrad/g, 'glowGradF');
-  }
-  function openFuseConfirm() {
-    fuseSanitize();
-    var a = fuseSel[0], b = fuseSel[1];
-    if (racing || busy || !a || !b || state.coins < FUSE_COST) return;
-    var type = pickFuseType(a, b), da = DINO_BY_ID[a], db = DINO_BY_ID[b];
-    function lossLine(id, d) {
-      var o = state.owned[id], bits = ['レベル' + o.lv];
-      if (totsuOf(o)) bits.push('凸' + totsuOf(o));
-      if (traitOf(o)) bits.push(fruitNameHTML(traitOf(o)));
-      if (state.party.indexOf(id) >= 0) bits.push('パーティーから はずれる');
-      if (state.favorites.indexOf(id) >= 0) bits.push('おきにいりから はずれる');
-      return '<p class="note">' + dinoNameHTML(d) + '：' + bits.join('／') + '</p>';
-    }
-    showConfirm('<h3>がったい</h3><p class="fuse-text">' + dinoNameHTML(da) + 'と ' + dinoNameHTML(db) + 'が いなくなるよ。<br>がったいする？</p>' +
-      '<p class="fuse-text sub-type">' + esc(TYPE_LABEL[type]) + 'タイプの きょうりゅうが うまれるよ</p>' +
-      '<p class="note">このタイプで まだ ずかんに いない子：<b>' + DINOS.filter(function (x) { return x.type === type && x.rarity !== 'SEC' && !state.registered[x.id]; }).length + '</b>しゅ（でるとは かぎらないよ）</p>' +
-      lossLine(a, da) + lossLine(b, db) +
-      '<p class="note">' + FUSE_COST + 'コイン つかうよ</p>' +
-      ((starOf(da, state.owned[a]) || starOf(db, state.owned[b])) ? '<p class="note" style="color:#b3261e;font-weight:bold">⭐ ほしあげは なくなります</p>' : ''),
-      'がったいする', function () { runFuse(a, b, type); });
-  }
-  // 実行→卵の演出（ガチャのものを流用）→結果。データはすぐ確定して保存し、演出はあとから見せる
-  function runFuse(a, b, type) {
-    var r = doFuse(a, b, type);
-    if (!r) { closeModal(); return; }
-    busy = true; setTabsLocked(true);
-    fuseSel = [null, null]; fuseMsgHTML = '';
-    $('modal').innerHTML = '<div class="fuse-egg">' + eggCloneHTML() + '</div><p class="fuse-text">がったい ちゅう…</p>';
-    var egg = $('fuseEgg');
-    $('fuseEggDino').innerHTML = dinoSVG(r.dino, false, false, r.shiny).replace('<svg ', '<svg x="20" y="58" width="80" height="54" ');
-    egg.classList.add('hasdino');
-    void egg.getBoundingClientRect();
-    egg.classList.add('shake');
-    snd.eggShake();
-    var slowFx = (r.dino.rarity === 'UR' || r.dino.rarity === 'SEC');
-    var tShake = slowFx ? 1400 : 500, tCrack = slowFx ? 450 : 250, tOpen = slowFx ? 1300 : 550;
-    setTimeout(function () {
-      egg.classList.remove('shake'); egg.classList.add('cracked'); snd.eggCrack();
-      setTimeout(function () {
-        egg.classList.add('open'); snd.eggOpen(r.dino.rarity);
-        setTimeout(function () {
-          var d = r.dino;
-          $('modal').innerHTML = (r.gotMs && r.gotMs.length ? '<div class="fuse-banner">' + milestoneBannerHTML(r.gotMs) + '</div>' : '') + (r.gotTb && r.gotTb.length ? '<div class="fuse-banner">' + typeBadgeBannerHTML(r.gotTb) + '</div>' : '') + (r.newT && r.newT.length ? titleBannerHTML(r.newT) : '') +
-            dinoSVG(d, false, false, r.shiny) +
-            '<h3>がったい！ ' + dinoNameHTML(d) + 'が うまれた！</h3>' +
-            (r.shiny ? '<div class="sub shiny-tag">✨ いろちがい が でた！ ✨</div>' : '') +
-            '<span class="rar rar-' + d.rarity + '">' + d.rarity + '</span>' + (r.isNew ? '<span class="new" style="position:static;margin-left:6px">NEW</span>' : '') +
-            (r.isNew ? '' : '<p class="note">' + dupLineHTML(r) + '</p>') +
-            '<button class="bigbtn green" id="closeModal" style="margin-top:12px">とじる</button>';
-          $('closeModal').addEventListener('click', closeModal);
-          if ((r.gotMs && r.gotMs.length) || (r.gotTb && r.gotTb.length)) snd.coin();
-          if (r.shiny) { snd.eggOpen('SEC'); snd.coin(); }
-          busy = false; setTabsLocked(false);
-          renderCoins(); refreshAfterChange();
-        }, tOpen);
-      }, tCrack);
-    }, tShake);
-  }
-
   // ===== パーティー画面 =====
   // 保存は state.party（レース設定・図鑑詳細と共通）。選択状態や絞り込みは画面だけのもの（セーブしない）
   var partyMode = null;     // null | {t:'slot', i:枠の番号（人数と同じなら「追加」）} | {t:'train'}
@@ -13248,7 +13083,7 @@
     }).join('');
   }
   function resetPartyUI() {
-    partyMode = null; partyMsgHTML = ''; trainMsgHTML = ''; trainId = null; fuseSel = [null, null]; fuseMsgHTML = '';
+    partyMode = null; partyMsgHTML = ''; trainMsgHTML = ''; trainId = null;
     partyF = { q: '', rarity: 'all', fav: 'all' };
     $('partySearch').value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#partyFilter .dex-row'), function (row) {
@@ -13301,7 +13136,6 @@
     renderPartyPicker();
     renderPartyRecord();
     renderTrain();
-    renderFuse();
   }
   // 編成の組み合わせボーナス（チームコンボ）。いまのパーティーの発動中コンボを名前＋説明で出す
   function partyComboList() {
@@ -13410,31 +13244,14 @@
     box.hidden = false;
     var add = partyMode.t === 'slot' && partyMode.i >= state.party.length;
     var list0 = dexList(DINOS, state.owned, { q: partyF.q, rarity: partyF.rarity, own: 'have', fav: partyF.fav, sort: 'dex' }, state.favorites);
-    // がったい：相方が決まっているときは、未登録が出る可能性がある候補に目印を付ける（結果は抽選なので「かも」まで）
-    var fuseOther = (partyMode.t === 'fuse') ? fuseSel[1 - partyMode.k] : null;
-    var fuseNewSet = null;
-    if (fuseOther && DINO_BY_ID[fuseOther]) {
-      var unregCombo = {};
-      DINOS.forEach(function (d) { if (d.rarity !== 'SEC' && !(state.registered && state.registered[d.id])) unregCombo[d.type + '|' + d.rarity] = true; });
-      fuseNewSet = {};
-      list0.forEach(function (d) {
-        var base = Math.max(fuseRank(DINO_BY_ID[fuseOther].rarity), fuseRank(d.rarity));
-        var types = [DINO_BY_ID[fuseOther].type, d.type];
-        for (var ti = 0; ti < types.length; ti++) {
-          for (var ri = base; ri <= Math.min(base + 1, RARITY_ORDER.length - 1); ri++) {
-            if (unregCombo[types[ti] + '|' + RARITY_ORDER[ri]]) { fuseNewSet[d.id] = true; ti = 9; break; }
-          }
-        }
-      });
-    }
-    $('partyPickTitle').innerHTML = (partyMode.t === 'fuse' ? 'がったいする ' : partyMode.t === 'train' ? 'そだてる ' : (add ? 'パーティーに いれる ' : (partyMode.i + 1) + 'ばんめに いれる ')) + fg('恐竜', 'きょうりゅう') + 'を えらんでね' + (fuseNewSet && Object.keys(fuseNewSet).length ? '<br>✨の こは、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が でるかも！' : '');
+    $('partyPickTitle').innerHTML = (partyMode.t === 'train' ? 'そだてる ' : (add ? 'パーティーに いれる ' : (partyMode.i + 1) + 'ばんめに いれる ')) + fg('恐竜', 'きょうりゅう') + 'を えらんでね';
     var list = list0;
     $('partyFound').innerHTML = list.length + fg('匹', 'ひき');
     $('partyList').innerHTML = list.length ? list.map(function (d) {
       var o = state.owned[d.id], at = state.party.indexOf(d.id);
-      var dis = (partyMode.t === 'slot' && add && at >= 0) || (partyMode.t === 'fuse' && (fuseSel[1 - partyMode.k] === d.id || fuseBlocked(d.id)));
+      var dis = (partyMode.t === 'slot' && add && at >= 0);
       return '<button class="dex-item party-item' + (o && d.rarity === 'SEC' ? ' b-SEC' : '') + '" data-pid="' + d.id + '"' + (dis ? ' disabled' : '') + '>' + rarBadge(d, o) +
-        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') + (fuseNewSet && fuseNewSet[d.id] ? '<span class="fuse-new">✨あたらしいかも</span>' : '') + (partyMode.t === 'fuse' && fuseBlocked(d.id) ? '<span class="fuse-new fuse-no">がったい できない</span>' : '') +
+        (at >= 0 ? '<span class="pin">' + (at + 1) + '</span>' : '') + (isFav(d.id) ? '<span class="pstar">♥</span>' : '') +
         dinoSVG(d, false, false, o.shiny === true, effRarity(d, o)) +
         '<div class="name">' + dinoNameHTML(d) + (o.shiny === true ? shinyMark() : '') + totsuBadgeHTML(o) + '</div><div class="plv">レベル' + o.lv + '' + '</div>' +
         (function () { var st2 = effStats(d, o); return '<div class="pstats">速' + st2.speed + ' ス' + st2.stamina + '<br>パ' + st2.power + ' ガ' + st2.guts + '</div>' + terrMarksHTML(d, o); })() + '</button>';
@@ -13517,12 +13334,6 @@
     var id = t.getAttribute('data-pid');
     if (!state.owned[id]) return;
     if (partyMode.t === 'train') { trainId = id; trainMsgHTML = ''; partyMode = null; renderParty(); return; }
-    if (partyMode.t === 'fuse') {
-      if (fuseSel[1 - partyMode.k] === id || fuseBlocked(id)) return;   // 同じ種・黄龍・報酬3体は選べない
-      fuseSel[partyMode.k] = id; fuseMsgHTML = ''; partyMode = null; renderParty();
-      $('fuseBox').scrollIntoView && $('fuseBox').scrollIntoView({ block: 'nearest' });
-      return;
-    }
     var i = partyMode.i, at = state.party.indexOf(id);
     if (i >= state.party.length) {
       if (at >= 0 || state.party.length >= PARTY_MAX) return;
@@ -13557,19 +13368,6 @@
     else if (c.id === 'trainBtn') afterTrain(doTraining(id), TRAIN_EXP);
   });
 
-  $('fuseBox').addEventListener('click', function (e) {
-    var c = e.target.closest ? e.target.closest('button') : null;
-    if (!c || c.disabled) return;
-    if (c.hasAttribute('data-fk')) {
-      var k = Number(c.getAttribute('data-fk'));
-      partyMode = (partyMode && partyMode.t === 'fuse' && partyMode.k === k) ? null : { t: 'fuse', k: k };
-      renderParty();
-      if (partyMode) $('partyPicker').scrollIntoView && $('partyPicker').scrollIntoView({ block: 'nearest' });
-      return;
-    }
-    if (c.id === 'fuseBtn') openFuseConfirm();
-  });
-
   // でかたヒントのボタン：押すと その入手先の画面へ移動する
   $('modal').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-route]') : null;
@@ -13578,7 +13376,6 @@
     closeModal();
     if (r === 'gacha') showPage('gacha');
     else if (r === 'race') showPage('race');
-    else if (r === 'fuse') { showPage('party'); setTimeout(function () { var fb = $('fuseBox'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'start' }); }, 60); }
     else if (r === 'evo' && from && DINO_BY_ID[from]) { showPage('dex'); openDetail(from); }
   });
 
@@ -14536,9 +14333,7 @@
   $('helpRace').addEventListener('click', function () { openHelp('？ レースの せつめい', raceHelpHTML()); });
   $('helpParty').addEventListener('click', function () {
     openHelp('？ パーティーの せつめい',
-      '<p class="note">いまの ' + fg('編成', 'へんせい') + 'を チームに ほぞん／よびだしできるよ</p>' +
-      '<p class="note">ふたつの ' + fg('恐竜', 'きょうりゅう') + 'が いなくなって、あたらしい ' + fg('恐竜', 'きょうりゅう') + 'が うまれるよ</p>' +
-      '<p class="note">⭐ がったいでは ほしあげは なくなります。しんかでは そのまま つづくよ</p>');
+      '<p class="note">いまの ' + fg('編成', 'へんせい') + 'を チームに ほぞん／よびだしできるよ</p>');
   });
   function setDifficulty(k) {
     if (!DIFFS.hasOwnProperty(k) || racing) return;
