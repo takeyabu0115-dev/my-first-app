@@ -7,11 +7,11 @@
  * 終了コード: 全フィクスチャ合格＝0 ／ 1つでも不合格＝1 ／ 実行中の例外＝2 ／ 実行できなかった（メモリ不足・ロック待ちタイムアウト）＝3
  *   ※ 3 はゲート不合格ではない（検証を始められなかった）。出力に「ゲート未実行」と出る。「結果:」行は出ない。
  * 実行の仕方（2026-12-22 メモリ対策。検証内容・フィクスチャ・合否基準は不変）:
- *   1) 開始前と各チャンク前に MemAvailable を確認（閾値 1100MB 未満なら15秒間隔で最大10分待つ。不足のままなら終了コード3）
+ *   1) 開始前と各チャンク前に MemAvailable を確認（閾値 750MB 未満なら15秒間隔で最大10分待つ。不足のままなら終了コード3）
  *   2) ゲートの排他ロック（/tmp/dinodash-save-migration-gate.lock。PID記録。持ち主が死んでいれば奪取。待ちは最大10分、取れなければ終了コード3）
  *   3) Chromium は軽量オプションで起動（--single-process は使わない）
  *   4) フィクスチャを10件ずつのチャンクに分け、チャンクごとにブラウザを起動し直す
- *   試験用の環境変数: GATE_MEM_MIN_MB（既定1100）／GATE_MEM_WAIT_SEC（既定600）／GATE_MEM_POLL_SEC（既定15）／GATE_LOCK_WAIT_SEC（既定600）／GATE_LOCK_FILE
+ *   試験用の環境変数: GATE_MEM_MIN_MB（既定750）／GATE_MEM_WAIT_SEC（既定600）／GATE_MEM_POLL_SEC（既定15）／GATE_LOCK_WAIT_SEC（既定600）／GATE_LOCK_FILE
  *
  * しくみ: 一時の静的サーバーで index.html（無改造・読むだけ）を配り、ヘッドレスChromium（Playwright）で開く。
  *   見本セーブを localStorage['dinoDash_save_v1'] に入れてからページを読み込み、ゲーム自身の loadState／stateFromRaw
@@ -51,7 +51,7 @@ function loadPlaywright() {
 
 // ---------- 実行の仕方（メモリ対策 2026-12-22）: 空きメモリ確認・排他ロック ----------
 const EXIT_NOT_RUN = 3;   // 検証を始められなかった（ゲート不合格とは別）
-const MEM_MIN_MB = Number(process.env.GATE_MEM_MIN_MB || 1100);
+const MEM_MIN_MB = Number(process.env.GATE_MEM_MIN_MB || 750);
 const MEM_WAIT_SEC = Number(process.env.GATE_MEM_WAIT_SEC || 600);
 const MEM_POLL_SEC = Number(process.env.GATE_MEM_POLL_SEC || 15);
 const LOCK_WAIT_SEC = Number(process.env.GATE_LOCK_WAIT_SEC || 600);
