@@ -4,7 +4,14 @@
  *
  * 実行（1コマンド）:   node save_migration_test.js
  *   ログも残す場合:   node save_migration_test.js | tee core-out/save-migration-test.log
- * 終了コード: 全フィクスチャ合格＝0 ／ 1つでも不合格＝1
+ * 終了コード: 全フィクスチャ合格＝0 ／ 1つでも不合格＝1 ／ 実行中の例外＝2 ／ 実行できなかった（メモリ不足・ロック待ちタイムアウト）＝3
+ *   ※ 3 はゲート不合格ではない（検証を始められなかった）。出力に「ゲート未実行」と出る。「結果:」行は出ない。
+ * 実行の仕方（2026-12-22 メモリ対策。検証内容・フィクスチャ・合否基準は不変）:
+ *   1) 開始前と各チャンク前に MemAvailable を確認（閾値 1100MB 未満なら15秒間隔で最大10分待つ。不足のままなら終了コード3）
+ *   2) ゲートの排他ロック（/tmp/dinodash-save-migration-gate.lock。PID記録。持ち主が死んでいれば奪取。待ちは最大10分、取れなければ終了コード3）
+ *   3) Chromium は軽量オプションで起動（--single-process は使わない）
+ *   4) フィクスチャを10件ずつのチャンクに分け、チャンクごとにブラウザを起動し直す
+ *   試験用の環境変数: GATE_MEM_MIN_MB（既定1100）／GATE_MEM_WAIT_SEC（既定600）／GATE_MEM_POLL_SEC（既定15）／GATE_LOCK_WAIT_SEC（既定600）／GATE_LOCK_FILE
  *
  * しくみ: 一時の静的サーバーで index.html（無改造・読むだけ）を配り、ヘッドレスChromium（Playwright）で開く。
  *   見本セーブを localStorage['dinoDash_save_v1'] に入れてからページを読み込み、ゲーム自身の loadState／stateFromRaw
@@ -40,6 +47,81 @@ function loadPlaywright() {
   for (const t of tries) { try { return require(t); } catch (e) { /* 次へ */ } }
   console.error('Playwright が見つかりません。PLAYWRIGHT_MODULE=<playwrightのパス> を指定してください。');
   process.exit(2);
+}
+
+// ---------- 実行の仕方（メモリ対策 2026-12-22）: 空きメモリ確認・排他ロック ----------
+const EXIT_NOT_RUN = 3;   // 検証を始められなかった（ゲート不合格とは別）
+const MEM_MIN_MB = Number(process.env.GATE_MEM_MIN_MB || 1100);
+const MEM_WAIT_SEC = Number(process.env.GATE_MEM_WAIT_SEC || 600);
+const MEM_POLL_SEC = Number(process.env.GATE_MEM_POLL_SEC || 15);
+const LOCK_WAIT_SEC = Number(process.env.GATE_LOCK_WAIT_SEC || 600);
+const LOCK_POLL_SEC = 5;
+const LOCK_FILE = process.env.GATE_LOCK_FILE || path.join(os.tmpdir(), 'dinodash-save-migration-gate.lock');
+const CHUNK_SIZE = 10;
+const CHROMIUM_ARGS = ['--disable-dev-shm-usage', '--disable-gpu', '--disable-extensions', '--disable-background-networking', '--disable-sync'];
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const memAvailMB = () => {
+  try { const m = /^MemAvailable:\s+(\d+) kB/m.exec(fs.readFileSync('/proc/meminfo', 'utf8')); return m ? Math.floor(Number(m[1]) / 1024) : null; }
+  catch (e) { return null; }
+};
+function notRun(reason) {
+  console.log('\n【ゲート未実行】' + reason + '\nこれはゲートの不合格ではありません（検証を始められなかっただけ）。メモリが空いてからもう一度実行してください。終了コード ' + EXIT_NOT_RUN);
+  process.exit(EXIT_NOT_RUN);
+}
+// MemAvailable が閾値以上になるまで待つ（最大 MEM_WAIT_SEC）。読めない環境（/proc なし）は確認をスキップ
+async function waitForMemory(label) {
+  const first = memAvailMB();
+  if (first === null) { console.log('メモリ確認(' + label + '): /proc/meminfo を読めないためスキップ'); return; }
+  if (first >= MEM_MIN_MB) { console.log('メモリ確認(' + label + '): MemAvailable=' + first + 'MB（閾値 ' + MEM_MIN_MB + 'MB）OK'); return; }
+  const t0 = Date.now();
+  console.log('メモリ確認(' + label + '): MemAvailable=' + first + 'MB が閾値 ' + MEM_MIN_MB + 'MB 未満のため待機します（' + MEM_POLL_SEC + '秒ごとに再確認、最大' + MEM_WAIT_SEC + '秒）');
+  for (;;) {
+    const waited = Math.round((Date.now() - t0) / 1000);
+    if (waited >= MEM_WAIT_SEC) notRun('メモリ不足: ' + waited + '秒待っても MemAvailable=' + memAvailMB() + 'MB（開始時 ' + first + 'MB）で閾値 ' + MEM_MIN_MB + 'MB に届きませんでした。');
+    await sleep(Math.min(MEM_POLL_SEC * 1000, Math.max(100, (MEM_WAIT_SEC - waited) * 1000)));
+    const now = memAvailMB();
+    if (now === null || now >= MEM_MIN_MB) { console.log('メモリ確認(' + label + '): 待機 ' + Math.round((Date.now() - t0) / 1000) + '秒、開始時 MemAvailable=' + first + 'MB → 現在 ' + now + 'MB OK'); return; }
+  }
+}
+// ロック: 'PID 起動時刻(/proc/<pid>/stat の22番目)' を書く。持ち主が死んでいる（または PID 再利用）なら奪取する
+const procStart = (pid) => { try { const s = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return s.slice(s.lastIndexOf(')') + 2).split(' ')[19]; } catch (e) { return null; } };
+const lockOwnerAlive = (txt) => {
+  const [pid, st] = String(txt).trim().split(/\s+/);
+  if (!/^\d+$/.test(pid || '')) return false;
+  const cur = procStart(pid);
+  if (cur === null) return false;                 // そのPIDは存在しない
+  return !st || st === cur;                        // 起動時刻が違えばPID再利用＝別プロセス
+};
+let lockHeld = false;
+function releaseLock() {
+  if (!lockHeld) return; lockHeld = false;
+  try { if (fs.readFileSync(LOCK_FILE, 'utf8').trim().split(/\s+/)[0] === String(process.pid)) fs.unlinkSync(LOCK_FILE); } catch (e) { /* 既に無い */ }
+}
+async function acquireLock() {
+  const t0 = Date.now(); let announced = false;
+  for (;;) {
+    try {
+      const fd = fs.openSync(LOCK_FILE, 'wx');
+      fs.writeSync(fd, process.pid + ' ' + (procStart(process.pid) || '') + '\n'); fs.closeSync(fd);
+      lockHeld = true;
+      process.on('exit', releaseLock);
+      ['SIGINT', 'SIGTERM', 'SIGHUP'].forEach(sg => process.on(sg, () => { releaseLock(); process.exit(130); }));
+      if (announced) console.log('ロック取得: ' + Math.round((Date.now() - t0) / 1000) + '秒待ちました（' + LOCK_FILE + '）');
+      return;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    let txt = null; try { txt = fs.readFileSync(LOCK_FILE, 'utf8'); } catch (e) { continue; }   // 読む直前に消えた→取り直し
+    if (!lockOwnerAlive(txt)) {
+      // 奪取: 読み直して同じ内容のときだけ消す（他の奪取者が作り直した新しいロックを消さないため）
+      try { if (fs.readFileSync(LOCK_FILE, 'utf8') === txt) { fs.unlinkSync(LOCK_FILE); console.log('古いロックを奪取しました（持ち主 ' + txt.trim() + ' は存在しません）'); } } catch (e) { /* 競合は次の周回で */ }
+      continue;
+    }
+    const waited = Math.round((Date.now() - t0) / 1000);
+    if (!announced) { announced = true; console.log('別のゲートが実行中（ロック持ち主 ' + txt.trim().split(/\s+/)[0] + '）。終わるまで待ちます（最大' + LOCK_WAIT_SEC + '秒）'); }
+    if (waited >= LOCK_WAIT_SEC) notRun('ロック待ちタイムアウト: ' + waited + '秒待っても別のゲート（PID ' + txt.trim().split(/\s+/)[0] + '）が終わりませんでした。');
+    await sleep(LOCK_POLL_SEC * 1000);
+  }
 }
 
 // ---------- 見本セーブ ----------
@@ -422,15 +504,26 @@ const snap = (raw) => {
 
 async function main() {
   const { chromium } = loadPlaywright();
+  await acquireLock();
+  await waitForMemory('開始前');
   const srv = await startServer();
   const base = 'http://127.0.0.1:' + srv.address().port;
-  const browser = await chromium.launch({ headless: true });
+  let browser = null;
   let totalFail = 0;
+  const failedList = [];   // 不合格の「チャンク・番号・名前」
   const lines = [];
   const out = (s) => { lines.push(s); console.log(s); };
   out('save_migration_test: ' + new Date().toISOString() + '  index.html=' + INDEX_PATH + '  size=' + fs.statSync(INDEX_PATH).size);
 
-  for (const fx of FIXTURES) {
+  const nChunks = Math.ceil(FIXTURES.length / CHUNK_SIZE);
+  for (const [fi, fx] of FIXTURES.entries()) {
+    const chunkNo = Math.floor(fi / CHUNK_SIZE) + 1;
+    if (fi % CHUNK_SIZE === 0) {   // チャンクの先頭: 前のブラウザを閉じてメモリを解放→空きメモリ確認→起動し直す
+      if (browser) { await browser.close(); browser = null; }
+      if (fi > 0) await waitForMemory('チャンク' + chunkNo + '前');
+      out('\n=== チャンク ' + chunkNo + '/' + nChunks + '（フィクスチャ ' + (fi + 1) + '〜' + Math.min(fi + CHUNK_SIZE, FIXTURES.length) + '）===');
+      browser = await chromium.launch({ headless: true, args: CHROMIUM_ARGS });
+    }
     const checks = [];
     const chk = (label, ok, detail) => { checks.push({ label, ok: !!ok, detail }); };
     const errors = [];
@@ -499,14 +592,15 @@ async function main() {
     }
 
     const failed = checks.filter(c => !c.ok);
-    if (failed.length) totalFail++;
+    if (failed.length) { totalFail++; failedList.push('チャンク' + chunkNo + ' #' + (fi + 1) + ' ' + fx.name); }
     out('\n[' + (failed.length ? 'FAIL' : 'PASS') + '] ' + fx.name + '  (' + (checks.length - failed.length) + '/' + checks.length + ')');
     checks.forEach(c => out('   ' + (c.ok ? 'ok  ' : 'NG  ') + c.label + (c.detail ? '  — ' + c.detail : '')));
     await ctx.close();
   }
 
+  if (failedList.length) { out('\n不合格の内訳:'); failedList.forEach(f => out('  - ' + f)); }
   out('\n結果: ' + (FIXTURES.length - totalFail) + '/' + FIXTURES.length + ' フィクスチャ合格' + (totalFail ? '（不合格 ' + totalFail + '）' : ''));
-  await browser.close();
+  if (browser) await browser.close();
   srv.close();
   process.exit(totalFail ? 1 : 0);
 }
