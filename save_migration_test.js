@@ -65,6 +65,7 @@ const memAvailMB = () => {
   catch (e) { return null; }
 };
 function notRun(reason) {
+  printMemSummary();
   console.log('\n【ゲート未実行】' + reason + '\nこれはゲートの不合格ではありません（検証を始められなかっただけ）。メモリが空いてからもう一度実行してください。終了コード ' + EXIT_NOT_RUN);
   process.exit(EXIT_NOT_RUN);
 }
@@ -83,6 +84,98 @@ async function waitForMemory(label) {
     if (now === null || now >= MEM_MIN_MB) { console.log('メモリ確認(' + label + '): 待機 ' + Math.round((Date.now() - t0) / 1000) + '秒、開始時 MemAvailable=' + first + 'MB → 現在 ' + now + 'MB OK'); return; }
   }
 }
+// ---------- 守り①②③（監査 REQ-20261223-001, 2026-12-23。検証内容・フィクスチャ・合否基準は不変） ----------
+//  ① ゲート自身と Chromium（子孫すべて）の oom_score_adj を 1000 にする（メモリ不足の時に真っ先に落とされるのをゲートにする）
+//  ② ブラウザ起動中は MemAvailable を1秒間隔で監視し、ABORT_MB 未満なら後始末（子孫を強制終了・一時プロフィール削除・ロック解放）して終了コード3
+//  ③ MemAvailable を1秒間隔で記録し、開始時・最低値・終了時（＋チャンク別の落ち込みとゲート全体PSSのピーク、メモリ上位3プロセス）を出力
+const ABORT_MB = Number(process.env.GATE_MEM_ABORT_MB || 150);
+const OOM_ADJ = '1000';
+const MON_INTERVAL_MS = 1000;
+const mon = { t0: 0, samples: 0, start: null, min: null, minAtSec: null, minChunk: null, end: null, timer: null, chunk: 0, chunks: {}, minTop: null, startTop: null, endTop: null, oom: {}, aborted: null };
+let browserUp = false;
+function listProcs() {
+  const r = [];
+  let ds = []; try { ds = fs.readdirSync('/proc'); } catch (e) { return r; }
+  for (const d of ds) {
+    if (!/^\d+$/.test(d)) continue;
+    try { const s = fs.readFileSync('/proc/' + d + '/stat', 'utf8'); const rest = s.slice(s.lastIndexOf(')') + 2).split(' '); r.push({ pid: Number(d), ppid: Number(rest[1]), comm: s.slice(s.indexOf('(') + 1, s.lastIndexOf(')')) }); } catch (e) { /* 消えた */ }
+  }
+  return r;
+}
+function descendants() {   // このプロセスの子孫（Chromium本体・zygote・renderer・Playwrightドライバ等）
+  const all = listProcs(), kids = {};
+  all.forEach(p => { (kids[p.ppid] = kids[p.ppid] || []).push(p); });
+  const out = [], q = [process.pid];
+  while (q.length) (kids[q.shift()] || []).forEach(p => { out.push(p); q.push(p.pid); });
+  return out;
+}
+// ゲート自身＋子孫すべてへ oom_score_adj=1000 を書き、読み戻して数える（値を上げるだけなので権限不要）
+function oomSweep() {
+  const targets = [{ pid: process.pid, comm: 'node(gate)' }].concat(descendants());
+  let ok = 0; const byComm = {};
+  targets.forEach(p => {
+    let v = null;
+    try { fs.writeFileSync('/proc/' + p.pid + '/oom_score_adj', OOM_ADJ); } catch (e) { /* 消えた/権限なし→下の読み戻しで判定 */ }
+    try { v = fs.readFileSync('/proc/' + p.pid + '/oom_score_adj', 'utf8').trim(); } catch (e) { return; }   // 読めない＝既に終了
+    const c = byComm[p.comm] = byComm[p.comm] || { n: 0, ok: 0 };
+    c.n++; if (v === OOM_ADJ) { c.ok++; ok++; }
+  });
+  const total = Object.values(byComm).reduce((a, c) => a + c.n, 0);
+  return { total, ok, byComm };
+}
+const oomText = (r) => r.ok + '/' + r.total + ' が 1000（' + Object.keys(r.byComm).map(k => k + ' ' + r.byComm[k].ok + '/' + r.byComm[k].n).join('、') + '）';
+const pssMB = (pid) => { try { const m = /^Pss:\s+(\d+) kB/m.exec(fs.readFileSync('/proc/' + pid + '/smaps_rollup', 'utf8')); return m ? Number(m[1]) / 1024 : 0; } catch (e) { return 0; } };
+function topProcs() {   // システム全体のメモリ使用量（RSS）上位3プロセス
+  const pg = 4096, r = [];
+  listProcs().forEach(p => { try { const rss = Number(fs.readFileSync('/proc/' + p.pid + '/statm', 'utf8').split(' ')[1]) * pg / 1048576; r.push({ pid: p.pid, name: p.comm, mb: Math.round(rss) }); } catch (e) { /* 消えた */ } });
+  return r.sort((a, b) => b.mb - a.mb).slice(0, 3);
+}
+const topText = (t) => t ? t.map(x => x.name + '(' + x.pid + ') ' + x.mb + 'MB').join('／') : '（取得できず）';
+function monTick() {
+  if (mon.aborted) return;
+  const m = memAvailMB(); if (m === null) return;
+  const sec = Math.round((Date.now() - mon.t0) / 1000);
+  mon.samples++; if (mon.start === null) mon.start = m; mon.end = m;
+  const cs = mon.chunks[mon.chunk] = mon.chunks[mon.chunk] || { start: m, min: m, peakPss: 0 };
+  if (m < cs.min) cs.min = m;
+  if (mon.min === null || m < mon.min) { mon.min = m; mon.minAtSec = sec; mon.minChunk = mon.chunk; mon.minTop = topProcs(); }
+  if (browserUp) {
+    const pss = pssMB(process.pid) + descendants().reduce((a, p) => a + pssMB(p.pid), 0);
+    if (pss > cs.peakPss) cs.peakPss = pss;
+    oomSweep();   // 後から生まれる renderer 等にも効かせる
+    if (m < ABORT_MB) abortRun(m, sec);
+  }
+}
+function startMonitor() {
+  mon.t0 = Date.now(); mon.startTop = topProcs();
+  monTick(); mon.timer = setInterval(monTick, MON_INTERVAL_MS);
+  console.log('メモリ監視 開始: ' + MON_INTERVAL_MS / 1000 + '秒間隔で記録、ブラウザ起動中に MemAvailable が ' + ABORT_MB + 'MB 未満になったら後始末して終了コード' + EXIT_NOT_RUN);
+}
+function printMemSummary() {
+  if (mon.timer) { clearInterval(mon.timer); mon.timer = null; }
+  if (mon.start === null) return;
+  monTick(); mon.endTop = topProcs();
+  console.log('\n--- メモリ記録（MemAvailable, 1秒間隔, ' + mon.samples + '点）---');
+  console.log('開始時 ' + mon.start + 'MB／最低値 ' + mon.min + 'MB（開始から ' + mon.minAtSec + '秒後, チャンク' + mon.minChunk + '）／終了時 ' + mon.end + 'MB');
+  Object.keys(mon.chunks).forEach(k => { const c = mon.chunks[k]; console.log('  チャンク' + k + ': 開始 ' + c.start + 'MB → 最低 ' + c.min + 'MB（落ち込み ' + (c.start - c.min) + 'MB）、ゲート全体PSSのピーク ' + Math.round(c.peakPss) + 'MB'); });
+  Object.keys(mon.oom).forEach(k => { const o = mon.oom[k]; console.log('  oom_score_adj チャンク' + k + ': 起動直後 ' + (o.launch ? oomText(o.launch) : '未測定') + '／閉じる直前 ' + (o.close ? oomText(o.close) : '未測定')); });
+  console.log('メモリ使用量上位3(RSS) 開始時: ' + topText(mon.startTop));
+  console.log('  最低値の時点: ' + topText(mon.minTop));
+  console.log('  終了時: ' + topText(mon.endTop));
+  console.log('メモリ監視の発動: ' + (mon.aborted ? 'あり（' + mon.aborted + '）' : 'なし（最低値 ' + mon.min + 'MB ≥ ' + ABORT_MB + 'MB）'));
+}
+// 同期だけで完結させる（await を挟むと main が先へ進んで合格扱いになりうるため）
+function abortRun(m, sec) {
+  browserUp = false; if (mon.timer) { clearInterval(mon.timer); mon.timer = null; }   // 再入防止（要約の再計測から二重発動しない）
+  mon.aborted = 'MemAvailable=' + m + 'MB < ' + ABORT_MB + 'MB を ' + sec + '秒時点で検出';
+  const ds = descendants(), profiles = new Set();
+  ds.forEach(p => { try { fs.readFileSync('/proc/' + p.pid + '/cmdline', 'utf8').split('\0').forEach(a => { const mm = /^--user-data-dir=(.+)$/.exec(a); if (mm) profiles.add(mm[1]); }); } catch (e) { /* 消えた */ } });
+  ds.forEach(p => { try { process.kill(p.pid, 'SIGKILL'); } catch (e) { /* 既に終了 */ } });
+  profiles.forEach(d => { if (d.startsWith(os.tmpdir()) && /playwright/.test(path.basename(d))) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* 残っても害なし */ } } });
+  console.log('\n【メモリ監視が発動】' + mon.aborted + '。Chromium（子孫 ' + ds.length + ' プロセス）を強制終了し、一時プロフィール ' + profiles.size + ' 件を削除しました。');
+  notRun('実行中にメモリが危険域（' + ABORT_MB + 'MB未満）になったため中断しました。検証は途中で終わっており、合格でも不合格でもありません。');
+}
+
 // ロック: 'PID 起動時刻(/proc/<pid>/stat の22番目)' を書く。持ち主が死んでいる（または PID 再利用）なら奪取する
 const procStart = (pid) => { try { const s = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return s.slice(s.lastIndexOf(')') + 2).split(' ')[19]; } catch (e) { return null; } };
 const lockOwnerAlive = (txt) => {
@@ -506,6 +599,8 @@ async function main() {
   const { chromium } = loadPlaywright();
   await acquireLock();
   await waitForMemory('開始前');
+  startMonitor();
+  try { fs.writeFileSync('/proc/self/oom_score_adj', OOM_ADJ); } catch (e) { /* 設定できなくても検証は続ける（実測は記録に出る） */ }
   const srv = await startServer();
   const base = 'http://127.0.0.1:' + srv.address().port;
   let browser = null;
@@ -519,10 +614,12 @@ async function main() {
   for (const [fi, fx] of FIXTURES.entries()) {
     const chunkNo = Math.floor(fi / CHUNK_SIZE) + 1;
     if (fi % CHUNK_SIZE === 0) {   // チャンクの先頭: 前のブラウザを閉じてメモリを解放→空きメモリ確認→起動し直す
-      if (browser) { await browser.close(); browser = null; }
+      if (browser) { (mon.oom[mon.chunk] = mon.oom[mon.chunk] || {}).close = oomSweep(); browserUp = false; await browser.close(); browser = null; }
       if (fi > 0) await waitForMemory('チャンク' + chunkNo + '前');
       out('\n=== チャンク ' + chunkNo + '/' + nChunks + '（フィクスチャ ' + (fi + 1) + '〜' + Math.min(fi + CHUNK_SIZE, FIXTURES.length) + '）===');
       browser = await chromium.launch({ headless: true, args: CHROMIUM_ARGS });
+      mon.chunk = chunkNo; browserUp = true; mon.oom[chunkNo] = { launch: oomSweep() };
+      out('oom_score_adj 実測(起動直後): ' + oomText(mon.oom[chunkNo].launch));
     }
     const checks = [];
     const chk = (label, ok, detail) => { checks.push({ label, ok: !!ok, detail }); };
@@ -600,8 +697,9 @@ async function main() {
 
   if (failedList.length) { out('\n不合格の内訳:'); failedList.forEach(f => out('  - ' + f)); }
   out('\n結果: ' + (FIXTURES.length - totalFail) + '/' + FIXTURES.length + ' フィクスチャ合格' + (totalFail ? '（不合格 ' + totalFail + '）' : ''));
-  if (browser) await browser.close();
+  if (browser) { (mon.oom[mon.chunk] = mon.oom[mon.chunk] || {}).close = oomSweep(); browserUp = false; await browser.close(); }
   srv.close();
+  printMemSummary();
   process.exit(totalFail ? 1 : 0);
 }
-main().catch(e => { console.error(e); process.exit(2); });
+main().catch(e => { console.error(e); try { printMemSummary(); } catch (e2) { /* 記録は補助 */ } process.exit(2); });
