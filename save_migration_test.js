@@ -91,7 +91,7 @@ async function waitForMemory(label) {
 const ABORT_MB = Number(process.env.GATE_MEM_ABORT_MB || 150);
 const OOM_ADJ = '1000';
 const MON_INTERVAL_MS = 1000;
-const mon = { t0: 0, samples: 0, start: null, min: null, minAtSec: null, minChunk: null, end: null, timer: null, chunk: 0, chunks: {}, minTop: null, startTop: null, endTop: null, oom: {}, aborted: null };
+const mon = { t0: 0, samples: 0, start: null, min: null, minAtSec: null, minChunk: null, end: null, timer: null, chunk: 0, chunks: {}, minTop: null, startTop: null, endTop: null, oom: {}, aborted: null, bStart: null, bMin: null, bMax: null, bEnd: null, swIn0: null, swOut0: null, swIn: null, swOut: null, psiSome: null, psiFull: null };
 let browserUp = false;
 function listProcs() {
   const r = [];
@@ -131,8 +131,39 @@ function topProcs() {   // システム全体のメモリ使用量（RSS）上�
   return r.sort((a, b) => b.mb - a.mb).slice(0, 3);
 }
 const topText = (t) => t ? t.map(x => x.name + '(' + x.pid + ') ' + x.mb + 'MB').join('／') : '（取得できず）';
+// ---------- 観察記録の拡張（監査 REQ-20261223-002・拓也決定 2026-12-23。読み取りのみ。合否判定・閾値・守りの動作は不変） ----------
+//  風船サイズ（/proc/vmstat の nr_balloon_pages）／スワップの出入り（pswpin・pswpout の累積カウンタ）／メモリ圧迫 PSI（/proc/pressure/memory の some・full avg10）を1秒間隔で記録する。読み取りに失敗した項目は欠損として扱い、記録の失敗で本処理を止めない。
+function vmstatVals() {
+  const out = { balloon: null, swIn: null, swOut: null };
+  try {
+    const t = fs.readFileSync('/proc/vmstat', 'utf8');
+    const g = (k) => { const m = new RegExp('^' + k + '\\s+(\\d+)', 'm').exec(t); return m ? Number(m[1]) : null; };
+    out.balloon = g('nr_balloon_pages'); out.swIn = g('pswpin'); out.swOut = g('pswpout');
+  } catch (e) { /* 欠損として扱う */ }
+  return out;
+}
+function psiMem() {
+  const out = { some: null, full: null };
+  try {
+    const t = fs.readFileSync('/proc/pressure/memory', 'utf8');
+    const g = (k) => { const m = new RegExp('^' + k + '\\s+avg10=([0-9.]+)', 'm').exec(t); return m ? Number(m[1]) : null; };
+    out.some = g('some'); out.full = g('full');
+  } catch (e) { /* 欠損として扱う */ }
+  return out;
+}
+function obsTick() {
+  try {
+    const v = vmstatVals(), p = psiMem();
+    if (v.balloon !== null) { if (mon.bStart === null) mon.bStart = v.balloon; if (mon.bMin === null || v.balloon < mon.bMin) mon.bMin = v.balloon; if (mon.bMax === null || v.balloon > mon.bMax) mon.bMax = v.balloon; mon.bEnd = v.balloon; }
+    if (v.swIn !== null) { if (mon.swIn0 === null) mon.swIn0 = v.swIn; mon.swIn = v.swIn; }
+    if (v.swOut !== null) { if (mon.swOut0 === null) mon.swOut0 = v.swOut; mon.swOut = v.swOut; }
+    if (p.some !== null && (mon.psiSome === null || p.some > mon.psiSome)) mon.psiSome = p.some;
+    if (p.full !== null && (mon.psiFull === null || p.full > mon.psiFull)) mon.psiFull = p.full;
+  } catch (e) { /* 記録は補助 */ }
+}
 function monTick() {
   if (mon.aborted) return;
+  obsTick();
   const m = memAvailMB(); if (m === null) return;
   const sec = Math.round((Date.now() - mon.t0) / 1000);
   mon.samples++; if (mon.start === null) mon.start = m; mon.end = m;
@@ -163,6 +194,12 @@ function printMemSummary() {
   console.log('  最低値の時点: ' + topText(mon.minTop));
   console.log('  終了時: ' + topText(mon.endTop));
   console.log('メモリ監視の発動: ' + (mon.aborted ? 'あり（' + mon.aborted + '）' : 'なし（最低値 ' + mon.min + 'MB ≥ ' + ABORT_MB + 'MB）'));
+  if (mon.bStart !== null) console.log('風船(balloon) nr_balloon_pages: 開始 ' + mon.bStart + '（' + Math.round(mon.bStart * 4 / 1024) + 'MB）／最小 ' + mon.bMin + '（' + Math.round(mon.bMin * 4 / 1024) + 'MB）／最大 ' + mon.bMax + '（' + Math.round(mon.bMax * 4 / 1024) + 'MB）／終了 ' + mon.bEnd + '（' + Math.round(mon.bEnd * 4 / 1024) + 'MB）');
+  else console.log('風船(balloon): 取得できず');
+  if (mon.swIn0 !== null && mon.swIn !== null) console.log('スワップ出入り（実行中の増分）: swap-in ' + (mon.swIn - mon.swIn0) + 'ページ／swap-out ' + (mon.swOut - mon.swOut0) + 'ページ');
+  else console.log('スワップ出入り: 取得できず');
+  if (mon.psiSome !== null) console.log('メモリ圧迫 PSI avg10 の最大: some ' + mon.psiSome + '／full ' + mon.psiFull);
+  else console.log('メモリ圧迫 PSI: 取得できず');
 }
 // 同期だけで完結させる（await を挟むと main が先へ進んで合格扱いになりうるため）
 function abortRun(m, sec) {
