@@ -182,6 +182,7 @@
   .title-line button { min-height: 42px; padding: 2px 12px; border-radius: 10px; border: 2px solid #8a7a45; background: #fff; color: #5a4a1d; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; box-sizing: border-box; }
   .title-item { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; border: 2px solid #ccc; background: #f1f1f1; color: #888; font-size: 14px; }
   .title-item .tn { font-weight: bold; font-size: 15px; }
+  .title-item .tp { font-size: 13px; color: #1a5fb4; font-weight: bold; }
   .title-item.got { background: #fff3c4; border-color: #f5b800; color: #5a3b00; }
   .title-item.on { background: #ffe082; border-color: #e65100; }
   .title-new { grid-column: 1/-1; background: #e8f5e9; border: 2px solid #43a047; border-radius: 12px; padding: 8px; font-size: 14px; font-weight: bold; color: #1b5e20; text-align: center; margin: 6px 0; }
@@ -5575,17 +5576,47 @@
   var NORMAL_TOTAL = DINOS.filter(function (d) { return d.rarity !== 'SEC'; }).length;
   function regNormalCount(st) { var r = st.registered || {}; return DINOS.filter(function (d) { return d.rarity !== 'SEC' && r[d.id] === true; }).length; }
   // 称号：条件は既存のセーブから判定する。いちど取った称号は titlesGot に残す（あとで条件を外れても消えない）
+  // prog（任意）：未取得の称号に出す進捗 { cur, max } を返す。付けない称号は従来表示のまま。判定は登録・累積ベース（がったい等で所持数が減っても外れにくいもの）を優先する
+  function cntOwned(st, f) { var n = 0; Object.keys(st.owned || {}).forEach(function (id) { var o = st.owned[id]; if (o && f(o, id)) n++; }); return n; }
+  function shinyCount(st) { return cntOwned(st, function (o) { return o.shiny === true; }); }
+  function lv30Count(st) { return cntOwned(st, function (o) { return o.lv >= LV_ABS_MAX; }); }
+  // 最大凸：報酬専用（入手時から凸最大）は数えない
+  function maxTotsuCount(st) { return cntOwned(st, function (o, id) { return !isRewardOnly(id) && totsuOf(o) >= TOTSU_MAX; }); }
+  function regAllCount(st) { var r = st.registered || {}; return DINOS.filter(function (d) { return r[d.id] === true; }).length; }
+  var SEC_DINOS = DINOS.filter(function (d) { return d.rarity === 'SEC'; });
+  function regSecCount(st) { var r = st.registered || {}; return SEC_DINOS.filter(function (d) { return r[d.id] === true; }).length; }
+  function bestDinoWins(st) { var b = 0, bd = st.raceStats.byDino || {}; Object.keys(bd).forEach(function (id) { if (bd[id] && bd[id].wins > b) b = bd[id].wins; }); return b; }
+  // 数で決まる称号の共通の形：cur(st) が max 以上で取得
+  function countTitle(id, name, cond, max, cur) { return { id: id, name: name, cond: cond, ok: function (st) { return cur(st) >= max; }, prog: function (st) { return { cur: cur(st), max: max }; } }; }
   var TITLES = [
-    { id: 'first',    name: 'はじめの一歩',   cond: 'レースに 1回 でる',        ok: function (st) { return st.raceStats.total >= 1; } },
-    { id: 'race50',   name: 'レース大好き',   cond: 'レースに 50回 でる',       ok: function (st) { return st.raceStats.total >= 50; } },
-    { id: 'win10',    name: '優勝コレクター', cond: '1位を 10回 とる',          ok: function (st) { return st.raceStats.wins >= 10; } },
-    { id: 'win50',    name: 'チャンピオン',   cond: '1位を 50回 とる',          ok: function (st) { return st.raceStats.wins >= 50; } },
-    { id: 'col100',   name: 'コレクター',     cond: 'きょうりゅうを 100しゅ あつめる',  ok: function (st) { return regCount(st) >= 100; } },
-    { id: 'col500',   name: '大コレクター',   cond: 'きょうりゅうを 500しゅ あつめる',  ok: function (st) { return regCount(st) >= 500; } },
-    { id: 'col1000',  name: '全種制覇',       cond: 'きょうりゅうを ' + NORMAL_TOTAL + 'しゅ あつめる', ok: function (st) { return regNormalCount(st) >= NORMAL_TOTAL; } },
-    { id: 'shiny',    name: 'キラキラハンター', cond: 'いろちがいを 1たい もつ', ok: function (st) { return Object.keys(st.owned).some(function (id) { return st.owned[id] && st.owned[id].shiny === true; }); } },
+    countTitle('first',   'はじめの一歩',   'レースに 1回 でる',        1,  function (st) { return st.raceStats.total; }),
+    countTitle('race50',  'レース大好き',   'レースに 50回 でる',       50, function (st) { return st.raceStats.total; }),
+    countTitle('win10',   '優勝コレクター', '1位を 10回 とる',          10, function (st) { return st.raceStats.wins; }),
+    countTitle('win50',   'チャンピオン',   '1位を 50回 とる',          50, function (st) { return st.raceStats.wins; }),
+    countTitle('col100',  'コレクター',     'きょうりゅうを 100しゅ あつめる', 100, regCount),
+    countTitle('col500',  '大コレクター',   'きょうりゅうを 500しゅ あつめる', 500, regCount),
+    countTitle('col1000', '全種制覇',       'きょうりゅうを ' + NORMAL_TOTAL + 'しゅ あつめる', NORMAL_TOTAL, regNormalCount),
+    countTitle('shiny',   'キラキラハンター', 'いろちがいを 1たい もつ', 1, shinyCount),
     { id: 'pity',     name: '天井知らず',     cond: 'ガチャの てんじょうで URを だす', ok: function (st) { return st.pityHit === true; } },
-    { id: 'daily7',   name: '常連さん',       cond: 'デイリーボーナスを 7日れんぞく でうけとる', ok: function (st) { return st.dailyStreak >= 7; } }
+    countTitle('daily7',  '常連さん',       'デイリーボーナスを 7日れんぞく でうけとる', 7, function (st) { return st.dailyStreak; }),
+    // ===== やり込み拡張（2026-12-24：コンプリート後の目標。既存セーブの値だけで判定。新しい保存項目なし） =====
+    countTitle('race200', 'レースの達人',   'レースに 200回 でる',      200, function (st) { return st.raceStats.total; }),
+    countTitle('race500', 'レースの鉄人',   'レースに 500回 でる',      500, function (st) { return st.raceStats.total; }),
+    countTitle('win100',  '百戦の勇者',     '1位を 100回 とる',         100, function (st) { return st.raceStats.wins; }),
+    countTitle('win250',  '伝説の優勝者',   '1位を 250回 とる',         250, function (st) { return st.raceStats.wins; }),
+    countTitle('shiny5',  'キラキラ名人',   'いろちがいを 5しゅ もつ',  5,  shinyCount),
+    countTitle('shiny15', 'キラキラの王',   'いろちがいを 15しゅ もつ', 15, shinyCount),
+    countTitle('lv30a',   'レベル30への道', 'Lv30の きょうりゅうを 1たい そだてる', 1, lv30Count),
+    countTitle('lv30b',   'そだてのたつじん', 'Lv30の きょうりゅうを 10たい そだてる', 10, lv30Count),
+    countTitle('totsu20', '凸のたつじん',   'さいだい凸の きょうりゅうを 20たい そだてる', 20, maxTotsuCount),
+    countTitle('dino10',  'あいぼう',       'おなじ きょうりゅうで 10回 1位をとる', 10, bestDinoWins),
+    countTitle('dino30',  'しんの相棒',     'おなじ きょうりゅうで 30回 1位をとる', 30, bestDinoWins),
+    { id: 'chboth',   name: 'チャレンジ制覇', cond: 'チャレンジを ふたつとも クリアする', ok: function (st) { return !!(st.challenge && st.challenge.r1 === true && st.challenge.r2 === true); },
+      prog: function (st) { return { cur: (st.challenge && st.challenge.r1 === true ? 1 : 0) + (st.challenge && st.challenge.r2 === true ? 1 : 0), max: 2 }; } },
+    { id: 'rankmax',  name: '大会の王者',     cond: 'たいかいで いちばん うえの かいきゅうに なる', ok: function (st) { return Number.isInteger(st.rank) && st.rank >= RANK_MAX; },
+      prog: function (st) { return { cur: Math.max(0, Math.min(RANK_MAX, Number.isInteger(st.rank) ? st.rank : 0)), max: RANK_MAX }; } },
+    countTitle('secall',  'でんせつの収集家', 'SECを ぜんぶ ' + SEC_DINOS.length + 'しゅ あつめる', SEC_DINOS.length, regSecCount),
+    countTitle('allreg',  '真のコンプリート', 'SECも ふくめて ぜんぶ ' + DINOS.length + 'しゅ あつめる', DINOS.length, regAllCount)
   ];
   var TITLE_BY_ID = {};
   TITLES.forEach(function (t) { TITLE_BY_ID[t.id] = t; });
@@ -5597,7 +5628,21 @@
       col500: fg('大', 'だい') + 'コレクター',
       col1000: fg('全種制覇', 'ぜんしゅせいは'),
       pity: fg('天井知', 'てんじょうし') + 'らず',
-      daily7: fg('常連', 'じょうれん') + 'さん'
+      daily7: fg('常連', 'じょうれん') + 'さん',
+      race200: 'レースの' + fg('達人', 'たつじん'),
+      race500: 'レースの' + fg('鉄人', 'てつじん'),
+      win100: fg('百戦', 'ひゃくせん') + 'の' + fg('勇者', 'ゆうしゃ'),
+      win250: fg('伝説', 'でんせつ') + 'の' + fg('優勝者', 'ゆうしょうしゃ'),
+      shiny5: 'キラキラ' + fg('名人', 'めいじん'),
+      shiny15: 'キラキラの' + fg('王', 'おう'),
+      lv30a: 'レベル30への' + fg('道', 'みち'),
+      lv30b: 'そだての' + fg('達人', 'たつじん'),
+      totsu20: fg('凸', 'とつ') + 'の' + fg('達人', 'たつじん'),
+      dino30: 'しんの' + fg('相棒', 'あいぼう'),
+      chboth: 'チャレンジ' + fg('制覇', 'せいは'),
+      rankmax: fg('大会', 'たいかい') + 'の' + fg('王者', 'おうじゃ'),
+      secall: fg('伝説', 'でんせつ') + 'の' + fg('収集家', 'しゅうしゅうか'),
+      allreg: fg('真', 'しん') + 'のコンプリート'
     };
     return h[t.id] || esc(t.name);
   }
@@ -5605,7 +5650,14 @@
     return esc(t.cond)
       .replace(/回/g, fg('回', 'かい'))
       .replace(/位/g, fg('位', 'い'))
-      .replace(/日/g, fg('日', 'にち'));
+      .replace(/日/g, fg('日', 'にち'))
+      .replace(/凸/g, fg('凸', 'とつ'));
+  }
+  // 未取得の称号の進捗（prog を持つものだけ）：「いま 12 / 50（あと 38）」。取得済み・進捗なしは空
+  function titleProgHTML(t, st) {
+    if (!t.prog) return '';
+    var p = t.prog(st), cur = Math.max(0, Math.min(p.cur, p.max));
+    return '<br><span class="tp">いま ' + cur + ' / ' + p.max + '（あと ' + (p.max - cur) + '）</span>';
   }
   // 新しく取れた称号のIDを返し、titlesGot に記録する（記録するので同じ称号を2回返さない）
   function claimTitles(st) {
@@ -13650,7 +13702,7 @@
       var got = state.titlesGot.indexOf(t.id) >= 0, on = state.title === t.id;
       h += '<button class="title-item' + (got ? ' got' : '') + (on ? ' on' : '') + '" data-t="' + t.id + '"' + (got ? '' : ' disabled') + '>' +
         '<span class="tn">' + (got ? '🏅 ' : '🔒 ') + titleNameHTML(t) + (on ? '　（つけている）' : '') + '</span><br>' +
-        '<span class="tc">' + titleCondHTML(t) + (got ? '' : '　…まだ') + '</span></button>';
+        '<span class="tc">' + titleCondHTML(t) + (got ? '' : '　…まだ') + '</span>' + (got ? '' : titleProgHTML(t, state)) + '</button>';
     });
     h += '<button class="bigbtn green" id="closeModal">とじる</button>';
     m.innerHTML = h;
