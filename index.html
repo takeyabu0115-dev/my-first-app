@@ -847,6 +847,14 @@
   .cutin .ci-ico { flex: none; width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
   .cutin .ci-ico svg { width: 46px; height: 30px; overflow: visible; }
   .cutin .ci-tag { flex: none; font-size: 11px; background: #fff; color: var(--c2); border-radius: 8px; padding: 2px 6px; text-shadow: none; }
+  .oy-turn { position: absolute; left: 6px; top: 22px; z-index: 60; pointer-events: none; font-size: 13px; font-weight: bold; color: #fff; border-radius: 10px; padding: 2px 8px; border: 2px solid #fff; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .oy-turn.kid, .oy-cue.kid { background: #e67e22; }
+  .oy-turn.adult, .oy-cue.adult { background: #2980b9; }
+  .oy-cue { position: absolute; left: 50%; top: 50%; z-index: 90; pointer-events: none; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 8px 22px; border-radius: 16px; border: 3px solid #fff; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.3); text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: oyCueAnim 1.6s ease-out both; white-space: nowrap; }
+  .oy-cue b { font-size: 34px; line-height: 1.1; }
+  .oy-cue span { font-size: 17px; font-weight: bold; }
+  .oy-cue.rm { animation: none; }
+  @keyframes oyCueAnim { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 24% { transform: translate(-50%, -50%) scale(1); } 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
   .cutin .ci-name { overflow: hidden; text-overflow: ellipsis; }
   .cutin.rm { animation: cutInRm 0.7s linear both; }
   @keyframes cutInAnim { 0% { transform: translateX(110%); opacity: 0; } 16% { transform: translateX(0); opacity: 1; } 78% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-110%); opacity: 0; } }
@@ -890,7 +898,7 @@
   #page-gacha .save-open { margin-top: 10px; }
   /* レース準備：開始ボタンはタブの上に常に見える（下にスクロールしなくても押せる） */
   #raceBody > .mode-row { margin-bottom: 3px; }
-  #raceBody .mode-btn { min-height: 32px; }
+  #raceBody .mode-btn { min-height: 32px; font-size: 12px; padding: 2px 1px; }   /* 5ボタン（おやこ追加）でも375px幅に収める */
   #raceBody > .diff-note { line-height: 1.4; }
   #raceBody .diff-row { margin-bottom: 3px; }
   #raceBody .diff-btn { min-height: 32px; padding: 11px 2px 1px; font-size: 14px; }
@@ -14265,6 +14273,7 @@
   var tourMode = !!(state && state.tour);   // たいかいモードか（大会の途中なら最初からたいかい）
   var captureMode = false;   // ほかくモードか（セーブしない。起動時はいつも ふつう／たいかい）
   var challengeMode = false; // チャレンジモードか（セーブしない。state.difficulty は変えない）
+  var oyakoMode = false;     // おやこ こうたい モードか（セーブしない・その場かぎり。コイン・経験値・記録・ミッションには一切加算しない）
   var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
   function curDiff() { return challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
   function tourCpuRates() { var ri = rankInfo(state.rank); return ri.cpuLv ? ri.rates : undefined; }   // ひよこ〜ゴールドは従来どおり（RATES）
@@ -14461,9 +14470,10 @@
   }
   function modeHTML() {
     return '<div class="mode-row" id="modeRow">' +
-      '<button class="mode-btn' + (tourMode || captureMode || challengeMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
+      '<button class="mode-btn' + (tourMode || captureMode || challengeMode || oyakoMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
       '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button>' +
       '<button class="mode-btn' + (captureMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="capture">' + (championUnlocked(state) ? '🦖' : '🔒') + ' ほかく</button>' +
+      '<button class="mode-btn' + (oyakoMode ? ' sel' : '') + '" data-mode="oyako">👪 おやこ</button>' +
       '<button class="mode-btn' + (challengeMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="challenge">' + (championUnlocked(state) ? '🔥' : '🔒') + ' チャレンジ</button></div>';
   }
   // チャレンジの選択UI：2つの挑戦（クリア済みマーク付き）＋ 選んだ挑戦の短い説明。レース2は「いまのパーティー」の事前表示つき（案A）
@@ -14530,6 +14540,7 @@
   function raceHelpHTML() {
     var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。◆は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
     if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインも ' + CAP_PRIZE + 'まい もらえて ' + fg('経験値', 'けいけんち') + 'も もらえる</div>';
+    if (oyakoMode) h += '<div class="note">👪 おやこ こうたい！ ' + fg('区間', 'くかん') + 'が かわるたびに「こうたい！」と ' + fg('出', 'で') + 'るよ。こどもと おとなで ' + fg('交代', 'こうたい') + 'しながら ダッシュを ' + fg('押', 'お') + 'そう。1かいだけの レースで、コインや ' + fg('経験値', 'けいけんち') + 'や ' + fg('記録', 'きろく') + 'は ふえないよ</div>';
     if (challengeMode) h += '<div class="note">🔥 チャレンジ！ はじめて 1いに なると、とくべつな シークレットが なかまに なるよ（1かいだけ）。<br>ちょうむずかしい：てきが ものすごく つよい！ ／ N・R・SR だけ：SSR・UR・シークレットは でられないよ</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
@@ -14581,15 +14592,16 @@
       var t = e.target.closest ? e.target.closest('.mode-btn') : null;
       if (!t || racing) return;
       var m = t.getAttribute('data-mode');
-      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge';
+      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge', wantOy = m === 'oyako';
       if ((wantCap || wantCh) && !championUnlocked(state)) {   // ロック中：切り替えず案内だけ（二重の守り）
         openHelp('🔒 ' + 'まだ あそべないよ', '<p class="note">たいかいで <b>' + esc(RANKS[RANK_MAX].name) + '</b>に なると あそべるよ！</p>');
         return;
       }
-      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode) return;
+      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode && wantOy === oyakoMode) return;
       tourMode = wantTour;
       captureMode = wantCap;
       challengeMode = wantCh;
+      oyakoMode = wantOy;
       pickCourse();
       renderRaceSetup();
     });
@@ -14624,7 +14636,7 @@
   // 「もういっかい」：同じモード・同じ難易度で再戦（たいかいでは出さない）
   function raceAgain() {
     var res = raceResult;
-    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || (challengeMode && res.chId !== chSel)) return;
+    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || !!res.oyako !== oyakoMode || (challengeMode && res.chId !== chSel)) return;
     if (!captureMode && !challengeMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
     startRace();
   }
@@ -14864,6 +14876,14 @@
     if (currentPage === 'race') renderRaceSetup();
   }
   function resultHTML(res) {
+    if (res.oyako) {   // おやこ こうたい：表示のみ（コイン・経験値・称号なし）
+      return '<div class="race-result"><h3>👪 ' + res.myRank + fg('位', 'い') + '！ たのしかったね！</h3>' +
+        '<div class="grow"><b>おやこで こうたい できたね！</b><br>この レースの けっかは きろくに のこらないよ</div>' +
+        (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
+        res.order.map(function (r, i) {
+          return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + fg('位', 'い') + ' ' + nameStrHTML(r.name) + (r.me ? '（あなた）' : '') + '</span></li>';
+        }).join('') + '</ol><button class="bigbtn again-btn" id="againRace" type="button">もういっかい おやこレース</button></div>';
+    }
     var head = res.myRank + fg('位', 'い') + '！' + (res.prizes[res.myRank - 1] > 0 ? ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン' : '');
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + head + '</h3>' +
       captureHTML(res) + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
@@ -15819,7 +15839,7 @@
     // 捕獲レースだけ：ヨグ＝ソトースの専用抽選（未所持のときだけ 3%）。差し替えた枠は通常の野生と同じく以降の処理に乗る
     var yogHere = captureMode && applyYogSlot(cpus, state.owned, Math.random);
     // 図鑑の「みた」：相手に出てきた種をレース開始時に記録（yog は seen になるが、SEC なので図鑑は登録するまで「？？？」のまま＝dexStage）
-    if (markSeen(cpus)) saveState();
+    if (!oyakoMode && markSeen(cpus)) saveState();   // おやこ こうたいは図鑑・セーブに何も書かない
     // パーティー（走る順）。各メンバーが自分のステータス・スタミナ（満タン開始）・げんきを持つ
     var team = state.party.filter(function (id) { return state.owned[id]; }).map(function (id) {
       var dn = DINO_BY_ID[id], st = effStats(dn, state.owned[id]);
@@ -15873,7 +15893,7 @@
       '<div class="commentary" id="commentary" aria-live="off"></div>' +
       segMapHTML(course, false, 'segMap') +
       '<div class="' + trackCls(course.segs[0], gimOf(course, 0)) + '" id="track">' + farViewHTML(course.id) + '<div id="scene">' + sceneryHTML(course.id === 'sea' ? 'sea' : TERRAINS[course.segs[0]].scene) + '</div>' +
-      '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' +
+      '<div class="course-tag c-' + course.id + '">コース：' + course.ruby + '</div>' + '<div class="finish"></div>' + (oyakoMode ? '<div class="oy-turn kid" id="oyTurn"></div>' : '') +
       '<div class="spd-row" id="spdRow"><button class="spd-btn" id="spdBtn" type="button">はやさ ×1</button></div>' +
       runners.map(function (r, i) {
         var mk = r.cmult > 1 ? ' ◎' : (r.cmult < 1 ? ' △' : '');
@@ -15992,8 +16012,7 @@
       var dk = meRunner.trait === 'dash' ? DASH_FRUIT_K : 1;   // ダッシュじょうずの実：1回ごとのアップと上限を大きくする
       dashBonus = Math.min(DASH_CAP * dk, dashBonus + DASH_STEP * dk * (plus ? meRunner.fx.dashPlusK : 1));
       dashDecayAt = t + DASH_HOLD * (plus ? meRunner.fx.dashPlusK : 1);
-      missionAdd(state, 'dash5', 1, todayStr());
-      weeklyAdd(state, 'wdash20', 1, todayStr());
+      if (!oyakoMode) { missionAdd(state, 'dash5', 1, todayStr()); weeklyAdd(state, 'wdash20', 1, todayStr()); }
       snd.dash();
       say('dash', { name: meRunner.dino.name }, true);
       dashBtn.classList.remove('pop');
@@ -16091,7 +16110,7 @@
       meRunner.fx = newFx();   // とくぎの効果もここで終わる（使用済みは team 側に残る）
       meRunner.fx.slowUntil = slowKeep.u; meRunner.fx.slowMult = slowKeep.m;
       swapReadyAt = t + SWAP_CD;
-      missionAdd(state, 'swap2', 1, todayStr());
+      if (!oyakoMode) missionAdd(state, 'swap2', 1, todayStr());
       meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power, m.trait, m.rar);
       var mi = runners.indexOf(meRunner);
       els[mi].innerHTML = runnerSVG(m.dino, m.shiny);
@@ -16261,6 +16280,23 @@
       }
     }
     var curSeg = -1, trackEl = track, sceneEl = $('scene'), segEls = document.querySelectorAll('#segMap .seg');
+    // おやこ こうたい：偶数区間＝こども／奇数区間＝おとな。2回目以降の切り替わりで大きな「こうたい！」を出す（表示だけ。シミュレーションには触れない）
+    function oyakoTurn(si, first) {
+      var kid = si % 2 === 0, badge = $('oyTurn');
+      if (badge) { badge.className = 'oy-turn ' + (kid ? 'kid' : 'adult'); badge.textContent = kid ? '👦 こどもの ばん' : '🧑 おとなの ばん'; }
+      if (first || skipped || fastForward || !trackEl) return;
+      var old = trackEl.querySelector('.oy-cue');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var d = document.createElement('div');
+      d.className = 'oy-cue ' + (kid ? 'kid' : 'adult') + (reducedMotion() ? ' rm' : '');
+      d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<b>こうたい！</b><span>' + (kid ? '👦 こどもの ばん' : '🧑 おとなの ばん') + '</span>';
+      trackEl.appendChild(d);
+      var rm = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+      d.addEventListener('animationend', rm);
+      setTimeout(rm, 1700);
+      try { snd.cutin(); } catch (e) {}
+    }
     function updateSeg() {
       var si = segIndex(meRunner.pos);
       if (si !== curSeg) {
@@ -16272,6 +16308,7 @@
         } else if (!firstSeg && meRunner.finishTime === null) {
           say('segment', { name: meRunner.dino.name, terrainRuby: TERRAINS[fam].ruby, gim: gimOf(course, si), aff: affOf(meRunner, fam) }, true);
         }
+        if (oyakoMode) oyakoTurn(si, firstSeg);   // おやこ こうたい：区間ごとに「こうたい！」の合図
         Array.prototype.forEach.call(segEls, function (e, k) { e.classList.toggle('cur', k === si); });
         renderSwapBtns();   // 自分の子と交代ボタンの得意・苦手を いまの地形に合わせて更新（表示だけ）
         trackEl.className = trackCls(fam, gimOf(course, si));
@@ -16560,6 +16597,30 @@
   function finishRace(runners, team) {
     try { finishRaceInner(runners, team); } catch (err) { raceAbort(err); }
   }
+  // おやこ こうたいの結果確定：state にも localStorage にも一切書かない（saveState を呼ばない）。raceResult は画面表示用のメモリ上の値だけ
+  function finishOyako(runners, team, order, myRank) {
+    raceResult = {
+      oyako: true, capMode: false, capture: null, tour: false, diffId: curDiff().id, chMode: false, chId: null,
+      myRank: myRank, prizes: [0, 0, 0, 0], grows: [], newTitles: [], snack: 0,
+      order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
+      podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
+    };
+    var msg = $('raceMsg');
+    if (msg) msg.textContent = 'ゴール！';
+    snd.fanfare(myRank);
+    setTimeout(function () { if (myRank === 1) victoryPose(team, afterGoal); else afterGoal(); }, 1200);
+    function afterGoal() {
+      try { snd.result(myRank); } catch (err) { console.error(err); }
+      racing = false;
+      setRaceLive(false);
+      setTabsLocked(false);
+      try {
+        pickCourse();
+        if (currentPage === 'race') renderRaceSetup();
+        window.scrollTo(0, 0);
+      } catch (err) { console.error(err); }
+    }
+  }
   function finishRaceInner(runners, team) {
     if (runners.counted) return;   // 同じレースの結果確定は1回だけ
     runners.counted = true;
@@ -16571,6 +16632,7 @@
     });
     var myRank = 1, myFinished = false;
     order.forEach(function (r, i) { if (r.me) { myRank = i + 1; myFinished = r.finishTime !== null; } });
+    if (oyakoMode) { finishOyako(runners, team, order, myRank); return; }   // おやこ こうたい：表示だけ（コイン・経験値・記録・ミッション・セーブは一切なし）
     var prizes = captureMode ? [CAP_PRIZE, CAP_PRIZE, CAP_PRIZE, CAP_PRIZE] : curDiff().prizes;   // ほかくレースは順位によらず一律 CAP_PRIZE コイン
     state.coins += prizes[myRank - 1];
     var snackGot = 0;
