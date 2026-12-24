@@ -107,20 +107,20 @@ async function main() {
   chk('出現乱数 0.0299 で出る・最後の枠にも入る', r.names.filter(n => /ヨグ/.test(n)).length === 1, r.names.join(' / '));
   await r.ctx.close();
 
-  // ④⑤ 捕獲抽選：強い編成で yog を後ろにするまで再試行（出現は強制）。率の表示=15%、cap=0.1499 で成功／0.15 で失敗
+  // ④⑤ 捕獲抽選：強い編成で yog を後ろにするまで再試行（出現は強制）。率の表示=20%、cap=0.1999 で成功／0.2 で失敗
   async function tryUntilCand(owned, R) {
     for (let i = 0; i < 12; i++) { const x = await run(owned, R); if (x.cands.some(c => c.id === 'yog')) return x; await x.ctx.close(); }
     return null;
   }
-  let a = await tryUntilCand(STRONG, { appear: 0, slot: 0, cap: 0.1499 });
+  let a = await tryUntilCand(STRONG, { appear: 0, slot: 0, cap: 0.1999 });
   if (!a) chk('④ 強い編成で yog を抜く（12回以内）', false);
   else {
     const rate = a.cands.find(c => c.id === 'yog').rate;
-    chk('④ 候補ボタンの成功率表示が 15%（1位でも +10% されない）', /15%/.test(rate), rate);
+    chk('④ 候補ボタンの成功率表示が 20%（1位でも +10% されない）', /20%/.test(rate), rate);
     await a.page.click('.cap-btn[data-cap="yog"]');
     await a.page.waitForSelector('#capOk');
     const modal = await a.page.$eval('#modal', e => e.textContent);
-    chk('④ 乱数 0.1499 で成功（つかまえた）', /つかまえた/.test(modal), modal.slice(0, 30));
+    chk('④ 乱数 0.1999 で成功（つかまえた）', /つかまえた/.test(modal), modal.slice(0, 30));
     sv = await saved(a.page); const y = sv.owned.yog || {};
     chk('⑤ 成功で Lv1・凸0（count1）・exp0・bonus0 で加入', y.count === 1 && y.lv === 1 && y.exp === 0 && y.bonus === 0 && !y.shiny, JSON.stringify({ count: y.count, lv: y.lv, exp: y.exp, bonus: y.bonus, shiny: y.shiny }));
     chk('⑤ roll(4つ)と pers を持つ・registered.yog', Array.isArray(y.roll) && y.roll.length === 4 && !!y.pers && sv.registered.yog === true, JSON.stringify(y.roll));
@@ -132,19 +132,19 @@ async function main() {
     const b = await run(owned2, { appear: 0, slot: 0 });
     chk('⑤ 捕獲後は強制出現でも出ない', !b.names.some(n => /ヨグ/.test(n)), b.names.join(' / ')); await b.ctx.close();
   }
-  a = await tryUntilCand(STRONG, { appear: 0, slot: 0, cap: 0.15 });
+  a = await tryUntilCand(STRONG, { appear: 0, slot: 0, cap: 0.2 });
   if (!a) chk('④ 失敗側：強い編成で yog を抜く', false);
   else {
     await a.page.click('.cap-btn[data-cap="yog"]'); await a.page.waitForSelector('#capOk');
     const modal = await a.page.$eval('#modal', e => e.textContent);
-    chk('④ 乱数 0.15 で失敗（にげられてしまった）', /にげられてしまった/.test(modal), modal.slice(0, 30));
+    chk('④ 乱数 0.2 で失敗（にげられてしまった）', /にげられてしまった/.test(modal), modal.slice(0, 30));
     sv = await saved(a.page);
     chk('④ 失敗：所持も登録も増えず、コインも減らない（ペナルティなし）。seen は残る', !sv.owned.yog && !sv.registered.yog && sv.coins >= 5000 && sv.seen.yog === true, 'coins=' + sv.coins);
     await a.ctx.close();
   }
   // 通常の野生の捕獲率は従来どおり（1位+10%）：yog 以外の候補で確認
   const n = await run(STRONG, { appear: 1 });   // 出現しない
-  chk('通常の野生：出現乱数が高ければ yog は出ず、候補の率は従来表示（N90/R70…）', !n.names.some(x => /ヨグ/.test(x)) && n.cands.every(c => /(?:95|80|55|35|100)%|90%|70%|45%|25%/.test(c.rate)), JSON.stringify(n.cands.map(c => c.id + ':' + c.rate)));
+  chk('通常の野生：出現乱数が高ければ yog は出ず、候補の率は新レート表示（基本N95/R80/SR55/SSR35、1位+10pt後 N95/R90/SR65/SSR45）', !n.names.some(x => /ヨグ/.test(x)) && n.cands.every(c => /(?<!\d)(?:95|90|80|65|55|45|35)%/.test(c.rate)), JSON.stringify(n.cands.map(c => c.id + ':' + c.rate)));
   await n.ctx.close();
 
   await browser.close(); srv.close();

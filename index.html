@@ -5179,12 +5179,12 @@
   var CAP_DAILY_W = 2;   // きょうのイチオシの種は、同じレア度の中で出やすさ×2（未登録なら 4×2＝8）。出現の重みだけ。乱数の回数は変えない   // 同じレア度の中で、未登録の種は登録ずみの種の4倍えらばれやすい
   var CAP_PRIZE = 100;   // ほかくレースのコイン賞金（順位によらず一律。拓也の決定 2026-12-19）
   var CAP_BONUS = 50;    // 初級ボーナスに足す分（初級0＋50＝50。中級250より弱い）
-  var CAP_RATE = { N: 0.9, R: 0.7, SR: 0.45, SSR: 0.25 };
+  var CAP_RATE = { N: 0.95, R: 0.8, SR: 0.55, SSR: 0.35 };   // 2026-12-19 拓也の決定で全体底上げ（旧 N90/R70/SR45/SSR25）。1位ボーナス+10ptは上限 CAP_MAX で頭打ち
   var CAP_WIN_UP = 0.1, CAP_MAX = 0.95;
   var CAP_PITY_STEP = 1, CAP_PITY_MAX = 10;   // 見送り天井（裏技・UIには出さない）：見送り1回ごとに SR・SSR の重みを +1、最大 +10（拓也の発案 2026-12-19）
   // ===== 捕獲限定の特別シークレット（2026-12-19 第C段・ヨグ＝ソトース）：野生3枠のうち1枠が 1レース3% で差し替わる専用抽選（rollWild・出現重みには混ぜない）。
-  // 持っていたら出ない（owned で判定・セーブ値なし）。基礎ステータスそのまま＋速さ+400 で走る（通常の野生の CAP_BONUS 50 は受けない）。捕獲率は15%固定（CAP_WIN_UP も効かない）=====
-  var YOG_ID = 'yog', YOG_APPEAR = 0.03, YOG_CAP_RATE = 0.15, YOG_SPEED_BONUS = 400;
+  // 持っていたら出ない（owned で判定・セーブ値なし）。基礎ステータスそのまま＋速さ+400 で走る（通常の野生の CAP_BONUS 50 は受けない）。捕獲率は20%固定（2026-12-19 に15%から変更。CAP_WIN_UP も効かない）=====
+  var YOG_ID = 'yog', YOG_APPEAR = 0.03, YOG_CAP_RATE = 0.2, YOG_SPEED_BONUS = 400;
   // 出現するか（rnd は 0以上1未満の乱数を返す関数）。所持済みなら乱数を使わず false
   function yogAppears(owned, rnd) { return !(owned && owned[YOG_ID]) && rnd() < YOG_APPEAR; }
   // 野生3体のうち1枠を yog に差し替える（差し替える枠は rnd で決める）。差し替えたら true
@@ -5215,7 +5215,7 @@
     for (var j = 0; j < pool.length; j++) { y -= ws[j]; if (y < 0) return pool[j]; }
     return pool[pool.length - 1];
   }
-  function captureRateOf(d, myRank) { return d && d.id === YOG_ID ? YOG_CAP_RATE : captureRate(d && d.rarity, myRank); }   // yog だけ15%固定（1位でも上がらない）
+  function captureRateOf(d, myRank) { return d && d.id === YOG_ID ? YOG_CAP_RATE : captureRate(d && d.rarity, myRank); }   // yog だけ20%固定（1位でも上がらない）
   function captureRate(rarity, myRank) {
     if (!CAP_RATE.hasOwnProperty(rarity)) return 0;
     var r = CAP_RATE[rarity];
