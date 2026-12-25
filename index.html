@@ -961,17 +961,17 @@
   <h1 class="logo"><img src="logo.jpg" alt="ダイノ・ダッシュ"></h1>
   <div class="hright"><button class="sound-btn" id="soundBtn" aria-label="おと">🔊</button><div class="coins" id="coins">1000</div></div>
 </header>
-<div id="saveWarn">セーブできませんでした（このままでも遊べます）</div>
+<div id="saveWarn">セーブできませんでした（このままでも<span class="fg">遊<span class="r">あそ</span></span>べます）</div>
 
 <main>
   <!-- ガチャ -->
   <section class="page active" id="page-gacha">
-    <div class="h2row gacha-head"><button class="nf-chip" id="nextFunBtn" hidden>✨ つぎの おたのしみ</button><h2>ガチャ</h2></div>
+    <div class="h2row gacha-head"><button class="nf-chip" id="nextFunBtn" hidden>✨ <span class="fg">次<span class="r">つぎ</span></span>の お<span class="fg">楽<span class="r">たの</span></span>しみ</button><h2>ガチャ</h2></div>
     <div class="title-line" id="titleLine"></div>
     <div class="prog prog-compact" id="progTop"></div>
     <div class="tool-row">
       <button class="tool-btn" id="missionOpen">ミッション<span class="badge" id="missionBadge" hidden></span></button>
-      <button class="tool-btn" id="ratesOpen">でる きょうりゅう</button>
+      <button class="tool-btn" id="ratesOpen"><span class="fg">出<span class="r">で</span></span>る <span class="fg">恐竜<span class="r">きょうりゅう</span></span></button>
     </div>
     <p class="note" id="pityLine"></p>
     <div class="egg-area" id="eggArea">
@@ -1014,7 +1014,7 @@
 
   <!-- ずかん -->
   <section class="page" id="page-dex">
-    <h2>ずかん</h2>
+    <h2><span class="fg">図鑑<span class="r">ずかん</span></span></h2>
     <div class="prog" id="progDex"></div>
     <div class="dex-filter" id="dexFilter">
       <input type="search" class="dex-search" id="dexSearch" placeholder="なまえでさがす" autocomplete="off" aria-label="なまえでさがす">
@@ -1025,16 +1025,16 @@
       <button type="button" class="filter-toggle" id="dexFilterToggle" aria-expanded="false">▼ そのほかで さがす</button>
       <div id="dexFilterMore" hidden>
       <div class="dex-row" data-key="view">
-        <div class="dex-row-label">みせかた</div>
-        <button class="dex-fbtn on" data-val="have">もっているだけ</button><button class="dex-fbtn" data-val="all">ぜんぶ</button>
+        <div class="dex-row-label"><span class="fg">見<span class="r">み</span></span>せ<span class="fg">方<span class="r">かた</span></span></div>
+        <button class="dex-fbtn on" data-val="have"><span class="fg">持<span class="r">も</span></span>っているだけ</button><button class="dex-fbtn" data-val="all"><span class="fg">全部<span class="r">ぜんぶ</span></span></button>
       </div>
       <div class="dex-row" data-key="terr">
-        <div class="dex-row-label">とくいな<span class="fg">地形<span class="r">ちけい</span></span></div>
+        <div class="dex-row-label"><span class="fg">得意<span class="r">とくい</span></span>な<span class="fg">地形<span class="r">ちけい</span></span></div>
         <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="grass">くさ</button><button class="dex-fbtn" data-val="stone">いし</button><button class="dex-fbtn" data-val="water">みず</button><button class="dex-fbtn" data-val="ice">こおり</button><button class="dex-fbtn" data-val="fire">ひ</button><button class="dex-fbtn" data-val="wind">かぜ</button>
       </div>
       <div class="dex-row" data-key="own">
         <div class="dex-row-label"><span class="fg">持<span class="r">も</span></span>っているか</div>
-        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="have"><span class="fg">持<span class="r">も</span></span>っている</button><button class="dex-fbtn" data-val="reg">とうろくずみ</button><button class="dex-fbtn" data-val="seen">みた</button><button class="dex-fbtn" data-val="not">まだ</button>
+        <button class="dex-fbtn on" data-val="all">すべて</button><button class="dex-fbtn" data-val="have"><span class="fg">持<span class="r">も</span></span>っている</button><button class="dex-fbtn" data-val="reg"><span class="fg">登録<span class="r">とうろく</span></span>ずみ</button><button class="dex-fbtn" data-val="seen"><span class="fg">見<span class="r">み</span></span>た</button><button class="dex-fbtn" data-val="not">まだ</button>
       </div>
       <div class="dex-row" data-key="fav">
         <div class="dex-row-label">お<span class="fg">気<span class="r">き</span></span>に<span class="fg">入<span class="r">い</span></span>り</div>
@@ -1042,7 +1042,7 @@
       </div>
       <div class="dex-row" data-key="sort">
         <div class="dex-row-label"><span class="fg">並<span class="r">なら</span></span>び<span class="fg">替<span class="r">か</span></span>え</div>
-        <button class="dex-fbtn on" data-val="dex">ずかん<span class="fg">順<span class="r">じゅん</span></span></button><button class="dex-fbtn" data-val="speed"><span class="fg">速<span class="r">はや</span></span>さ<span class="fg">順<span class="r">じゅん</span></span></button><button class="dex-fbtn" data-val="name"><span class="fg">名前<span class="r">なまえ</span></span><span class="fg">順<span class="r">じゅん</span></span></button>
+        <button class="dex-fbtn on" data-val="dex"><span class="fg">図鑑<span class="r">ずかん</span></span><span class="fg">順<span class="r">じゅん</span></span></button><button class="dex-fbtn" data-val="speed"><span class="fg">速<span class="r">はや</span></span>さ<span class="fg">順<span class="r">じゅん</span></span></button><button class="dex-fbtn" data-val="name"><span class="fg">名前<span class="r">なまえ</span></span><span class="fg">順<span class="r">じゅん</span></span></button>
       </div>
       </div>
     </div>
@@ -1055,11 +1055,11 @@
 
   <!-- パーティー -->
   <section class="page" id="page-party">
-    <div class="h2row"><h2>パーティー</h2><button class="help-btn" id="helpParty" type="button" aria-label="せつめい">？ せつめい</button></div>
+    <div class="h2row"><h2>パーティー</h2><button class="help-btn" id="helpParty" type="button" aria-label="せつめい">？ <span class="fg">説明<span class="r">せつめい</span></span></button></div>
     <div class="pslots" id="partySlots"></div>
     <p class="note" id="partyMsg" role="status"></p>
     <div class="party-sec" id="partyCombo"></div>
-    <p class="note" style="margin:2px 0 0">メンバーを <b><span class="fg">長押<span class="r">ながお</span></span>し</b>すると、その<span class="fg">子<span class="r">こ</span></span>の <span class="fg">地形<span class="r">ちけい</span></span>の とくい・にがてが <span class="fg">見<span class="r">み</span></span>られるよ</p>
+    <p class="note" style="margin:2px 0 0">メンバーを <b><span class="fg">長押<span class="r">ながお</span></span>し</b>すると、その<span class="fg">子<span class="r">こ</span></span>の <span class="fg">地形<span class="r">ちけい</span></span>の <span class="fg">得意<span class="r">とくい</span></span>・<span class="fg">苦手<span class="r">にがて</span></span>が <span class="fg">見<span class="r">み</span></span>られるよ</p>
     <div class="party-sec" id="presetBox"></div>
     <div class="party-picker" id="partyPicker" hidden>
       <p class="note" id="partyPickTitle"></p>
@@ -1076,7 +1076,7 @@
       </div>
       <div class="dex-found" id="partyFound"></div>
       <div class="dex" id="partyList"></div>
-      <button class="bigbtn green" id="partyPickClose" style="margin-top:10px">とじる</button>
+      <button class="bigbtn green" id="partyPickClose" style="margin-top:10px"><span class="fg">閉<span class="r">と</span></span>じる</button>
     </div>
     <div class="party-sec" id="partyRecord"></div>
     <div class="party-sec" id="trainBox"></div>
@@ -1084,7 +1084,7 @@
 
   <!-- レース -->
   <section class="page" id="page-race">
-    <div class="h2row"><h2>レース</h2><button class="help-btn" id="helpRace" type="button" aria-label="せつめい">？ せつめい</button></div>
+    <div class="h2row"><h2>レース</h2><button class="help-btn" id="helpRace" type="button" aria-label="せつめい">？ <span class="fg">説明<span class="r">せつめい</span></span></button></div>
     <div id="raceBody"></div>
   </section>
 </main>
@@ -1093,7 +1093,7 @@
   <button data-page="gacha" class="active">ガチャ</button>
   <button data-page="race">レース</button>
   <button data-page="party">パーティー</button>
-  <button data-page="dex">ずかん</button>
+  <button data-page="dex"><span class="fg">図鑑<span class="r">ずかん</span></span></button>
 </nav>
 
 <div class="modal-bg" id="modalBg">
