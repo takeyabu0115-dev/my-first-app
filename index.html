@@ -10125,8 +10125,19 @@
     kraken: { pattern: 'glide', w: 168, h: 107, parts: [] },
     kouryu: { pattern: 'glide', w: 168, h: 89, parts: [] },
     bahamut: { pattern: 'glide', w: 162, h: 112, parts: [] },
-    fafnir: { pattern: 'glide', w: 168, h: 99, parts: [] },
-    azidahaka: { pattern: 'glide', w: 168, h: 117, parts: [] },
+    fafnir: { pattern: 'quadruped', w: 168, h: 99, parts: [
+      { file: 'fafnir-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [138, 76, 168, 99], pivot: [146, 86] },
+      { file: 'fafnir-body.png', layer: 'body' },
+      { file: 'fafnir-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 76, 76, 99], pivot: [59, 86] },
+      { file: 'fafnir-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [100, 76, 134, 99], pivot: [112, 84] }
+    ] },
+    azidahaka: { pattern: 'quadruped', w: 168, h: 117, parts: [
+      { file: 'azidahaka-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [58, 84, 76, 108], pivot: [70, 93] },
+      { file: 'azidahaka-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [102, 84, 132, 112], pivot: [106, 90] },
+      { file: 'azidahaka-body.png', layer: 'body' },
+      { file: 'azidahaka-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [34, 86, 58, 117], pivot: [45, 92] },
+      { file: 'azidahaka-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [70, 84, 102, 117], pivot: [77, 90] }
+    ] },
     typhon: { pattern: 'glide', w: 168, h: 122, parts: [] },
     revelation: { pattern: 'glide', w: 168, h: 99, parts: [] },
     soseiryu: { pattern: 'glide', w: 168, h: 102, parts: [] },
@@ -10270,7 +10281,13 @@
       { file: 'chimera-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 10, box: [35, 78, 57, 107], pivot: [47, 78] },
       { file: 'chimera-leg-front-near.png', layer: 'front', phase: 0, swing: 10, box: [93, 83, 115, 108], pivot: [102, 83] }
     ] },
-    kirin: { pattern: 'glide', w: 143, h: 119, parts: [] },
+    kirin: { pattern: 'quadruped', w: 143, h: 119, parts: [
+      { file: 'kirin-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [56, 88, 80, 114], pivot: [62, 94] },
+      { file: 'kirin-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [96, 86, 111, 117], pivot: [102, 94] },
+      { file: 'kirin-body.png', layer: 'body' },
+      { file: 'kirin-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [28, 84, 52, 117], pivot: [35, 92] },
+      { file: 'kirin-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [111, 84, 128, 117], pivot: [113, 92] }
+    ] },
     therizino: { pattern: 'glide', w: 168, h: 138, parts: [] },
     griffin: { pattern: 'glide', w: 146, h: 117, parts: [] },
     pegasus: { pattern: 'glide', w: 168, h: 119, parts: [] },
