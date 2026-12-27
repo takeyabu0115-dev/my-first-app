@@ -7,11 +7,15 @@
  * 終了コード: 全フィクスチャ合格＝0 ／ 1つでも不合格＝1 ／ 実行中の例外＝2 ／ 実行できなかった（メモリ不足・ロック待ちタイムアウト）＝3
  *   ※ 3 はゲート不合格ではない（検証を始められなかった）。出力に「ゲート未実行」と出る。「結果:」行は出ない。
  * 実行の仕方（2026-12-22 メモリ対策。検証内容・フィクスチャ・合否基準は不変）:
- *   1) 開始前と各チャンク前に MemAvailable を確認（閾値 750MB 未満なら15秒間隔で最大10分待つ。不足のままなら終了コード3）
+ *   1) 開始前と各チャンク前に MemAvailable を確認（開始閾値 既定750MB 未満なら15秒間隔で最大10分待つ。不足のままなら終了コード3）
  *   2) ゲートの排他ロック（/tmp/dinodash-save-migration-gate.lock。PID記録。持ち主が死んでいれば奪取。待ちは最大10分、取れなければ終了コード3）
  *   3) Chromium は軽量オプションで起動（--single-process は使わない）
  *   4) フィクスチャを10件ずつのチャンクに分け、チャンクごとにブラウザを起動し直す
- *   試験用の環境変数: GATE_MEM_MIN_MB（既定750）／GATE_MEM_WAIT_SEC（既定600）／GATE_MEM_POLL_SEC（既定15）／GATE_LOCK_WAIT_SEC（既定600）／GATE_LOCK_FILE
+ *   メモリ閾値の解決順（2026-12-25 直接参照化。拓也の決定、監査 REQ-20261225-002 指摘5）: 環境変数 ＞ 共通設定ファイル ＞ 組み込み既定値
+ *     開始閾値: GATE_MEM_MIN_MB → conf の MEM_GATE_START_MB → 750 ／ 打ち切り: GATE_MEM_ABORT_MB → conf の MEM_GATE_ABORT_MB → 150
+ *     共通設定ファイルは既定 /home/hatch/hooks/mem-thresholds.conf（環境変数 MEM_THRESHOLDS_CONF で差し替え可。KEY=VALUE 行のみ読む）。
+ *     読めない・キーが無い・数値でない場合は黙って組み込み既定値へ。起動直後に「メモリ閾値: …（出所 env／conf／default）」を1行出す。
+ *   試験用の環境変数: GATE_MEM_MIN_MB／GATE_MEM_ABORT_MB／MEM_THRESHOLDS_CONF／GATE_MEM_WAIT_SEC（既定600）／GATE_MEM_POLL_SEC（既定15）／GATE_LOCK_WAIT_SEC（既定600）／GATE_LOCK_FILE
  *
  * しくみ: 一時の静的サーバーで index.html（無改造・読むだけ）を配り、ヘッドレスChromium（Playwright）で開く。
  *   見本セーブを localStorage['dinoDash_save_v1'] に入れてからページを読み込み、ゲーム自身の loadState／stateFromRaw
@@ -51,7 +55,26 @@ function loadPlaywright() {
 
 // ---------- 実行の仕方（メモリ対策 2026-12-22）: 空きメモリ確認・排他ロック ----------
 const EXIT_NOT_RUN = 3;   // 検証を始められなかった（ゲート不合格とは別）
-const MEM_MIN_MB = Number(process.env.GATE_MEM_MIN_MB || 750);
+// メモリ閾値の解決：環境変数 ＞ 共通設定ファイル ＞ 組み込み既定値（出所も返す）
+const MEM_CONF_PATH = process.env.MEM_THRESHOLDS_CONF || '/home/hatch/hooks/mem-thresholds.conf';
+const memConf = (() => {
+  const o = {};
+  try {
+    for (const line of fs.readFileSync(MEM_CONF_PATH, 'utf8').split('\n')) {
+      const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)=([^#\s]*)/.exec(line);
+      if (m) o[m[1]] = m[2];
+    }
+  } catch (e) { /* 読めなければ既定値へ（ゲートの起動を妨げない） */ }
+  return o;
+})();
+function resolveMB(envName, confKey, dflt) {
+  const pos = (v) => v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
+  const e = pos(process.env[envName]); if (e !== null && Number(process.env[envName])) return { mb: e, src: 'env' };
+  const c = pos(memConf[confKey]); if (c !== null) return { mb: c, src: 'conf' };
+  return { mb: dflt, src: 'default' };
+}
+const MEM_MIN = resolveMB('GATE_MEM_MIN_MB', 'MEM_GATE_START_MB', 750);
+const MEM_MIN_MB = MEM_MIN.mb;
 const MEM_WAIT_SEC = Number(process.env.GATE_MEM_WAIT_SEC || 600);
 const MEM_POLL_SEC = Number(process.env.GATE_MEM_POLL_SEC || 15);
 const LOCK_WAIT_SEC = Number(process.env.GATE_LOCK_WAIT_SEC || 600);
@@ -88,7 +111,9 @@ async function waitForMemory(label) {
 //  ① ゲート自身と Chromium（子孫すべて）の oom_score_adj を 1000 にする（メモリ不足の時に真っ先に落とされるのをゲートにする）
 //  ② ブラウザ起動中は MemAvailable を1秒間隔で監視し、ABORT_MB 未満なら後始末（子孫を強制終了・一時プロフィール削除・ロック解放）して終了コード3
 //  ③ MemAvailable を1秒間隔で記録し、開始時・最低値・終了時（＋チャンク別の落ち込みとゲート全体PSSのピーク、メモリ上位3プロセス）を出力
-const ABORT_MB = Number(process.env.GATE_MEM_ABORT_MB || 150);
+const ABORT = resolveMB('GATE_MEM_ABORT_MB', 'MEM_GATE_ABORT_MB', 150);
+const ABORT_MB = ABORT.mb;
+console.log('メモリ閾値: 開始=' + MEM_MIN_MB + 'MB(' + MEM_MIN.src + ')／打ち切り=' + ABORT_MB + 'MB(' + ABORT.src + ')');
 const OOM_ADJ = '1000';
 const MON_INTERVAL_MS = 1000;
 const mon = { t0: 0, samples: 0, start: null, min: null, minAtSec: null, minChunk: null, end: null, timer: null, chunk: 0, chunks: {}, minTop: null, startTop: null, endTop: null, oom: {}, aborted: null, bStart: null, bMin: null, bMax: null, bEnd: null, swIn0: null, swOut0: null, swIn: null, swOut: null, psiSome: null, psiFull: null };
