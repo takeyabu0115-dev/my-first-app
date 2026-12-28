@@ -12141,6 +12141,14 @@
     barapasaurus: { pattern: 'glide', w: 168, h: 98, parts: [] },
     isanosaurus: { pattern: 'glide', w: 168, h: 86, parts: [] },
     antetonitrus: { pattern: 'glide', w: 168, h: 86, parts: [] },
+    peloroplites: { pattern: 'quadruped', w: 168, h: 53, parts: [
+      { file: 'peloroplites-leg-hind-far.png', layer: 'back', phase: 0, swing: 7, box: [77, 36, 95, 53], pivot: [83, 38] },
+      { file: 'peloroplites-leg-front-far.png', layer: 'back', phase: Math.PI, swing: 7, box: [123, 35, 147, 53], pivot: [128, 37] },
+      { file: 'peloroplites-body.png', layer: 'body' },
+      { file: 'peloroplites-leg-hind-near.png', layer: 'front', phase: Math.PI, swing: 11, box: [50, 33, 77, 53], pivot: [68, 35] },
+      { file: 'peloroplites-leg-front-near.png', layer: 'front', phase: 0, swing: 11, box: [106, 33, 123, 53], pivot: [114, 35] },
+      { file: 'peloroplites-tail.png', layer: 'front', phase: 0, swing: 4, box: [0, 0, 54, 34], pivot: [53, 24] }
+    ] },
   };
   var SPRITE_DIR = 'sprites/', SPRITE_FULL_W = 100, SPRITE_RACE_PH = 24;   // SPRITE_FULL_W＝基準 viewBox（横120）に対する画像の幅。SPRITE_RACE_PH＝レース用に焼く位相の枚数
   var spriteFailed = {}, spriteImgs = {};
