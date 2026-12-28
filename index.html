@@ -12984,7 +12984,19 @@
       html = '<div class="dex-empty">' + fg('条件', 'じょうけん') + 'に' + fg('合', 'あ') + 'う' + fg('恐竜', 'きょうりゅう') + 'は、いないよ</div>' + html;
     }
     $('dex').innerHTML = html;
-    $('dexFound').innerHTML = list.length + fg('匹', 'ひき');
+    $('dexFound').innerHTML = dexFoundHTML(list.length, dexF);
+  }
+  // 件数の表示文言（表示のみ。一覧の中身・並び・絞り込みは変えない）：いまの所持条件に合う名前を先頭に付け、レア度・地形・検索・お気に入りで絞っている時は「（しぼりこみ中）」を添える
+  function dexFoundHTML(n, f) {
+    var narrowed = !!(f.q && f.q.trim()) || f.rarity !== 'all' || f.terr !== 'all' || f.fav === 'fav';
+    var lab;
+    if (f.own === 'have' || (f.own === 'all' && f.view === 'have')) lab = fg('持', 'も') + 'っている';
+    else if (f.own === 'reg') lab = fg('登録', 'とうろく') + 'ずみで ' + fg('持', 'も') + 'っていない';
+    else if (f.own === 'seen') lab = fg('見', 'み') + 'た';
+    else if (f.own === 'not') lab = 'まだ';
+    else lab = narrowed ? 'あてはまる' : fg('全部', 'ぜんぶ');
+    var tail = narrowed && lab !== 'あてはまる' ? '<small>（しぼりこみ中）</small>' : '';
+    return lab + ' ' + n + fg('匹', 'ひき') + tail;
   }
   $('dexSearch').addEventListener('input', function () { dexF.q = this.value; dexLimit = DEX_PAGE; renderDex(); });
   $('dexFilterToggle').addEventListener('click', function () {
