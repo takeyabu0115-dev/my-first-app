@@ -1,0 +1,93 @@
+{
+  "peloroplites": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 53,
+    "parts": [
+      {
+        "file": "peloroplites-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          77,
+          36,
+          95,
+          53
+        ],
+        "pivot": [
+          83,
+          38
+        ]
+      },
+      {
+        "file": "peloroplites-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          123,
+          35,
+          147,
+          53
+        ],
+        "pivot": [
+          128,
+          37
+        ]
+      },
+      {
+        "file": "peloroplites-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "peloroplites-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 11,
+        "box": [
+          50,
+          33,
+          77,
+          53
+        ],
+        "pivot": [
+          68,
+          35
+        ]
+      },
+      {
+        "file": "peloroplites-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 11,
+        "box": [
+          106,
+          33,
+          123,
+          53
+        ],
+        "pivot": [
+          114,
+          35
+        ]
+      },
+      {
+        "file": "peloroplites-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          54,
+          34
+        ],
+        "pivot": [
+          53,
+          24
+        ]
+      }
+    ]
+  }
+}
