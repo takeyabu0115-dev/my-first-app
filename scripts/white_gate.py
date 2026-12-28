@@ -17,7 +17,11 @@ import importlib.util
 import json
 import sys
 
-SCAN_PATH = ("/home/hatch/workspace/goals/goal-2/hidden_files/"
+# ブリッジ版（オメガ移管試験用）：同梱の scan.py を優先し、無ければVM側の正パスを使う
+import os
+_SIBLING = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scan.py")
+SCAN_PATH = (_SIBLING if os.path.exists(_SIBLING) else
+             "/home/hatch/workspace/goals/goal-2/hidden_files/"
              "check-sheets/white-fullscan-20261218/scan.py")
 THRESHOLDS = [(235, 200), (220, 160)]
 FAIL_MIN_SIZE = 10
