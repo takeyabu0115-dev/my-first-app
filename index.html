@@ -12289,7 +12289,7 @@
   }
   var SPRITE_ON = spriteEnabled();
   function spriteOK(id) { return SPRITE_ON && SPRITE_ART.hasOwnProperty(id) && !spriteFailed[id]; }
-  function spriteFiles(id) { var a = SPRITE_ART[id], l = [id + '.png']; a.parts.forEach(function (p) { l.push(p.file); }); return l; }
+  function spriteFiles(id) { var a = SPRITE_ART[id], l = [id + '.png']; if (a.parts) a.parts.forEach(function (p) { l.push(p.file); }); return l; }
   function spriteLoad(file) {   // 画像1枚の読み込み（キャッシュ。失敗は reject）
     if (spriteImgs[file]) return spriteImgs[file];
     return (spriteImgs[file] = new Promise(function (resolve, reject) {
@@ -15681,7 +15681,7 @@
     });
     return Promise.all(jobs).then(function () { set.ready = true; return set; });
   }
-  // 生成ドット絵の走者（SPRITE_ART）：奥パーツ（明度×0.8）→胴体→手前パーツを、位相ごとに脚を pivot まわりに sin(位相+オフセット)×振り幅 で回して焼く。glide は全体画像を ±2° 傾ける。
+  // 生成ドット絵の走者（SPRITE_ART）：奥パーツ（明度×0.8）→胴体→手前パーツを、位相ごとに脚を pivot まわりに sin(位相+オフセット)×振り幅 で回して焼く。可動指定のない glide は全体画像を ±2° 傾ける。
   // 出来上がりは cvRasterSprite と同じ形（body[k]・cssW…）なので、上下動・残像・ダッシュ等は従来のまま。位相は SPRITE_RACE_PH 枚（set.nPh）
   function cvBakeImg(img, shiny, dark) {   // 元画像 → 色違い（hue-rotate 150°＋saturate 1.3 を行列で）・明度×dark を掛けた Canvas
     var c = cvMakeCanvas(img.width, img.height), x = c.getContext('2d');
@@ -15717,6 +15717,22 @@
     ox.globalAlpha = 1; ox.drawImage(c, 0, 0);
     return out;
   }
+  function cvRotatePart(x, pt, f) {
+    x.translate(pt.pivot[0], pt.pivot[1]);
+    x.rotate(Math.sin(2 * Math.PI * f + pt.phase) * pt.swing * Math.PI / 180);
+    x.translate(-pt.pivot[0], -pt.pivot[1]);
+  }
+  // wave の親は同じ種の file。重ね順とは独立に、根元から順に合成する。
+  function cvWaveParents(parts, pt) {
+    var parents = [];
+    while (pt.parent) {
+      var parent = parts.find(function (p) { return p.file === pt.parent; });
+      if (!parent || parent.layer === 'body' || parents.indexOf(parent) !== -1) break;
+      parents.unshift(parent);
+      pt = parent;
+    }
+    return parents;
+  }
   function cvRasterSpriteArt(dino, shiny, boxW, boxH, dpr, rar) {
     var a = SPRITE_ART[dino.id];
     return spriteLoadAll(dino.id).then(function (imgs) {
@@ -15727,8 +15743,16 @@
       var x0 = (60 - fw / 2 - vb.x + pad.x) * sc * dpr, y0 = (76 - ds.h - vb.y + pad.y) * sc * dpr;
       var gc = spriteGlowCol(rar || dino.rarity);
       var layers = { back: [], body: [], front: [] };
-      a.parts.forEach(function (pt, i) { layers[pt.layer].push({ pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) }); });
-      var whole = a.pattern === 'glide' ? cvBakeImg(imgs[0], shiny, 1) : null;
+      var whole = null;
+      if (a.pattern === 'glide' && (!a.motion || !a.parts || !a.parts.length)) {
+        whole = cvBakeImg(imgs[0], shiny, 1);
+      } else {
+        a.parts.forEach(function (pt, i) {
+          var e = { pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) };
+          if (a.motion === 'wave' && pt.parent) e.parents = cvWaveParents(a.parts, pt);
+          layers[pt.layer].push(e);
+        });
+      }
       for (var k = 0; k < SPRITE_RACE_PH; k++) {
         var f = k / SPRITE_RACE_PH, c = cvMakeCanvas(cssW * dpr, cssH * dpr), x = c.getContext('2d');
         x.imageSmoothingEnabled = false;
@@ -15742,7 +15766,8 @@
             x.save();
             if (pt.layer === 'body') x.drawImage(e.im, 0, 0);
             else {
-              x.translate(pt.pivot[0], pt.pivot[1]); x.rotate(Math.sin(2 * Math.PI * f + pt.phase) * pt.swing * Math.PI / 180); x.translate(-pt.pivot[0], -pt.pivot[1]);
+              if (e.parents) e.parents.forEach(function (parent) { cvRotatePart(x, parent, f); });
+              cvRotatePart(x, pt, f);
               x.drawImage(e.im, pt.box[0], pt.box[1]);
             }
             x.restore();
