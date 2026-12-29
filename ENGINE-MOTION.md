@@ -12,7 +12,7 @@
 - Playwright と Linux Chromium で先読みを止めた検証用ページにタスク9（f86f043）の parts-proposals.json と PNG をそのまま読み込み、ゲームの cvRasterSpriteArt を通常色・発光なし、240×160、DPR 1 で実行。24相から3相刻みで8枚ずつ抽出。全32枚に画素があり、描画回数は各パーツ数と一致。異なる画像は pteranodon 5、plesiosaurus 5、mosasaurus 8、microrap 8。正弦波で同じ角度に戻る相を含む。
 - 描画時の変換と別計算の DOMMatrix を比較。成分の絶対差は最大 0.00000433 未満。参照行列を一括設定した画像とは最大16画素/枚の差があり、完全一致は未確認。
 - 4種それぞれで motion なし・parts 空・parts 省略の出力を現行登録の whole と比較し、全24相で PNG 一致。
-- node save_migration_test.js は初回、Playwright 付属ブラウザ欠落で終了2。既設 Chromium を一時パスに指定し再実行中。
+- node save_migration_test.js は初回、Playwright 付属ブラウザ欠落で終了2。既設 Chromium を一時パスに指定して再実行し、47件すべて合格（終了コード 0）。
 
 ## 未確認
 
