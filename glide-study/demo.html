@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><html lang="ja"><title>可動比較</title>
+<style>
+body{background:#132636;color:#effaff;font:16px system-ui;margin:2em auto;width:min(95%,760px)}
+article,header{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:6px}
+header{position:sticky;top:0;background:#132636;padding:12px}
+canvas{background:#b5d4dc;width:100%;image-rendering:pixelated;border-radius:6px}
+h2{grid-column:span 2;font-size:16px;margin:10px 0 0}
+</style>
+<h1>可動比較</h1>
+<button id="toggle">停止</button> <input aria-label="周期" id="phase" type="range" min="0" max="63">
+<header><b>現行の動き</b><b>試作</b></header>
+<main></main>
+<script type="module">
+const rigs = await (await fetch('../parts-proposals.json')).json()
+const source = await (await fetch('../index.html')).text()
+const block = source.split("ziapelta: { pattern: 'quadruped'")[1].split('\n    ]')[0]
+rigs.ziapelta = {w:168,h:88,parts:block.split('\n').slice(1).map(line =>
+  JSON.parse(line.trim().replace(/,$/,'').replace(/(\w+):/g,'"$1":').replaceAll("'",'"').replace('Math.PI',Math.PI)))}
+const phase=document.querySelector('#phase'), toggle=document.querySelector('#toggle')
+const views=[]
+for (const [id,rig] of Object.entries(rigs)) {
+  const row=document.createElement('article')
+  row.innerHTML='<h2>'+id+'</h2>'
+  document.querySelector('main').append(row)
+  const whole={file:id+'.png'}
+  for(const p of [whole,...rig.parts]){
+    p.img=new Image()
+    p.img.src='../sprites/'+p.file
+    await p.img.decode()
+  }
+  for(const trial of [false,true]){
+    const canvas=document.createElement('canvas')
+    canvas.width=216
+    canvas.height=144
+    row.append(canvas)
+    const ctx=canvas.getContext('2d')
+    ctx.imageSmoothingEnabled=false
+    const walk=id==='ziapelta'
+    const parts=trial||walk?rig.parts:[{...whole,pivot:[rig.w/2,rig.h/2],phase:0,swing:2}]
+    views.push(t=>{
+      ctx.clearRect(0,0,216,144)
+      const beat=Math.sin(t)
+      function pose(p){
+        if(p.parent) pose(parts.find(a=>a.file===p.parent))
+        if(!p.pivot) return
+        const [x,y]=p.pivot
+        ctx.translate(x,y)
+        let angle=p.swing*Math.sin(t+p.phase)
+        if(trial && walk){
+          if(p.file.endsWith('-tail.png')) angle=6*Math.sin(t-Math.PI/2)
+          else ctx.translate(0,-3*Math.max(0,Math.cos(t+p.phase)))
+        }
+        ctx.rotate(angle*Math.PI/180)
+        ctx.translate(-x,-y)
+      }
+      for(const p of parts){
+        ctx.save()
+        ctx.translate(108-rig.w/2,Math.floor(72-rig.h/2))
+        if(trial&&!walk){
+          if(id==='mosasaurus') ctx.translate(2*beat,0)
+          else ctx.translate(0,(id==='pteranodon'?4:2)*Math.cos(t))
+        }
+        pose(p)
+        if(p.layer==='back') ctx.filter='brightness(80%)'
+        ctx.drawImage(p.img,...(p.box||[0,0]).slice(0,2))
+        ctx.restore()
+      }
+    })
+  }
+}
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function play(value){
+  playing=value
+  toggle.textContent=value?'停止':'再生'
+}
+play(playing)
+toggle.onclick=()=>play(!playing)
+phase.oninput=()=>play(false)
+function render(ms){
+  if(playing) phase.value=Math.floor(ms/20)%64
+  views.forEach(draw=>draw(phase.value*Math.PI/32))
+  requestAnimationFrame(render)
+}
+render(0)
+</script>
