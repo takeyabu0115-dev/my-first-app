@@ -1,0 +1,263 @@
+{
+  "pteranodon": {
+    "pattern": "glide",
+    "motion": "flap",
+    "w": 168,
+    "h": 67,
+    "parts": [
+      {
+        "file": "pteranodon-wing-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 8,
+        "box": [
+          99,
+          27,
+          168,
+          57
+        ],
+        "pivot": [
+          104,
+          43
+        ]
+      },
+      {
+        "file": "pteranodon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pteranodon-wing-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 9,
+        "box": [
+          0,
+          8,
+          85,
+          52
+        ],
+        "pivot": [
+          78,
+          37
+        ]
+      }
+    ],
+    "bodyShift": {
+      "x": 0,
+      "y": 4,
+      "phase": 1.5707963267948966
+    }
+  },
+  "plesiosaurus": {
+    "pattern": "glide",
+    "motion": "paddle",
+    "w": 168,
+    "h": 71,
+    "parts": [
+      {
+        "file": "plesiosaurus-hind-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 10,
+        "box": [
+          43,
+          46,
+          59,
+          56
+        ],
+        "pivot": [
+          51,
+          48
+        ]
+      },
+      {
+        "file": "plesiosaurus-fore-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 12,
+        "box": [
+          97,
+          40,
+          114,
+          64
+        ],
+        "pivot": [
+          101,
+          44
+        ]
+      },
+      {
+        "file": "plesiosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "plesiosaurus-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 12,
+        "box": [
+          17,
+          30,
+          54,
+          55
+        ],
+        "pivot": [
+          46,
+          37
+        ]
+      },
+      {
+        "file": "plesiosaurus-fore-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 14,
+        "box": [
+          63,
+          38,
+          94,
+          71
+        ],
+        "pivot": [
+          85,
+          42
+        ]
+      }
+    ],
+    "bodyShift": {
+      "x": 0,
+      "y": 2,
+      "phase": 1.5707963267948966
+    }
+  },
+  "mosasaurus": {
+    "pattern": "glide",
+    "motion": "wave",
+    "w": 168,
+    "h": 69,
+    "parts": [
+      {
+        "file": "mosasaurus-base.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 5,
+        "box": [
+          0,
+          5,
+          39,
+          34
+        ],
+        "pivot": [
+          39,
+          12
+        ]
+      },
+      {
+        "file": "mosasaurus-tip.png",
+        "layer": "back",
+        "phase": -1.5707963267948966,
+        "swing": 10,
+        "box": [
+          0,
+          32,
+          37,
+          69
+        ],
+        "pivot": [
+          5,
+          32
+        ],
+        "parent": "mosasaurus-base.png"
+      },
+      {
+        "file": "mosasaurus-body.png",
+        "layer": "body"
+      }
+    ],
+    "bodyShift": {
+      "x": 2,
+      "y": 0,
+      "phase": 0
+    }
+  },
+  "microrap": {
+    "pattern": "glide",
+    "motion": "glide4",
+    "w": 168,
+    "h": 116,
+    "parts": [
+      {
+        "file": "microrap-fore-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 6,
+        "box": [
+          110,
+          2,
+          168,
+          51
+        ],
+        "pivot": [
+          119,
+          46
+        ]
+      },
+      {
+        "file": "microrap-hind-far.png",
+        "layer": "back",
+        "phase": 1.5707963267948966,
+        "swing": 4,
+        "box": [
+          84,
+          67,
+          99,
+          87
+        ],
+        "pivot": [
+          96,
+          69
+        ]
+      },
+      {
+        "file": "microrap-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "microrap-fore-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          61,
+          0,
+          117,
+          52
+        ],
+        "pivot": [
+          104,
+          48
+        ]
+      },
+      {
+        "file": "microrap-hind-near.png",
+        "layer": "front",
+        "phase": -1.5707963267948966,
+        "swing": 5,
+        "box": [
+          99,
+          62,
+          163,
+          116
+        ],
+        "pivot": [
+          119,
+          64
+        ]
+      }
+    ],
+    "bodyShift": {
+      "x": 0,
+      "y": 2,
+      "phase": 1.5707963267948966
+    }
+  }
+}

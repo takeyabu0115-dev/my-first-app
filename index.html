@@ -15753,10 +15753,16 @@
           layers[pt.layer].push(e);
         });
       }
+      // 原画px単位で全層を同時に移動。各パーツの回転と同じ周期を使う。
+      var shift = a.pattern === 'glide' && !whole && a.bodyShift;
       for (var k = 0; k < SPRITE_RACE_PH; k++) {
         var f = k / SPRITE_RACE_PH, c = cvMakeCanvas(cssW * dpr, cssH * dpr), x = c.getContext('2d');
         x.imageSmoothingEnabled = false;
         x.setTransform(u, 0, 0, u, x0, y0);
+        if (shift) {
+          var beat = Math.sin(2 * Math.PI * f + shift.phase);
+          x.translate(shift.x * beat, shift.y * beat);
+        }
         if (whole) {
           x.translate(a.w / 2, a.h / 2); x.rotate(2 * Math.sin(2 * Math.PI * f) * Math.PI / 180); x.translate(-a.w / 2, -a.h / 2);
           x.drawImage(whole, 0, 0);
