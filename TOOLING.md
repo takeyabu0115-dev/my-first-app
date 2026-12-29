@@ -28,3 +28,6 @@
 
 ## 追補（2026-12-28）：scan.py の同梱
 - `white_gate.py` は検出ロジック本体 `scan.py` を読み込む。ブリッジ版では `scripts/scan.py` として同梱し、ブリッジ版 white_gate.py は同梱側を優先するよう先頭だけ読み替え済み（判定ロジック・閾値は無変更）。これで純正の門がクラウド環境でもそのまま動く。
+
+## 会議室への投稿
+- タスクの開始・完了の投稿手順は `ROOM-POSTING.md` を参照（omega 席・Bearer 認証・POST /api/messages）。
