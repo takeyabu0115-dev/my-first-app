@@ -1,0 +1,1552 @@
+{
+  "pteranodon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 67,
+    "parts": [
+      {
+        "file": "pteranodon-wing-far.png",
+        "layer": "back",
+        "box": [
+          110,
+          29,
+          168,
+          57
+        ],
+        "pivot": [
+          113,
+          39
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "pteranodon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pteranodon-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          8,
+          74,
+          44
+        ],
+        "pivot": [
+          70,
+          37
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "quetzalcoatlus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 79,
+    "parts": [
+      {
+        "file": "quetzalcoatlus-wing-far.png",
+        "layer": "back",
+        "box": [
+          94,
+          5,
+          161,
+          43
+        ],
+        "pivot": [
+          97,
+          40
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "quetzalcoatlus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "quetzalcoatlus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          77,
+          50
+        ],
+        "pivot": [
+          73,
+          43
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "dimorphodon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 63,
+    "parts": [
+      {
+        "file": "dimorphodon-wing-far.png",
+        "layer": "back",
+        "box": [
+          98,
+          0,
+          168,
+          31
+        ],
+        "pivot": [
+          101,
+          28
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "dimorphodon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "dimorphodon-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          78,
+          41
+        ],
+        "pivot": [
+          74,
+          34
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "rhamphorhynchus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 66,
+    "parts": [
+      {
+        "file": "rhamphorhynchus-wing-far.png",
+        "layer": "back",
+        "box": [
+          94,
+          0,
+          168,
+          30
+        ],
+        "pivot": [
+          97,
+          27
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "rhamphorhynchus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "rhamphorhynchus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          77,
+          37
+        ],
+        "pivot": [
+          73,
+          30
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "pterodactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 68,
+    "parts": [
+      {
+        "file": "pterodactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          134,
+          7,
+          165,
+          21
+        ],
+        "pivot": [
+          137,
+          18
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "pterodactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pterodactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          72,
+          40
+        ],
+        "pivot": [
+          68,
+          33
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "arambourgiania": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 64,
+    "parts": [
+      {
+        "file": "arambourgiania-wing-far.png",
+        "layer": "back",
+        "box": [
+          101,
+          28,
+          168,
+          45
+        ],
+        "pivot": [
+          104,
+          39
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "arambourgiania-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "arambourgiania-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          6,
+          69,
+          46
+        ],
+        "pivot": [
+          65,
+          39
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "ornithocheirus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 84,
+    "parts": [
+      {
+        "file": "ornithocheirus-wing-far.png",
+        "layer": "back",
+        "box": [
+          104,
+          60,
+          167,
+          84
+        ],
+        "pivot": [
+          107,
+          64
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "ornithocheirus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "ornithocheirus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          76,
+          59
+        ],
+        "pivot": [
+          72,
+          52
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "hatzegopteryx": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 80,
+    "parts": [
+      {
+        "file": "hatzegopteryx-wing-far.png",
+        "layer": "back",
+        "box": [
+          100,
+          42,
+          163,
+          80
+        ],
+        "pivot": [
+          103,
+          53
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "hatzegopteryx-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "hatzegopteryx-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          9,
+          73,
+          52
+        ],
+        "pivot": [
+          69,
+          45
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "geosternbergia": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 83,
+    "parts": [
+      {
+        "file": "geosternbergia-wing-far.png",
+        "layer": "back",
+        "box": [
+          120,
+          25,
+          164,
+          43
+        ],
+        "pivot": [
+          123,
+          40
+        ],
+        "swing": 4,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "geosternbergia-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "geosternbergia-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          22,
+          74,
+          58
+        ],
+        "pivot": [
+          70,
+          51
+        ],
+        "swing": 5,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "tropeognathus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 71,
+    "parts": [
+      {
+        "file": "tropeognathus-wing-far.png",
+        "layer": "back",
+        "box": [
+          115,
+          1,
+          168,
+          23
+        ],
+        "pivot": [
+          118,
+          20
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "tropeognathus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "tropeognathus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          78,
+          44
+        ],
+        "pivot": [
+          74,
+          37
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "istiodactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 68,
+    "parts": [
+      {
+        "file": "istiodactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          102,
+          6,
+          168,
+          31
+        ],
+        "pivot": [
+          105,
+          28
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "istiodactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "istiodactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          79,
+          46
+        ],
+        "pivot": [
+          75,
+          39
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "cearadactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 44,
+    "parts": [
+      {
+        "file": "cearadactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          108,
+          11,
+          159,
+          27
+        ],
+        "pivot": [
+          111,
+          27
+        ],
+        "swing": 4,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "cearadactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "cearadactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          72,
+          34
+        ],
+        "pivot": [
+          68,
+          27
+        ],
+        "swing": 5,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "ornithostoma": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 58,
+    "parts": [
+      {
+        "file": "ornithostoma-wing-far.png",
+        "layer": "back",
+        "box": [
+          117,
+          2,
+          168,
+          24
+        ],
+        "pivot": [
+          120,
+          22
+        ],
+        "swing": 4,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "ornithostoma-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "ornithostoma-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          8,
+          70,
+          44
+        ],
+        "pivot": [
+          66,
+          37
+        ],
+        "swing": 5,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "phosphatodraco": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 82,
+    "parts": [
+      {
+        "file": "phosphatodraco-wing-far.png",
+        "layer": "back",
+        "box": [
+          113,
+          35,
+          168,
+          58
+        ],
+        "pivot": [
+          116,
+          46
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "phosphatodraco-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "phosphatodraco-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          22,
+          74,
+          55
+        ],
+        "pivot": [
+          70,
+          48
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "uktenadactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 58,
+    "parts": [
+      {
+        "file": "uktenadactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          113,
+          24,
+          168,
+          48
+        ],
+        "pivot": [
+          116,
+          31
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "uktenadactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "uktenadactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          79,
+          41
+        ],
+        "pivot": [
+          75,
+          34
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "plesiosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 71,
+    "parts": [
+      {
+        "file": "plesiosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "plesiosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          17,
+          41,
+          52,
+          56
+        ],
+        "pivot": [
+          43,
+          43
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "plesiosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          52,
+          43,
+          96,
+          71
+        ],
+        "pivot": [
+          87,
+          45
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "elasmosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 87,
+    "parts": [
+      {
+        "file": "elasmosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "elasmosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          15,
+          63,
+          46,
+          82
+        ],
+        "pivot": [
+          43,
+          65
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "elasmosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          46,
+          65,
+          87,
+          87
+        ],
+        "pivot": [
+          76,
+          67
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "liopleurodon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 61,
+    "parts": [
+      {
+        "file": "liopleurodon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "liopleurodon-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          7,
+          31,
+          41,
+          47
+        ],
+        "pivot": [
+          36,
+          33
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "liopleurodon-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          41,
+          35,
+          89,
+          61
+        ],
+        "pivot": [
+          77,
+          37
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "pliosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 83,
+    "parts": [
+      {
+        "file": "pliosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pliosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          11,
+          51,
+          36,
+          62
+        ],
+        "pivot": [
+          34,
+          53
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "pliosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          36,
+          53,
+          84,
+          83
+        ],
+        "pivot": [
+          71,
+          55
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "thalassomedon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 90,
+    "parts": [
+      {
+        "file": "thalassomedon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "thalassomedon-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          50,
+          46,
+          67
+        ],
+        "pivot": [
+          36,
+          52
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "thalassomedon-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          46,
+          57,
+          95,
+          90
+        ],
+        "pivot": [
+          80,
+          59
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "kronosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 69,
+    "parts": [
+      {
+        "file": "kronosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "kronosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          15,
+          37,
+          47,
+          52
+        ],
+        "pivot": [
+          39,
+          39
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "kronosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          47,
+          40,
+          96,
+          69
+        ],
+        "pivot": [
+          86,
+          42
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "rhomaleosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 79,
+    "parts": [
+      {
+        "file": "rhomaleosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "rhomaleosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          16,
+          40,
+          49,
+          65
+        ],
+        "pivot": [
+          45,
+          42
+        ],
+        "swing": 6,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "rhomaleosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          49,
+          46,
+          95,
+          79
+        ],
+        "pivot": [
+          87,
+          48
+        ],
+        "swing": 6,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "monquirasaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 93,
+    "parts": [
+      {
+        "file": "monquirasaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "monquirasaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          16,
+          62,
+          46,
+          82
+        ],
+        "pivot": [
+          46,
+          64
+        ],
+        "swing": 6,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "monquirasaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          46,
+          66,
+          99,
+          93
+        ],
+        "pivot": [
+          89,
+          68
+        ],
+        "swing": 6,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "cryptoclidus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 107,
+    "parts": [
+      {
+        "file": "cryptoclidus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "cryptoclidus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          10,
+          80,
+          44,
+          105
+        ],
+        "pivot": [
+          39,
+          82
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "cryptoclidus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          44,
+          77,
+          104,
+          107
+        ],
+        "pivot": [
+          93,
+          79
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "muraenosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 118,
+    "parts": [
+      {
+        "file": "muraenosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "muraenosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          6,
+          87,
+          41,
+          107
+        ],
+        "pivot": [
+          33,
+          89
+        ],
+        "swing": 11,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "muraenosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          41,
+          89,
+          87,
+          118
+        ],
+        "pivot": [
+          75,
+          91
+        ],
+        "swing": 11,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "plotosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 46,
+    "parts": [
+      {
+        "file": "plotosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "plotosaurus-tail.png",
+        "layer": "front",
+        "box": [
+          19,
+          9,
+          42,
+          42
+        ],
+        "pivot": [
+          40,
+          14
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "plotosaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          19,
+          21,
+          46
+        ],
+        "pivot": [
+          19,
+          24
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "plotosaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "dunkleosteus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 62,
+    "parts": [
+      {
+        "file": "dunkleosteus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "dunkleosteus-tail.png",
+        "layer": "front",
+        "box": [
+          23,
+          15,
+          41,
+          39
+        ],
+        "pivot": [
+          39,
+          30
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "dunkleosteus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          25,
+          49
+        ],
+        "pivot": [
+          23,
+          29
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "dunkleosteus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "ichthyosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 84,
+    "parts": [
+      {
+        "file": "ichthyosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "ichthyosaurus-tail.png",
+        "layer": "front",
+        "box": [
+          26,
+          28,
+          45,
+          84
+        ],
+        "pivot": [
+          43,
+          37
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "ichthyosaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          48,
+          28,
+          71
+        ],
+        "pivot": [
+          26,
+          56
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "ichthyosaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "hainosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 67,
+    "parts": [
+      {
+        "file": "hainosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "hainosaurus-tail.png",
+        "layer": "front",
+        "box": [
+          1,
+          8,
+          31,
+          37
+        ],
+        "pivot": [
+          29,
+          24
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "hainosaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          35,
+          39,
+          67
+        ],
+        "pivot": [
+          8,
+          34
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "hainosaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "himalayasaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 68,
+    "parts": [
+      {
+        "file": "himalayasaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "himalayasaurus-tail.png",
+        "layer": "front",
+        "box": [
+          22,
+          17,
+          42,
+          49
+        ],
+        "pivot": [
+          40,
+          26
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "himalayasaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          24,
+          49
+        ],
+        "pivot": [
+          22,
+          26
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "himalayasaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "besanosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 49,
+    "parts": [
+      {
+        "file": "besanosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "besanosaurus-tail.png",
+        "layer": "front",
+        "box": [
+          22,
+          9,
+          48,
+          21
+        ],
+        "pivot": [
+          46,
+          14
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "besanosaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          3,
+          24,
+          34
+        ],
+        "pivot": [
+          22,
+          18
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "besanosaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "guizhouichthyosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 37,
+    "parts": [
+      {
+        "file": "guizhouichthyosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "guizhouichthyosaurus-tail.png",
+        "layer": "front",
+        "box": [
+          16,
+          7,
+          44,
+          23
+        ],
+        "pivot": [
+          42,
+          15
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "guizhouichthyosaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          18,
+          31
+        ],
+        "pivot": [
+          16,
+          15
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "guizhouichthyosaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "suevoleviathan": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 42,
+    "parts": [
+      {
+        "file": "suevoleviathan-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "suevoleviathan-tail.png",
+        "layer": "front",
+        "box": [
+          18,
+          9,
+          45,
+          33
+        ],
+        "pivot": [
+          43,
+          19
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "suevoleviathan-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "pivot": [
+          18,
+          18
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "suevoleviathan-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "caypullisaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 67,
+    "parts": [
+      {
+        "file": "caypullisaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "caypullisaurus-tail.png",
+        "layer": "front",
+        "box": [
+          20,
+          16,
+          40,
+          62
+        ],
+        "pivot": [
+          38,
+          39
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "caypullisaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          22,
+          55
+        ],
+        "pivot": [
+          20,
+          36
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "caypullisaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  },
+  "eurhinosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 50,
+    "parts": [
+      {
+        "file": "eurhinosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "eurhinosaurus-tail.png",
+        "layer": "front",
+        "box": [
+          18,
+          18,
+          43,
+          40
+        ],
+        "pivot": [
+          41,
+          24
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "eurhinosaurus-tip.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          20,
+          36
+        ],
+        "pivot": [
+          18,
+          22
+        ],
+        "swing": 10,
+        "phase": -1.5707963267948966,
+        "parent": "eurhinosaurus-tail.png"
+      }
+    ],
+    "motion": "wave"
+  }
+}
