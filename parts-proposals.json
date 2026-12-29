@@ -1,0 +1,1900 @@
+{
+  "koreanosaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 97,
+    "parts": [
+      {
+        "file": "koreanosaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          79,
+          58,
+          102,
+          97
+        ],
+        "pivot": [
+          93,
+          62
+        ]
+      },
+      {
+        "file": "koreanosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "koreanosaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          79,
+          62,
+          102,
+          97
+        ],
+        "pivot": [
+          93,
+          62
+        ]
+      },
+      {
+        "file": "koreanosaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          35,
+          53,
+          52
+        ],
+        "pivot": [
+          51,
+          41
+        ]
+      }
+    ]
+  },
+  "atlascopcosaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 74,
+    "parts": [
+      {
+        "file": "atlascopcosaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          54,
+          39,
+          88,
+          73
+        ],
+        "pivot": [
+          78,
+          43
+        ]
+      },
+      {
+        "file": "atlascopcosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "atlascopcosaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          92,
+          43,
+          118,
+          74
+        ],
+        "pivot": [
+          99,
+          43
+        ]
+      },
+      {
+        "file": "atlascopcosaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          17,
+          45,
+          35
+        ],
+        "pivot": [
+          43,
+          21
+        ]
+      }
+    ]
+  },
+  "qantassaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 102,
+    "parts": [
+      {
+        "file": "qantassaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          76,
+          64,
+          106,
+          102
+        ],
+        "pivot": [
+          90,
+          68
+        ]
+      },
+      {
+        "file": "qantassaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "qantassaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          76,
+          68,
+          99,
+          102
+        ],
+        "pivot": [
+          87,
+          68
+        ]
+      },
+      {
+        "file": "qantassaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          49,
+          49,
+          74
+        ],
+        "pivot": [
+          47,
+          55
+        ]
+      }
+    ]
+  },
+  "draconyx": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 70,
+    "parts": [
+      {
+        "file": "draconyx-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          77,
+          45,
+          96,
+          66
+        ],
+        "pivot": [
+          86,
+          49
+        ]
+      },
+      {
+        "file": "draconyx-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          111,
+          46,
+          129,
+          69
+        ],
+        "pivot": [
+          118,
+          50
+        ]
+      },
+      {
+        "file": "draconyx-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "draconyx-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 11,
+        "box": [
+          59,
+          49,
+          77,
+          70
+        ],
+        "pivot": [
+          69,
+          49
+        ]
+      },
+      {
+        "file": "draconyx-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 11,
+        "box": [
+          96,
+          50,
+          121,
+          70
+        ],
+        "pivot": [
+          105,
+          50
+        ]
+      },
+      {
+        "file": "draconyx-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          20,
+          43,
+          39
+        ],
+        "pivot": [
+          41,
+          27
+        ]
+      }
+    ]
+  },
+  "theiophytalia": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 75,
+    "parts": [
+      {
+        "file": "theiophytalia-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          75,
+          49,
+          89,
+          71
+        ],
+        "pivot": [
+          83,
+          53
+        ]
+      },
+      {
+        "file": "theiophytalia-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          114,
+          50,
+          130,
+          72
+        ],
+        "pivot": [
+          117,
+          54
+        ]
+      },
+      {
+        "file": "theiophytalia-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "theiophytalia-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 11,
+        "box": [
+          59,
+          53,
+          76,
+          74
+        ],
+        "pivot": [
+          69,
+          53
+        ]
+      },
+      {
+        "file": "theiophytalia-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 11,
+        "box": [
+          95,
+          54,
+          116,
+          75
+        ],
+        "pivot": [
+          100,
+          54
+        ]
+      },
+      {
+        "file": "theiophytalia-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          20,
+          45,
+          45
+        ],
+        "pivot": [
+          43,
+          27
+        ]
+      }
+    ]
+  },
+  "talenkauen": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 83,
+    "parts": [
+      {
+        "file": "talenkauen-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          81,
+          54,
+          101,
+          80
+        ],
+        "pivot": [
+          88,
+          58
+        ]
+      },
+      {
+        "file": "talenkauen-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "talenkauen-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          61,
+          58,
+          81,
+          83
+        ],
+        "pivot": [
+          73,
+          58
+        ]
+      },
+      {
+        "file": "talenkauen-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          24,
+          46,
+          48
+        ],
+        "pivot": [
+          44,
+          32
+        ]
+      }
+    ]
+  },
+  "colepiocephale": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 109,
+    "parts": [
+      {
+        "file": "colepiocephale-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          59,
+          71,
+          97,
+          109
+        ],
+        "pivot": [
+          81,
+          75
+        ]
+      },
+      {
+        "file": "colepiocephale-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "colepiocephale-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          66,
+          75,
+          97,
+          109
+        ],
+        "pivot": [
+          84,
+          75
+        ]
+      },
+      {
+        "file": "colepiocephale-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          45,
+          45,
+          64
+        ],
+        "pivot": [
+          43,
+          54
+        ]
+      }
+    ]
+  },
+  "acrotholus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 118,
+    "parts": [
+      {
+        "file": "acrotholus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          73,
+          81,
+          102,
+          118
+        ],
+        "pivot": [
+          89,
+          85
+        ]
+      },
+      {
+        "file": "acrotholus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "acrotholus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          73,
+          85,
+          95,
+          118
+        ],
+        "pivot": [
+          86,
+          85
+        ]
+      },
+      {
+        "file": "acrotholus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          60,
+          50,
+          81
+        ],
+        "pivot": [
+          48,
+          68
+        ]
+      }
+    ]
+  },
+  "efraasia": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 71,
+    "parts": [
+      {
+        "file": "efraasia-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          59,
+          48,
+          76,
+          70
+        ],
+        "pivot": [
+          70,
+          52
+        ]
+      },
+      {
+        "file": "efraasia-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          108,
+          49,
+          122,
+          70
+        ],
+        "pivot": [
+          110,
+          53
+        ]
+      },
+      {
+        "file": "efraasia-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "efraasia-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 11,
+        "box": [
+          79,
+          52,
+          93,
+          71
+        ],
+        "pivot": [
+          83,
+          52
+        ]
+      },
+      {
+        "file": "efraasia-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 11,
+        "box": [
+          99,
+          53,
+          112,
+          71
+        ],
+        "pivot": [
+          102,
+          53
+        ]
+      },
+      {
+        "file": "efraasia-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          1,
+          28,
+          45,
+          44
+        ],
+        "pivot": [
+          43,
+          32
+        ]
+      }
+    ]
+  },
+  "ilokelesia": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 62,
+    "parts": [
+      {
+        "file": "ilokelesia-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          91,
+          38,
+          109,
+          61
+        ],
+        "pivot": [
+          97,
+          42
+        ]
+      },
+      {
+        "file": "ilokelesia-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "ilokelesia-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          67,
+          42,
+          88,
+          62
+        ],
+        "pivot": [
+          80,
+          42
+        ]
+      },
+      {
+        "file": "ilokelesia-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          16,
+          45,
+          30
+        ],
+        "pivot": [
+          43,
+          20
+        ]
+      }
+    ]
+  },
+  "xenotarsosaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 74,
+    "parts": [
+      {
+        "file": "xenotarsosaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          67,
+          43,
+          93,
+          74
+        ],
+        "pivot": [
+          81,
+          47
+        ]
+      },
+      {
+        "file": "xenotarsosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "xenotarsosaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          71,
+          47,
+          93,
+          74
+        ],
+        "pivot": [
+          84,
+          47
+        ]
+      },
+      {
+        "file": "xenotarsosaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          10,
+          49,
+          30
+        ],
+        "pivot": [
+          47,
+          20
+        ]
+      }
+    ]
+  },
+  "kryptops": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 84,
+    "parts": [
+      {
+        "file": "kryptops-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          81,
+          50,
+          104,
+          80
+        ],
+        "pivot": [
+          89,
+          54
+        ]
+      },
+      {
+        "file": "kryptops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "kryptops-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          51,
+          54,
+          81,
+          84
+        ],
+        "pivot": [
+          70,
+          54
+        ]
+      },
+      {
+        "file": "kryptops-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          26,
+          44,
+          58
+        ],
+        "pivot": [
+          42,
+          33
+        ]
+      }
+    ]
+  },
+  "indosaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 86,
+    "parts": [
+      {
+        "file": "indosaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          87,
+          54,
+          110,
+          84
+        ],
+        "pivot": [
+          95,
+          58
+        ]
+      },
+      {
+        "file": "indosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "indosaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          57,
+          58,
+          82,
+          86
+        ],
+        "pivot": [
+          72,
+          58
+        ]
+      },
+      {
+        "file": "indosaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          28,
+          42,
+          45
+        ],
+        "pivot": [
+          40,
+          34
+        ]
+      }
+    ]
+  },
+  "indosuchus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 66,
+    "parts": [
+      {
+        "file": "indosuchus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          58,
+          39,
+          82,
+          64
+        ],
+        "pivot": [
+          74,
+          43
+        ]
+      },
+      {
+        "file": "indosuchus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "indosuchus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          82,
+          43,
+          105,
+          66
+        ],
+        "pivot": [
+          88,
+          43
+        ]
+      },
+      {
+        "file": "indosuchus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          11,
+          44,
+          26
+        ],
+        "pivot": [
+          42,
+          17
+        ]
+      }
+    ]
+  },
+  "rahiolisaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 77,
+    "parts": [
+      {
+        "file": "rahiolisaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          89,
+          46,
+          111,
+          75
+        ],
+        "pivot": [
+          96,
+          50
+        ]
+      },
+      {
+        "file": "rahiolisaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "rahiolisaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          60,
+          50,
+          86,
+          77
+        ],
+        "pivot": [
+          76,
+          50
+        ]
+      },
+      {
+        "file": "rahiolisaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          20,
+          46,
+          41
+        ],
+        "pivot": [
+          44,
+          27
+        ]
+      }
+    ]
+  },
+  "thanos": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 85,
+    "parts": [
+      {
+        "file": "thanos-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          73,
+          52,
+          101,
+          85
+        ],
+        "pivot": [
+          88,
+          56
+        ]
+      },
+      {
+        "file": "thanos-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "thanos-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          73,
+          56,
+          94,
+          85
+        ],
+        "pivot": [
+          85,
+          56
+        ]
+      },
+      {
+        "file": "thanos-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          26,
+          50,
+          49
+        ],
+        "pivot": [
+          48,
+          34
+        ]
+      }
+    ]
+  },
+  "niebla": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 83,
+    "parts": [
+      {
+        "file": "niebla-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          63,
+          54,
+          81,
+          81
+        ],
+        "pivot": [
+          74,
+          58
+        ]
+      },
+      {
+        "file": "niebla-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "niebla-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          81,
+          58,
+          105,
+          83
+        ],
+        "pivot": [
+          87,
+          58
+        ]
+      },
+      {
+        "file": "niebla-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          29,
+          45,
+          53
+        ],
+        "pivot": [
+          43,
+          36
+        ]
+      }
+    ]
+  },
+  "koleken": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 85,
+    "parts": [
+      {
+        "file": "koleken-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          67,
+          48,
+          92,
+          85
+        ],
+        "pivot": [
+          82,
+          52
+        ]
+      },
+      {
+        "file": "koleken-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "koleken-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          71,
+          52,
+          92,
+          85
+        ],
+        "pivot": [
+          83,
+          52
+        ]
+      },
+      {
+        "file": "koleken-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          23,
+          46,
+          41
+        ],
+        "pivot": [
+          44,
+          30
+        ]
+      }
+    ]
+  },
+  "viavenator": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 109,
+    "parts": [
+      {
+        "file": "viavenator-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          66,
+          69,
+          96,
+          109
+        ],
+        "pivot": [
+          84,
+          73
+        ]
+      },
+      {
+        "file": "viavenator-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "viavenator-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          72,
+          73,
+          96,
+          109
+        ],
+        "pivot": [
+          86,
+          73
+        ]
+      },
+      {
+        "file": "viavenator-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          44,
+          47,
+          67
+        ],
+        "pivot": [
+          45,
+          52
+        ]
+      }
+    ]
+  },
+  "llukalkan": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 104,
+    "parts": [
+      {
+        "file": "llukalkan-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          57,
+          64,
+          92,
+          104
+        ],
+        "pivot": [
+          78,
+          68
+        ]
+      },
+      {
+        "file": "llukalkan-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "llukalkan-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          63,
+          68,
+          92,
+          104
+        ],
+        "pivot": [
+          79,
+          68
+        ]
+      },
+      {
+        "file": "llukalkan-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          33,
+          44,
+          54
+        ],
+        "pivot": [
+          42,
+          43
+        ]
+      }
+    ]
+  },
+  "juratyrant": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 105,
+    "parts": [
+      {
+        "file": "juratyrant-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          85,
+          72,
+          111,
+          103
+        ],
+        "pivot": [
+          94,
+          76
+        ]
+      },
+      {
+        "file": "juratyrant-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "juratyrant-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          51,
+          76,
+          77,
+          105
+        ],
+        "pivot": [
+          67,
+          76
+        ]
+      },
+      {
+        "file": "juratyrant-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          44,
+          40,
+          59
+        ],
+        "pivot": [
+          38,
+          50
+        ]
+      }
+    ]
+  },
+  "timurlengia": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 118,
+    "parts": [
+      {
+        "file": "timurlengia-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          66,
+          75,
+          100,
+          118
+        ],
+        "pivot": [
+          87,
+          79
+        ]
+      },
+      {
+        "file": "timurlengia-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "timurlengia-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          71,
+          79,
+          100,
+          118
+        ],
+        "pivot": [
+          88,
+          79
+        ]
+      },
+      {
+        "file": "timurlengia-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          50,
+          48,
+          69
+        ],
+        "pivot": [
+          46,
+          59
+        ]
+      }
+    ]
+  },
+  "suskityrannus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 85,
+    "parts": [
+      {
+        "file": "suskityrannus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          84,
+          52,
+          112,
+          83
+        ],
+        "pivot": [
+          97,
+          56
+        ]
+      },
+      {
+        "file": "suskityrannus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "suskityrannus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          46,
+          56,
+          74,
+          85
+        ],
+        "pivot": [
+          64,
+          56
+        ]
+      },
+      {
+        "file": "suskityrannus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          17,
+          37,
+          33
+        ],
+        "pivot": [
+          35,
+          25
+        ]
+      }
+    ]
+  },
+  "kileskus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 62,
+    "parts": [
+      {
+        "file": "kileskus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          52,
+          35,
+          69,
+          57
+        ],
+        "pivot": [
+          61,
+          39
+        ]
+      },
+      {
+        "file": "kileskus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "kileskus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          68,
+          39,
+          95,
+          62
+        ],
+        "pivot": [
+          76,
+          39
+        ]
+      },
+      {
+        "file": "kileskus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          2,
+          37,
+          14
+        ],
+        "pivot": [
+          35,
+          7
+        ]
+      }
+    ]
+  },
+  "bagaraatan": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 98,
+    "parts": [
+      {
+        "file": "bagaraatan-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          58,
+          58,
+          94,
+          97
+        ],
+        "pivot": [
+          77,
+          62
+        ]
+      },
+      {
+        "file": "bagaraatan-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "bagaraatan-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          63,
+          62,
+          94,
+          97
+        ],
+        "pivot": [
+          82,
+          62
+        ]
+      },
+      {
+        "file": "bagaraatan-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          37,
+          43,
+          79
+        ],
+        "pivot": [
+          41,
+          47
+        ]
+      }
+    ]
+  },
+  "condorraptor": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 101,
+    "parts": [
+      {
+        "file": "condorraptor-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          84,
+          66,
+          113,
+          98
+        ],
+        "pivot": [
+          98,
+          70
+        ]
+      },
+      {
+        "file": "condorraptor-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "condorraptor-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          51,
+          70,
+          81,
+          101
+        ],
+        "pivot": [
+          71,
+          70
+        ]
+      },
+      {
+        "file": "condorraptor-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          41,
+          40,
+          63
+        ],
+        "pivot": [
+          38,
+          46
+        ]
+      }
+    ]
+  },
+  "shidaisaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 100,
+    "parts": [
+      {
+        "file": "shidaisaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          65,
+          64,
+          96,
+          100
+        ],
+        "pivot": [
+          81,
+          68
+        ]
+      },
+      {
+        "file": "shidaisaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "shidaisaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          65,
+          68,
+          89,
+          100
+        ],
+        "pivot": [
+          77,
+          68
+        ]
+      },
+      {
+        "file": "shidaisaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          36,
+          46,
+          70
+        ],
+        "pivot": [
+          44,
+          46
+        ]
+      }
+    ]
+  },
+  "duriavenator": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 96,
+    "parts": [
+      {
+        "file": "duriavenator-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          65,
+          60,
+          94,
+          96
+        ],
+        "pivot": [
+          81,
+          64
+        ]
+      },
+      {
+        "file": "duriavenator-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "duriavenator-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          68,
+          64,
+          94,
+          96
+        ],
+        "pivot": [
+          82,
+          64
+        ]
+      },
+      {
+        "file": "duriavenator-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          21,
+          41,
+          40
+        ],
+        "pivot": [
+          39,
+          31
+        ]
+      }
+    ]
+  },
+  "magnosaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 110,
+    "parts": [
+      {
+        "file": "magnosaurus-leg-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 9,
+        "box": [
+          63,
+          68,
+          96,
+          110
+        ],
+        "pivot": [
+          82,
+          72
+        ]
+      },
+      {
+        "file": "magnosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "magnosaurus-leg-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          63,
+          72,
+          89,
+          110
+        ],
+        "pivot": [
+          79,
+          72
+        ]
+      },
+      {
+        "file": "magnosaurus-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          38,
+          42,
+          57
+        ],
+        "pivot": [
+          40,
+          46
+        ]
+      }
+    ]
+  },
+  "aardonyx": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 92,
+    "parts": [
+      {
+        "file": "aardonyx-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          53,
+          67,
+          76,
+          91
+        ],
+        "pivot": [
+          68,
+          71
+        ]
+      },
+      {
+        "file": "aardonyx-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          115,
+          70,
+          136,
+          90
+        ],
+        "pivot": [
+          119,
+          74
+        ]
+      },
+      {
+        "file": "aardonyx-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "aardonyx-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 11,
+        "box": [
+          76,
+          71,
+          96,
+          92
+        ],
+        "pivot": [
+          85,
+          71
+        ]
+      },
+      {
+        "file": "aardonyx-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 11,
+        "box": [
+          99,
+          74,
+          112,
+          92
+        ],
+        "pivot": [
+          103,
+          74
+        ]
+      },
+      {
+        "file": "aardonyx-tail.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 3,
+        "box": [
+          0,
+          55,
+          40,
+          83
+        ],
+        "pivot": [
+          38,
+          60
+        ]
+      }
+    ]
+  }
+}
