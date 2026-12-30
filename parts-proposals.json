@@ -738,14 +738,14 @@
         "phase": 0,
         "swing": 7,
         "box": [
-          80,
-          47,
-          103,
-          76
+          54,
+          46,
+          79,
+          75
         ],
         "pivot": [
-          91,
-          49
+          72,
+          46
         ]
       },
       {
@@ -774,14 +774,14 @@
         "phase": 3.141592653589793,
         "swing": 13,
         "box": [
-          54,
-          46,
-          79,
-          75
+          80,
+          47,
+          103,
+          76
         ],
         "pivot": [
-          72,
-          46
+          91,
+          49
         ]
       },
       {
@@ -1546,97 +1546,6 @@
       }
     ]
   },
-  "zalmoxes": {
-    "pattern": "quadruped",
-    "w": 168,
-    "h": 102,
-    "parts": [
-      {
-        "file": "zalmoxes-leg-hind-far.png",
-        "layer": "back",
-        "phase": 0,
-        "swing": 7,
-        "box": [
-          69,
-          75,
-          95,
-          102
-        ],
-        "pivot": [
-          73,
-          77
-        ]
-      },
-      {
-        "file": "zalmoxes-leg-front-far.png",
-        "layer": "back",
-        "phase": 3.141592653589793,
-        "swing": 7,
-        "box": [
-          118,
-          56,
-          127,
-          74
-        ],
-        "pivot": [
-          121,
-          58
-        ]
-      },
-      {
-        "file": "zalmoxes-body.png",
-        "layer": "body"
-      },
-      {
-        "file": "zalmoxes-leg-hind-near.png",
-        "layer": "front",
-        "phase": 3.141592653589793,
-        "swing": 13,
-        "box": [
-          75,
-          77,
-          99,
-          102
-        ],
-        "pivot": [
-          81,
-          77
-        ]
-      },
-      {
-        "file": "zalmoxes-leg-front-near.png",
-        "layer": "front",
-        "phase": 0,
-        "swing": 13,
-        "box": [
-          108,
-          58,
-          120,
-          77
-        ],
-        "pivot": [
-          112,
-          58
-        ]
-      },
-      {
-        "file": "zalmoxes-tail.png",
-        "layer": "front",
-        "phase": 0,
-        "swing": 4,
-        "box": [
-          0,
-          0,
-          51,
-          61
-        ],
-        "pivot": [
-          50,
-          45
-        ]
-      }
-    ]
-  },
   "telmatosaurus": {
     "pattern": "quadruped",
     "w": 168,
@@ -1724,97 +1633,6 @@
         "pivot": [
           47,
           14
-        ]
-      }
-    ]
-  },
-  "albertadromeus": {
-    "pattern": "quadruped",
-    "w": 168,
-    "h": 73,
-    "parts": [
-      {
-        "file": "albertadromeus-leg-hind-far.png",
-        "layer": "back",
-        "phase": 0,
-        "swing": 7,
-        "box": [
-          43,
-          38,
-          96,
-          72
-        ],
-        "pivot": [
-          85,
-          40
-        ]
-      },
-      {
-        "file": "albertadromeus-leg-front-far.png",
-        "layer": "back",
-        "phase": 3.141592653589793,
-        "swing": 7,
-        "box": [
-          124,
-          38,
-          133,
-          50
-        ],
-        "pivot": [
-          126,
-          40
-        ]
-      },
-      {
-        "file": "albertadromeus-body.png",
-        "layer": "body"
-      },
-      {
-        "file": "albertadromeus-leg-hind-near.png",
-        "layer": "front",
-        "phase": 3.141592653589793,
-        "swing": 13,
-        "box": [
-          96,
-          40,
-          137,
-          73
-        ],
-        "pivot": [
-          103,
-          40
-        ]
-      },
-      {
-        "file": "albertadromeus-leg-front-near.png",
-        "layer": "front",
-        "phase": 0,
-        "swing": 13,
-        "box": [
-          116,
-          40,
-          128,
-          49
-        ],
-        "pivot": [
-          119,
-          40
-        ]
-      },
-      {
-        "file": "albertadromeus-tail.png",
-        "layer": "front",
-        "phase": 0,
-        "swing": 4,
-        "box": [
-          0,
-          0,
-          37,
-          12
-        ],
-        "pivot": [
-          36,
-          8
         ]
       }
     ]
