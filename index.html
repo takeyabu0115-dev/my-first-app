@@ -15757,12 +15757,12 @@
     x.rotate(Math.sin(2 * Math.PI * f + pt.phase) * pt.swing * Math.PI / 180);
     x.translate(-pt.pivot[0], -pt.pivot[1]);
   }
-  // wave の親は同じ種の file。重ね順とは独立に、根元から順に合成する。
-  function cvWaveParents(parts, pt) {
+  // パーツの親は同じ種の file。重ね順とは独立に、根元から順に合成する。
+  function cvPartParents(parts, pt) {
     var parents = [];
     while (pt.parent) {
       var parent = parts.find(function (p) { return p.file === pt.parent; });
-      if (!parent || parent.layer === 'body' || parents.indexOf(parent) !== -1) break;
+      if (!parent || parent.layer === 'body' || parent === pt || parents.indexOf(parent) !== -1) break;
       parents.unshift(parent);
       pt = parent;
     }
@@ -15784,7 +15784,7 @@
       } else {
         a.parts.forEach(function (pt, i) {
           var e = { pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) };
-          if (a.motion === 'wave' && pt.parent) e.parents = cvWaveParents(a.parts, pt);
+          if (pt.parent) e.parents = cvPartParents(a.parts, pt);
           layers[pt.layer].push(e);
         });
       }
