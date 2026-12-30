@@ -58,65 +58,6 @@
       }
     ]
   },
-  "piatnitzkysaurus": {
-    "pattern": "biped",
-    "w": 168,
-    "h": 91,
-    "parts": [
-      {
-        "file": "piatnitzkysaurus-tail.png",
-        "layer": "back",
-        "box": [
-          0,
-          27,
-          45,
-          44
-        ],
-        "pivot": [
-          42,
-          35
-        ],
-        "swing": 3,
-        "phase": 0
-      },
-      {
-        "file": "piatnitzkysaurus-leg-far.png",
-        "layer": "back",
-        "box": [
-          92,
-          51,
-          123,
-          86
-        ],
-        "pivot": [
-          114,
-          53
-        ],
-        "swing": 8,
-        "phase": 3.141592653589793
-      },
-      {
-        "file": "piatnitzkysaurus-body.png",
-        "layer": "body"
-      },
-      {
-        "file": "piatnitzkysaurus-leg-near.png",
-        "layer": "front",
-        "box": [
-          61,
-          58,
-          90,
-          91
-        ],
-        "pivot": [
-          75,
-          60
-        ],
-        "swing": 12,
-        "phase": 0
-      }
-    ]
-  },
   "monolophosaurus": {
     "pattern": "biped",
     "w": 168,
@@ -664,7 +605,7 @@
         ],
         "pivot": [
           46,
-          29
+          25
         ],
         "swing": 3,
         "phase": 0
@@ -1372,7 +1313,7 @@
         ],
         "pivot": [
           37,
-          22
+          18
         ],
         "swing": 3,
         "phase": 0
@@ -1431,7 +1372,7 @@
         ],
         "pivot": [
           40,
-          25
+          21
         ],
         "swing": 3,
         "phase": 0
