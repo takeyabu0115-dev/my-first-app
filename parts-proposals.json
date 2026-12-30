@@ -6,7 +6,7 @@
     "parts": [
       {
         "file": "pegomastax-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           36,
@@ -65,7 +65,7 @@
     "parts": [
       {
         "file": "monolophosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           33,
@@ -124,7 +124,7 @@
     "parts": [
       {
         "file": "sinosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           47,
@@ -183,7 +183,7 @@
     "parts": [
       {
         "file": "zupaysaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           34,
@@ -242,7 +242,7 @@
     "parts": [
       {
         "file": "tawa-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           17,
@@ -251,7 +251,7 @@
         ],
         "pivot": [
           40,
-          28
+          22
         ],
         "swing": 3,
         "phase": 0
@@ -301,7 +301,7 @@
     "parts": [
       {
         "file": "eocursor-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           1,
           19,
@@ -360,7 +360,7 @@
     "parts": [
       {
         "file": "pisanosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           65,
@@ -369,7 +369,7 @@
         ],
         "pivot": [
           48,
-          78
+          71
         ],
         "swing": 3,
         "phase": 0
@@ -419,7 +419,7 @@
     "parts": [
       {
         "file": "panphagia-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           64,
@@ -478,16 +478,16 @@
     "parts": [
       {
         "file": "caudipteryx-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           0,
-          46,
-          101
+          67,
+          86
         ],
         "pivot": [
-          43,
-          96
+          54,
+          64
         ],
         "swing": 3,
         "phase": 0
@@ -537,7 +537,7 @@
     "parts": [
       {
         "file": "eoraptor-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           30,
@@ -546,7 +546,7 @@
         ],
         "pivot": [
           38,
-          42
+          34
         ],
         "swing": 3,
         "phase": 0
@@ -596,7 +596,7 @@
     "parts": [
       {
         "file": "buitre-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           15,
@@ -605,7 +605,7 @@
         ],
         "pivot": [
           46,
-          25
+          20
         ],
         "swing": 3,
         "phase": 0
@@ -655,7 +655,7 @@
     "parts": [
       {
         "file": "eustrepto-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           16,
@@ -714,7 +714,7 @@
     "parts": [
       {
         "file": "proceratosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           20,
@@ -723,7 +723,7 @@
         ],
         "pivot": [
           37,
-          31
+          24
         ],
         "swing": 3,
         "phase": 0
@@ -773,7 +773,7 @@
     "parts": [
       {
         "file": "thescelo-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           30,
@@ -832,7 +832,7 @@
     "parts": [
       {
         "file": "orodromeus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           23,
@@ -891,7 +891,7 @@
     "parts": [
       {
         "file": "agilisaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           16,
@@ -900,7 +900,7 @@
         ],
         "pivot": [
           44,
-          27
+          22
         ],
         "swing": 3,
         "phase": 0
@@ -950,7 +950,7 @@
     "parts": [
       {
         "file": "wannano-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           30,
@@ -1009,7 +1009,7 @@
     "parts": [
       {
         "file": "jeholo-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           46,
@@ -1068,7 +1068,7 @@
     "parts": [
       {
         "file": "microceratus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           16,
@@ -1127,7 +1127,7 @@
     "parts": [
       {
         "file": "eoabelisaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           28,
@@ -1186,7 +1186,7 @@
     "parts": [
       {
         "file": "lourinhanosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           39,
@@ -1245,7 +1245,7 @@
     "parts": [
       {
         "file": "marshosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           28,
@@ -1304,7 +1304,7 @@
     "parts": [
       {
         "file": "stokesosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           1,
           7,
@@ -1313,7 +1313,7 @@
         ],
         "pivot": [
           37,
-          18
+          13
         ],
         "swing": 3,
         "phase": 0
@@ -1363,7 +1363,7 @@
     "parts": [
       {
         "file": "tanycolagreus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           12,
@@ -1372,7 +1372,7 @@
         ],
         "pivot": [
           40,
-          21
+          18
         ],
         "swing": 3,
         "phase": 0
@@ -1422,7 +1422,7 @@
     "parts": [
       {
         "file": "siamotyrannus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           18,
@@ -1481,7 +1481,7 @@
     "parts": [
       {
         "file": "gualicho-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           20,
@@ -1540,7 +1540,7 @@
     "parts": [
       {
         "file": "alectrosaurus-tail.png",
-        "layer": "back",
+        "layer": "front",
         "box": [
           0,
           20,
