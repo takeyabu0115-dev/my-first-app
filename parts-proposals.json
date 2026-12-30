@@ -1,10 +1,4 @@
 {
-  "microrap": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 116,
-    "parts": []
-  },
   "therizino": {
     "pattern": "biped",
     "w": 168,
@@ -181,12 +175,6 @@
         ]
       }
     ]
-  },
-  "baptornis": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 105,
-    "parts": []
   },
   "heptasteornis": {
     "pattern": "biped",
@@ -365,18 +353,6 @@
       }
     ]
   },
-  "pectinodon": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 105,
-    "parts": []
-  },
-  "richardoestesia": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 75,
-    "parts": []
-  },
   "talos": {
     "pattern": "biped",
     "w": 168,
@@ -495,12 +471,6 @@
       }
     ]
   },
-  "arthropleura": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 27,
-    "parts": []
-  },
   "dilong": {
     "pattern": "biped",
     "w": 168,
@@ -559,12 +529,6 @@
         ]
       }
     ]
-  },
-  "avimimus": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 159,
-    "parts": []
   },
   "conchoraptor": {
     "pattern": "biped",
@@ -888,14 +852,14 @@
         "phase": 3.141592653589793,
         "swing": 9,
         "box": [
-          44,
-          46,
-          65,
-          73
+          66,
+          60,
+          100,
+          82
         ],
         "pivot": [
-          60,
-          49
+          78,
+          63
         ]
       },
       {
@@ -908,14 +872,14 @@
         "phase": 0,
         "swing": 13,
         "box": [
-          66,
-          60,
-          100,
-          82
+          44,
+          46,
+          65,
+          73
         ],
         "pivot": [
-          78,
-          63
+          60,
+          49
         ]
       }
     ]
@@ -1006,13 +970,13 @@
         "phase": 3.141592653589793,
         "swing": 9,
         "box": [
-          93,
+          68,
           49,
-          117,
-          75
+          93,
+          73
         ],
         "pivot": [
-          99,
+          84,
           52
         ]
       },
@@ -1026,13 +990,13 @@
         "phase": 0,
         "swing": 13,
         "box": [
-          68,
-          49,
           93,
-          73
+          49,
+          117,
+          75
         ],
         "pivot": [
-          84,
+          99,
           52
         ]
       }
@@ -1215,12 +1179,6 @@
       }
     ]
   },
-  "teratophoneus": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 89,
-    "parts": []
-  },
   "shuvuuia": {
     "pattern": "biped",
     "w": 168,
@@ -1248,14 +1206,14 @@
         "phase": 3.141592653589793,
         "swing": 9,
         "box": [
-          92,
-          39,
-          122,
-          62
+          51,
+          38,
+          88,
+          58
         ],
         "pivot": [
-          101,
-          42
+          75,
+          41
         ]
       },
       {
@@ -1268,14 +1226,14 @@
         "phase": 0,
         "swing": 13,
         "box": [
-          51,
-          38,
-          88,
-          58
+          92,
+          39,
+          122,
+          62
         ],
         "pivot": [
-          75,
-          41
+          101,
+          42
         ]
       }
     ]
@@ -1456,11 +1414,5 @@
         ]
       }
     ]
-  },
-  "haplocheirus": {
-    "pattern": "glide",
-    "w": 168,
-    "h": 95,
-    "parts": []
   }
 }
