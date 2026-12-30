@@ -15757,6 +15757,11 @@
     x.rotate(Math.sin(2 * Math.PI * f + pt.phase) * pt.swing * Math.PI / 180);
     x.translate(-pt.pivot[0], -pt.pivot[1]);
   }
+  function cvFiniteTuple(values, size) {
+    if (!Array.isArray(values) || values.length !== size) return false;
+    for (var i = 0; i < size; i++) if (!Number.isFinite(values[i])) return false;
+    return true;
+  }
   // パーツの親は同じ種の file。重ね順とは独立に、根元から順に合成する。
   function cvPartParents(parts, pt) {
     var parents = [];
@@ -15783,6 +15788,11 @@
         whole = cvBakeImg(imgs[0], shiny, 1);
       } else {
         a.parts.forEach(function (pt, i) {
+          // Canvas は非有限の変換を無視するため、焼き込み前に既存の SVG フォールバックへ送る。
+          if (pt.layer !== 'body' && (!cvFiniteTuple(pt.box, 4) || !cvFiniteTuple(pt.pivot, 2) ||
+              !Number.isFinite(pt.swing) || !Number.isFinite(pt.phase))) {
+            throw new Error('Invalid sprite part: ' + pt.file);
+          }
           var e = { pt: pt, im: cvBakeImg(imgs[i + 1], shiny, pt.layer === 'back' ? 0.8 : 1) };
           if (pt.parent) e.parents = cvPartParents(a.parts, pt);
           layers[pt.layer].push(e);
