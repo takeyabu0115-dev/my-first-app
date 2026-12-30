@@ -606,6 +606,7 @@
   .c-sunset { background: #d9772b; }
   .c-adventure, .c-adventure2 { background: #3f8a4a; }
   .c-hikyo { background: #8a3b5a; }
+  .c-numa6 { background: #3d6b4f; }
   .t-badland { background: #c98a52; }
   .t-badland .lane { background-color: #e0b27a; background-image: radial-gradient(circle at 25% 40%, rgba(120,60,20,.4) 2px, transparent 3px), radial-gradient(circle at 70% 75%, rgba(120,60,20,.35) 3px, transparent 4px), repeating-linear-gradient(0deg, rgba(160,90,40,.12) 0 3px, transparent 3px 9px); background-size: 60px 40px, 80px 40px, auto; }
   .t-volcano { background: #5d2a22; }
@@ -899,6 +900,8 @@
   /* レース準備：開始ボタンはタブの上に常に見える（下にスクロールしなくても押せる） */
   #raceBody > .mode-row { margin-bottom: 3px; }
   #raceBody .mode-btn { min-height: 32px; font-size: 12px; padding: 2px 1px; }   /* 5ボタン（おやこ追加）でも375px幅に収める */
+  #raceBody > .mode-row { gap: 3px; }
+  #raceBody .mode-btn { font-size: 10.5px; letter-spacing: -0.3px; padding: 2px 0; }   /* 6ボタン（ぬし追加 2026-12-31）でも375px幅に収める（高さは変えない） */
   #raceBody > .diff-note { line-height: 1.4; }
   #raceBody .diff-row { margin-bottom: 3px; }
   #raceBody .diff-btn { min-height: 32px; padding: 11px 2px 1px; font-size: 14px; }
@@ -5298,6 +5301,37 @@
     if (!cr || !cr.limit) return [];
     return (party || []).filter(function (id) { return chLimitBlocks(cr, DINO_BY_ID[id]); });
   }
+  // NUSHI-START
+  // ===== ぬしレース（2026-12-31 やり込み案3）：とくべつルールの つよい「ぬし」と たたかう常設レース。解放条件なし（だれでも あそべる） =====
+  // チャレンジ（CH_RACES）と同じく難易度 state.difficulty には触れない。CPU3体のうち1体目＝ぬし（固定の種・仮想の育成個体 lv＋速さボーナス bonus）、のこり2体＝上級の通常CPU（上級のレア度表・上級ボーナス）。
+  // 報酬＝しょうごう（titlesGot）と少しのコインだけ。はじめて1位のときだけ しょうごう＋NUSHI_CLEAR_COINS。受け取り済みの管理は しょうごう（titlesGot）で代わりにする＝保存項目は増やさない。
+  // rank／trophies／challenge には一切さわらない（championUnlocked の判定にも入れない）。経験値は上級の表、コインは NUSHI_PRIZES（上級より少なめ）
+  // ぬしの強さ（2026-12-31 ハーネス概算 各300レース・ダッシュ＋交代あり・とくぎは未モデル）：最大育成の地形あわせ編成で n1 約47%／n2 約100%／n3 約94%、地形を見ない Lv30編成で 約35%／45%／20%
+  var NUSHI_PRIZES = [300, 200, 120, 80];   // 1〜4位のコイン（上級 1200〜320 より少なめ。くりかえし稼ぎの近道にしない）
+  var NUSHI_CLEAR_COINS = 500;              // はじめて たおした ときだけの ごほうびコイン
+  var NUSHI_COURSES = {   // ぬし専用コース（COURSES には入れない＝通常・大会の抽選やハーネスのコース表に影響しない）
+    numa6: { id: 'numa6', only: 'nushi', segs: ['numa', 'numa', 'numa', 'numa', 'numa', 'numa'], gim: { 3: 'hurdle' }, family: 'water', diff: 'hard', ruby: '<span class="fg">底<span class="r">そこ</span></span>なし<span class="fg">沼<span class="r">ぬま</span></span>' }
+  };
+  var NUSHI_RACES = {
+    n1: { id: 'n1', name: 'ぬまの ぬし', icon: '🐊', ruby: 'ぬまの ぬし', boss: 'hydra', lv: 25, bonus: 0, course: 'numa6', noSkill: false, title: 'nushi1',
+      rule: 'ルール：コースが ぜんぶ ' + '<span class="fg">沼<span class="r">ぬま</span></span>' + '！' },
+    n2: { id: 'n2', name: 'ほのおの ぬし', icon: '🌋', ruby: 'ほのおの ぬし', boss: 'dragon', lv: 28, bonus: 0, course: 'volcano', noSkill: true, title: 'nushi2',
+      rule: 'ルール：みんな とくぎが つかえない！' },
+    n3: { id: 'n3', name: 'あらしの ぬし', icon: '🌪️', ruby: 'あらしの ぬし', boss: 'pegasus', lv: 30, bonus: 100, course: 'sky', noSkill: false, title: 'nushi3',
+      rule: 'ルール：ぬしは ' + '<span class="fg">嵐<span class="r">あらし</span></span>' + 'で ものすごく はやい！' }
+  };
+  var NUSHI_ORDER = ['n1', 'n2', 'n3'];
+  function nushiCourse(nr) { return NUSHI_COURSES[nr.course] || COURSES.filter(function (c) { return c.id === nr.course; })[0] || null; }
+  function nushiBossOwned(nr, d) { return { lv: nr.lv, count: 1 + TOTSU_MAX, roll: newRoll(d.rarity) }; }   // ぬしの仮想 owned（大会の makeCpuOwned と同じ形）
+  function nushiCleared(st, key) { var nr = NUSHI_RACES[key]; return !!(nr && st && Array.isArray(st.titlesGot) && st.titlesGot.indexOf(nr.title) >= 0); }
+  // はじめて1位：しょうごうを titlesGot に入れて true を返す（2回目以降は何もしない＝false）。コインは呼び出し側が true のときだけ足す
+  function grantNushiClear(st, key) {
+    var nr = NUSHI_RACES[key];
+    if (!nr || !st || !Array.isArray(st.titlesGot) || st.titlesGot.indexOf(nr.title) >= 0) return false;
+    st.titlesGot.push(nr.title);
+    return true;
+  }
+  // NUSHI-END
   // CAPTURE-START
   // ===== 捕獲レース（ほかく）=====
   // 相手は野生の恐竜。レア度は N・R 中心、SR 少なめ、SSR まれ。UR・SEC は出さない。コイン賞金なし、経験値は初級テーブル
@@ -5811,8 +5845,15 @@
     { id: 'rankmax',  name: '大会の王者',     cond: 'たいかいで いちばん うえの かいきゅうに なる', ok: function (st) { return Number.isInteger(st.rank) && st.rank >= RANK_MAX; },
       prog: function (st) { return { cur: Math.max(0, Math.min(RANK_MAX, Number.isInteger(st.rank) ? st.rank : 0)), max: RANK_MAX }; } },
     countTitle('secall',  'でんせつの収集家', 'SECを ぜんぶ ' + SEC_DINOS.length + 'しゅ あつめる', SEC_DINOS.length, regSecCount),
-    countTitle('allreg',  '真のコンプリート', 'SECも ふくめて ぜんぶ ' + DINOS.length + 'しゅ あつめる', DINOS.length, regAllCount)
+    countTitle('allreg',  '真のコンプリート', 'SECも ふくめて ぜんぶ ' + DINOS.length + 'しゅ あつめる', DINOS.length, regAllCount),
+    // ===== ぬしレース（2026-12-31）：ぬしに はじめて1位で かったときに grantNushiClear が titlesGot へ入れる（ok は常に false＝ほかの判定からは取れない）。nushiall は3つそろったら claimTitles で取れる =====
+    { id: 'nushi1',   name: 'ぬまの勇者',     cond: 'ぬまの ぬしに 1位で かつ', ok: function () { return false; } },
+    { id: 'nushi2',   name: 'ほのおの勇者',   cond: 'ほのおの ぬしに 1位で かつ', ok: function () { return false; } },
+    { id: 'nushi3',   name: 'あらしの勇者',   cond: 'あらしの ぬしに 1位で かつ', ok: function () { return false; } },
+    { id: 'nushiall', name: 'ぬしハンター',   cond: 'ぬしを 3たい ぜんぶ たおす', ok: function (st) { return nushiClearCount(st) >= NUSHI_ORDER.length; },
+      prog: function (st) { return { cur: nushiClearCount(st), max: NUSHI_ORDER.length }; } }
   ];
+  function nushiClearCount(st) { return NUSHI_ORDER.filter(function (k) { return nushiCleared(st, k); }).length; }
   var TITLE_BY_ID = {};
   TITLES.forEach(function (t) { TITLE_BY_ID[t.id] = t; });
   function titleNameHTML(t) {
@@ -5837,7 +5878,10 @@
       chboth: 'チャレンジ' + fg('制覇', 'せいは'),
       rankmax: fg('大会', 'たいかい') + 'の' + fg('王者', 'おうじゃ'),
       secall: fg('伝説', 'でんせつ') + 'の' + fg('収集家', 'しゅうしゅうか'),
-      allreg: fg('真', 'しん') + 'のコンプリート'
+      allreg: fg('真', 'しん') + 'のコンプリート',
+      nushi1: 'ぬまの' + fg('勇者', 'ゆうしゃ'),
+      nushi2: 'ほのおの' + fg('勇者', 'ゆうしゃ'),
+      nushi3: 'あらしの' + fg('勇者', 'ゆうしゃ')
     };
     return h[t.id] || esc(t.name);
   }
@@ -14753,6 +14797,7 @@
     sea:      { sky: ['#bfe9ff', '#eaf8ff'], far: { k: 'hill', c: '#6f9bb8', at: [[80, 14], [260, 12]] },                            near: { k: 'sail', c: '#ffffff', at: [[50, 18], [150, 14], [250, 18], [320, 12]] } }
   };
   // 混ぜこぜコースの遠景は、雰囲気の近い既存の遠景を使い回す（見た目だけ）
+  FV_THEMES.numa6 = FV_THEMES.river;   // ぬしレース n1 の 底なし沼（見た目だけ）
   FV_THEMES.satoyama = FV_THEMES.grass; FV_THEMES.gorge = FV_THEMES.mountain; FV_THEMES.sunset = FV_THEMES.badland; FV_THEMES.adventure = FV_THEMES.jungle; FV_THEMES.adventure2 = FV_THEMES.jungle; FV_THEMES.hikyo = FV_THEMES.volcano;
   function fvShape(k, x, h, c, lava) {
     var B = 34, w = h * 0.9, o = '';
@@ -14786,13 +14831,16 @@
   var challengeMode = false; // チャレンジモードか（セーブしない。state.difficulty は変えない）
   var oyakoMode = false;     // おやこ こうたい モードか（セーブしない・その場かぎり。コイン・経験値・記録・ミッションには一切加算しない）
   var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
-  function curDiff() { return challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
+  var nushiMode = false;     // ぬしレースか（セーブしない。state.difficulty は変えない。解放条件なし）
+  var nuSel = 'n1';          // ぬしレースで選んでいる ぬし（'n1'｜'n2'｜'n3'。セーブしない）
+  function curDiff() { return nushiMode ? DIFFS.hard : challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
   function tourCpuRates() { var ri = rankInfo(state.rank); return ri.cpuLv ? ri.rates : undefined; }   // ひよこ〜ゴールドは従来どおり（RATES）
   // コースの長さ倍率：チャレンジは専用 len（CH_RACES.*.len）があればそれ、なければ難易度の len（r2・通常・大会・捕獲は従来どおり）
   function curLen() { var cr = challengeMode ? CH_RACES[chSel] : null; return (cr && cr.len) || curDiff().len || 1; }
-  function curBonus() { return challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
+  function curBonus() { return nushiMode ? DIFFS.hard.bonus : challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId && !c.only; }); }   // only 付き（r1専用コース）は通常の抽選に入れない
   function pickCourse() {
+    if (nushiMode) { var nc = nushiCourse(NUSHI_RACES[nuSel]); if (nc) { course = nc; return; } }   // ぬしレースはコース固定（n1＝底なし沼／n2＝火山／n3＝大空）
     if (challengeMode) { var fixed = COURSES.filter(function (c) { return c.id === CH_RACES[chSel].course; })[0]; if (fixed) { course = fixed; return; } }   // チャレンジはコース固定（レース1＝大冒険／レース2＝荒野）
     var list = coursesFor(curDiff().id);
     course = list[Math.floor(Math.random() * list.length)];
@@ -14981,10 +15029,11 @@
   }
   function modeHTML() {
     return '<div class="mode-row" id="modeRow">' +
-      '<button class="mode-btn' + (tourMode || captureMode || challengeMode || oyakoMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
+      '<button class="mode-btn' + (tourMode || captureMode || challengeMode || oyakoMode || nushiMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
       '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button>' +
       '<button class="mode-btn' + (captureMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="capture">' + (championUnlocked(state) ? '🦖' : '🔒') + ' ほかく</button>' +
       '<button class="mode-btn' + (oyakoMode ? ' sel' : '') + '" data-mode="oyako">👪 おやこ</button>' +
+      '<button class="mode-btn' + (nushiMode ? ' sel' : '') + '" data-mode="nushi">👑 ぬし</button>' +
       '<button class="mode-btn' + (challengeMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="challenge">' + (championUnlocked(state) ? '🔥' : '🔒') + ' チャレンジ</button></div>';
   }
   // チャレンジの選択UI：2つの挑戦（クリア済みマーク付き）＋ 選んだ挑戦の短い説明。レース2は「いまのパーティー」の事前表示つき（案A）
@@ -15002,6 +15051,14 @@
     return '<div class="ch-row" id="chRow">' + CH_ORDER.map(function (k) {
       return '<button class="ch-btn' + (chSel === k ? ' sel' : '') + '" data-ch="' + k + '"><b>' + (k === 'r1' ? 'ちょうむずかしい' : 'N・R・SR だけ') + '</b>' + CH_RACES[k].ruby + chClearMark(k) + '</button>';
     }).join('') + '</div><div class="note ch-note" id="chNote">' + chNoteHTML() + '</div>';
+  }
+  // ぬしレースの選択UI：3たいの ぬし（たおした マーク付き）＋ えらんだ ぬしの ルールと ごほうび
+  function nushiMark(k) { return nushiCleared(state, k) ? '<span class="ch-done">👑 たおした</span>' : '<span class="ch-todo">まだ</span>'; }
+  function nushiHTML() {
+    var nr = NUSHI_RACES[nuSel];
+    return '<div class="ch-row" id="nuRow">' + NUSHI_ORDER.map(function (k) {
+      return '<button class="ch-btn nu-btn' + (nuSel === k ? ' sel' : '') + '" data-nu="' + k + '"><b>' + NUSHI_RACES[k].icon + ' ' + NUSHI_RACES[k].ruby + '</b>' + nushiMark(k) + '</button>';
+    }).join('') + '</div><div class="note ch-note" id="nuNote"><b>' + nr.rule + '</b><br><span class="ch-prize">ごほうび：しょうごう＋' + NUSHI_CLEAR_COINS + 'コイン（はじめて 1' + fg('位', 'い') + 'に なった ときだけ）</span></div>';
   }
   function tourHeaderHTML() {
     var t = state.tour, ri = rankInfo(state.rank);
@@ -15052,6 +15109,7 @@
     var h = '<p class="note">コースは 6つの<span class="fg">区間<span class="r">くかん</span></span>。◎とくいな<span class="fg">地形<span class="r">ちけい</span></span>では はやく、△にがてな<span class="fg">地形<span class="r">ちけい</span></span>では おそくなるよ。◆は <span class="fg">効果<span class="r">こうか</span></span>が<span class="fg">大<span class="r">おお</span></span>きい<span class="fg">重<span class="r">おも</span></span>い<span class="fg">地形<span class="r">ちけい</span></span>だよ。🚧ハードルは とぶのがとくいな<span class="fg">恐竜<span class="r">きょうりゅう</span></span>ほど、⛰️<span class="fg">坂道<span class="r">さかみち</span></span>は パワーが<span class="fg">高<span class="r">たか</span></span>いほど、おそくなりにくいよ</p>';
     if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインも ' + CAP_PRIZE + 'まい もらえて ' + fg('経験値', 'けいけんち') + 'も もらえる</div>';
     if (oyakoMode) h += '<div class="note">👪 おやこ こうたい！ ' + fg('区間', 'くかん') + 'が かわるたびに「こうたい！」と ' + fg('出', 'で') + 'るよ。こどもと おとなで ' + fg('交代', 'こうたい') + 'しながら ダッシュを ' + fg('押', 'お') + 'そう。1かいだけの レースで、コインや ' + fg('経験値', 'けいけんち') + 'や ' + fg('記録', 'きろく') + 'は ふえないよ</div>';
+    if (nushiMode) h += '<div class="note">👑 ぬしレース！ とくべつな ルールで つよい「ぬし」と たたかうよ。はじめて 1' + fg('位', 'い') + 'に なると、しょうごうと ' + NUSHI_CLEAR_COINS + 'コインが もらえるよ（1かいだけ）。<br>' + NUSHI_ORDER.map(function (k) { return NUSHI_RACES[k].icon + ' ' + NUSHI_RACES[k].ruby + '：' + NUSHI_RACES[k].rule.replace(/^ルール：/, ''); }).join('<br>') + '<br>ぬしの ' + fg('地形', 'ちけい') + 'に つよい ' + fg('恐竜', 'きょうりゅう') + 'を つれていこう！</div>';
     if (challengeMode) h += '<div class="note">🔥 チャレンジ！ はじめて 1いに なると、とくべつな シークレットが なかまに なるよ（1かいだけ）。<br>ちょうむずかしい：てきが ものすごく つよい！ ／ N・R・SR だけ：SSR・UR・シークレットは でられないよ</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
@@ -15069,7 +15127,7 @@
     renderRaceSetup();
   }
   function courseHTML() {
-    return (tourMode || captureMode || challengeMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+    return (tourMode || captureMode || challengeMode || nushiMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true);
   }
 
@@ -15087,6 +15145,7 @@
     var html = modeHTML();
     if (tourMode) html += tourHeaderHTML();
     if (challengeMode) html += challengeHTML();
+    if (nushiMode) html += nushiHTML();
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<div class="start-strip" id="startStrip"></div>';
@@ -15103,16 +15162,17 @@
       var t = e.target.closest ? e.target.closest('.mode-btn') : null;
       if (!t || racing) return;
       var m = t.getAttribute('data-mode');
-      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge', wantOy = m === 'oyako';
+      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge', wantOy = m === 'oyako', wantNu = m === 'nushi';   // ぬしは championUnlocked で止めない（だれでも あそべる）
       if ((wantCap || wantCh) && !championUnlocked(state)) {   // ロック中：切り替えず案内だけ（二重の守り）
         openHelp('🔒 ' + 'まだ あそべないよ', '<p class="note">たいかいで <b>' + esc(RANKS[RANK_MAX].name) + '</b>に なると あそべるよ！</p>');
         return;
       }
-      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode && wantOy === oyakoMode) return;
+      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode && wantOy === oyakoMode && wantNu === nushiMode) return;
       tourMode = wantTour;
       captureMode = wantCap;
       challengeMode = wantCh;
       oyakoMode = wantOy;
+      nushiMode = wantNu;
       pickCourse();
       renderRaceSetup();
     });
@@ -15123,6 +15183,15 @@
       var k = t.getAttribute('data-ch');
       if (!CH_RACES.hasOwnProperty(k) || k === chSel) return;
       chSel = k;
+      pickCourse();
+      renderRaceSetup();
+    });
+    if ($('nuRow')) $('nuRow').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.nu-btn') : null;
+      if (!t || racing) return;
+      var k = t.getAttribute('data-nu');
+      if (!NUSHI_RACES.hasOwnProperty(k) || k === nuSel) return;
+      nuSel = k;
       pickCourse();
       renderRaceSetup();
     });
@@ -15147,8 +15216,8 @@
   // 「もういっかい」：同じモード・同じ難易度で再戦（たいかいでは出さない）
   function raceAgain() {
     var res = raceResult;
-    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || !!res.oyako !== oyakoMode || (challengeMode && res.chId !== chSel)) return;
-    if (!captureMode && !challengeMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
+    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || !!res.oyako !== oyakoMode || (challengeMode && res.chId !== chSel) || !!res.nuMode !== nushiMode || (nushiMode && res.nuId !== nuSel)) return;
+    if (!captureMode && !challengeMode && !nushiMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
     startRace();
   }
 
@@ -15397,11 +15466,11 @@
     }
     var head = res.myRank + fg('位', 'い') + '！' + (res.prizes[res.myRank - 1] > 0 ? ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン' : '');
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + head + '</h3>' +
-      captureHTML(res) + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
+      captureHTML(res) + (res.nuClear ? '<div class="grow"><b>👑 ' + NUSHI_RACES[res.nuId].ruby + 'を たおした！</b><br>ごほうび ' + res.nuClear + 'コイン</div>' : '') + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + fg('位', 'い') + ' ' + nameStrHTML(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.prizes[i] > 0 ? '<span>+' + res.prizes[i] + '</span>' : '') + '</li>';
       }).join('') + '</ol>' +
-      (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">もういっかい レース</button>') +
+      (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">' + (res.nuMode ? 'もういっかい ぬしと しょうぶ' : 'もういっかい レース') + '</button>') +
       res.grows.map(function (g) {
         return '<div class="grow"><b>' + nameStrHTML(g.name) + '</b>　' +
           (g.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + g.gain) +
@@ -15413,7 +15482,7 @@
 
   var SWAP_CD = 3;   // 交代してから次に交代できるまでの秒数
   function labelHTML(r, mk) {
-    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : 'CPU：')) + dinoNameHTML(r.dino) + '<span class="mk">' + (mk || '') + '</span><span class="bate-chip" style="display:none">💦バテバテ</span>';   // 凸バッジは出さない（編成・結果で見られる）。バテバテは文字追記でなく赤いチップ
+    return (r.me ? 'あなた：' : (captureMode ? 'やせい：' : (r.nushi ? '👑ぬし：' : 'CPU：'))) + dinoNameHTML(r.dino) + '<span class="mk">' + (mk || '') + '</span><span class="bate-chip" style="display:none">💦バテバテ</span>';   // 凸バッジは出さない（編成・結果で見られる）。バテバテは文字追記でなく赤いチップ
   }
 
   // ===== 実況（文の生成は副作用なしの関数。pick は 0以上1未満の乱数を返す関数）=====
@@ -16342,7 +16411,7 @@
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
         var cpuRates = challengeMode ? CH_RACES[chSel].rates : (tourMode ? tourCpuRates() : (curDiff().id === 'mid' ? CPU_RATES.mid : undefined));   // 通常レースの中級だけ専用のレア度表
-        d = (challengeMode && CH_RACES[chSel].cpuMax && chRollCpu(CH_RACES[chSel], ex2)) || rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める
+        d = (nushiMode && i === 0 && DINO_BY_ID[NUSHI_RACES[nuSel].boss]) || (challengeMode && CH_RACES[chSel].cpuMax && chRollCpu(CH_RACES[chSel], ex2)) || rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める。ぬしレースの1体目は ぬし（固定の種。パーティーと同じ種でも出る）
       }
       exclude[d.id] = true;
       cpus.push(d);
@@ -16362,8 +16431,13 @@
     // CPUにはレベルが無い（基礎値＋難易度補正で戦う）ため、とくぎの解放数はプレイヤーチームの平均レベルに合わせて決める（育ち具合が対等になるように）
     var cpuSkillLv = Math.round(team.reduce(function (a, m) { return a + m.lv; }, 0) / Math.max(1, team.length));
     var runners = [{ dino: me, st: team[0].st, me: true, shiny: team[0].shiny, trait: team[0].trait, rar: team[0].rar }].concat(
-      cpus.map(function (d) { return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus(), (tourMode && !captureMode && !challengeMode) ? makeCpuOwned(rankInfo(state.rank), d.rarity) : ((challengeMode && CH_RACES[chSel].cpuMax) ? makeCpuMaxOwned(d) : null)), me: false, skillLv: cpuSkillLv }; })
+      cpus.map(function (d, ci) {
+        var nb = nushiMode && ci === 0 ? NUSHI_RACES[nuSel] : null;   // ぬし：仮想の育成個体（lv）＋専用の速さボーナス
+        if (nb) return { dino: d, st: cpuStats(d, nb.bonus, nushiBossOwned(nb, d)), me: false, skillLv: cpuSkillLv, nushi: true };
+        return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus(), (tourMode && !captureMode && !challengeMode) ? makeCpuOwned(rankInfo(state.rank), d.rarity) : ((challengeMode && CH_RACES[chSel].cpuMax) ? makeCpuMaxOwned(d) : null)), me: false, skillLv: cpuSkillLv };
+      })
     );
+    var noSkill = !!(nushiMode && NUSHI_RACES[nuSel].noSkill);   // ぬし n2：このレースは みんな とくぎ なし（プレイヤーは押せない・CPU も使わない）
     runners.forEach(function (r) { r.speed = r.st.speed; });
     // レーン順をシャッフル
     for (var k = runners.length - 1; k > 0; k--) {
@@ -16384,7 +16458,7 @@
       r.staMax = r.st.stamina; r.sta = r.staMax; // レース中のスタミナ（毎レース全快）
       r.fx = newFx();
       r.usedKind = null;
-      if (!r.me) { r.skillUsed = false; r.skillWill = Math.random() < 0.8; r.skillAt = 0.35 + Math.random() * 0.25; }
+      if (!r.me) { r.skillUsed = false; r.skillWill = Math.random() < 0.8; r.skillAt = 0.35 + Math.random() * 0.25; if (noSkill) r.skillWill = false; }   // 乱数の使い方は変えない
       if (r.me) meRunner = r;
     });
     // 自分の恐竜のダッシュ状態
@@ -16564,7 +16638,7 @@
     function useMySkill(i, sIx) {
       var m = team[i];
       var sk = skillsOf(m.dino, m.rar)[sIx];
-      if (!racing || counting || !sk || i !== cur || meRunner.finishTime !== null || sIx >= skillUnlockCount(m.lv) || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
+      if (!racing || counting || noSkill || !sk || i !== cur || meRunner.finishTime !== null || sIx >= skillUnlockCount(m.lv) || !skillCanUse(sk.kind, meRunner.pos, m.skillUsed)) return false;
       m.skillUsed = true;
       m.usedKind = sk.kind; m.usedIx = sIx; meRunner.usedKind = sk.kind;   // 使った kind を記録（この子の残りのとくぎはこのレースでは使えない）
       var fxTargets = skillFxTargets(sk.kind, meRunner);
@@ -16578,6 +16652,7 @@
     // とくぎボタンの状態：y=つかえる／u=つかった（このボタン）／x=ほかを つかった／w=まだ（ラストスパートは のこり 4ぶんの1から）／d=ゴール／n=なし／l=レベルが たりなくて ロック中
     function skillBtnState(m, i, sIx, done) {
       if (m.skillUsed) return m.usedIx === sIx ? 'u' : 'x';
+      if (noSkill) return 'z';
       if (i !== cur) return 'h';
       if (done) return 'd';
       var sk = skillsOf(m.dino, m.rar)[sIx];
@@ -16585,7 +16660,7 @@
       if (sIx >= skillUnlockCount(m.lv)) return 'l';
       return skillCanUse(sk.kind, meRunner.pos, false) ? 'y' : 'w';
     }
-    var SK_INFO = { y: 'つかえる！', u: 'つかった！', x: 'もう つかえない', h: '走っている子だけ', w: 'もうすこし まってね', d: 'ゴールした', n: 'とくぎ なし' };
+    var SK_INFO = { y: 'つかえる！', u: 'つかった！', x: 'もう つかえない', h: '走っている子だけ', w: 'もうすこし まってね', d: 'ゴールした', n: 'とくぎ なし', z: 'このレースは つかえない' };
     // とくぎ欄は「今走っている子」の3枠だけ出す（解放済みボタン＋未解放のロック枠）。交代するとその子の3枠に切り替わる
     function updateSkillUI() {
       var done = meRunner.finishTime !== null;
@@ -17144,8 +17219,11 @@
     var myRank = 1, myFinished = false;
     order.forEach(function (r, i) { if (r.me) { myRank = i + 1; myFinished = r.finishTime !== null; } });
     if (oyakoMode) { finishOyako(runners, team, order, myRank); return; }   // おやこ こうたい：表示だけ（コイン・経験値・記録・ミッション・セーブは一切なし）
-    var prizes = captureMode ? [CAP_PRIZE, CAP_PRIZE, CAP_PRIZE, CAP_PRIZE] : curDiff().prizes;   // ほかくレースは順位によらず一律 CAP_PRIZE コイン
+    var prizes = captureMode ? [CAP_PRIZE, CAP_PRIZE, CAP_PRIZE, CAP_PRIZE] : (nushiMode ? NUSHI_PRIZES : curDiff().prizes);   // ほかくレースは順位によらず一律 CAP_PRIZE コイン。ぬしレースは NUSHI_PRIZES（少なめ）
     state.coins += prizes[myRank - 1];
+    // ぬしレース：はじめて1位なら しょうごう（titlesGot）＋ NUSHI_CLEAR_COINS。rank・trophies・challenge には さわらない
+    var nuClear = (nushiMode && myRank === 1) ? grantNushiClear(state, nuSel) : false;
+    if (nuClear) state.coins += NUSHI_CLEAR_COINS;
     var snackGot = 0;
     if (myRank === 1) { addSnacks(state, 1); snackGot = 1; }   // 1位：おやつ1個
     // 経験値とレベル：実際に走ったメンバー全員に、順位に応じた同じ量を配る
@@ -17170,12 +17248,13 @@
     if (tr && tr.done && tr.won) { if (!state.memories || typeof state.memories !== 'object') state.memories = {}; state.party.forEach(function (pid) { state.memories[pid] = Object.assign({}, state.memories[pid], { tour: true }); }); }
     if (tr && tr.won) weeklyAdd(state, 'wtour1', 1, mt);
     var chClear = (challengeMode && myRank === 1) ? grantChallengeReward(chSel) : false;   // チャレンジ：1位で初回クリアなら特別シークレットを付与（2回目以降は通常報酬のみ）
-    var newTitles = claimTitles(state);
+    var newTitles = (nuClear ? [NUSHI_RACES[nuSel].title] : []).concat(claimTitles(state));   // ぬしの しょうごうは grantNushiClear で入れたので ここで知らせる
     saveState();
     var capCands = captureMode ? captureCandidates(order, myFinished) : [];
     raceResult = {
       capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null, yog: runners.some(function (r) { return r.dino && r.dino.id === YOG_ID; }) } : null,
       tour: tourMode, diffId: curDiff().id, chMode: challengeMode, chId: challengeMode ? chSel : null,
+      nuMode: nushiMode, nuId: nushiMode ? nuSel : null, nuClear: nuClear ? NUSHI_CLEAR_COINS : 0,
       myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
@@ -17197,11 +17276,11 @@
         pickCourse();
         if (currentPage === 'race') renderRaceSetup();
         window.scrollTo(0, 0);
-        var gotCoin = prizes[myRank - 1];
+        var gotCoin = prizes[myRank - 1] + (nuClear ? NUSHI_CLEAR_COINS : 0);
         if (gotCoin > 0) {
           countUpText($('coins'), state.coins - gotCoin, state.coins, String);
           var cu = document.querySelector('.race-result h3 .coin-up');
-          if (cu) countUpText(cu, 0, gotCoin, String);
+          if (cu) countUpText(cu, 0, prizes[myRank - 1], String);   // 見出しは順位の賞金だけ（ぬしの はじめてボーナスは別の行に出す）
         }
         if (chClear && currentPage === 'race') flushDexQueue();   // チャレンジ初回クリアの知らせ（chal:）
         if (tr && currentPage === 'race') {
