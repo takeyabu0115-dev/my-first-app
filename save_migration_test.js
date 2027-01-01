@@ -28,6 +28,9 @@
  *   共通: ページのJSエラー0件／コインが減らない／所持恐竜が1体も消えない・かぶり数が減らない／再読み込みで変化しない
  *   個別: 星の切り詰め・カケラ返却の数（下の各フィクスチャに期待値を書いてある）、黄龍加入の境界
  *   ※ レベル・星・カケラ・実績などは「変わってよい」ので共通の合格条件には入れない（個別の期待値だけ確認）。
+ *   2027-01-01 ダイナソーロード（保存項目 roadBest＝最高連勝数 を1つ追加）: フィクスチャの件数（47）は変えず、既存フィクスチャに検査項目を足す（ゲートCIが件数 47/47 を確認するため）。
+ *     共通: roadBest が 0以上の整数／見本に roadBest が無い旧セーブは 0 で読める／再読み込み2回で変わらない。個別: 10e に 12 を持たせて そのまま読み書きされる、9c（-3）・9d（"7" 文字列）は 0。
+ *     コイン・所持恐竜の保持は従来の共通検査がそのまま全フィクスチャ（roadBest 入りの 10e・9c・9d を含む）に掛かる。
  *
  * 前提: Playwright の node モジュールと Chromium が必要。見つけ方の順番:
  *   環境変数 PLAYWRIGHT_MODULE（パス）→ require('playwright') → 既知の場所（下の CANDIDATES）
@@ -579,13 +582,13 @@ const FIXTURES = [
   },
   {
     name: '9c. 不正なフラグ値（r1: "yes"／r2: 1）→ 未クリア（false）扱い（true だけが有効）',
-    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: { r1: 'yes', r2: 1 }, owned: { giga: own(1) }, registered: ['giga'] }),
-    expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0 },
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: { r1: 'yes', r2: 1 }, roadBest: -3, owned: { giga: own(1) }, registered: ['giga'] }),   // roadBest（2027-01-01）：負の数は 0
+    expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0, roadBest: 0 },
   },
   {
     name: '9d. challenge が配列・文字列など不正な型 → 壊れず未クリア（false／false）',
-    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: [true, true], owned: { giga: own(1) }, registered: ['giga'] }),
-    expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0 },
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, challenge: [true, true], roadBest: '7', owned: { giga: own(1) }, registered: ['giga'] }),   // roadBest（2027-01-01）：文字列は 0
+    expect: { coinsMin: 4000, challenge: { r1: false, r2: false }, shards: 0, roadBest: 0 },
   },
   // ---- 2026-12-19 チャンピオン制：階級にマスターを挿入（旧 rank 5＝チャンピオン → 新 rank 6）。rankScheme=2 を1回だけ書く ----
   {
@@ -610,8 +613,8 @@ const FIXTURES = [
   },
   {
     name: '10e. 移行済み rank 6（チャンピオン）→ 6 のまま',
-    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 6, rankScheme: 2, trophies: 1, owned: { giga: own(1) }, registered: ['giga'] }),
-    expect: { coinsMin: 4000, rank: 6, trophies: 1, shards: 0 },
+    save: Object.assign({}, FLAGS_ALL, { coins: 4000, rank: 6, rankScheme: 2, trophies: 1, roadBest: 12, owned: { giga: own(1) }, registered: ['giga'] }),   // roadBest（2027-01-01）：記録ずみの最高連勝数がそのまま読み書きされる
+    expect: { coinsMin: 4000, rank: 6, trophies: 1, shards: 0, roadBest: 12 },
   },
   {
     name: '10f. 旧形式の範囲外 rank 6（不正）→ 0 に戻る',
@@ -654,7 +657,7 @@ const snap = (raw) => {
   if (!d) return null;
   const owned = {};
   Object.keys(d.owned || {}).forEach(id => { owned[id] = { count: d.owned[id].count, shiny: d.owned[id].shiny, star: d.owned[id].star || 0, lv: d.owned[id].lv, bonus: d.owned[id].bonus, exp: d.owned[id].exp }; });
-  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu, challenge: d.challenge, rank: d.rank, rankScheme: d.rankScheme, trophies: d.trophies, weeklyKeys: d.weekly && Array.isArray(d.weekly.items) ? d.weekly.items.map(x => x.key) : null };
+  return { coins: d.coins, shards: d.starShards || 0, owned, registered: d.registered || {}, flags: { r1: d.urPromoRefund, r2: d.urPromoRefund2, r3: d.urPromoRefund3 }, migTotsu: d.migTotsu, challenge: d.challenge, rank: d.rank, rankScheme: d.rankScheme, trophies: d.trophies, roadBest: d.roadBest, weeklyKeys: d.weekly && Array.isArray(d.weekly.items) ? d.weekly.items.map(x => x.key) : null };
 };
 
 async function main() {
@@ -730,6 +733,11 @@ async function main() {
       if (ex.trophies !== undefined) chk('トロフィー = ' + ex.trophies, a1.trophies === ex.trophies, '実測 ' + a1.trophies);
       if (ex.noWcap1) chk('ウィークリーに wcap1 が無い（未解放）', a1.weeklyKeys && a1.weeklyKeys.length === 3 && !a1.weeklyKeys.includes('wcap1'), JSON.stringify(a1.weeklyKeys));
       if (fx.save !== null || ex.rank !== undefined) chk('rank が再読み込みで再シフトしない（冪等）', a1.rank === (a2 && a2.rank) && a1.rank === (a3 && a3.rank), 'rank ' + a1.rank + '→' + (a2 && a2.rank) + '→' + (a3 && a3.rank));
+      // ダイナソーロードの最高連勝数（2027-01-01）：0以上の整数・旧セーブ（見本に無い）は 0・個別の期待値・再読み込みで変わらない
+      chk('最高連勝数 roadBest が 0以上の整数', Number.isInteger(a1.roadBest) && a1.roadBest >= 0, 'roadBest=' + JSON.stringify(a1.roadBest));
+      if (!fx.save || fx.save.roadBest === undefined) chk('旧セーブ（roadBest なし）→ 初期値 0 で読める', a1.roadBest === 0, 'roadBest=' + JSON.stringify(a1.roadBest));
+      if (ex.roadBest !== undefined) chk('最高連勝数 roadBest = ' + ex.roadBest, a1.roadBest === ex.roadBest, '実測 ' + JSON.stringify(a1.roadBest));
+      chk('roadBest が再読み込み2回で変わらない（読み書き）', a2 && a3 && a1.roadBest === a2.roadBest && a1.roadBest === a3.roadBest, 'roadBest ' + a1.roadBest + '→' + (a2 && a2.roadBest) + '→' + (a3 && a3.roadBest));
       if (ex.shards !== undefined) chk('カケラ = ' + ex.shards, a1.shards === ex.shards, '実測 ' + a1.shards);
       if (ex.ownedCount !== undefined) chk('所持 = ' + ex.ownedCount + '種', Object.keys(a1.owned).length === ex.ownedCount, '実測 ' + Object.keys(a1.owned).length);
       if (ex.stars) Object.keys(ex.stars).forEach(id => chk('星の切り詰め ' + id + ' → 星' + ex.stars[id], a1.owned[id] && a1.owned[id].star === ex.stars[id], '実測 ' + (a1.owned[id] ? a1.owned[id].star : '所持なし')));

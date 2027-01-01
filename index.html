@@ -902,6 +902,8 @@
   #raceBody .mode-btn { min-height: 32px; font-size: 12px; padding: 2px 1px; }   /* 5ボタン（おやこ追加）でも375px幅に収める */
   #raceBody > .mode-row { gap: 3px; }
   #raceBody .mode-btn { font-size: 10.5px; letter-spacing: -0.3px; padding: 2px 0; }   /* 6ボタン（ぬし追加 2026-12-31）でも375px幅に収める（高さは変えない） */
+  #raceBody > .mode-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* 7ボタン（ロード追加 2027-01-01）：1列だと375px幅を超えるので 4＋3 の2段（並び順は そのまま） */
+  #raceBody .mode-btn { font-size: 12px; letter-spacing: 0; }
   #raceBody > .diff-note { line-height: 1.4; }
   #raceBody .diff-row { margin-bottom: 3px; }
   #raceBody .diff-btn { min-height: 32px; padding: 11px 2px 1px; font-size: 14px; }
@@ -5332,6 +5334,27 @@
     return true;
   }
   // NUSHI-END
+  // ROAD-START
+  // ===== ダイナソーロード（2027-01-01 やり込み案7）：チャンピオン到達後の 無限連戦。1戦ごとに コースの系統（family）が かわり、まけたら おわり。連勝数が記録 =====
+  // 解放は championUnlocked をそのまま流用（ほかく・チャレンジと同じ）。パーティーは いまの編成のまま。難易度 state.difficulty には触れない
+  // 保存は state.roadBest（最高連勝数・数値1つ）だけ。いまの連勝 roadStreak はセーブしない（ページを読み直すと その回の連勝は おわる。最高記録は勝つたびに保存）
+  // 記録を混ぜない：raceStats・rank・trophies・challenge・ミッション・ウィークリーには加算しない。経験値は上級の表。おやつなし
+  // 敵：既存の大会CPU生成（makeCpuOwned＋rates＋bonus）を連勝数に応じて使う。ROAD_STAGES の from＝その段になる連勝数、rank＝RANKS の番号（プラチナ→マスター→チャンピオンで頭打ち）
+  var ROAD_WIN_COINS = 100;   // 1勝ごとのコイン（負けは0）。上級の4位 320・ぬし1位 300 より少ない＝連戦がコイン稼ぎの近道にならない
+  var ROAD_STAGES = [ { from: 0, rank: 4 }, { from: 3, rank: 5 }, { from: 6, rank: 6 } ];
+  var ROAD_BEST_MAX = 99999;
+  function roadStageRank(wins) { var r = ROAD_STAGES[0].rank; ROAD_STAGES.forEach(function (s) { if ((wins | 0) >= s.from) r = s.rank; }); return r; }
+  function sanitizeRoadBest(v) { return (typeof v === 'number' && Number.isInteger(v) && v >= 0) ? Math.min(v, ROAD_BEST_MAX) : 0; }
+  // 1戦の結果を記録に反映：勝ち＝連勝+1（最高記録を超えたら roadBest を更新）／負け＝その回は おわり。{ streak, best, newBest, over } を返す（streak＝この戦のあとの連勝数。負けは その回の連勝数）
+  function roadApply(st, streak, won) {
+    var best = sanitizeRoadBest(st.roadBest), s = streak | 0;
+    if (!won) return { streak: s, best: best, newBest: false, over: true };
+    s++;
+    var nb = s > best;
+    if (nb) st.roadBest = Math.min(s, ROAD_BEST_MAX);
+    return { streak: s, best: sanitizeRoadBest(st.roadBest), newBest: nb, over: false };
+  }
+  // ROAD-END
   // CAPTURE-START
   // ===== 捕獲レース（ほかく）=====
   // 相手は野生の恐竜。レア度は N・R 中心、SR 少なめ、SSR まれ。UR・SEC は出さない。コイン賞金なし、経験値は初級テーブル
@@ -5598,7 +5621,7 @@
   function traitTerrOK(trait, tid) { var f = trait && FRUITS[trait]; return !!(f && f.terr && f.terr.indexOf(tid) >= 0); }
   // ===== /とくいわざの実 =====
 
-  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, capSkip: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, rankScheme: RANK_SCHEME, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done' }; }
+  function defaultState() { return { coins: START_COINS, owned: {}, registered: {}, fruits: {}, seen: {}, mig2000: true, mig999: true, mig5000: true, migTotsu: true, difficulty: 'easy', party: [], milestones: [], typeBadges: [], dexDone: [], lastDaily: '', dailyStreak: 0, dailyLevel: 0, favorites: [], gachaPity: 0, capSkip: 0, title: '', titlesGot: [], pityHit: false, raceStats: { total: 0, wins: 0, byDino: {} }, dailyMissions: null, weekly: null, snacks: 0, rank: 0, rankScheme: RANK_SCHEME, trophies: 0, tour: null, guideDone: false, partyPresets: [[], [], []], secFirst: {}, challenge: { r1: false, r2: false }, starShards: 0, starPieces: {}, memories: {}, urPromoRefund: 'done', urPromoRefund2: 'done', roadBest: 0 }; }
 
   // ===== デイリーミッション =====
   var MISSION_POOL = [
@@ -6045,6 +6068,8 @@
       s.rank = (rk0 >= 0 && rk0 <= RANK_MAX) ? rk0 : 0;
       s.rankScheme = RANK_SCHEME;
       s.trophies = (d && typeof d.trophies === 'number' && Number.isInteger(d.trophies) && d.trophies >= 0 && d.trophies <= STAT_MAX) ? d.trophies : 0;
+      // ダイナソーロードの最高連勝数（2027-01-01）：0以上の整数だけ。無い（旧セーブ）・変な値は0（移行フラグ不要：欠けていれば初期値）
+      s.roadBest = sanitizeRoadBest(d && d.roadBest);
       s.tour = sanitizeTour(d && d.tour);
       s.partyPresets = sanitizePresets(d && d.partyPresets);
       // ガチャの天井カウンタ：0〜89の整数だけ。それ以外は初期化
@@ -15032,15 +15057,23 @@
   var chSel = 'r1';          // チャレンジで選んでいる挑戦（'r1'｜'r2'。セーブしない）
   var nushiMode = false;     // ぬしレースか（セーブしない。state.difficulty は変えない。解放条件なし）
   var nuSel = 'n1';          // ぬしレースで選んでいる ぬし（'n1'｜'n2'｜'n3'。セーブしない）
-  function curDiff() { return nushiMode ? DIFFS.hard : challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
+  var roadMode = false;      // ダイナソーロードか（セーブしない。解放は championUnlocked）
+  var roadStreak = 0;        // いまの回の連勝数（セーブしない。負け・モード切り替えで 0 に戻る）
+  function roadInfo() { return RANKS[roadStageRank(roadStreak)]; }   // いまの連勝数で決まる あいての強さ（大会の階級と同じ CPU 生成）
+  function curDiff() { return (nushiMode || roadMode) ? DIFFS.hard : challengeMode ? DIFFS[CH_RACES[chSel].diff] : captureMode ? DIFFS.easy : (tourMode ? DIFFS[rankInfo(state.rank).diff] : (DIFFS[state.difficulty] || DIFFS.easy)); }
   function tourCpuRates() { var ri = rankInfo(state.rank); return ri.cpuLv ? ri.rates : undefined; }   // ひよこ〜ゴールドは従来どおり（RATES）
   // コースの長さ倍率：チャレンジは専用 len（CH_RACES.*.len）があればそれ、なければ難易度の len（r2・通常・大会・捕獲は従来どおり）
   function curLen() { var cr = challengeMode ? CH_RACES[chSel] : null; return (cr && cr.len) || curDiff().len || 1; }
-  function curBonus() { return nushiMode ? DIFFS.hard.bonus : challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
+  function curBonus() { return roadMode ? roadInfo().bonus : nushiMode ? DIFFS.hard.bonus : challengeMode ? CH_RACES[chSel].bonus : captureMode ? wildBonus() : (tourMode ? rankInfo(state.rank).bonus : curDiff().bonus); }
   function coursesFor(diffId) { return COURSES.filter(function (c) { return c.diff === diffId && !c.only; }); }   // only 付き（r1専用コース）は通常の抽選に入れない
   function pickCourse() {
     if (nushiMode) { var nc = nushiCourse(NUSHI_RACES[nuSel]); if (nc) { course = nc; return; } }   // ぬしレースはコース固定（n1＝底なし沼／n2＝火山／n3＝大空）
     if (challengeMode) { var fixed = COURSES.filter(function (c) { return c.id === CH_RACES[chSel].course; })[0]; if (fixed) { course = fixed; return; } }   // チャレンジはコース固定（レース1＝大冒険／レース2＝荒野）
+    if (roadMode) {   // ダイナソーロード：いまのコースと ちがう系統（family）のコースを、専用（only）以外の全コースから選ぶ
+      var prevFam = course ? course.family : null;
+      var rl = COURSES.filter(function (c) { return !c.only && c.family !== prevFam; });
+      if (rl.length) { course = rl[Math.floor(Math.random() * rl.length)]; return; }
+    }
     var list = coursesFor(curDiff().id);
     course = list[Math.floor(Math.random() * list.length)];
   }
@@ -15228,12 +15261,18 @@
   }
   function modeHTML() {
     return '<div class="mode-row" id="modeRow">' +
-      '<button class="mode-btn' + (tourMode || captureMode || challengeMode || oyakoMode || nushiMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
+      '<button class="mode-btn' + (tourMode || captureMode || challengeMode || oyakoMode || nushiMode || roadMode ? '' : ' sel') + '" data-mode="free">ふつう</button>' +
       '<button class="mode-btn' + (tourMode ? ' sel' : '') + '" data-mode="tour">🏅 たいかい</button>' +
       '<button class="mode-btn' + (captureMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="capture">' + (championUnlocked(state) ? '🦖' : '🔒') + ' ほかく</button>' +
       '<button class="mode-btn' + (oyakoMode ? ' sel' : '') + '" data-mode="oyako">👪 おやこ</button>' +
       '<button class="mode-btn' + (nushiMode ? ' sel' : '') + '" data-mode="nushi">👑 ぬし</button>' +
-      '<button class="mode-btn' + (challengeMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="challenge">' + (championUnlocked(state) ? '🔥' : '🔒') + ' チャレンジ</button></div>';
+      '<button class="mode-btn' + (challengeMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="challenge">' + (championUnlocked(state) ? '🔥' : '🔒') + ' チャレンジ</button>' +
+      '<button class="mode-btn' + (roadMode ? ' sel' : '') + (championUnlocked(state) ? '' : ' locked') + '" data-mode="road">' + (championUnlocked(state) ? '🏁' : '🔒') + ' ロード</button></div>';
+  }
+  // ダイナソーロードの見出し：いまの連勝・さいこう記録・つぎの あいての強さ（大会の階級名）
+  function roadHTML() {
+    return '<div class="note ch-note" id="roadNote"><b>🏁 ダイナソーロード</b>　いま <b>' + roadStreak + '</b>' + fg('連勝', 'れんしょう') + '／さいこう <b>' + sanitizeRoadBest(state.roadBest) + '</b>' + fg('連勝', 'れんしょう') +
+      '<br><span class="ch-prize">' + (roadStreak + 1) + 'せんめ：あいては ' + esc(roadInfo().name) + 'クラス。かつと ' + ROAD_WIN_COINS + 'コイン</span></div>';
   }
   // チャレンジの選択UI：2つの挑戦（クリア済みマーク付き）＋ 選んだ挑戦の短い説明。レース2は「いまのパーティー」の事前表示つき（案A）
   function chClearMark(k) { return state.challenge && state.challenge[k] === true ? '<span class="ch-done">✅ クリアずみ</span>' : '<span class="ch-todo">まだ</span>'; }
@@ -15309,6 +15348,7 @@
     if (captureMode) h += '<div class="note">🦖 やせいの ' + fg('恐竜', 'きょうりゅう') + 'と レース！ ゴールで うしろに いた やせいを 1ぴき つかまえられるよ。コインも ' + CAP_PRIZE + 'まい もらえて ' + fg('経験値', 'けいけんち') + 'も もらえる</div>';
     if (oyakoMode) h += '<div class="note">👪 おやこ こうたい！ ' + fg('区間', 'くかん') + 'が かわるたびに「こうたい！」と ' + fg('出', 'で') + 'るよ。こどもと おとなで ' + fg('交代', 'こうたい') + 'しながら ダッシュを ' + fg('押', 'お') + 'そう。1かいだけの レースで、コインや ' + fg('経験値', 'けいけんち') + 'や ' + fg('記録', 'きろく') + 'は ふえないよ</div>';
     if (nushiMode) h += '<div class="note">👑 ぬしレース！ とくべつな ルールで つよい「ぬし」と たたかうよ。はじめて 1' + fg('位', 'い') + 'に なると、しょうごうと ' + NUSHI_CLEAR_COINS + 'コインが もらえるよ（1かいだけ）。<br>' + NUSHI_ORDER.map(function (k) { return NUSHI_RACES[k].icon + ' ' + NUSHI_RACES[k].ruby + '：' + NUSHI_RACES[k].rule.replace(/^ルール：/, ''); }).join('<br>') + '<br>ぬしの ' + fg('地形', 'ちけい') + 'に つよい ' + fg('恐竜', 'きょうりゅう') + 'を つれていこう！</div>';
+    if (roadMode) h += '<div class="note">🏁 ダイナソーロード！ 1かい かつたびに コースの ' + fg('地形', 'ちけい') + 'が かわって、どこまでも つづくよ。まけたら おわり。なんかい つづけて かてるか（' + fg('連勝', 'れんしょう') + '）が きろくに なるよ。<br>かつと ' + ROAD_WIN_COINS + 'コイン。' + ROAD_STAGES[1].from + fg('連勝', 'れんしょう') + 'と ' + ROAD_STAGES[2].from + fg('連勝', 'れんしょう') + 'で あいてが つよくなるよ。パーティーは いまの まま でるよ</div>';
     if (challengeMode) h += '<div class="note">🔥 チャレンジ！ はじめて 1いに なると、とくべつな シークレットが なかまに なるよ（1かいだけ）。<br>ちょうむずかしい：てきが ものすごく つよい！ ／ N・R・SR だけ：SSR・UR・シークレットは でられないよ</div>';
     if (tourMode && !state.tour) h += '<div class="rank-sub">' + TOUR_RACES + 'レースの ' + fg('合計', 'ごうけい') + ' ' + TOUR_WIN_PTS + fg('点', 'てん') + 'いじょうで ' + fg('優勝', 'ゆうしょう') + '！' + (state.rank < RANK_MAX ? fg('次', 'つぎ') + 'の' + fg('階級', 'かいきゅう') + 'へ' : 'トロフィーが ふえるよ') + '</div>';
     return h;
@@ -15326,13 +15366,13 @@
     renderRaceSetup();
   }
   function courseHTML() {
-    return (tourMode || captureMode || challengeMode || nushiMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
+    return (tourMode || captureMode || challengeMode || nushiMode || roadMode ? '' : diffHTML()) + '<div class="course c-' + course.id + '">コース：' + course.ruby + '</div>' +
       segMapHTML(course, true);
   }
 
   function renderRaceSetup() {
     raceSlot = null; racePartyMsg = '';
-    if (!course || course.diff !== curDiff().id) pickCourse();
+    if (!course || (roadMode ? !!course.only : course.diff !== curDiff().id)) pickCourse();   // ロードは 全難易度のコースを使うので、難易度の一致では選び直さない
     var body = $('raceBody');
     var ids = DINOS.filter(function (d) { return state.owned[d.id]; }).map(function (d) { return d.id; });
     if (!ids.length) {
@@ -15345,6 +15385,7 @@
     if (tourMode) html += tourHeaderHTML();
     if (challengeMode) html += challengeHTML();
     if (nushiMode) html += nushiHTML();
+    if (roadMode) html += roadHTML();
     if (raceResult) html += resultHTML(raceResult);
     html += courseHTML();
     html += '<div class="start-strip" id="startStrip"></div>';
@@ -15361,17 +15402,20 @@
       var t = e.target.closest ? e.target.closest('.mode-btn') : null;
       if (!t || racing) return;
       var m = t.getAttribute('data-mode');
-      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge', wantOy = m === 'oyako', wantNu = m === 'nushi';   // ぬしは championUnlocked で止めない（だれでも あそべる）
-      if ((wantCap || wantCh) && !championUnlocked(state)) {   // ロック中：切り替えず案内だけ（二重の守り）
+      var wantTour = m === 'tour', wantCap = m === 'capture', wantCh = m === 'challenge', wantOy = m === 'oyako', wantNu = m === 'nushi', wantRd = m === 'road';   // ぬしは championUnlocked で止めない（だれでも あそべる）。ロードは ほかく・チャレンジと同じく止める
+      if ((wantCap || wantCh || wantRd) && !championUnlocked(state)) {   // ロック中：切り替えず案内だけ（二重の守り）
         openHelp('🔒 ' + 'まだ あそべないよ', '<p class="note">たいかいで <b>' + esc(RANKS[RANK_MAX].name) + '</b>に なると あそべるよ！</p>');
         return;
       }
-      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode && wantOy === oyakoMode && wantNu === nushiMode) return;
+      if (wantTour === tourMode && wantCap === captureMode && wantCh === challengeMode && wantOy === oyakoMode && wantNu === nushiMode && wantRd === roadMode) return;
       tourMode = wantTour;
       captureMode = wantCap;
       challengeMode = wantCh;
       oyakoMode = wantOy;
       nushiMode = wantNu;
+      roadMode = wantRd;
+      roadStreak = 0;   // モードを切り替えたら ロードの その回は おわり（つぎに入ったら 0連勝から）
+      if (raceResult && raceResult.rdMode) raceResult = null;   // ロードの結果（つぎへ ボタン）を ほかのモードに持ちこまない
       pickCourse();
       renderRaceSetup();
     });
@@ -15415,8 +15459,8 @@
   // 「もういっかい」：同じモード・同じ難易度で再戦（たいかいでは出さない）
   function raceAgain() {
     var res = raceResult;
-    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || !!res.oyako !== oyakoMode || (challengeMode && res.chId !== chSel) || !!res.nuMode !== nushiMode || (nushiMode && res.nuId !== nuSel)) return;
-    if (!captureMode && !challengeMode && !nushiMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
+    if (racing || busy || !res || res.tour || tourMode || res.capMode !== captureMode || !!res.chMode !== challengeMode || !!res.oyako !== oyakoMode || (challengeMode && res.chId !== chSel) || !!res.nuMode !== nushiMode || (nushiMode && res.nuId !== nuSel) || !!res.rdMode !== roadMode) return;
+    if (!captureMode && !challengeMode && !nushiMode && !roadMode && res.diffId && DIFFS.hasOwnProperty(res.diffId) && state.difficulty !== res.diffId) { state.difficulty = res.diffId; saveState(); pickCourse(); }
     startRace();
   }
 
@@ -15654,6 +15698,14 @@
     $('capOk').addEventListener('click', function () { closeModal(); if (currentPage === 'race') renderRaceSetup(); });
     if (currentPage === 'race') renderRaceSetup();
   }
+  // ダイナソーロードの結果：連勝数と最高記録（勝ち＝つづく／負け＝その回の記録で おわり）
+  function roadResultHTML(rd) {
+    if (!rd) return '';
+    var rs = fg('連勝', 'れんしょう');
+    return '<div class="grow"><b>🏁 ' + (rd.over ? 'ロード おわり！ ' + rd.streak + rs + 'だったよ' : rd.streak + rs + '！ まだ つづくよ') + '</b>' +
+      (rd.newBest ? '<div class="lvup">🎉 きろく こうしん！</div>' : '') +
+      '<div class="next">さいこう きろく：' + rd.best + rs + '</div></div>';
+  }
   function resultHTML(res) {
     if (res.oyako) {   // おやこ こうたい：表示のみ（コイン・経験値・称号なし）
       return '<div class="race-result"><h3>👪 ' + res.myRank + fg('位', 'い') + '！ たのしかったね！</h3>' +
@@ -15665,11 +15717,11 @@
     }
     var head = res.myRank + fg('位', 'い') + '！' + (res.prizes[res.myRank - 1] > 0 ? ' +<span class="coin-up">' + res.prizes[res.myRank - 1] + '</span>コイン' : '');
     return '<div class="race-result"><h3>' + (res.myRank === 1 ? '🏆 ' : '') + head + '</h3>' +
-      captureHTML(res) + (res.nuClear ? '<div class="grow"><b>👑 ' + NUSHI_RACES[res.nuId].ruby + 'を たおした！</b><br>ごほうび ' + res.nuClear + 'コイン</div>' : '') + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
+      captureHTML(res) + (res.rdMode ? roadResultHTML(res.road) : '') + (res.nuClear ? '<div class="grow"><b>👑 ' + NUSHI_RACES[res.nuId].ruby + 'を たおした！</b><br>ごほうび ' + res.nuClear + 'コイン</div>' : '') + titleBannerHTML(res.newTitles) + (res.snack ? '<div class="grow"><b>🍪 おやつを ' + res.snack + 'こ もらった！</b></div>' : '') + (res.podium ? podiumHTML(res.podium) : '') + '<ol>' +
       res.order.map(function (r, i) {
         return '<li class="' + (r.me ? 'me' : '') + '"><span>' + (i + 1) + fg('位', 'い') + ' ' + nameStrHTML(r.name) + (r.me ? '（あなた）' : '') + '</span>' + (res.prizes[i] > 0 ? '<span>+' + res.prizes[i] + '</span>' : '') + '</li>';
       }).join('') + '</ol>' +
-      (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">' + (res.nuMode ? 'もういっかい ぬしと しょうぶ' : 'もういっかい レース') + '</button>') +
+      (res.tour ? '' : '<button class="bigbtn again-btn" id="againRace" type="button">' + (res.rdMode ? (res.road.over ? 'もういちど ロードに ちょうせん' : fg('次', 'つぎ') + 'の レースへ（' + (res.road.streak + 1) + 'せんめ）') : res.nuMode ? 'もういっかい ぬしと しょうぶ' : 'もういっかい レース') + '</button>') +
       res.grows.map(function (g) {
         return '<div class="grow"><b>' + nameStrHTML(g.name) + '</b>　' +
           (g.maxed ? 'レベルは さいだい！' : fg('経験値', 'けいけんち') + ' ＋' + g.gain) +
@@ -16609,7 +16661,7 @@
       if (captureMode) d = rollWild(DINOS, state.registered, exclude, Math.random, dailyPickId(todayStr()), state.capSkip) || rollDino(exclude, true);
       else {
         var ex2 = {}; Object.keys(partyEx).forEach(function (k) { ex2[k] = true; }); Object.keys(exclude).forEach(function (k) { ex2[k] = true; });
-        var cpuRates = challengeMode ? CH_RACES[chSel].rates : (tourMode ? tourCpuRates() : (curDiff().id === 'mid' ? CPU_RATES.mid : undefined));   // 通常レースの中級だけ専用のレア度表
+        var cpuRates = roadMode ? roadInfo().rates : challengeMode ? CH_RACES[chSel].rates : (tourMode ? tourCpuRates() : (curDiff().id === 'mid' ? CPU_RATES.mid : undefined));   // 通常レースの中級だけ専用のレア度表
         d = (nushiMode && i === 0 && DINO_BY_ID[NUSHI_RACES[nuSel].boss]) || (challengeMode && CH_RACES[chSel].cpuMax && chRollCpu(CH_RACES[chSel], ex2)) || rollDino(ex2, true, cpuRates) || rollDino(exclude, true);   // 万一候補が空ならパーティー除外を諦める。ぬしレースの1体目は ぬし（固定の種。パーティーと同じ種でも出る）
       }
       exclude[d.id] = true;
@@ -16633,6 +16685,7 @@
       cpus.map(function (d, ci) {
         var nb = nushiMode && ci === 0 ? NUSHI_RACES[nuSel] : null;   // ぬし：仮想の育成個体（lv）＋専用の速さボーナス
         if (nb) return { dino: d, st: cpuStats(d, nb.bonus, nushiBossOwned(nb, d)), me: false, skillLv: cpuSkillLv, nushi: true };
+        if (roadMode) return { dino: d, st: cpuStats(d, curBonus(), makeCpuOwned(roadInfo(), d.rarity)), me: false, skillLv: cpuSkillLv };   // ロード：大会の階級と同じ育成個体（連勝数で段が上がる）
         return { dino: d, st: cpuStats(d, captureMode ? wildBonus(d) : curBonus(), (tourMode && !captureMode && !challengeMode) ? makeCpuOwned(rankInfo(state.rank), d.rarity) : ((challengeMode && CH_RACES[chSel].cpuMax) ? makeCpuMaxOwned(d) : null)), me: false, skillLv: cpuSkillLv };
       })
     );
@@ -16796,7 +16849,7 @@
       var dk = meRunner.trait === 'dash' ? DASH_FRUIT_K : 1;   // ダッシュじょうずの実：1回ごとのアップと上限を大きくする
       dashBonus = Math.min(DASH_CAP * dk, dashBonus + DASH_STEP * dk * (plus ? meRunner.fx.dashPlusK : 1));
       dashDecayAt = t + DASH_HOLD * (plus ? meRunner.fx.dashPlusK : 1);
-      if (!oyakoMode) { missionAdd(state, 'dash5', 1, todayStr()); weeklyAdd(state, 'wdash20', 1, todayStr()); }
+      if (!oyakoMode && !roadMode) { missionAdd(state, 'dash5', 1, todayStr()); weeklyAdd(state, 'wdash20', 1, todayStr()); }   // ロードは ミッションに加算しない
       snd.dash();
       say('dash', { name: meRunner.dino.name }, true);
       dashBtn.classList.remove('pop');
@@ -16895,7 +16948,7 @@
       meRunner.fx = newFx();   // とくぎの効果もここで終わる（使用済みは team 側に残る）
       meRunner.fx.slowUntil = slowKeep.u; meRunner.fx.slowMult = slowKeep.m;
       swapReadyAt = t + SWAP_CD;
-      if (!oyakoMode) missionAdd(state, 'swap2', 1, todayStr());
+      if (!oyakoMode && !roadMode) missionAdd(state, 'swap2', 1, todayStr());
       meRunner.cmult = terrainMultP(m.dino, course.segs[segIndex(meRunner.pos)], m.st.power, m.trait, m.rar);
       var mi = runners.indexOf(meRunner);
       els[mi].innerHTML = runnerSVG(m.dino, m.shiny);
@@ -17418,13 +17471,13 @@
     var myRank = 1, myFinished = false;
     order.forEach(function (r, i) { if (r.me) { myRank = i + 1; myFinished = r.finishTime !== null; } });
     if (oyakoMode) { finishOyako(runners, team, order, myRank); return; }   // おやこ こうたい：表示だけ（コイン・経験値・記録・ミッション・セーブは一切なし）
-    var prizes = captureMode ? [CAP_PRIZE, CAP_PRIZE, CAP_PRIZE, CAP_PRIZE] : (nushiMode ? NUSHI_PRIZES : curDiff().prizes);   // ほかくレースは順位によらず一律 CAP_PRIZE コイン。ぬしレースは NUSHI_PRIZES（少なめ）
+    var prizes = captureMode ? [CAP_PRIZE, CAP_PRIZE, CAP_PRIZE, CAP_PRIZE] : roadMode ? [ROAD_WIN_COINS, 0, 0, 0] : (nushiMode ? NUSHI_PRIZES : curDiff().prizes);   // ほかくレースは順位によらず一律 CAP_PRIZE コイン。ぬしレースは NUSHI_PRIZES（少なめ）。ロードは 1位（勝ち）だけ ROAD_WIN_COINS
     state.coins += prizes[myRank - 1];
     // ぬしレース：はじめて1位なら しょうごう（titlesGot）＋ NUSHI_CLEAR_COINS。rank・trophies・challenge には さわらない
     var nuClear = (nushiMode && myRank === 1) ? grantNushiClear(state, nuSel) : false;
     if (nuClear) state.coins += NUSHI_CLEAR_COINS;
     var snackGot = 0;
-    if (myRank === 1) { addSnacks(state, 1); snackGot = 1; }   // 1位：おやつ1個
+    if (myRank === 1 && !roadMode) { addSnacks(state, 1); snackGot = 1; }   // 1位：おやつ1個（ロードは なし）
     // 経験値とレベル：実際に走ったメンバー全員に、順位に応じた同じ量を配る
     var gain = curDiff().exps[myRank - 1];
     var grows = [];
@@ -17435,14 +17488,19 @@
       if (mo.lv < lvCap(mo)) ups = gainExp(mo, gain);
       grows.push({ name: m.dino.name, gain: gain, ups: ups, lv: mo.lv, toNext: toNextHTML(mo), maxed: mo.lv >= lvCap(mo) && ups === 0 });
     });
-    recordRaceStats(state, myRank, team.filter(function (m) { return m.ran && state.owned[m.dino.id]; }).map(function (m) { return m.dino.id; }));
+    // ダイナソーロード：連勝・最高記録だけ更新（roadBest）。raceStats・ミッション・ウィークリー・大会・チャレンジには一切 加算しない
+    var rd = roadMode ? roadApply(state, roadStreak, myRank === 1) : null;
+    if (rd) roadStreak = rd.over ? 0 : rd.streak;
     var mt = todayStr();
-    missionAdd(state, 'race3', 1, mt);
-    if (myRank === 1) missionAdd(state, 'win1', 1, mt);
-    if (grows.some(function (g) { return g.ups > 0; })) missionAdd(state, 'lvup1', 1, mt);   // レベルアップが起きたレースは1回
-    weeklyAdd(state, 'wrace10', 1, mt); weeklyAdd(state, 'wrace5', 1, mt);
-    if (myRank === 1) weeklyAdd(state, 'wwin3', 1, mt);
-    if (grows.some(function (g) { return g.ups > 0; })) weeklyAdd(state, 'wlvup3', 1, mt);
+    if (!roadMode) {
+      recordRaceStats(state, myRank, team.filter(function (m) { return m.ran && state.owned[m.dino.id]; }).map(function (m) { return m.dino.id; }));
+      missionAdd(state, 'race3', 1, mt);
+      if (myRank === 1) missionAdd(state, 'win1', 1, mt);
+      if (grows.some(function (g) { return g.ups > 0; })) missionAdd(state, 'lvup1', 1, mt);   // レベルアップが起きたレースは1回
+      weeklyAdd(state, 'wrace10', 1, mt); weeklyAdd(state, 'wrace5', 1, mt);
+      if (myRank === 1) weeklyAdd(state, 'wwin3', 1, mt);
+      if (grows.some(function (g) { return g.ups > 0; })) weeklyAdd(state, 'wlvup3', 1, mt);
+    }
     var tr = tourMode ? tourAdvance(state, myRank) : null;
     if (tr && tr.done && tr.won) { if (!state.memories || typeof state.memories !== 'object') state.memories = {}; state.party.forEach(function (pid) { state.memories[pid] = Object.assign({}, state.memories[pid], { tour: true }); }); }
     if (tr && tr.won) weeklyAdd(state, 'wtour1', 1, mt);
@@ -17454,6 +17512,7 @@
       capMode: captureMode, capture: captureMode ? { cands: capCands, rank: myRank, done: false, outcome: null, yog: runners.some(function (r) { return r.dino && r.dino.id === YOG_ID; }) } : null,
       tour: tourMode, diffId: curDiff().id, chMode: challengeMode, chId: challengeMode ? chSel : null,
       nuMode: nushiMode, nuId: nushiMode ? nuSel : null, nuClear: nuClear ? NUSHI_CLEAR_COINS : 0,
+      rdMode: roadMode, road: rd,
       myRank: myRank, prizes: prizes, grows: grows, newTitles: newTitles, snack: snackGot,
       order: order.map(function (r) { return { name: r.dino.name, me: r.me }; }),
       podium: order.slice(0, 3).map(function (r) { return { dino: r.dino, shiny: r.shiny === true, me: !!r.me }; })
