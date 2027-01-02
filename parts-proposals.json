@@ -1,0 +1,1366 @@
+{
+  "phoenix": {
+    "pattern": "glide",
+    "w": 159,
+    "h": 135,
+    "parts": [
+      {
+        "file": "phoenix-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "phoenix-wing-near.png",
+        "layer": "front",
+        "box": [
+          25,
+          0,
+          122,
+          107
+        ],
+        "pivot": [
+          104,
+          58
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "bahamut": {
+    "pattern": "glide",
+    "w": 162,
+    "h": 112,
+    "parts": [
+      {
+        "file": "bahamut-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "bahamut-wing-near.png",
+        "layer": "front",
+        "box": [
+          24,
+          4,
+          100,
+          52
+        ],
+        "pivot": [
+          66,
+          43
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "revelation": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 99,
+    "parts": [
+      {
+        "file": "revelation-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "revelation-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          144,
+          64
+        ],
+        "pivot": [
+          82,
+          47
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "dragon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 115,
+    "parts": [
+      {
+        "file": "dragon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "dragon-wing-near.png",
+        "layer": "front",
+        "box": [
+          28,
+          8,
+          117,
+          67
+        ],
+        "pivot": [
+          81,
+          55
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "thalassodromeus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 103,
+    "parts": [
+      {
+        "file": "thalassodromeus-wing-far.png",
+        "layer": "back",
+        "box": [
+          123,
+          44,
+          168,
+          76
+        ],
+        "pivot": [
+          126,
+          57
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "thalassodromeus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "thalassodromeus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          39,
+          91,
+          76
+        ],
+        "pivot": [
+          75,
+          66
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "nyctosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 104,
+    "parts": [
+      {
+        "file": "nyctosaurus-wing-far.png",
+        "layer": "back",
+        "box": [
+          118,
+          41,
+          168,
+          65
+        ],
+        "pivot": [
+          123,
+          50
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "nyctosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "nyctosaurus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          39,
+          86,
+          74
+        ],
+        "pivot": [
+          72,
+          62
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "tapejara": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 90,
+    "parts": [
+      {
+        "file": "tapejara-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "tapejara-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          17,
+          80,
+          63
+        ],
+        "pivot": [
+          65,
+          53
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "dsungaripterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 72,
+    "parts": [
+      {
+        "file": "dsungaripterus-wing-far.png",
+        "layer": "back",
+        "box": [
+          86,
+          38,
+          126,
+          72
+        ],
+        "pivot": [
+          96,
+          42
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "dsungaripterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "dsungaripterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          92,
+          40
+        ],
+        "pivot": [
+          70,
+          32
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "pterodaustro": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 45,
+    "parts": [
+      {
+        "file": "pterodaustro-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pterodaustro-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          152,
+          37
+        ],
+        "pivot": [
+          67,
+          25
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "anhanguera": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 52,
+    "parts": [
+      {
+        "file": "anhanguera-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "anhanguera-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          105,
+          34
+        ],
+        "pivot": [
+          86,
+          30
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "cryodrakon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 62,
+    "parts": [
+      {
+        "file": "cryodrakon-wing-far.png",
+        "layer": "back",
+        "box": [
+          56,
+          0,
+          99,
+          36
+        ],
+        "pivot": [
+          83,
+          34
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "cryodrakon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "cryodrakon-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          13,
+          82,
+          49
+        ],
+        "pivot": [
+          68,
+          40
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "thanatosdrakon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 66,
+    "parts": [
+      {
+        "file": "thanatosdrakon-wing-far.png",
+        "layer": "back",
+        "box": [
+          83,
+          26,
+          119,
+          43
+        ],
+        "pivot": [
+          96,
+          42
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "thanatosdrakon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "thanatosdrakon-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          10,
+          85,
+          51
+        ],
+        "pivot": [
+          67,
+          43
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "coloborhynchus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 51,
+    "parts": [
+      {
+        "file": "coloborhynchus-wing-far.png",
+        "layer": "back",
+        "box": [
+          93,
+          20,
+          168,
+          38
+        ],
+        "pivot": [
+          93,
+          36
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "coloborhynchus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "coloborhynchus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          86,
+          42
+        ],
+        "pivot": [
+          80,
+          36
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "ludodactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 64,
+    "parts": [
+      {
+        "file": "ludodactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          110,
+          0,
+          168,
+          27
+        ],
+        "pivot": [
+          117,
+          20
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "ludodactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "ludodactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          9,
+          75,
+          45
+        ],
+        "pivot": [
+          63,
+          42
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "lonchodectes": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 57,
+    "parts": [
+      {
+        "file": "lonchodectes-wing-far.png",
+        "layer": "back",
+        "box": [
+          129,
+          28,
+          168,
+          45
+        ],
+        "pivot": [
+          129,
+          31
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "lonchodectes-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "lonchodectes-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          91,
+          39
+        ],
+        "pivot": [
+          75,
+          35
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "cimoliopterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 76,
+    "parts": [
+      {
+        "file": "cimoliopterus-wing-far.png",
+        "layer": "back",
+        "box": [
+          90,
+          0,
+          168,
+          41
+        ],
+        "pivot": [
+          100,
+          40
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "cimoliopterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "cimoliopterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          5,
+          91,
+          49
+        ],
+        "pivot": [
+          79,
+          42
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "camposipterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 72,
+    "parts": [
+      {
+        "file": "camposipterus-wing-far.png",
+        "layer": "back",
+        "box": [
+          81,
+          1,
+          119,
+          40
+        ],
+        "pivot": [
+          101,
+          32
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "camposipterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "camposipterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          97,
+          43
+        ],
+        "pivot": [
+          80,
+          35
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "lonchodraco": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 84,
+    "parts": [
+      {
+        "file": "lonchodraco-wing-far.png",
+        "layer": "back",
+        "box": [
+          80,
+          55,
+          128,
+          84
+        ],
+        "pivot": [
+          80,
+          55
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "lonchodraco-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "lonchodraco-wing-near.png",
+        "layer": "front",
+        "box": [
+          61,
+          0,
+          153,
+          43
+        ],
+        "pivot": [
+          80,
+          39
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "angustinaripterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 92,
+    "parts": [
+      {
+        "file": "angustinaripterus-wing-far.png",
+        "layer": "back",
+        "box": [
+          94,
+          66,
+          142,
+          92
+        ],
+        "pivot": [
+          94,
+          73
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "angustinaripterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "angustinaripterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          25,
+          0,
+          89,
+          57
+        ],
+        "pivot": [
+          68,
+          48
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "lonchognathosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 149,
+    "parts": [
+      {
+        "file": "lonchognathosaurus-wing-far.png",
+        "layer": "back",
+        "box": [
+          24,
+          120,
+          93,
+          149
+        ],
+        "pivot": [
+          71,
+          125
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "lonchognathosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "lonchognathosaurus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          84,
+          95
+        ],
+        "pivot": [
+          55,
+          82
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "mimodactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 151,
+    "parts": [
+      {
+        "file": "mimodactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          67,
+          1,
+          106,
+          89
+        ],
+        "pivot": [
+          86,
+          74
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "mimodactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "mimodactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          84,
+          102
+        ],
+        "pivot": [
+          65,
+          85
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "tethydraco": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 118,
+    "parts": [
+      {
+        "file": "tethydraco-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "tethydraco-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          108,
+          84
+        ],
+        "pivot": [
+          67,
+          67
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "unwindia": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 112,
+    "parts": [
+      {
+        "file": "unwindia-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "unwindia-wing-near.png",
+        "layer": "front",
+        "box": [
+          1,
+          0,
+          87,
+          92
+        ],
+        "pivot": [
+          57,
+          73
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "eudimorphodon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 145,
+    "parts": [
+      {
+        "file": "eudimorphodon-wing-far.png",
+        "layer": "back",
+        "box": [
+          53,
+          99,
+          109,
+          145
+        ],
+        "pivot": [
+          90,
+          99
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "eudimorphodon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "eudimorphodon-wing-near.png",
+        "layer": "front",
+        "box": [
+          30,
+          0,
+          115,
+          70
+        ],
+        "pivot": [
+          86,
+          62
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "sordes": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 91,
+    "parts": [
+      {
+        "file": "sordes-wing-far.png",
+        "layer": "back",
+        "box": [
+          36,
+          74,
+          77,
+          91
+        ],
+        "pivot": [
+          68,
+          74
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "sordes-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "sordes-wing-near.png",
+        "layer": "front",
+        "box": [
+          78,
+          0,
+          168,
+          50
+        ],
+        "pivot": [
+          92,
+          46
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "anurognathus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 137,
+    "parts": [
+      {
+        "file": "anurognathus-wing-far.png",
+        "layer": "back",
+        "box": [
+          85,
+          99,
+          138,
+          137
+        ],
+        "pivot": [
+          109,
+          107
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "anurognathus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "anurognathus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          104,
+          94
+        ],
+        "pivot": [
+          74,
+          75
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "darwinopterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 90,
+    "parts": [
+      {
+        "file": "darwinopterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "darwinopterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          43,
+          0,
+          106,
+          65
+        ],
+        "pivot": [
+          84,
+          56
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "peteinosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 97,
+    "parts": [
+      {
+        "file": "peteinosaurus-wing-far.png",
+        "layer": "back",
+        "box": [
+          100,
+          17,
+          119,
+          53
+        ],
+        "pivot": [
+          111,
+          50
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "peteinosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "peteinosaurus-wing-near.png",
+        "layer": "front",
+        "box": [
+          23,
+          0,
+          109,
+          66
+        ],
+        "pivot": [
+          84,
+          57
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "sinopterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 102,
+    "parts": [
+      {
+        "file": "sinopterus-wing-far.png",
+        "layer": "back",
+        "box": [
+          65,
+          9,
+          98,
+          67
+        ],
+        "pivot": [
+          83,
+          53
+        ],
+        "swing": 5,
+        "phase": 0
+      },
+      {
+        "file": "sinopterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "sinopterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          88,
+          80
+        ],
+        "pivot": [
+          67,
+          64
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "germanodactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 101,
+    "parts": [
+      {
+        "file": "germanodactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          0,
+          65,
+          89,
+          101
+        ],
+        "pivot": [
+          69,
+          69
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "germanodactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "germanodactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          26,
+          0,
+          91,
+          53
+        ],
+        "pivot": [
+          70,
+          42
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "campylognathoides": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 144,
+    "parts": [
+      {
+        "file": "campylognathoides-wing-far.png",
+        "layer": "back",
+        "box": [
+          86,
+          87,
+          139,
+          144
+        ],
+        "pivot": [
+          101,
+          95
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "campylognathoides-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "campylognathoides-wing-near.png",
+        "layer": "front",
+        "box": [
+          17,
+          0,
+          104,
+          71
+        ],
+        "pivot": [
+          80,
+          68
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "austriadactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 96,
+    "parts": [
+      {
+        "file": "austriadactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          70,
+          70,
+          121,
+          96
+        ],
+        "pivot": [
+          100,
+          77
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "austriadactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "austriadactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          18,
+          0,
+          106,
+          61
+        ],
+        "pivot": [
+          84,
+          48
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "preondactylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 164,
+    "parts": [
+      {
+        "file": "preondactylus-wing-far.png",
+        "layer": "back",
+        "box": [
+          54,
+          116,
+          110,
+          164
+        ],
+        "pivot": [
+          88,
+          123
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "preondactylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "preondactylus-wing-near.png",
+        "layer": "front",
+        "box": [
+          5,
+          0,
+          109,
+          101
+        ],
+        "pivot": [
+          76,
+          87
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "noripterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 117,
+    "parts": [
+      {
+        "file": "noripterus-wing-far.png",
+        "layer": "back",
+        "box": [
+          26,
+          83,
+          102,
+          117
+        ],
+        "pivot": [
+          69,
+          87
+        ],
+        "swing": 5,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "noripterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "noripterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          82,
+          77
+        ],
+        "pivot": [
+          63,
+          63
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  },
+  "nemicolopterus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 100,
+    "parts": [
+      {
+        "file": "nemicolopterus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "nemicolopterus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          99,
+          78
+        ],
+        "pivot": [
+          71,
+          62
+        ],
+        "swing": 7,
+        "phase": 0
+      }
+    ],
+    "motion": "flap"
+  }
+}
