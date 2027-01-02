@@ -1,0 +1,355 @@
+{
+  "pegomastax": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 94,
+    "parts": [
+      {
+        "file": "pegomastax-tail.png",
+        "layer": "back",
+        "box": [
+          0,
+          36,
+          43,
+          60
+        ],
+        "pivot": [
+          40,
+          44
+        ],
+        "swing": 3,
+        "phase": 0
+      },
+      {
+        "file": "pegomastax-leg-far.png",
+        "layer": "back",
+        "box": [
+          87,
+          62,
+          114,
+          88
+        ],
+        "pivot": [
+          98,
+          64
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "pegomastax-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pegomastax-leg-near.png",
+        "layer": "front",
+        "box": [
+          64,
+          61,
+          87,
+          93
+        ],
+        "pivot": [
+          79,
+          63
+        ],
+        "swing": 12,
+        "phase": 0
+      },
+      {
+        "file": "pegomastax-neck.png",
+        "layer": "front",
+        "box": [
+          109,
+          1,
+          135,
+          41
+        ],
+        "pivot": [
+          111,
+          36
+        ],
+        "swing": 4,
+        "phase": 0
+      },
+      {
+        "file": "pegomastax-head.png",
+        "layer": "front",
+        "box": [
+          127,
+          0,
+          168,
+          41
+        ],
+        "pivot": [
+          129,
+          21
+        ],
+        "swing": 3,
+        "phase": -1.5707963267948966,
+        "parent": "pegomastax-neck.png"
+      }
+    ]
+  },
+  "tawa": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 85,
+    "parts": [
+      {
+        "file": "tawa-tail.png",
+        "layer": "back",
+        "box": [
+          0,
+          17,
+          43,
+          27
+        ],
+        "pivot": [
+          40,
+          28
+        ],
+        "swing": 3,
+        "phase": 0
+      },
+      {
+        "file": "tawa-leg-far.png",
+        "layer": "back",
+        "box": [
+          65,
+          47,
+          90,
+          83
+        ],
+        "pivot": [
+          85,
+          49
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "tawa-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "tawa-leg-near.png",
+        "layer": "front",
+        "box": [
+          90,
+          47,
+          118,
+          85
+        ],
+        "pivot": [
+          96,
+          49
+        ],
+        "swing": 12,
+        "phase": 0
+      },
+      {
+        "file": "tawa-neck.png",
+        "layer": "front",
+        "box": [
+          116,
+          1,
+          137,
+          34
+        ],
+        "pivot": [
+          118,
+          29
+        ],
+        "swing": 4,
+        "phase": 0
+      },
+      {
+        "file": "tawa-head.png",
+        "layer": "front",
+        "box": [
+          135,
+          0,
+          168,
+          25
+        ],
+        "pivot": [
+          137,
+          17
+        ],
+        "swing": 3,
+        "phase": -1.5707963267948966,
+        "parent": "tawa-neck.png"
+      }
+    ]
+  },
+  "pisanosaurus": {
+    "pattern": "biped",
+    "w": 168,
+    "h": 121,
+    "parts": [
+      {
+        "file": "pisanosaurus-tail.png",
+        "layer": "back",
+        "box": [
+          0,
+          65,
+          51,
+          93
+        ],
+        "pivot": [
+          48,
+          78
+        ],
+        "swing": 3,
+        "phase": 0
+      },
+      {
+        "file": "pisanosaurus-leg-far.png",
+        "layer": "back",
+        "box": [
+          65,
+          84,
+          89,
+          120
+        ],
+        "pivot": [
+          83,
+          86
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "pisanosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pisanosaurus-leg-near.png",
+        "layer": "front",
+        "box": [
+          89,
+          83,
+          115,
+          121
+        ],
+        "pivot": [
+          94,
+          85
+        ],
+        "swing": 12,
+        "phase": 0
+      },
+      {
+        "file": "pisanosaurus-neck.png",
+        "layer": "front",
+        "box": [
+          122,
+          1,
+          138,
+          56
+        ],
+        "pivot": [
+          124,
+          51
+        ],
+        "swing": 4,
+        "phase": 0
+      },
+      {
+        "file": "pisanosaurus-head.png",
+        "layer": "front",
+        "box": [
+          136,
+          0,
+          168,
+          54
+        ],
+        "pivot": [
+          138,
+          29
+        ],
+        "swing": 3,
+        "phase": -1.5707963267948966,
+        "parent": "pisanosaurus-neck.png"
+      }
+    ]
+  },
+  "quetzalcoatlus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 79,
+    "parts": [
+      {
+        "file": "quetzalcoatlus-wing-far.png",
+        "layer": "back",
+        "box": [
+          94,
+          5,
+          161,
+          43
+        ],
+        "pivot": [
+          97,
+          40
+        ],
+        "swing": 7,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "quetzalcoatlus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "quetzalcoatlus-wing-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          0,
+          77,
+          50
+        ],
+        "pivot": [
+          73,
+          43
+        ],
+        "swing": 8,
+        "phase": 0
+      },
+      {
+        "file": "quetzalcoatlus-neck.png",
+        "layer": "front",
+        "box": [
+          104,
+          30,
+          126,
+          53
+        ],
+        "pivot": [
+          106,
+          44
+        ],
+        "swing": 4,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "quetzalcoatlus-head.png",
+        "layer": "front",
+        "box": [
+          124,
+          31,
+          168,
+          51
+        ],
+        "pivot": [
+          126,
+          39
+        ],
+        "swing": 3,
+        "phase": -1.5707963267948966,
+        "parent": "quetzalcoatlus-neck.png"
+      }
+    ],
+    "motion": "flap"
+  }
+}
