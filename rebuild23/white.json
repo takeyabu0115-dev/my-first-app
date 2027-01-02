@@ -1,0 +1,371 @@
+[
+ {
+  "file": "sprites/yog.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/tarbo.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/abelisaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/archaeopteryx.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/gorgosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/mapusaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/hatzegopteryx.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/tenonto.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/zhuchengosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/mendozasaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/dyrosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/charonosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/conca.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/anodontosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/lurdusaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/magnapaulia.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/cymbospondylus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/polacanthus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/sauroniops.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/angaturama.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/fasolasuchus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/teratosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/secernosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/jingshanosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/iguanacolossus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/hudiesaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/chuanjiesaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/ledumahadi.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/judiceratops.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/lokiceratops.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/gilmoreosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/cryodrakon.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/thanatosdrakon.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/phosphatodraco.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/cimoliopterus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/plioplatecarpus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/megalneusaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/kaiwhekea.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/stomatosuchus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/kaprosuchus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/razanandrongobe.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/tameryraptor.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/camelotia.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/austrocheirus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/furcatoceratops.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/kukufeldia.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/camposipterus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/lonchodraco.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/lusotitan.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/paraceratherium.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/crichtonpelta.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/zaraapelta.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/kaijiangosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/marmornectes.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/stenorhynchosaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [
+   {
+    "thr": 220,
+    "amin": 160,
+    "size": 6,
+    "bbox": [
+     50,
+     24,
+     53,
+     27
+    ],
+    "r_ext": 0.0,
+    "r_dark": 0.3
+   },
+   {
+    "thr": 220,
+    "amin": 160,
+    "size": 4,
+    "bbox": [
+     117,
+     16,
+     120,
+     18
+    ],
+    "r_ext": 0.0,
+    "r_dark": 0.278
+   }
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/thalassophoneus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ },
+ {
+  "file": "sprites/blikanasaurus.png",
+  "fail_blobs": [],
+  "info_blobs": [],
+  "verdict": "PASS"
+ }
+]
