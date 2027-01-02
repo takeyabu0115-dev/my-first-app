@@ -1,0 +1,1640 @@
+{
+  "fukui": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 66,
+    "parts": [
+      {
+        "file": "fukui-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          78,
+          41,
+          93,
+          62
+        ],
+        "pivot": [
+          85,
+          43
+        ]
+      },
+      {
+        "file": "fukui-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          112,
+          41,
+          126,
+          63
+        ],
+        "pivot": [
+          116,
+          43
+        ]
+      },
+      {
+        "file": "fukui-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "fukui-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          58,
+          40,
+          76,
+          65
+        ],
+        "pivot": [
+          68,
+          40
+        ]
+      },
+      {
+        "file": "fukui-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          94,
+          42,
+          117,
+          66
+        ],
+        "pivot": [
+          102,
+          42
+        ]
+      },
+      {
+        "file": "fukui-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          47,
+          27
+        ],
+        "pivot": [
+          46,
+          16
+        ]
+      }
+    ]
+  },
+  "edmonto": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 72,
+    "parts": [
+      {
+        "file": "edmonto-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          76,
+          54,
+          94,
+          66
+        ],
+        "pivot": [
+          85,
+          56
+        ]
+      },
+      {
+        "file": "edmonto-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          121,
+          53,
+          144,
+          68
+        ],
+        "pivot": [
+          127,
+          55
+        ]
+      },
+      {
+        "file": "edmonto-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "edmonto-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          52,
+          50,
+          73,
+          70
+        ],
+        "pivot": [
+          65,
+          50
+        ]
+      },
+      {
+        "file": "edmonto-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          96,
+          54,
+          122,
+          72
+        ],
+        "pivot": [
+          108,
+          54
+        ]
+      },
+      {
+        "file": "edmonto-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          43,
+          51
+        ],
+        "pivot": [
+          42,
+          32
+        ]
+      }
+    ]
+  },
+  "lirainosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 97,
+    "parts": [
+      {
+        "file": "lirainosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          72,
+          77,
+          84,
+          94
+        ],
+        "pivot": [
+          78,
+          79
+        ]
+      },
+      {
+        "file": "lirainosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          104,
+          77,
+          120,
+          95
+        ],
+        "pivot": [
+          108,
+          79
+        ]
+      },
+      {
+        "file": "lirainosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "lirainosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          54,
+          75,
+          70,
+          96
+        ],
+        "pivot": [
+          63,
+          75
+        ]
+      },
+      {
+        "file": "lirainosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          87,
+          77,
+          104,
+          97
+        ],
+        "pivot": [
+          93,
+          77
+        ]
+      },
+      {
+        "file": "lirainosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          46,
+          82
+        ],
+        "pivot": [
+          45,
+          58
+        ]
+      }
+    ]
+  },
+  "cedarosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 83,
+    "parts": [
+      {
+        "file": "cedarosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          74,
+          66,
+          88,
+          81
+        ],
+        "pivot": [
+          80,
+          68
+        ]
+      },
+      {
+        "file": "cedarosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          106,
+          65,
+          119,
+          82
+        ],
+        "pivot": [
+          109,
+          67
+        ]
+      },
+      {
+        "file": "cedarosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "cedarosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          58,
+          64,
+          74,
+          83
+        ],
+        "pivot": [
+          65,
+          64
+        ]
+      },
+      {
+        "file": "cedarosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          92,
+          65,
+          106,
+          83
+        ],
+        "pivot": [
+          98,
+          65
+        ]
+      },
+      {
+        "file": "cedarosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          48,
+          70
+        ],
+        "pivot": [
+          47,
+          58
+        ]
+      }
+    ]
+  },
+  "vagaceratops": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 103,
+    "parts": [
+      {
+        "file": "vagaceratops-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          71,
+          79,
+          89,
+          98
+        ],
+        "pivot": [
+          80,
+          81
+        ]
+      },
+      {
+        "file": "vagaceratops-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          113,
+          79,
+          132,
+          100
+        ],
+        "pivot": [
+          118,
+          81
+        ]
+      },
+      {
+        "file": "vagaceratops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "vagaceratops-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          48,
+          79,
+          69,
+          101
+        ],
+        "pivot": [
+          60,
+          79
+        ]
+      },
+      {
+        "file": "vagaceratops-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          90,
+          78,
+          113,
+          103
+        ],
+        "pivot": [
+          101,
+          78
+        ]
+      },
+      {
+        "file": "vagaceratops-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          37,
+          72
+        ],
+        "pivot": [
+          36,
+          59
+        ]
+      }
+    ]
+  },
+  "arrhinoceratops": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 79,
+    "parts": [
+      {
+        "file": "arrhinoceratops-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          66,
+          57,
+          81,
+          74
+        ],
+        "pivot": [
+          73,
+          59
+        ]
+      },
+      {
+        "file": "arrhinoceratops-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          107,
+          58,
+          128,
+          76
+        ],
+        "pivot": [
+          112,
+          60
+        ]
+      },
+      {
+        "file": "arrhinoceratops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "arrhinoceratops-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          44,
+          56,
+          64,
+          77
+        ],
+        "pivot": [
+          55,
+          56
+        ]
+      },
+      {
+        "file": "arrhinoceratops-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          84,
+          58,
+          105,
+          79
+        ],
+        "pivot": [
+          94,
+          58
+        ]
+      },
+      {
+        "file": "arrhinoceratops-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          33,
+          48
+        ],
+        "pivot": [
+          32,
+          38
+        ]
+      }
+    ]
+  },
+  "agujaceratops": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 103,
+    "parts": [
+      {
+        "file": "agujaceratops-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          69,
+          78,
+          84,
+          96
+        ],
+        "pivot": [
+          77,
+          80
+        ]
+      },
+      {
+        "file": "agujaceratops-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          107,
+          78,
+          128,
+          99
+        ],
+        "pivot": [
+          111,
+          80
+        ]
+      },
+      {
+        "file": "agujaceratops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "agujaceratops-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          44,
+          77,
+          64,
+          99
+        ],
+        "pivot": [
+          55,
+          77
+        ]
+      },
+      {
+        "file": "agujaceratops-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          84,
+          79,
+          106,
+          103
+        ],
+        "pivot": [
+          94,
+          79
+        ]
+      },
+      {
+        "file": "agujaceratops-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          35,
+          73
+        ],
+        "pivot": [
+          34,
+          60
+        ]
+      }
+    ]
+  },
+  "nedoceratops": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 101,
+    "parts": [
+      {
+        "file": "nedoceratops-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          61,
+          78,
+          78,
+          97
+        ],
+        "pivot": [
+          70,
+          80
+        ]
+      },
+      {
+        "file": "nedoceratops-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          102,
+          79,
+          125,
+          99
+        ],
+        "pivot": [
+          108,
+          81
+        ]
+      },
+      {
+        "file": "nedoceratops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "nedoceratops-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          42,
+          77,
+          63,
+          100
+        ],
+        "pivot": [
+          54,
+          77
+        ]
+      },
+      {
+        "file": "nedoceratops-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          81,
+          79,
+          102,
+          101
+        ],
+        "pivot": [
+          91,
+          79
+        ]
+      },
+      {
+        "file": "nedoceratops-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          32,
+          71
+        ],
+        "pivot": [
+          31,
+          59
+        ]
+      }
+    ]
+  },
+  "aquilops": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 76,
+    "parts": [
+      {
+        "file": "aquilops-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          54,
+          46,
+          79,
+          75
+        ],
+        "pivot": [
+          72,
+          46
+        ]
+      },
+      {
+        "file": "aquilops-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          114,
+          45,
+          124,
+          68
+        ],
+        "pivot": [
+          116,
+          47
+        ]
+      },
+      {
+        "file": "aquilops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "aquilops-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          80,
+          47,
+          103,
+          76
+        ],
+        "pivot": [
+          91,
+          49
+        ]
+      },
+      {
+        "file": "aquilops-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          103,
+          47,
+          115,
+          72
+        ],
+        "pivot": [
+          108,
+          47
+        ]
+      },
+      {
+        "file": "aquilops-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          50,
+          36
+        ],
+        "pivot": [
+          49,
+          27
+        ]
+      }
+    ]
+  },
+  "europelta": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 68,
+    "parts": [
+      {
+        "file": "europelta-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          73,
+          52,
+          92,
+          64
+        ],
+        "pivot": [
+          82,
+          54
+        ]
+      },
+      {
+        "file": "europelta-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          121,
+          51,
+          143,
+          65
+        ],
+        "pivot": [
+          128,
+          53
+        ]
+      },
+      {
+        "file": "europelta-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "europelta-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          51,
+          49,
+          73,
+          67
+        ],
+        "pivot": [
+          63,
+          49
+        ]
+      },
+      {
+        "file": "europelta-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          96,
+          51,
+          122,
+          68
+        ],
+        "pivot": [
+          108,
+          51
+        ]
+      },
+      {
+        "file": "europelta-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          43,
+          48
+        ],
+        "pivot": [
+          42,
+          30
+        ]
+      }
+    ]
+  },
+  "kunbarrasaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 66,
+    "parts": [
+      {
+        "file": "kunbarrasaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          70,
+          52,
+          86,
+          60
+        ],
+        "pivot": [
+          75,
+          54
+        ]
+      },
+      {
+        "file": "kunbarrasaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          123,
+          50,
+          143,
+          61
+        ],
+        "pivot": [
+          129,
+          52
+        ]
+      },
+      {
+        "file": "kunbarrasaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "kunbarrasaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          50,
+          50,
+          70,
+          65
+        ],
+        "pivot": [
+          61,
+          50
+        ]
+      },
+      {
+        "file": "kunbarrasaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          99,
+          51,
+          127,
+          66
+        ],
+        "pivot": [
+          110,
+          51
+        ]
+      },
+      {
+        "file": "kunbarrasaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          42,
+          50
+        ],
+        "pivot": [
+          41,
+          29
+        ]
+      }
+    ]
+  },
+  "tianchisaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 61,
+    "parts": [
+      {
+        "file": "tianchisaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          79,
+          43,
+          97,
+          55
+        ],
+        "pivot": [
+          88,
+          45
+        ]
+      },
+      {
+        "file": "tianchisaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          123,
+          42,
+          144,
+          57
+        ],
+        "pivot": [
+          129,
+          44
+        ]
+      },
+      {
+        "file": "tianchisaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "tianchisaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          58,
+          40,
+          79,
+          60
+        ],
+        "pivot": [
+          71,
+          40
+        ]
+      },
+      {
+        "file": "tianchisaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          99,
+          43,
+          125,
+          61
+        ],
+        "pivot": [
+          110,
+          43
+        ]
+      },
+      {
+        "file": "tianchisaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          50,
+          48
+        ],
+        "pivot": [
+          49,
+          24
+        ]
+      }
+    ]
+  },
+  "scutellosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 63,
+    "parts": [
+      {
+        "file": "scutellosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          87,
+          39,
+          104,
+          59
+        ],
+        "pivot": [
+          96,
+          41
+        ]
+      },
+      {
+        "file": "scutellosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          120,
+          38,
+          136,
+          59
+        ],
+        "pivot": [
+          123,
+          40
+        ]
+      },
+      {
+        "file": "scutellosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "scutellosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          67,
+          39,
+          86,
+          63
+        ],
+        "pivot": [
+          79,
+          39
+        ]
+      },
+      {
+        "file": "scutellosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          105,
+          39,
+          121,
+          63
+        ],
+        "pivot": [
+          112,
+          39
+        ]
+      },
+      {
+        "file": "scutellosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          55,
+          30
+        ],
+        "pivot": [
+          54,
+          18
+        ]
+      }
+    ]
+  },
+  "chungkingosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 83,
+    "parts": [
+      {
+        "file": "chungkingosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          77,
+          64,
+          96,
+          79
+        ],
+        "pivot": [
+          87,
+          66
+        ]
+      },
+      {
+        "file": "chungkingosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          118,
+          63,
+          136,
+          80
+        ],
+        "pivot": [
+          123,
+          65
+        ]
+      },
+      {
+        "file": "chungkingosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "chungkingosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          59,
+          61,
+          79,
+          82
+        ],
+        "pivot": [
+          70,
+          61
+        ]
+      },
+      {
+        "file": "chungkingosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          99,
+          64,
+          120,
+          83
+        ],
+        "pivot": [
+          108,
+          64
+        ]
+      },
+      {
+        "file": "chungkingosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          49,
+          72
+        ],
+        "pivot": [
+          48,
+          36
+        ]
+      }
+    ]
+  },
+  "jiangjunosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 77,
+    "parts": [
+      {
+        "file": "jiangjunosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          80,
+          59,
+          93,
+          74
+        ],
+        "pivot": [
+          87,
+          61
+        ]
+      },
+      {
+        "file": "jiangjunosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          121,
+          58,
+          136,
+          75
+        ],
+        "pivot": [
+          125,
+          60
+        ]
+      },
+      {
+        "file": "jiangjunosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "jiangjunosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          63,
+          58,
+          81,
+          77
+        ],
+        "pivot": [
+          73,
+          58
+        ]
+      },
+      {
+        "file": "jiangjunosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          106,
+          59,
+          122,
+          77
+        ],
+        "pivot": [
+          113,
+          59
+        ]
+      },
+      {
+        "file": "jiangjunosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          51,
+          58
+        ],
+        "pivot": [
+          50,
+          34
+        ]
+      }
+    ]
+  },
+  "emausaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 59,
+    "parts": [
+      {
+        "file": "emausaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          87,
+          39,
+          101,
+          55
+        ],
+        "pivot": [
+          93,
+          41
+        ]
+      },
+      {
+        "file": "emausaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          121,
+          38,
+          138,
+          55
+        ],
+        "pivot": [
+          125,
+          40
+        ]
+      },
+      {
+        "file": "emausaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "emausaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          63,
+          37,
+          85,
+          58
+        ],
+        "pivot": [
+          77,
+          37
+        ]
+      },
+      {
+        "file": "emausaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          106,
+          39,
+          126,
+          59
+        ],
+        "pivot": [
+          113,
+          39
+        ]
+      },
+      {
+        "file": "emausaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          50,
+          28
+        ],
+        "pivot": [
+          49,
+          13
+        ]
+      }
+    ]
+  },
+  "bashanosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 73,
+    "parts": [
+      {
+        "file": "bashanosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          85,
+          56,
+          100,
+          71
+        ],
+        "pivot": [
+          92,
+          58
+        ]
+      },
+      {
+        "file": "bashanosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          123,
+          56,
+          138,
+          71
+        ],
+        "pivot": [
+          127,
+          58
+        ]
+      },
+      {
+        "file": "bashanosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "bashanosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          71,
+          54,
+          85,
+          73
+        ],
+        "pivot": [
+          79,
+          54
+        ]
+      },
+      {
+        "file": "bashanosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          107,
+          56,
+          122,
+          73
+        ],
+        "pivot": [
+          114,
+          56
+        ]
+      },
+      {
+        "file": "bashanosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          54,
+          54
+        ],
+        "pivot": [
+          53,
+          33
+        ]
+      }
+    ]
+  },
+  "telmatosaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 62,
+    "parts": [
+      {
+        "file": "telmatosaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          83,
+          38,
+          100,
+          61
+        ],
+        "pivot": [
+          91,
+          40
+        ]
+      },
+      {
+        "file": "telmatosaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          112,
+          38,
+          127,
+          60
+        ],
+        "pivot": [
+          115,
+          40
+        ]
+      },
+      {
+        "file": "telmatosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "telmatosaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          54,
+          38,
+          81,
+          62
+        ],
+        "pivot": [
+          71,
+          38
+        ]
+      },
+      {
+        "file": "telmatosaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          100,
+          39,
+          113,
+          62
+        ],
+        "pivot": [
+          105,
+          39
+        ]
+      },
+      {
+        "file": "telmatosaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          48,
+          24
+        ],
+        "pivot": [
+          47,
+          14
+        ]
+      }
+    ]
+  }
+}
