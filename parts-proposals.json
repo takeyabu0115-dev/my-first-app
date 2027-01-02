@@ -1,0 +1,866 @@
+{
+  "futabasaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 47,
+    "parts": [
+      {
+        "file": "futabasaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "futabasaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          23,
+          24,
+          45,
+          35
+        ],
+        "pivot": [
+          37,
+          26
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "futabasaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          58,
+          24,
+          78,
+          47
+        ],
+        "pivot": [
+          73,
+          26
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "brachauchenius": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 60,
+    "parts": [
+      {
+        "file": "brachauchenius-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "brachauchenius-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          39,
+          37,
+          78,
+          60
+        ],
+        "pivot": [
+          70,
+          41
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "brachauchenius-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          86,
+          42,
+          110,
+          59
+        ],
+        "pivot": [
+          104,
+          45
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "polycotylus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 69,
+    "parts": [
+      {
+        "file": "polycotylus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "polycotylus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          0,
+          19,
+          71,
+          52
+        ],
+        "pivot": [
+          55,
+          31
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "polycotylus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          77,
+          30,
+          114,
+          69
+        ],
+        "pivot": [
+          104,
+          37
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "archelon": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 94,
+    "parts": [
+      {
+        "file": "archelon-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "archelon-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          31,
+          54,
+          52,
+          63
+        ],
+        "pivot": [
+          40,
+          55
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "archelon-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          66,
+          45,
+          114,
+          94
+        ],
+        "pivot": [
+          100,
+          52
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "mauisaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 46,
+    "parts": [
+      {
+        "file": "mauisaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "mauisaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          18,
+          17,
+          49,
+          33
+        ],
+        "pivot": [
+          40,
+          21
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "mauisaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          74,
+          22,
+          85,
+          46
+        ],
+        "pivot": [
+          79,
+          26
+        ],
+        "swing": 8,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "megalneusaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 82,
+    "parts": [
+      {
+        "file": "megalneusaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "megalneusaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          29,
+          40,
+          56,
+          67
+        ],
+        "pivot": [
+          44,
+          45
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "megalneusaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          75,
+          42,
+          109,
+          82
+        ],
+        "pivot": [
+          96,
+          46
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "peloneustes": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 51,
+    "parts": [
+      {
+        "file": "peloneustes-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "peloneustes-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          41,
+          17,
+          60,
+          28
+        ],
+        "pivot": [
+          52,
+          20
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "peloneustes-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          73,
+          20,
+          95,
+          42
+        ],
+        "pivot": [
+          87,
+          23
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "simolestes": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 50,
+    "parts": [
+      {
+        "file": "simolestes-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "simolestes-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          29,
+          22,
+          57,
+          39
+        ],
+        "pivot": [
+          45,
+          26
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "simolestes-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          79,
+          27,
+          105,
+          50
+        ],
+        "pivot": [
+          95,
+          32
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "kaiwhekea": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 71,
+    "parts": [
+      {
+        "file": "kaiwhekea-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "kaiwhekea-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          14,
+          35,
+          50,
+          47
+        ],
+        "pivot": [
+          41,
+          38
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "kaiwhekea-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          50,
+          40,
+          82,
+          71
+        ],
+        "pivot": [
+          75,
+          44
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "hydrotherosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 63,
+    "parts": [
+      {
+        "file": "hydrotherosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "hydrotherosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          14,
+          36,
+          48,
+          52
+        ],
+        "pivot": [
+          38,
+          40
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "hydrotherosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          52,
+          39,
+          78,
+          63
+        ],
+        "pivot": [
+          70,
+          43
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "eurycleidus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 56,
+    "parts": [
+      {
+        "file": "eurycleidus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "eurycleidus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          27,
+          19,
+          58,
+          35
+        ],
+        "pivot": [
+          47,
+          22
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "eurycleidus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          66,
+          23,
+          102,
+          56
+        ],
+        "pivot": [
+          90,
+          29
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "sachicasaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 57,
+    "parts": [
+      {
+        "file": "sachicasaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "sachicasaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          32,
+          24,
+          53,
+          41
+        ],
+        "pivot": [
+          45,
+          28
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "sachicasaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          69,
+          26,
+          100,
+          57
+        ],
+        "pivot": [
+          91,
+          31
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "terminonatator": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 59,
+    "parts": [
+      {
+        "file": "terminonatator-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "terminonatator-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          14,
+          32,
+          42,
+          50
+        ],
+        "pivot": [
+          34,
+          36
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "terminonatator-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          41,
+          34,
+          74,
+          59
+        ],
+        "pivot": [
+          65,
+          38
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "thalassophoneus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 64,
+    "parts": [
+      {
+        "file": "thalassophoneus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "thalassophoneus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          24,
+          34,
+          55,
+          52
+        ],
+        "pivot": [
+          46,
+          39
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "thalassophoneus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          55,
+          36,
+          98,
+          64
+        ],
+        "pivot": [
+          84,
+          42
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "nothosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 43,
+    "parts": [
+      {
+        "file": "nothosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "nothosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          42,
+          25,
+          66,
+          42
+        ],
+        "pivot": [
+          58,
+          30
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "nothosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          83,
+          26,
+          107,
+          43
+        ],
+        "pivot": [
+          101,
+          31
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "placodus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 59,
+    "parts": [
+      {
+        "file": "placodus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "placodus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          42,
+          32,
+          69,
+          53
+        ],
+        "pivot": [
+          59,
+          38
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "placodus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          87,
+          33,
+          121,
+          59
+        ],
+        "pivot": [
+          110,
+          40
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "henodus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 52,
+    "parts": [
+      {
+        "file": "henodus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "henodus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          40,
+          35,
+          67,
+          48
+        ],
+        "pivot": [
+          54,
+          38
+        ],
+        "swing": 8,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "henodus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          97,
+          34,
+          128,
+          52
+        ],
+        "pivot": [
+          119,
+          39
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "pistosaurus": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 52,
+    "parts": [
+      {
+        "file": "pistosaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "pistosaurus-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          37,
+          28,
+          64,
+          46
+        ],
+        "pivot": [
+          54,
+          34
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "pistosaurus-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          79,
+          30,
+          109,
+          52
+        ],
+        "pivot": [
+          99,
+          36
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "dolichorhynchops": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 62,
+    "parts": [
+      {
+        "file": "dolichorhynchops-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "dolichorhynchops-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          16,
+          28,
+          75,
+          62
+        ],
+        "pivot": [
+          66,
+          33
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  },
+  "protostega": {
+    "pattern": "glide",
+    "w": 168,
+    "h": 94,
+    "parts": [
+      {
+        "file": "protostega-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "protostega-fin-hind-near.png",
+        "layer": "front",
+        "box": [
+          20,
+          56,
+          52,
+          79
+        ],
+        "pivot": [
+          41,
+          61
+        ],
+        "swing": 10,
+        "phase": 3.141592653589793
+      },
+      {
+        "file": "protostega-fin-front-near.png",
+        "layer": "front",
+        "box": [
+          101,
+          42,
+          168,
+          94
+        ],
+        "pivot": [
+          112,
+          46
+        ],
+        "swing": 10,
+        "phase": 0
+      }
+    ],
+    "motion": "paddle"
+  }
+}
