@@ -1,0 +1,41 @@
+id,原画,胴,尾,先端,判定,理由・振幅
+mosasaurus,—,—,—,—,除外,#11 / #12
+jormungandr,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+kouryu,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+megalodon,FAIL,FAIL,PASS,PASS,保留,白抜き門FAIL
+dunkleosteus,—,—,—,—,除外,#14
+basilosaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+livyatan,FAIL,FAIL,PASS,PASS,保留,白抜き門FAIL
+temnodontosaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+shonisaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+tylosaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+hainosaurus,—,—,—,—,除外,#14
+ichthyosaurus,—,—,—,—,除外,#14
+ichthyotitan,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+thalattoarchon,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+helicoprion,FAIL,FAIL,PASS,PASS,保留,白抜き門FAIL
+coelacanth,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+plotosaurus,—,—,—,—,除外,#14
+cymbospondylus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+platypterygius,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+himalayasaurus,—,—,—,—,除外,#14
+plioplatecarpus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+besanosaurus,—,—,—,—,除外,#14
+moanasaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+pannoniasaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+dinocephalosaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+terminonaris,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+pholidosaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+guizhouichthyosaurus,—,—,—,—,除外,#14
+suevoleviathan,—,—,—,—,除外,#14
+titanoboa,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+caypullisaurus,—,—,—,—,除外,#14
+gavialimimus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+mixosaurus,FAIL,FAIL,PASS,PASS,保留,白抜き門FAIL
+metriorhynchus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+dakosaurus,FAIL,FAIL,PASS,PASS,保留,白抜き門FAIL
+eurhinosaurus,—,—,—,—,除外,#14
+utatsusaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+atopodentatus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+keichousaurus,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
+globidens,PASS,PASS,PASS,PASS,提出,24相合格 5° / 10°
