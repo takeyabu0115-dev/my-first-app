@@ -1,0 +1,275 @@
+{
+  "ziapelta": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 88,
+    "parts": [
+      {
+        "file": "ziapelta-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          72,
+          69,
+          91,
+          88
+        ],
+        "pivot": [
+          82,
+          71
+        ]
+      },
+      {
+        "file": "ziapelta-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          123,
+          69,
+          147,
+          88
+        ],
+        "pivot": [
+          129,
+          71
+        ]
+      },
+      {
+        "file": "ziapelta-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "ziapelta-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          44,
+          63,
+          71,
+          88
+        ],
+        "pivot": [
+          61,
+          65
+        ]
+      },
+      {
+        "file": "ziapelta-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          95,
+          65,
+          123,
+          88
+        ],
+        "pivot": [
+          108,
+          67
+        ]
+      },
+      {
+        "file": "ziapelta-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          38,
+          86
+        ],
+        "pivot": [
+          37,
+          49
+        ]
+      }
+    ]
+  },
+  "gobisaurus": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 74,
+    "parts": [
+      {
+        "file": "gobisaurus-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          70,
+          54,
+          90,
+          74
+        ],
+        "pivot": [
+          80,
+          56
+        ]
+      },
+      {
+        "file": "gobisaurus-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          119,
+          53,
+          145,
+          74
+        ],
+        "pivot": [
+          125,
+          55
+        ]
+      },
+      {
+        "file": "gobisaurus-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "gobisaurus-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          41,
+          48,
+          67,
+          74
+        ],
+        "pivot": [
+          57,
+          50
+        ]
+      },
+      {
+        "file": "gobisaurus-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          90,
+          49,
+          119,
+          74
+        ],
+        "pivot": [
+          104,
+          51
+        ]
+      },
+      {
+        "file": "gobisaurus-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          33,
+          61
+        ],
+        "pivot": [
+          32,
+          38
+        ]
+      }
+    ]
+  },
+  "cedarpelta": {
+    "pattern": "quadruped",
+    "w": 168,
+    "h": 55,
+    "parts": [
+      {
+        "file": "cedarpelta-leg-hind-far.png",
+        "layer": "back",
+        "phase": 0,
+        "swing": 7,
+        "box": [
+          81,
+          39,
+          94,
+          55
+        ],
+        "pivot": [
+          87,
+          41
+        ]
+      },
+      {
+        "file": "cedarpelta-leg-front-far.png",
+        "layer": "back",
+        "phase": 3.141592653589793,
+        "swing": 7,
+        "box": [
+          123,
+          39,
+          142,
+          55
+        ],
+        "pivot": [
+          127,
+          41
+        ]
+      },
+      {
+        "file": "cedarpelta-body.png",
+        "layer": "body"
+      },
+      {
+        "file": "cedarpelta-leg-hind-near.png",
+        "layer": "front",
+        "phase": 3.141592653589793,
+        "swing": 13,
+        "box": [
+          64,
+          36,
+          81,
+          55
+        ],
+        "pivot": [
+          74,
+          38
+        ]
+      },
+      {
+        "file": "cedarpelta-leg-front-near.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 13,
+        "box": [
+          107,
+          37,
+          129,
+          55
+        ],
+        "pivot": [
+          114,
+          39
+        ]
+      },
+      {
+        "file": "cedarpelta-tail.png",
+        "layer": "front",
+        "phase": 0,
+        "swing": 4,
+        "box": [
+          0,
+          0,
+          51,
+          47
+        ],
+        "pivot": [
+          50,
+          28
+        ]
+      }
+    ]
+  }
+}
